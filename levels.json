@@ -1,6 +1,5 @@
-{"symbol":"MBSC","asof":"2026-12-04","price":336.00,
- "levels":[
-  {"price":357.86,"title":"الهدف الأول","color":"#22c55e"},
-  {"price":350.75,"title":"مقاومة","color":"#f97316"},
-  {"price":322.61,"title":"دعم","color":"#38bdf8"},
-  {"price":319.01,"title":"وقف الخسارة","color":"#ef4444"}]}
+{"MBSC":{"asof":"2026-12-04","levels":[
+ {"price":357.86,"title":"الهدف الأول","color":"#22c55e"},
+ {"price":350.75,"title":"مقاومة","color":"#f97316"},
+ {"price":322.61,"title":"دعم","color":"#38bdf8"},
+ {"price":319.01,"title":"وقف الخسارة","color":"#ef4444"}]}}
