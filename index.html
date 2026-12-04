@@ -32,7 +32,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script>
-const VERSION='0.4.0';const LW=LightweightCharts;
+const VERSION='0.4.1';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
@@ -116,10 +116,11 @@ function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.class
  $('panel').classList.add('hide');const r=SHAL[cur&&cur.id];p.classList.remove('hide');
  if(!r){p.innerHTML='<b>شلبوكة</b><p style="color:#9ca3af">مفيش حساب للسهم ده (محتاج تاريخ يومي كفاية من المصدر).</p>';return}
  const G='#16a34a',A='#d97706',Rd='#dc2626',col=v=>v==='ممتاز'?G:(v==='متحفظ'||v==='تجميع حذر'?A:Rd),f=x=>x==null?'--':(+x).toFixed(2);
- const sh=r.sharia!=null,ft=!r.in_trade?' (لو دخلت الآن)':'';
- p.innerHTML=`<b>شلبوكة V5.2-A · يومي</b> <small style="color:#9ca3af">آخر شمعة ${r.date} · ${r.n} شمعة</small>
+ const warn=((r.inv.D>=5)===(r.trend===1))?'':' ⚠ اليومي '+(r.inv.D>=5?'صاعد':'مش صاعد'),basis=r.verdict==='ممتاز'?'≥ 75%':(r.verdict==='متحفظ'?'من 60% لأقل من 75%':'أقل من 60%'),sh=r.sharia!=null,ft=!r.in_trade?' (لو دخلت الآن)':'';
+ p.innerHTML=`<b>شلبوكة V5.3 · يومي</b> <small style="color:#9ca3af">آخر شمعة ${r.date} · ${r.n} شمعة</small>
+ <div style="font-size:13px;margin-top:4px">${r.trend===1?'▲ صاعد':'▼ هابط'} · يومي<span style="color:#fbbf24">${warn}</span></div>
  <div style="font-size:12px;color:#fbbf24;line-height:1.6;margin:6px 0">الأرقام محسوبة من شمعات Yahoo اليومية وممكن تختلف شوية عن Algomatex، وأي شرط ممكن يتقلب لو السعر قريب من المتوسط بفرق صغير.</div>
- <div class="sr" style="background:${col(r.verdict)}"><span>القرار</span><b>${r.verdict}</b></div>
+ <div class="sr" style="background:${col(r.verdict)}"><span>القرار (9 شروط · يومي)</span><b>${r.verdict}: ${Math.round(r.pct)}% ${basis}</b></div>
  <div class="sr" style="background:${sh?G:Rd}"><span>الحكم الشرعي</span><b>${sh?'● شرعي ('+r.sharia+'/8)':'● غير شرعي'}</b></div>
  <div class="sl"><span>الدرجة</span><span>${r.cnt}/9 · ${Math.round(r.pct)}%</span></div>
  <div class="sl"><span>RSI</span><span>${r.rsi==null?'--':r.rsi.toFixed(1)}</span></div>
@@ -129,7 +130,7 @@ function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.class
  <div class="sh">الشروط</div>${CN.map((n,i)=>`<div class="sl"><span>${n}</span><span style="color:${r.conds[i]?'#22c55e':'#ef4444'}">${r.conds[i]?'● نعم':'○ لا'}</span></div>`).join('')}
  <div class="sh">الحصن الاستثماري (من 8 لكل فريم)</div>${Object.keys(TFN).map(k=>`<div class="sl"><span>${TFN[k]}</span><span>${r.inv[k]}/8</span></div>`).join('')}
  <div class="sr" style="background:${col(r.inv_verdict)}"><span>الحكم الشامل · ${r.inv_tot} من 48</span><b>${r.inv_verdict}</b></div>
- <p style="font-size:11px;color:#9ca3af;line-height:1.7">أرقام محسوبة بقواعد ثابتة من شمعات يومية في التحديث اليومي (مش لحظية، ومش ذكاء اصطناعي). نفس قواعد مؤشر Shalboka V5.2-A على الفريم اليومي فقط. القوة النسبية مش موجودة هنا.</p>`}
+ <p style="font-size:11px;color:#9ca3af;line-height:1.7">أرقام محسوبة بقواعد ثابتة من شمعات يومية في التحديث اليومي (مش لحظية، ومش ذكاء اصطناعي). نفس قواعد مؤشر Shalboka V5.3 على الفريم اليومي فقط. القوة النسبية مش موجودة هنا.</p>`}
 $('sbtn').onclick=shalPanel;
 
 $('addl').onclick=()=>{const v=parseFloat(prompt('السعر؟'));if(!v)return;const t=prompt('اسم الخط (اختياري)')||'';const k='usr_'+cur.id,a=ls(k,[]);a.push({price:v,title:t});localStorage.setItem(k,JSON.stringify(a));drawAll()};
