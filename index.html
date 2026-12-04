@@ -14,7 +14,7 @@ h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;
 #chartview{flex:1;display:flex;flex-direction:column;min-height:0}
 .bar{display:flex;gap:8px;padding:8px 14px;align-items:center;flex-wrap:wrap}#chart{flex:1;min-height:0}
 #panel{position:fixed;inset:auto 0 0 0;max-height:75dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:14px;border-radius:14px 14px 0 0;z-index:5}
-#panel label{display:flex;gap:8px;padding:7px 0;align-items:center}#panel p{font-size:12px;color:#9ca3af;line-height:1.7}
+#shal{position:fixed;inset:auto 0 0 0;max-height:78dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:12px 14px;border-radius:14px 14px 0 0;z-index:6}.sr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;margin:5px 0;font-size:14px;color:#fff}.sr small{color:#d1d5db;font-size:11px}.sl{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #1a2230;font-size:13px}.sl span:last-child{direction:ltr}.sh{font-size:12px;color:#fbbf24;margin:10px 0 2px}#panel label{display:flex;gap:8px;padding:7px 0;align-items:center}#panel p{font-size:12px;color:#9ca3af;line-height:1.7}
 pre{white-space:pre-wrap;background:#111827;padding:10px;border-radius:8px;font:inherit;font-size:13px;line-height:1.7}
 footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2937;line-height:1.5}footer a{color:#9ca3af}
 </style></head><body>
@@ -25,21 +25,22 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
  <div id="list"></div>
 </div>
 <div id="chartview" class="hide">
- <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="addl">+ خط</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
+ <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
  <div id="chart"></div>
 </div>
-<div id="panel" class="hide"></div>
+<div id="panel" class="hide"></div><div id="shal" class="hide"></div>
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script>
-const VERSION='0.3.0';const LW=LightweightCharts;
+const VERSION='0.4.0';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
-let IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
+let SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 fetch('config.json').then(r=>r.json()).then(c=>CFG=c).catch(()=>{});
+fetch('data/shal.json').then(r=>r.json()).then(j=>SHAL=j).catch(()=>{});
 fetch('levels.json').then(r=>r.json()).then(l=>LV=l).catch(()=>{});
-fetch('data/index.json').then(r=>r.json()).then(j=>{IDX=j;j.items.forEach(i=>byId[i.id]=i);strip();render('');if(location.hash.length>1)openSym(location.hash.slice(1).split('+')[0]).then(()=>{if(location.hash.includes('+p')){cur.sel={fib:1,sr:1,ee:1,smc:1};panel();$('panel').style.maxHeight='42dvh'}});
+fetch('data/index.json').then(r=>r.json()).then(j=>{IDX=j;j.items.forEach(i=>byId[i.id]=i);strip();render('');if(location.hash.length>1)openSym(location.hash.slice(1).split('+')[0]).then(()=>{if(location.hash.includes('+sh')){setTimeout(shalPanel,300)}if(location.hash.includes('+p')){cur.sel={fib:1,sr:1,ee:1,smc:1};panel();$('panel').style.maxHeight='42dvh'}});
  $('foot').innerHTML=`المصدر: ${j.source} (غير رسمي، استخدام شخصي) · بيانات يومية، آخر تحديث ${j.fetched_at.slice(0,16).replace('T',' ')} UTC · متاح بيانات لـ ${j.ok} رمز من ${j.ok+j.missing.length} · الرسم: <a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> (Apache-2.0) · ليست نصيحة استثمار`}).catch(e=>$('list').textContent='لا توجد بيانات بعد (data/index.json)');
 function chg(i){return i.last-i.prev}
 function strip(){const g=byId.GOLD,u=byId.USDEGP,s=[];
@@ -52,11 +53,11 @@ function render(t){t=t.trim().toLowerCase();const L=IDX.items.filter(i=>i.kind==
  $('list').innerHTML=L.map(i=>{const c=chg(i)/i.prev*100;return `<div class="row" data-id="${i.id}"><div><b>${i.id}</b>${i.n<2?'<span class="tag">بدون شارت</span>':''}<small>${i.name}</small></div><div class="n">${f2(i.last)}<br><span class="${c>=0?'up':'dn'}">${c>=0?'+':''}${c.toFixed(2)}%</span></div></div>`}).join('')||'<div class="row">لا نتائج</div>';
  $('list').querySelectorAll('.row[data-id]').forEach(e=>e.onclick=()=>openSym(e.dataset.id))}
 $('q').oninput=e=>IDX&&render(e.target.value);
-$('back').onclick=()=>{$('chartview').classList.add('hide');$('home').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent='AlfaChart';if(chart){chart.remove();chart=null}};
+$('back').onclick=()=>{$('chartview').classList.add('hide');$('home').classList.remove('hide');$('panel').classList.add('hide');$('shal').classList.add('hide');$('title').textContent='AlfaChart';if(chart){chart.remove();chart=null}};
 function sma(c,n){const o=[];let s=0;c.forEach((x,i)=>{s+=x;if(i>=n)s-=c[i-n];if(i>=n-1)o.push(+(s/n).toFixed(2))});return o}
 async function openSym(id){cur={id,tf:'1D'};const it=byId[id];
- if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:#fbbf24">بدون شارت: المصدر (Yahoo) مفيهوش تاريخ للسهم ده. المعروض آخر سعر فقط من TradingView، مؤخر ١٥ دقيقة.</p></div>`;$('info').textContent='آخر سعر فقط';cs=null;chart=null;return}
- $('chart').innerHTML='';
+ if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:#fbbf24">مفيش تاريخ سعري للسهم ده عند المصدر، فالمعروض آخر سعر فقط من TradingView (متأخر 15 دقيقة).</p></div>`;$('info').textContent='آخر سعر فقط';$('sbtn').classList.add('hide');cs=null;chart=null;return}
+ $('chart').innerHTML='';$('sbtn').classList.remove('hide');$('shal').classList.add('hide');
  const D=await fetch('data/s/'+id+'.json').then(r=>r.json());cur.D=D;cur.bars=D.t.map((t,i)=>({time:t,open:D.o[i],high:D.h[i],low:D.l[i],close:D.c[i],volume:D.v[i]}));
  $('home').classList.add('hide');$('chartview').classList.remove('hide');$('title').textContent=id;
  chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0b0f17'},textColor:'#9ca3af',attributionLogo:true},grid:{vertLines:{color:'#141b27'},horzLines:{color:'#141b27'}},rightPriceScale:{borderColor:'#1f2937'},timeScale:{borderColor:'#1f2937',rightOffset:6}});
@@ -108,7 +109,29 @@ function panel(){const p=$('panel');p.classList.toggle('hide');if(p.classList.co
  $('send').onclick=async()=>{const ks=Object.keys(T).filter(k=>cur.sel[k]);const txt=`📊 طلب تحليل من تطبيق البورصة\nالسهم: ${cur.id}\nالفريم: ${cur.tf}\nالأنواع: ${ks.map(k=>T[k]).join('، ')||'(لم يتم اختيار)'}\nآخر إغلاق: ${f2(cur.D.c[cur.D.c.length-1])} (${cur.D.t[cur.D.t.length-1]})`;
   try{await navigator.clipboard.writeText(txt)}catch(e){}
   if(CFG.chat){location.href=CFG.chat+encodeURIComponent(txt)}else $('sent').textContent='اتنسخ النص، الصقه في المحادثة'}}
-$('pbtn').onclick=panel;
+$('pbtn').onclick=()=>{$('shal').classList.add('hide');panel()};
+const CN=['الاتجاه (×2)','السعر فوق EMA20','EMA20 فوق EMA50','فوق السحابة','تقاطع إشيموكو','السعر فوق EMA200','فوليوم قوي (×2)','RSI في النطاق 50-75','MACD إيجابي'];
+const TFN={D:'يومي',W:'أسبوعي',M:'شهري','3M':'ربع سنوي','6M':'نصف سنوي','12M':'سنوي'};
+function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.classList.add('hide');return}
+ $('panel').classList.add('hide');const r=SHAL[cur&&cur.id];p.classList.remove('hide');
+ if(!r){p.innerHTML='<b>شلبوكة</b><p style="color:#9ca3af">مفيش حساب للسهم ده (محتاج تاريخ يومي كفاية من المصدر).</p>';return}
+ const G='#16a34a',A='#d97706',Rd='#dc2626',col=v=>v==='ممتاز'?G:(v==='متحفظ'||v==='تجميع حذر'?A:Rd),f=x=>x==null?'--':(+x).toFixed(2);
+ const sh=r.sharia!=null,ft=!r.in_trade?' (لو دخلت الآن)':'';
+ p.innerHTML=`<b>شلبوكة V5.2-A · يومي</b> <small style="color:#9ca3af">آخر شمعة ${r.date} · ${r.n} شمعة</small>
+ <div style="font-size:12px;color:#fbbf24;line-height:1.6;margin:6px 0">الأرقام محسوبة من شمعات Yahoo اليومية وممكن تختلف شوية عن Algomatex، وأي شرط ممكن يتقلب لو السعر قريب من المتوسط بفرق صغير.</div>
+ <div class="sr" style="background:${col(r.verdict)}"><span>القرار</span><b>${r.verdict}</b></div>
+ <div class="sr" style="background:${sh?G:Rd}"><span>الحكم الشرعي</span><b>${sh?'● شرعي ('+r.sharia+'/8)':'● غير شرعي'}</b></div>
+ <div class="sl"><span>الدرجة</span><span>${r.cnt}/9 · ${Math.round(r.pct)}%</span></div>
+ <div class="sl"><span>RSI</span><span>${r.rsi==null?'--':r.rsi.toFixed(1)}</span></div>
+ <div class="sl"><span>الوقف${ft}</span><span>${f(r.sl)} (${((r.sl-r.entry)/r.entry*100).toFixed(2)}%)</span></div>
+ ${r.tp.map((x,i)=>`<div class="sl"><span>هدف ${i+1}</span><span>${f(x)}${r.hit[i]?' ✓':''}</span></div>`).join('')}
+ <div class="sl"><span>الصفقة</span><span>${r.in_trade?'● شغالة':'○ مفيش'}</span></div>
+ <div class="sh">الشروط</div>${CN.map((n,i)=>`<div class="sl"><span>${n}</span><span style="color:${r.conds[i]?'#22c55e':'#ef4444'}">${r.conds[i]?'● نعم':'○ لا'}</span></div>`).join('')}
+ <div class="sh">الحصن الاستثماري (من 8 لكل فريم)</div>${Object.keys(TFN).map(k=>`<div class="sl"><span>${TFN[k]}</span><span>${r.inv[k]}/8</span></div>`).join('')}
+ <div class="sr" style="background:${col(r.inv_verdict)}"><span>الحكم الشامل · ${r.inv_tot} من 48</span><b>${r.inv_verdict}</b></div>
+ <p style="font-size:11px;color:#9ca3af;line-height:1.7">أرقام محسوبة بقواعد ثابتة من شمعات يومية في التحديث اليومي (مش لحظية، ومش ذكاء اصطناعي). نفس قواعد مؤشر Shalboka V5.2-A على الفريم اليومي فقط. القوة النسبية مش موجودة هنا.</p>`}
+$('sbtn').onclick=shalPanel;
+
 $('addl').onclick=()=>{const v=parseFloat(prompt('السعر؟'));if(!v)return;const t=prompt('اسم الخط (اختياري)')||'';const k='usr_'+cur.id,a=ls(k,[]);a.push({price:v,title:t});localStorage.setItem(k,JSON.stringify(a));drawAll()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
