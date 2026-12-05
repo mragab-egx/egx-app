@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-# Per-timeframe TradingView store for AlfaChart.
-#   4h : full depth, yearly partitions, every EGX stock symbol
-#   1m : 12 months for the core names, 1500-bar rolling window for the rest
-#   5m : 12 months for the watchlist, 1500-bar rolling window for the rest
-# Layout: data/h4/<ID>/<YYYY>.json, data/m1/<ID>/<YYYY-MM>.json, data/m5/<ID>/<YYYY-MM>.json
+# Per-timeframe TradingView store for AlfaChart, every EGX stock symbol.
+#   1h  : full depth, uncapped, yearly partitions
+#   4h  : full depth, uncapped, yearly partitions
+# Layout: data/h1/<ID>/<YYYY>.json, data/h4/<ID>/<YYYY>.json
 # Manifest: data/tv/index.json
 # Fail-soft: a failed fetch never touches stored files; the run always exits 0.
 import asyncio, json, os, random, re, string, sys, datetime as dt
@@ -13,29 +12,22 @@ DEPTH = os.environ.get("TV_DEPTH", "tail").strip().lower()          # full | tai
 ONLY = [s for s in os.environ.get("TV_ONLY", "").replace(",", " ").split() if s]
 PAR = int(os.environ.get("TV_PAR", "4"))
 ATTEMPTS, PAUSE, RECV = 3, 3, 30
-WIN = 1500
-CORE = "EGAL ETEL MBSC SWDY ORAS AMOC RMDA BONY CRST ATQA MPCO MPCI".split()
-WATCH = ("AALR ACGC ADCI AIFI AJWA ALUM AMES AMII AMOC APSW ARCC ATQA AXPH BIGP BIOC BONY CERA CIRA CLHO "
-         "COSG CPCI CRST DGTZ EALR EEII EFIC EFID EGAL EGAS EPCO ETEL ETRS FCMD FNAR GGRN GOUR ICFC IEEC "
-         "IFAP INEG INFI ISMA ISPH JUFO KABO KRDI LCSW LUTS MBEG MBSC MCQE MCRO MILS MOED MOSC MPCI MPCO "
-         "MTIE NEDA NIPH OBRI OCPH OLFI ORAS ORWE PRCL RACC RMDA ROTO RUBX SCEM SIPC SKPC SMFR SPIN SPMD "
-         "SVCE SWDY TALM UEFM VERT ZEOT SUGR MASR").split()
-TFMAP = {"4h": "240", "1m": "1", "5m": "5"}
-DIRS = {"4h": "data/h4", "1m": "data/m1", "5m": "data/m5"}
+CAPS = {}                                                      # every layer keeps full depth
+ORDER = ["4h", "1h"]
+TFMAP = {"4h": "240", "1h": "60"}
+PART = {"4h": "year", "1h": "year"}
+DIRS = {"4h": "data/h4", "1h": "data/h1"}
 MAN = "data/tv/index.json"
-KEEP_MONTHS = {"1m": 12, "5m": 12}
 
 
 def now():
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
 
-def nbars(tf, mode):
+def nbars(tf):
     if DEPTH == "full":
         return 10000
-    if tf == "4h":
-        return 400
-    return 1500 if mode == "win" else 2000
+    return 400
 
 
 def m(s):
@@ -98,7 +90,7 @@ def clean(raw):
 
 def pkey(tf, t):
     g = dt.datetime.fromtimestamp(t, dt.timezone.utc)
-    return g.strftime("%Y") if tf == "4h" else g.strftime("%Y-%m")
+    return g.strftime("%Y") if PART[tf] == "year" else g.strftime("%Y-%m")
 
 
 def pdir(tf, sid):
@@ -137,16 +129,14 @@ def parts(tf, sid):
     return sorted(fn[:-5] for fn in os.listdir(d) if fn.endswith(".json"))
 
 
-def save_store(tf, sid, rows, mode):
-    if mode == "win":
-        ks = sorted(rows)[-WIN:]
+def save_store(tf, sid, rows):
+    cap = CAPS.get(tf)
+    if cap:
+        ks = sorted(rows)[-cap:]
         rows = {k: rows[k] for k in ks}
     groups = {}
     for k, r in rows.items():
         groups.setdefault(pkey(tf, k), []).append(r)
-    if mode == "ret" and tf in KEEP_MONTHS:
-        keep = sorted(groups)[-KEEP_MONTHS[tf]:]
-        groups = {k: groups[k] for k in keep}
     d = pdir(tf, sid)
     os.makedirs(d, exist_ok=True)
     for k, rs in groups.items():
@@ -166,19 +156,12 @@ def save_store(tf, sid, rows, mode):
             os.remove(os.path.join(d, fn))
 
 
-def plan_for(sid):
-    p = [("4h", "full")]
-    p.append(("1m", "ret" if sid in CORE else "win"))
-    p.append(("5m", "ret" if sid in WATCH else "win"))
-    return p
-
-
-async def sync(sid, tf, mode, st, sem):
+async def sync(sid, tf, st, sem):
     async with sem:
         err = ""
         for a in range(1, ATTEMPTS + 1):
             try:
-                new = clean(await fetch(sid, tf, nbars(tf, mode)))
+                new = clean(await fetch(sid, tf, nbars(tf)))
                 if not new:
                     raise RuntimeError("no bars")
                 old = load_store(tf, sid)
@@ -188,8 +171,12 @@ async def sync(sid, tf, mode, st, sem):
                 merged.update(new)
                 if len(merged) < len(old):
                     raise RuntimeError("merge shrank")
-                save_store(tf, sid, merged, mode)
-                st.setdefault(sid, {})[tf] = dict(n=len(merged), f=min(merged), l=max(merged),
+                save_store(tf, sid, merged)
+                rows = merged
+                cap = CAPS.get(tf)
+                if cap and len(rows) > cap:
+                    rows = {k: rows[k] for k in sorted(rows)[-cap:]}
+                st.setdefault(sid, {})[tf] = dict(n=len(rows), f=min(rows), l=max(rows),
                                                   p=parts(tf, sid), at=now(), fails=0)
                 return
             except Exception as e:
@@ -219,25 +206,22 @@ async def main():
         man = {}
     st = man.get("symbols") or {}
     sem = asyncio.Semaphore(PAR)
-    tasks = []
-    for sid in universe:
-        for tf, mode in plan_for(sid):
-            tasks.append(sync(sid, tf, mode, st, sem))
+    tasks = [sync(sid, tf, st, sem) for sid in universe for tf in ORDER]
     print("symbols %d series %d depth %s" % (len(universe), len(tasks), DEPTH), flush=True)
     await asyncio.gather(*tasks)
     dead, counts = [], {}
     for sid in universe:
         e = st.get(sid) or {}
-        if not any((e.get(tf) or {}).get("n") for tf in TFMAP):
+        if not any((e.get(tf) or {}).get("n") for tf in ORDER):
             dead.append(sid)
-        for tf in TFMAP:
+        for tf in ORDER:
             x = e.get(tf) or {}
-            c = counts.setdefault(tf, dict(symbols=0, bars=0))
+            c = counts.setdefault(tf, dict(symbols=0, bars=0, cap=CAPS.get(tf)))
             if x.get("n"):
                 c["symbols"] += 1
                 c["bars"] += x["n"]
     json.dump({"fetched_at": now(), "source": "TradingView (unofficial)", "depth": DEPTH,
-               "tf": counts, "core": CORE, "watch": WATCH, "dead": sorted(dead), "symbols": st},
+               "tf": counts, "order": ORDER, "caps": CAPS, "dead": sorted(dead), "symbols": st},
               open(MAN, "w"), separators=(",", ":"))
     print("dead", len(dead), sorted(dead), flush=True)
     print("counts", json.dumps(counts), flush=True)
