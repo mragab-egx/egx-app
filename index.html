@@ -14,7 +14,8 @@ h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;
 #chartview{flex:1;display:flex;flex-direction:column;min-height:0}
 .bar{display:flex;gap:8px;padding:8px 14px;align-items:center;flex-wrap:wrap}#chart{flex:1;min-height:0}
 #panel{position:fixed;inset:auto 0 0 0;max-height:75dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:14px;border-radius:14px 14px 0 0;z-index:5}
-#shal{position:fixed;inset:auto 0 0 0;max-height:78dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:12px 14px;border-radius:14px 14px 0 0;z-index:6}.sr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;margin:5px 0;font-size:14px;color:#fff}.sr small{color:#d1d5db;font-size:11px}.sl{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #1a2230;font-size:13px}.sl span:last-child{direction:ltr}.sh{font-size:12px;color:#fbbf24;margin:10px 0 2px}#panel label{display:flex;gap:8px;padding:7px 0;align-items:center}#panel p{font-size:12px;color:#9ca3af;line-height:1.7}
+#shal{position:fixed;inset:auto 0 0 0;max-height:78dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:12px 14px;border-radius:14px 14px 0 0;z-index:6}.sr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;margin:5px 0;font-size:14px;color:#fff}.sr small{color:#d1d5db;font-size:11px}.sl{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #1a2230;font-size:13px}.sl span:last-child{direction:ltr}.sh{font-size:12px;color:#fbbf24;margin:10px 0 2px}#dwtb{display:flex;gap:6px;padding:6px 14px;flex-wrap:wrap;border-bottom:1px solid #1f2937}#dwtb button{font-size:12px;padding:6px 9px}#dwtb button.on{background:#1d4ed8;border-color:#3b82f6}
+#panel label{display:flex;gap:8px;padding:7px 0;align-items:center}#panel p{font-size:12px;color:#9ca3af;line-height:1.7}
 pre{white-space:pre-wrap;background:#111827;padding:10px;border-radius:8px;font:inherit;font-size:13px;line-height:1.7}
 footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2937;line-height:1.5}footer a{color:#9ca3af}
 </style></head><body>
@@ -25,18 +26,32 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
  <div id="list"></div>
 </div>
 <div id="chartview" class="hide">
- <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><span id="tfs" style="display:flex;gap:6px"></span><button id="addl">+ خط</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
+ <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><span id="tfs" style="display:flex;gap:6px"></span><button id="addl">+ خط</button><button id="dwb">✏️ رسم</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
+ <div id="dwtb" class="hide"><button data-dt="trend-line">خط اتجاه</button><button data-dt="horizontal-line">خط أفقي</button><button data-dt="none">إلغاء الأداة</button><button id="dwclear">مسح الكل</button><button id="dwclose">إغلاق</button></div>
  <div id="chart"></div>
 </div>
 <div id="panel" class="hide"></div><div id="shal" class="hide"></div>
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
+<script src="drawing.js"></script>
 <script>
-const VERSION='0.6.0';const LW=LightweightCharts;
+const VERSION='0.6.1';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let DM=null,dwOn=false,DWB=null;
+const dwKey=()=>'dw_'+cur.id+'_'+cur.tf;
+function dwSave(){if(!DM)return;try{localStorage.setItem(dwKey(),DM.exportJSON())}catch(e){}}
+function dwStart(){if(DM||!chart||!cs||!window.LightweightChartsDrawing)return;
+ DM=new LightweightChartsDrawing.DrawingManager(chart,cs,{magnet:'weak'});
+ try{const s=localStorage.getItem(dwKey());if(s)DM.importJSON(s)}catch(e){}
+ dwOn=true;$('dwtb').classList.remove('hide');$('dwb').classList.add('on');
+ try{DM.on('changed',()=>{clearTimeout(DWB);DWB=setTimeout(dwSave,400)})}catch(e){}}
+function dwStop(){if(DM){dwSave();try{DM.destroy()}catch(e){}DM=null}
+ dwOn=false;$('dwtb').classList.add('hide');$('dwb').classList.remove('on')}
+function dwTool(t){if(!DM)return;if(t==='none'){try{DM.setTool(null)}catch(e){};document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.classList.remove('on'));return}
+ try{DM.setTool(t)}catch(e){};document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.classList.toggle('on',b.dataset.dt===t))}
 fetch('config.json').then(r=>r.json()).then(c=>CFG=c).catch(()=>{});
 fetch('data/tv/index.json').then(r=>r.json()).then(j=>{TV=j;H4M=j;if(IDX)render($('q').value||'')}).catch(()=>{});
 fetch('data/shal.json').then(r=>r.json()).then(j=>SHAL=j).catch(()=>{});
@@ -81,7 +96,7 @@ async function setTF(tf){const id=cur.id,it=byId[id];let D,T,lab;
    const H=cur.C[key],n=H.t.length,k=Math.max(0,n-2000);
    D={t:H.t.slice(k),o:H.o.slice(k),h:H.h.slice(k),l:H.l.slice(k),c:H.c.slice(k),v:H.v.slice(k)};T=D.t.map(cairo);lab=tf==='4H'?'شمعة 4 ساعات':'شمعة ساعة';
   }catch(e){$('info').textContent='مفيش بيانات '+(tf==='4H'?'4 ساعات':'ساعة')+' للسهم ده';return}}
- if(chart){chart.remove();chart=null}lines=[];$('chart').innerHTML='';
+ if(dwOn){dwSave();DM=null}if(chart){chart.remove();chart=null}lines=[];$('chart').innerHTML='';
  cur.tf=tf;cur.D=D;cur.T=T;cur.bars=T.map((t,i)=>({time:t,open:D.o[i],high:D.h[i],low:D.l[i],close:D.c[i],volume:D.v[i]}));
  $('shal').classList.add('hide');$('panel').classList.add('hide');$('sbtn').classList.toggle('hide',tf!=='1D');
  const M2=(TV&&TV.symbols&&TV.symbols[id])||{},opts=[['1D','يومي']];
@@ -95,7 +110,7 @@ async function setTF(tf){const id=cur.id,it=byId[id];let D,T,lab;
  const n=Math.min(T.length,120);chart.timeScale().setVisibleLogicalRange({from:T.length-n,to:T.length+4});
  const last=D.c[D.c.length-1],ld=tf==='1D'?D.t[D.t.length-1]:cairoStr(T[T.length-1]);cur.ld=ld;
  $('info').innerHTML=`<span style="direction:ltr;display:inline-block">${it?it.name:''}</span><br>${f2(last)} · <span style="direction:ltr;display:inline-block">${ld}</span> · ${D.t.length} ${lab}`;
- foot(tf);drawAll()}
+ foot(tf);drawAll();if(dwOn)dwStart()}
 function clearLines(){lines.forEach(l=>cs.removePriceLine(l));lines=[]}
 let PEND=[];function pl(price,color,title,dash){PEND.push({price,color,title,dash})}
 function flush(){const o=PEND.sort((a,b)=>a.price-b.price),g=[];PEND=[];o.forEach(x=>{const p=g[g.length-1];if(p&&Math.abs(x.price-p.price)/p.price<0.004){p.t.push(x.title);if(!x.dash)p.dash=false}else g.push({price:x.price,color:x.color,dash:x.dash,t:[x.title]})});g.forEach(x=>lines.push(cs.createPriceLine({price:x.price,color:x.color,lineWidth:1.5,lineStyle:x.dash?LW.LineStyle.Dashed:LW.LineStyle.Solid,axisLabelVisible:true,title:[...new Set(x.t)].join(' + ')})))}
@@ -163,5 +178,13 @@ function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.class
 $('sbtn').onclick=shalPanel;
 
 $('addl').onclick=()=>{const v=parseFloat(prompt('السعر؟'));if(!v)return;const t=prompt('اسم الخط (اختياري)')||'';const k='usr_'+cur.id,a=ls(k,[]);a.push({price:v,title:t});localStorage.setItem(k,JSON.stringify(a));drawAll()};
+$('dwb').onclick=()=>{dwOn?dwStop():dwStart()};
+document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.onclick=()=>dwTool(b.dataset.dt));
+$('dwclear').onclick=()=>{if(DM){try{DM.clear()}catch(e){}}dwSave()};
+document.addEventListener('pointerup',()=>{if(DM){clearTimeout(DWB);DWB=setTimeout(dwSave,300)}});
+document.addEventListener('touchend',()=>{if(DM){clearTimeout(DWB);DWB=setTimeout(dwSave,300)}});
+window.addEventListener('beforeunload',()=>{if(DM)dwSave()});
+window.addEventListener('visibilitychange',()=>{if(document.hidden&&DM)dwSave()});
+$('dwclose').onclick=()=>dwStop();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
