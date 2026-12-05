@@ -81,7 +81,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.5';const LW=LightweightCharts;
+const VERSION='0.8.6';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -155,8 +155,13 @@ function applyLang(){langDict();const rtl=LANG==='ar';
  $('ver').textContent=L('الإصدار v'+VERSION+' · تجريبي');
  if(typeof bellPaint==='function')bellPaint();
  if(dwOn)dwLabel();
- if(!$('chartview').classList.contains('hide')&&cur&&cur.id){if(cur.bars)setTF(cur.tf);else openSym(cur.id)}
+ if(!$('chartview').classList.contains('hide')&&cur&&cur.id)relang();
  else{strip();if(IDX)render($('q').value||'');foot('1D')}}
+async function relang(){const pOpen=!$('panel').classList.contains('hide'),sOpen=!$('shal').classList.contains('hide');
+ if(cur.bars)await setTF(cur.tf);else await openSym(cur.id);
+ if(pOpen&&$('panel').classList.contains('hide'))panel();
+ if(sOpen&&$('shal').classList.contains('hide'))shalPanel();
+ if(RAIL)railBuild();if(dwOn)dwLabel()}
 let DM=null,dwOn=false,DWB=null,RAIL=false,TOOL=null,TXD=null,TFO=[],DWKEY=null;
 const dwKey=()=>'dw_'+cur.id+'_'+cur.tf;
 function dwSave(){if(!DM||!DWKEY)return;try{localStorage.setItem(DWKEY,DM.exportJSON())}catch(e){}}
