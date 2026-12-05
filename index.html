@@ -32,7 +32,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script>
-const VERSION='0.4.3';const LW=LightweightCharts;
+const VERSION='0.4.4';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
@@ -122,7 +122,7 @@ function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.class
  <div style="font-size:12px;color:#fbbf24;line-height:1.6;margin:6px 0">الأرقام محسوبة من شمعات Yahoo اليومية وممكن تختلف شوية عن Algomatex، وأي شرط ممكن يتقلب لو السعر قريب من المتوسط بفرق صغير.</div>
  <div class="sr" style="background:${col(r.verdict)}"><span>القرار (9 شروط · يومي)</span><b>${r.verdict}: ${Math.round(r.pct)}% ${basis}</b></div>
  <div class="sr" style="background:${sh?G:Rd}"><span>الحكم الشرعي</span><b>${sh?'● شرعي ('+r.sharia+'/8)':'● غير شرعي'}</b></div>
- <div class="sl"><span>الدرجة</span><span>${r.cnt}/9 (موزونة ${Math.round(r.pct)}%)</span></div>
+ <div class="sl"><span>الدرجة</span><span style="direction:rtl;unicode-bidi:isolate">${r.cnt}/9 (موزونة ${Math.round(r.pct)}%)</span></div>
  <div class="sl"><span>RSI</span><span>${r.rsi==null?'--':r.rsi.toFixed(1)}</span></div>
  <div class="sl"><span>الوقف${ft}</span><span>${f(r.sl)} (${((r.sl-r.entry)/r.entry*100).toFixed(2)}%)</span></div>
  ${r.tp.map((x,i)=>`<div class="sl"><span>هدف ${i+1}</span><span>${f(x)}${r.hit[i]?' ✓':''}</span></div>`).join('')}
