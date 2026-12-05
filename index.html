@@ -81,7 +81,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.3';const LW=LightweightCharts;
+const VERSION='0.8.4';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -198,7 +198,7 @@ fetch('config.json').then(r=>r.json()).then(c=>CFG=c).catch(()=>{});
 fetch('data/tv/index.json').then(r=>r.json()).then(j=>{TV=j;H4M=j;if(IDX)render($('q').value||'')}).catch(()=>{});
 fetch('data/shal.json').then(r=>r.json()).then(j=>SHAL=j).catch(()=>{});
 fetch('levels.json').then(r=>r.json()).then(l=>LV=l).catch(()=>{});
-fetch('data/index.json').then(r=>r.json()).then(j=>{IDX=j;j.items.forEach(i=>byId[i.id]=i);strip();render('');if(location.hash.length>1)openSym(location.hash.slice(1).split('+')[0]).then(()=>{if(location.hash.includes('+sh')){setTimeout(shalPanel,300)}if(location.hash.includes('+p')){cur.sel={fib:1,sr:1,ee:1,smc:1};panel();$('panel').style.maxHeight='42dvh'}});
+fetch('data/index.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{IDX=j;j.items.forEach(i=>byId[i.id]=i);strip();render('');if(location.hash.length>1)openSym(location.hash.slice(1).split('+')[0]).then(()=>{if(location.hash.includes('+sh')){setTimeout(shalPanel,300)}if(location.hash.includes('+p')){cur.sel={fib:1,sr:1,ee:1,smc:1};panel();$('panel').style.maxHeight='42dvh'}});
  FOOTJ=j;foot('1D')}).catch(e=>$('list').textContent='لا توجد بيانات بعد (data/index.json)');
 let FOOTJ=null,H4M=null;
 function foot(tf){const j=FOOTJ;if(!j)return;const lw=' · الرسم: <a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> (Apache-2.0) · ليست نصيحة استثمار';
@@ -220,7 +220,7 @@ function sma(c,n){const o=[];let s=0;c.forEach((x,i)=>{s+=x;if(i>=n)s-=c[i-n];if
 async function openSym(id){cur={id,tf:'1D'};const it=byId[id];
  if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=L(`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:#fbbf24">مفيش تاريخ سعري للسهم ده عند المصدر، فالمعروض آخر سعر فقط من TradingView (متأخر 15 دقيقة).</p></div>`);$('info').textContent=L('آخر سعر فقط');dwStop();$('sbtn').classList.add('hide');$('sym').textContent=id;$('indrow').innerHTML='';$('tfb').textContent='يومي ▾';cs=null;chart=null;return}
  $('chart').innerHTML='';$('sbtn').classList.remove('hide');$('shal').classList.add('hide');
- const D=await fetch('data/s/'+id+'.json').then(r=>r.json());cur.DD=D;
+ let D;try{D=await fetch('data/s/'+id+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){byId[id]={...(it||{id,name:id}),n:0};return openSym(id)}cur.DD=D;
  $('home').classList.add('hide');$('chartview').classList.remove('hide');$('title').textContent=id;
  cur.sel=ls('sel_'+id,{});await setTF('1D');$('panel').classList.add('hide')}
 const CF=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
