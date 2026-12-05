@@ -40,8 +40,19 @@ h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;
 #panel label{display:flex;gap:8px;padding:7px 0;align-items:center}#panel p{font-size:12px;color:#9ca3af;line-height:1.7}
 pre{white-space:pre-wrap;background:#111827;padding:10px;border-radius:8px;font:inherit;font-size:13px;line-height:1.7}
 footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2937;line-height:1.5}footer a{color:#9ca3af}
+#bell{position:relative;font-size:13px;padding:4px 9px;display:flex;align-items:center;gap:5px}
+.bn{background:#dc2626;color:#fff;border-radius:9px;font-size:10px;font-weight:700;padding:0 5px;line-height:15px;min-width:15px;text-align:center;direction:ltr}
+#alrt{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-end}
+#alrt .bx{background:#0b1220;border-top:1px solid #374151;border-radius:14px 14px 0 0;width:100%;max-height:80dvh;overflow:auto;padding:12px 14px 22px}
+.ah{display:flex;justify-content:space-between;align-items:center}
+.alr{padding:9px 0;border-top:1px solid #16202e;cursor:pointer}
+.alh{display:flex;align-items:baseline;gap:7px}
+.alh b{font-size:13px}
+.up{color:#16a34a}.dn{color:#dc2626}
+.all{font-size:12px;color:#e5e7eb;margin-top:1px;font-variant-numeric:tabular-nums}
+.alc{font-size:11.5px;color:#9ca3af;font-variant-numeric:tabular-nums}
 </style></head><body>
-<header><h1 id="title">AlfaChart</h1><span style="display:flex;gap:6px;align-items:center"><button id="lang" style="font-size:12px;padding:4px 9px">EN</button><span class="ver" id="ver"></span></span></header>
+<header><h1 id="title">AlfaChart</h1><span style="display:flex;gap:6px;align-items:center"><button id="bell" title="تنبيهات المستويات"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="belln" class="bn hide">0</span></button><button id="lang" style="font-size:12px;padding:4px 9px">EN</button><span class="ver" id="ver"></span></span></header>
 <div id="home" style="display:flex;flex-direction:column;flex:1;min-height:0">
  <div class="strip" id="strip"></div>
  <input id="q" placeholder="ابحث برمز السهم أو الاسم" autocomplete="off">
@@ -65,11 +76,12 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 </div>
 <div id="txted" class="hide"><input id="txin" placeholder="اكتب النص" autocomplete="off"><button id="txok">تأكيد</button><button id="txno">إلغاء</button></div>
 <div id="panel" class="hide"></div><div id="shal" class="hide"></div>
+<div id="alrt" class="hide"></div>
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.0';const LW=LightweightCharts;
+const VERSION='0.8.1';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -130,7 +142,8 @@ const DICTA={'الإصدار ':'Version ',' · تجريبي':' · beta',
 'فوليوم قوي (×2)':'Strong volume (x2)','RSI في النطاق 50-75':'RSI in 50-75','MACD إيجابي':'MACD positive',
 'أسبوعي':'Weekly','شهري':'Monthly','ربع سنوي':'Quarterly','نصف سنوي':'Semi-annual','سنوي':'Yearly',
 'ممتاز':'Excellent','متحفظ':'Cautious','تجميع حذر':'Careful accumulation','جيد':'Good','ضعيف':'Weak','قوي':'Strong'};
-function langDict(){DICT=Object.assign({},DICTA);Object.keys(DWL).forEach(k=>{if(!DICT[DWL[k]])DICT[DWL[k]]=TITLE(k)});
+const DICTB={'تنبيهات المستويات':'Level alerts','آخر جلسة: ':'Last session: ',' تقاطع':' crossings','محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية.':'Computed on the daily close once the daily update lands, not live.','مفيش تقاطعات على مستوياتك في آخر جلسة.':'No crossings on your levels in the last session.','إغلاق':'Close','▲ فوق':'▲ above','▼ تحت':'▼ below','المستوى ':'level ','الإغلاق ':'close ',' · مستواك':' · your level'};
+function langDict(){DICT=Object.assign({},DICTA,DICTB);Object.keys(DWL).forEach(k=>{if(!DICT[DWL[k]])DICT[DWL[k]]=TITLE(k)});
  DK=Object.keys(DICT).sort((a,b)=>b.length-a.length)}
 const TN=k=>DWL[k]?L(DWL[k]):TITLE(k);
 function applyLang(){langDict();const rtl=LANG==='ar';
@@ -140,6 +153,7 @@ function applyLang(){langDict();const rtl=LANG==='ar';
  [['pbtn','تحليل ▲'],['sbtn','شلبوكة'],['addl','+ خط'],['dwnone','إلغاء الأداة'],['dwclear','مسح الكل']].forEach(([id,k])=>{const e=$(id);if(e)e.textContent=L(k)});
  $('txin').placeholder=L('اكتب النص');$('txok').textContent=L('تأكيد');$('txno').textContent=L('إلغاء');
  $('ver').textContent=L('الإصدار v'+VERSION+' · تجريبي');
+ if(typeof bellPaint==='function')bellPaint();
  if(dwOn)dwLabel();
  if(!$('chartview').classList.contains('hide')&&cur&&cur.bars){setTF(cur.tf)}
  else{strip();if(IDX)render($('q').value||'');foot('1D')}}
@@ -339,6 +353,29 @@ document.addEventListener('touchend',()=>{if(DM){clearTimeout(DWB);DWB=setTimeou
 window.addEventListener('beforeunload',()=>{if(DM)dwSave()});
 window.addEventListener('visibilitychange',()=>{if(document.hidden&&DM)dwSave()});
 $('lang').onclick=()=>{LANG=LANG==='ar'?'en':'ar';try{localStorage.setItem('lang',JSON.stringify(LANG))}catch(e){}applyLang()};
+
+/* ---- level alerts bell (reads data/alerts.json, written by the daily job) ---- */
+var AL=null;
+const BELL='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+fetch('data/alerts.json').then(r=>r.json()).then(j=>{AL=j;bellPaint()}).catch(()=>{});
+function alertList(){const a=((AL&&AL.alerts)||[]).slice();
+ a.sort((x,y)=>((y.src==='levels'?1:0)-(x.src==='levels'?1:0))||String(x.symbol).localeCompare(String(y.symbol)));
+ return a}
+function alertHTML(){const a=alertList(),n=a.length,d=(a[0]&&a[0].date)||String((AL&&AL.asof)||'').slice(0,10);
+ let h=L(`<div class="ah"><b style="display:flex;align-items:center;gap:6px">${BELL} تنبيهات المستويات</b><button id="alx" style="font-size:12px;padding:4px 9px">إغلاق</button></div>
+ <div style="font-size:11.5px;color:#9ca3af;margin:3px 0 7px">آخر جلسة: <span style="direction:ltr;display:inline-block">${d}</span> · ${n} تقاطع</div>
+ <div style="font-size:11.5px;color:#fbbf24;margin-bottom:6px">محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية.</div>`);
+ if(!n)return h+L('<div style="color:#9ca3af;font-size:12.5px;padding:10px 0">مفيش تقاطعات على مستوياتك في آخر جلسة.</div>');
+ return h+a.map(x=>L(`<div class="alr" data-s="${x.symbol}"><div class="alh"><b style="direction:ltr">${x.symbol}</b><span class="${x.side==='up'?'up':'dn'}">${x.side==='up'?'▲ فوق':'▼ تحت'}</span></div><div class="all">المستوى ${f2(x.price)} · ${x.label}${x.src==='levels'?' · مستواك':''}</div><div class="alc">الإغلاق <span style="direction:ltr;unicode-bidi:isolate;display:inline-block">${f2(x.prev_close)} → ${f2(x.last_close)}</span></div></div>`)).join('');
+}
+function alrWire(){const p=$('alrt');if(!p)return;const x=$('alx');if(x)x.onclick=e=>{e.stopPropagation();p.classList.add('hide')};
+ p.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{p.classList.add('hide');openSym(e.dataset.s)})}
+function bellPaint(){const b=$('belln');if(!b)return;const n=((AL&&AL.alerts)||[]).length;b.textContent=n;b.classList.toggle('hide',!n);
+ $('bell').title=L('تنبيهات المستويات');
+ const p=$('alrt');if(!p||p.classList.contains('hide'))return;p.innerHTML='<div class="bx">'+alertHTML()+'</div>';alrWire()}
+$('bell').onclick=e=>{e.stopPropagation();const p=$('alrt');if(!p.classList.contains('hide')){p.classList.add('hide');return}
+ p.classList.remove('hide');p.innerHTML='<div class="bx">'+alertHTML()+'</div>';alrWire()};
+$('alrt').onclick=e=>{if(e.target.id==='alrt')$('alrt').classList.add('hide')};
 applyLang();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
