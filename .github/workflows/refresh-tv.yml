@@ -1,0 +1,33 @@
+name: refresh-tv
+on:
+  workflow_dispatch:
+    inputs:
+      depth:
+        description: 'full (backfill) or tail (daily)'
+        default: 'tail'
+  schedule:
+    - cron: '45 13 * * 0-4'
+permissions:
+  contents: write
+concurrency:
+  group: data-push
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install websockets
+      - name: sync TradingView store
+        run: TV_DEPTH=${{ github.event.inputs.depth || 'tail' }} python3 tv_sync.py
+        continue-on-error: true
+      - name: commit
+        run: |
+          git config user.name "egx-bot"
+          git config user.email "egx-bot@users.noreply.github.com"
+          git add -A data
+          git diff --cached --quiet || git commit -m "tv store $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break || sleep 5; done
