@@ -32,7 +32,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script>
-const VERSION='0.4.2';const LW=LightweightCharts;
+const VERSION='0.4.3';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
@@ -106,7 +106,7 @@ function panel(){const p=$('panel');p.classList.toggle('hide');if(p.classList.co
  p.innerHTML=`<b>التحليل · ${cur.id} · ${cur.tf}</b><p>أرقام محسوبة بقواعد ثابتة من الشموع اليومية داخل الصفحة، مش حكم ولا توصية، ومش تحليل من ذكاء اصطناعي.</p>`+Object.keys(T).map(k=>`<label><input type="checkbox" data-k="${k}" ${cur.sel[k]?'checked':''}> ${T[k]}</label>`).join('')+'<pre id="sum"></pre><button id="send">أرسل الطلب لـ Instinct</button> <span id="sent" style="font-size:12px"></span>';
  const upd=()=>{ls;localStorage.setItem('sel_'+cur.id,JSON.stringify(cur.sel));drawAll();$('sum').textContent=summary().join('\n\n')||'اختار نوع تحليل'};
  p.querySelectorAll('input').forEach(e=>e.onchange=()=>{cur.sel[e.dataset.k]=e.checked;upd()});upd();
- $('send').onclick=async()=>{const ks=Object.keys(T).filter(k=>cur.sel[k]);const txt=`📊 طلب تحليل من تطبيق البورصة\nالسهم: ${cur.id}\nالفريم: ${cur.tf}\nالأنواع: ${ks.map(k=>T[k]).join('، ')||'(لم يتم اختيار)'}\nآخر إغلاق: ${f2(cur.D.c[cur.D.c.length-1])} (${cur.D.t[cur.D.t.length-1]})`;
+ $('send').onclick=async()=>{const ks=Object.keys(T).filter(k=>cur.sel[k]);const txt=`📊 طلب تحليل من تطبيق البورصة\nالسهم: ${cur.id}\nالفريم: يومي (1D)\nالأنواع: ${ks.map(k=>T[k]).join('، ')||'(لم يتم اختيار)'}\nآخر إغلاق: ${f2(cur.D.c[cur.D.c.length-1])} (${cur.D.t[cur.D.t.length-1]})`;
   try{await navigator.clipboard.writeText(txt)}catch(e){}
   if(CFG.chat){location.href=CFG.chat+encodeURIComponent(txt)}else $('sent').textContent='اتنسخ النص، الصقه في المحادثة'}}
 $('pbtn').onclick=()=>{$('shal').classList.add('hide');panel()};
