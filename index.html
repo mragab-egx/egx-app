@@ -32,7 +32,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script>
-const VERSION='0.4.4';const LW=LightweightCharts;
+const VERSION='0.4.5';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
@@ -117,7 +117,7 @@ function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.class
  if(!r){p.innerHTML='<b>شلبوكة</b><p style="color:#9ca3af">مفيش حساب للسهم ده (محتاج تاريخ يومي كفاية من المصدر).</p>';return}
  const G='#16a34a',A='#d97706',Rd='#dc2626',col=v=>v==='ممتاز'?G:(v==='متحفظ'||v==='تجميع حذر'?A:Rd),f=x=>x==null?'--':(+x).toFixed(2);
  const warn=((r.inv.D>=5)===(r.trend===1))?'':' ⚠ اليومي '+(r.inv.D>=5?'صاعد':'مش صاعد'),basis=r.verdict==='ممتاز'?'≥ 75%':(r.verdict==='متحفظ'?'من 60% لأقل من 75%':'أقل من 60%'),sh=r.sharia!=null,ft=!r.in_trade?' (لو دخلت الآن)':'';
- p.innerHTML=`<b>شلبوكة V5.3 · يومي</b> <small style="color:#9ca3af">آخر شمعة ${r.date} · ${r.n} شمعة</small>
+ p.innerHTML=`<b>شلبوكة V5.3 · يومي</b> <div style="font-size:11px;color:#9ca3af;margin-top:2px">آخر شمعة: <span style="direction:ltr;display:inline-block">${r.date}</span> · عدد الشمعات اليومية المستخدمة في الحساب: <span style="direction:ltr;display:inline-block">${r.n}</span></div>
  <div style="font-size:13px;margin-top:4px">${r.trend===1?'▲ صاعد':'▼ هابط'} · يومي<span style="color:#fbbf24">${warn}</span></div>
  <div style="font-size:12px;color:#fbbf24;line-height:1.6;margin:6px 0">الأرقام محسوبة من شمعات Yahoo اليومية وممكن تختلف شوية عن Algomatex، وأي شرط ممكن يتقلب لو السعر قريب من المتوسط بفرق صغير.</div>
  <div class="sr" style="background:${col(r.verdict)}"><span>القرار (9 شروط · يومي)</span><b>${r.verdict}: ${Math.round(r.pct)}% ${basis}</b></div>
