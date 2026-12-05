@@ -14,7 +14,29 @@ h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;
 #chartview{flex:1;display:flex;flex-direction:column;min-height:0}
 .bar{display:flex;gap:8px;padding:8px 14px;align-items:center;flex-wrap:wrap}#chart{flex:1;min-height:0}
 #panel{position:fixed;inset:auto 0 0 0;max-height:75dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:14px;border-radius:14px 14px 0 0;z-index:5}
-#shal{position:fixed;inset:auto 0 0 0;max-height:78dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:12px 14px;border-radius:14px 14px 0 0;z-index:6}.sr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;margin:5px 0;font-size:14px;color:#fff}.sr small{color:#d1d5db;font-size:11px}.sl{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #1a2230;font-size:13px}.sl span:last-child{direction:ltr}.sh{font-size:12px;color:#fbbf24;margin:10px 0 2px}#dwtb{padding:6px 10px;border-bottom:1px solid #1f2937}#dwtb>div{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px}#dwtb button{font-size:11.5px;padding:5px 8px}#dwtb button.on{background:#1d4ed8;border-color:#3b82f6}#dwtools{max-height:20dvh;overflow:auto}
+#shal{position:fixed;inset:auto 0 0 0;max-height:78dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:12px 14px;border-radius:14px 14px 0 0;z-index:6}.sr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;margin:5px 0;font-size:14px;color:#fff}.sr small{color:#d1d5db;font-size:11px}.sl{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #1a2230;font-size:13px}.sl span:last-child{direction:ltr}.sh{font-size:12px;color:#fbbf24;margin:10px 0 2px}#chartwrap{position:relative;flex:1;min-height:0;display:flex;min-width:0}
+#chart{flex:1;min-width:0}
+#cbar{display:flex;gap:6px;padding:6px 8px;align-items:center;border-top:1px solid #1f2937;background:#0b0f17}
+#cbar button{font-size:12px;padding:6px 9px;line-height:1.1;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cbar #sym{font-size:13px;font-weight:600;direction:ltr;padding:0 2px;margin-inline-end:auto}
+#cbar #dwb.on{background:#1d4ed8;border-color:#3b82f6}
+#rail{position:absolute;left:0;top:0;bottom:0;width:158px;background:rgba(13,20,32,.96);border-right:1px solid #1f2937;overflow:auto;z-index:5;padding:2px 0 8px}
+.rh{font-size:10.5px;color:#fbbf24;padding:8px 10px 3px;border-top:1px solid #16202e}.rh:first-child{border-top:0}
+.rit{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-radius:0;padding:7px 10px;font-size:12px;text-align:start}
+.rit .g{width:14px;text-align:center;opacity:.85;flex:0 0 14px}
+.rit.on{background:#1d4ed8}
+#legend{position:absolute;top:6px;left:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:60%}
+#info{font-size:11px;color:#9ca3af;line-height:1.45;text-align:right;white-space:nowrap;background:rgba(11,15,23,.74);padding:4px 7px;border-radius:7px;direction:rtl}
+.lg{font-size:11px;padding:3px 7px;background:rgba(17,24,39,.88);border:1px solid #1f2937;border-radius:7px;direction:ltr}
+.lg b{color:#fff;font-weight:600}
+#indset{position:absolute;top:0;left:0;background:#0f1522;border:1px solid #374151;border-radius:10px;padding:10px;z-index:8;width:252px;box-shadow:0 8px 24px #000a}
+#indset label{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px}
+#indset input[type=number]{width:58px;background:#111827;color:#fff;border:1px solid #374151;border-radius:6px;padding:2px 6px;direction:ltr;font:inherit;font-size:12px}
+#tfpop,#morepop{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:#0f1522;border:1px solid #374151;border-radius:12px;padding:8px;z-index:7;display:flex;flex-direction:column;gap:6px;min-width:160px;box-shadow:0 8px 24px #000a}
+#tfpop button,#morepop button{font-size:13px;padding:8px 12px;text-align:start}
+#tfpop button.on{background:#1d4ed8;border-color:#3b82f6}
+#txted{position:fixed;left:8px;right:8px;bottom:58px;background:#0f1522;border:1px solid #374151;border-radius:12px;padding:10px;z-index:9;display:flex;gap:6px;align-items:center;box-shadow:0 8px 24px #000a}
+#txin{flex:1;min-width:0;background:#111827;color:#fff;border:1px solid #374151;border-radius:8px;padding:8px;font:inherit;font-size:13px}
 #panel label{display:flex;gap:8px;padding:7px 0;align-items:center}#panel p{font-size:12px;color:#9ca3af;line-height:1.7}
 pre{white-space:pre-wrap;background:#111827;padding:10px;border-radius:8px;font:inherit;font-size:13px;line-height:1.7}
 footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2937;line-height:1.5}footer a{color:#9ca3af}
@@ -26,44 +48,69 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
  <div id="list"></div>
 </div>
 <div id="chartview" class="hide">
- <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><span id="tfs" style="display:flex;gap:6px"></span><button id="addl">+ خط</button><button id="dwb">✏️ رسم</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
- <div id="dwtb" class="hide">
-  <div id="dwcats"></div><div id="dwtools"></div>
-  <div><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button><button id="dwclose">إغلاق</button></div>
+ <div id="chartwrap">
+  <div id="rail" class="hide"></div>
+  <div id="chart"></div>
+  <div id="legend"><div id="info"></div><div id="indrow"></div><div id="indset" class="hide"></div></div>
+  <div id="tfpop" class="hide"></div>
+  <div id="morepop" class="hide"><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button></div>
  </div>
- <div id="chart"></div>
+ <div id="cbar">
+  <button id="back" title="رجوع">›</button>
+  <b id="sym"></b>
+  <button id="tfb">يومي ▾</button>
+  <button id="dwb">✎ رسم</button>
+  <button id="more" title="المزيد">⋯</button>
+ </div>
 </div>
+<div id="txted" class="hide"><input id="txin" placeholder="اكتب النص" autocomplete="off"><button id="txok">تأكيد</button><button id="txno">إلغاء</button></div>
 <div id="panel" class="hide"></div><div id="shal" class="hide"></div>
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.6.2';const LW=LightweightCharts;
+const VERSION='0.7.0';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-let DM=null,dwOn=false,DWB=null;
+let DM=null,dwOn=false,DWB=null,RAIL=false,TOOL=null,TXD=null,TFO=[],DWKEY=null;
 const dwKey=()=>'dw_'+cur.id+'_'+cur.tf;
-function dwSave(){if(!DM)return;try{localStorage.setItem(dwKey(),DM.exportJSON())}catch(e){}}
+function dwSave(){if(!DM||!DWKEY)return;try{localStorage.setItem(DWKEY,DM.exportJSON())}catch(e){}}
+function dwLabel(){const b=$('dwb');if(TOOL){const t=DWL[TOOL]||TOOL;b.textContent=t.length>14?t.slice(0,13)+'…':t;b.classList.add('on')}else{b.textContent='✎ رسم';b.classList.remove('on')}}
 function dwStart(){if(DM||!chart||!cs||!window.LightweightChartsDrawing)return;
  DM=new LightweightChartsDrawing.DrawingManager(chart,cs,{magnet:'weak',stayInDrawingMode:true});
- try{const s=localStorage.getItem(dwKey());if(s)DM.importJSON(s)}catch(e){}
- dwOn=true;$('dwtb').classList.remove('hide');$('dwb').classList.add('on');dwPicker();
- try{DM.on('changed',()=>{clearTimeout(DWB);DWB=setTimeout(dwSave,400)})}catch(e){}}
-function dwStop(){if(DM){dwSave();try{DM.destroy()}catch(e){}DM=null}
- dwOn=false;$('dwtb').classList.add('hide');$('dwb').classList.remove('on')}
-const DWL={'horizontal-line':'خط أفقي','horizontal-ray':'شعاع أفقي','vertical-line':'خط رأسي','cross-line':'خط متقاطع','trend-line':'خط اتجاه','ray':'شعاع','extended-line':'خط ممتد','info-line':'خط معلومات','trend-angle':'زاوية','arrow':'سهم','arrow-marker':'علامة سهم','flag-mark':'علم','price-label':'بطاقة سعر','fib-retracement':'فيبو تصحيح','fib-time-zone':'فيبو زمني','fib-circles':'دوائر فيبو','fib-spiral':'حلزون فيبو','rectangle':'مستطيل','circle':'دائرة','ellipse':'بيضاوي','triangle':'مثلث','price-range':'نطاق سعري','date-range':'نطاق زمني','text':'نص','note':'ملاحظة','long-position':'مركز شراء','short-position':'مركز بيع','xabcd-pattern':'نموذج XABCD','elliott-impulse':'إليوت دافع','elliott-correction':'إليوت تصحيحي','gann-fan':'مروحة جان','gann-box':'مربع جان'};
-const DWG=[['خطوط',/^(horizontal|vertical|cross-line|trend-line|ray$|extended-line|info-line|trend-angle|arrow|flag-mark|price-label|signal|long-position|short-position|projection|forecast)/],['فيبوناتشي',/^fib/],['جان',/^gann/],['أشكال',/^(rectangle|rotated-rectangle|circle|ellipse|triangle|arc|curve|path|polyline|brush|highlighter|sector|pitchfan|cyclic-lines|sine-line|time-cycles|fib-wedge)/],['نصوص',/^(text|note|callout|comment|price-note|signpost|idea)/],['قياس',/^(price-range|date-range|date-and-price-range|measure|ghost|volume)/],['أنماط',/^(elliott|xabcd|cypher|head-and-shoulders|abcd|three-drives|cup-and-handle|triangle-pattern)/]];
+ DWKEY=dwKey();try{const s=localStorage.getItem(DWKEY);if(s)DM.importJSON(s)}catch(e){}
+ dwOn=true;
+ try{DM.on('change',()=>{clearTimeout(DWB);DWB=setTimeout(dwSave,400)})}catch(e){}
+ try{DM.on('add',d=>setTimeout(()=>presetFix(d&&d.id),20))}catch(e){}
+ try{DM.on('textEdit',(d,p)=>openText(d))}catch(e){}
+ try{DM.on('tool',k=>{TOOL=k;dwLabel()})}catch(e){}
+ railBuild();dwLabel()}
+function dwStop(){if(DM){dwSave();try{DM.destroy()}catch(e){}}DM=null;DWKEY=null;dwOn=false;TOOL=null;RAIL=false;
+ $('rail').classList.add('hide');$('dwb').classList.remove('on');dwLabel()}
+const DWL={'horizontal-line':'خط أفقي','horizontal-ray':'شعاع أفقي','vertical-line':'خط رأسي','cross-line':'خط متقاطع','trend-line':'خط اتجاه','ray':'شعاع','extended-line':'خط ممتد','info-line':'خط معلومات','trend-angle':'زاوية اتجاه','arrow':'سهم','arrow-marker':'علامة سهم','flag-mark':'علم','price-label':'بطاقة سعر','signal':'إشارة','long-position':'مركز شراء','short-position':'مركز بيع','projection':'إسقاط','forecast':'توقع','fib-retracement':'فيبو تصحيح','fib-time-zone':'فيبو زمني','fib-circles':'دوائر فيبو','fib-spiral':'حلزون فيبو','fib-channel':'قناة فيبو','fib-wedge':'وتد فيبو','trend-based-fib-extension':'امتداد فيبو','trend-based-fib-time':'فيبو زمني اتجاهي','fib-speed-resistance-fan':'مروحة سرعة/مقاومة','fib-speed-resistance-arcs':'أقواس سرعة/مقاومة','rectangle':'مستطيل','rotated-rectangle':'مستطيل مائل','circle':'دائرة','ellipse':'بيضاوي','triangle':'مثلث','arc':'قوس','curve':'منحنى','path':'مسار','polyline':'خط متعدد','brush':'فرشاة','highlighter':'قلم تظليل','sector':'قطاع','pitchfan':'مروحة ميل','cyclic-lines':'خطوط دورية','sine-line':'خط جيبي','time-cycles':'دورات زمنية','price-range':'نطاق سعري','date-range':'نطاق زمني','date-and-price-range':'نطاق سعر وزمن','measure':'قياس','ghost':'شبح','volume-profile':'بروفايل حجم','fixed-range-volume-profile':'بروفايل ثابت','anchored-vwap':'VWAP مثبت','text':'نص','note':'ملاحظة','callout':'تعليق','comment':'كومنت','price-note':'ملاحظة سعرية','signpost':'لافتة','idea':'فكرة','font-icon':'أيقونة','arrow-mark-up':'سهم لأعلى','arrow-mark-down':'سهم لأسفل','position-forecast':'توقع مركز','ghost-feed':'مسار متوقع','double-curve':'منحنى مزدوج','three-drives-pattern':'ثلاث دفعات','elliott-triangle':'إليوت مثلثي','elliott-double-combo':'إليوت مركب ثنائي','elliott-triple-combo':'إليوت مركب ثلاثي','regression-trend':'خط انحدار','anchored-volume-profile':'بروفايل حجم مثبت','gann-fan':'مروحة جان','gann-box':'مربع جان','gann-square':'جان مربع','gann-square-fixed':'مربع جان ثابت','xabcd-pattern':'نموذج XABCD','cypher-pattern':'نموذج Cypher','abcd-pattern':'نموذج ABCD','head-and-shoulders':'رأس وكتفين','three-drives':'ثلاث دفعات','cup-and-handle':'كوب وعروة','triangle-pattern':'نموذج مثلث','elliott-impulse':'إليوت دافع','elliott-correction':'إليوت تصحيحي','parallel-channel':'قناة متوازية','pitchfork':'شوكة','schiff-pitchfork':'شوكة شيف','modified-schiff-pitchfork':'شوكة شيف معدلة','inside-pitchfork':'شوكة داخلية','disjoint-channel':'قناة منفصلة','flat-top-bottom':'قمة/قاع مسطح','trend-channel':'قناة اتجاه','table':'جدول','pin':'دبوس','image':'صورة','bar-pattern':'نمط شموع','arrow-marker-2':'علامة سهم 2'};
+const DWIC={'horizontal-line':'―','horizontal-ray':'→','vertical-line':'│','cross-line':'✛','trend-line':'╱','ray':'↗','extended-line':'↔','info-line':'ℹ','trend-angle':'∠','arrow':'➤','flag-mark':'⚑','price-label':'🏷','fib-retracement':'𝔣','fib-time-zone':'⏱','fib-circles':'◎','fib-spiral':'🌀','fib-channel':'⫽','fib-wedge':'◺','trend-based-fib-extension':'⇱','rectangle':'▭','rotated-rectangle':'◪','circle':'○','ellipse':'◯','triangle':'△','arc':'◠','curve':'∿','path':'⌇','polyline':'⌁','brush':'✎','highlighter':'▮','sector':'◔','pitchfan':'⋔','price-range':'⇕','date-range':'⇔','date-and-price-range':'⇱','text':'T','note':'🗒','callout':'💬','comment':'🗨','price-note':'⌗','signpost':'🚩','gann-fan':'⋀','gann-box':'⊞','gann-square':'⊡','xabcd-pattern':'W','elliott-impulse':'↯','elliott-correction':'↝','head-and-shoulders':'⏠','cup-and-handle':'∪','long-position':'▲','short-position':'▼','table':'▦','pin':'📍','image':'🖼','arrow-marker':'➤','arrow-mark-up':'↑','arrow-mark-down':'↓','fib-speed-resistance-fan':'⋔','fib-speed-resistance-arcs':'◟','trend-based-fib-time':'⏱','gann-square-fixed':'⊞','cyclic-lines':'⋯','sine-line':'∿','time-cycles':'⟳','position-forecast':'⚖','bar-pattern':'▥','ghost-feed':'⌁','parallel-channel':'⫽','pitchfork':'⋔','disjoint-channel':'⁞','flat-top-bottom':'⊓','schiff-pitchfork':'⋔','modified-schiff-pitchfork':'⋔','inside-pitchfork':'⋔','double-curve':'∾','abcd-pattern':'⋈','cypher-pattern':'⋈','triangle-pattern':'△','three-drives-pattern':'⤳','elliott-triangle':'△','elliott-double-combo':'⧉','elliott-triple-combo':'⧉','font-icon':'★','regression-trend':'⟋','anchored-vwap':'V','fixed-range-volume-profile':'▮','anchored-volume-profile':'▯'};
+const DWG=[['خطوط',/^(horizontal|vertical|cross-line|trend-line|ray$|extended-line|info-line|trend-angle|arrow|flag-mark|price-label|signal|long-position|short-position|projection|forecast)/],['فيبوناتشي',/^fib/],['جان',/^gann/],['أشكال',/^(rectangle|rotated-rectangle|circle|ellipse|triangle|arc|curve|path|polyline|brush|highlighter|sector|pitchfan|cyclic-lines|sine-line|time-cycles|fib-wedge)/],['نصوص',/^(text|note|callout|comment|price-note|signpost|idea|font-icon)/],['قياس',/^(price-range|date-range|date-and-price-range|measure|ghost|volume)/],['أنماط',/^(elliott|xabcd|cypher|head-and-shoulders|abcd|three-drives|cup-and-handle|triangle-pattern)/]];
 function dwGroups(){if(!window.LightweightChartsDrawing||!LightweightChartsDrawing.OVERLAY_SPECS)return{};const g={};Object.keys(LightweightChartsDrawing.OVERLAY_SPECS).forEach(k=>{const c=(DWG.find(x=>x[1].test(k))||['أخرى'])[0];(g[c]=g[c]||[]).push(k)});return g}
-let DWCAT=null;
-function dwPicker(cat){const g=dwGroups(),cats=Object.keys(g);if(!cats.length)return;DWCAT=cat||DWCAT||cats[0];
- $('dwcats').innerHTML=cats.map(c=>`<button data-c="${c}"${c===DWCAT?' class="on"':''}>${c} (${g[c].length})</button>`).join('');
- $('dwtools').innerHTML=(g[DWCAT]||[]).map(k=>`<button data-dt="${k}">${DWL[k]||k}</button>`).join('');
- $('dwcats').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>dwPicker(b.dataset.c));
- $('dwtools').querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>dwTool(b.dataset.dt))}
-function dwTool(t){if(!DM)return;try{DM.setTool(t)}catch(e){}
- document.querySelectorAll('#dwtools [data-dt]').forEach(b=>b.classList.toggle('on',b.dataset.dt===t))}
+function railBuild(){const g=dwGroups(),cats=Object.keys(g);if(!cats.length){$('rail').innerHTML='<div class="rh">الأدوات مش متاحة</div>';return}
+ $('rail').innerHTML=cats.map(c=>`<div class="rh">${c} (${g[c].length})</div>`+g[c].map(k=>`<button class="rit${k===TOOL?' on':''}" data-dt="${k}"><span class="g">${DWIC[k]||'•'}</span><span>${DWL[k]||k}</span></button>`).join('')).join('');
+ $('rail').querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>dwTool(b.dataset.dt))}
+function railToggle(){if(!DM)dwStart();RAIL=!RAIL;if(RAIL)railBuild();$('rail').classList.toggle('hide',!RAIL);$('tfpop').classList.add('hide');$('morepop').classList.add('hide')}
+function dwTool(t){if(!DM)dwStart();try{DM.setTool(t)}catch(e){}TOOL=t;dwLabel();RAIL=false;$('rail').classList.add('hide');
+ document.querySelectorAll('#rail [data-dt]').forEach(b=>b.classList.toggle('on',b.dataset.dt===t))}
+// curated level presets: fewer, meaningful lines on a phone
+const DWP={'fib-retracement':[0,.236,.382,.5,.618,.786,1],'trend-based-fib-extension':[0,.618,1,1.618,2.618],'fib-channel':[0,.236,.382,.5,.618,1],'fib-wedge':[0,.382,.5,.618,1],'fib-circles':[0,.382,.5,.618,1],'fib-time-zone':[0,.382,.5,.618,1],'gann-fan':[.125,.25,.5,1,2,4,8],'gann-box':[.25,.5,.75,1],'gann-square':[.25,.5,.75,1]};
+function presetFix(id){if(!DM||!id)return;const d=DM.get(id);if(!d||!DWP[d.kind]||!d.style)return;const p=DWP[d.kind];
+ const f=a=>Array.isArray(a)?a.map(l=>({...l,visible:p.some(c=>Math.abs(c-l.coeff)<1e-3)})):a;
+ const st={...d.style};let ch=false;
+ ['levels','vLevels','gannLevels'].forEach(k=>{if(Array.isArray(st[k])){const n=f(st[k]);if(JSON.stringify(n)!==JSON.stringify(st[k])){st[k]=n;ch=true}}});
+ if(ch){try{DM.update({...d,style:st})}catch(e){}}}
+function openText(d){if(!d)return;TXD=d;$('txin').value=d.text||'';$('txted').classList.remove('hide');setTimeout(()=>{try{$('txin').focus()}catch(e){}},60)}
+function closeText(){TXD=null;$('txted').classList.add('hide')}
+$('txok').onclick=()=>{const v=$('txin').value;if(TXD&&DM){try{DM.update({...TXD,text:v})}catch(e){}}closeText();dwSave()};
+$('txno').onclick=closeText;
+$('txin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('txok').click()}});
 fetch('config.json').then(r=>r.json()).then(c=>CFG=c).catch(()=>{});
 fetch('data/tv/index.json').then(r=>r.json()).then(j=>{TV=j;H4M=j;if(IDX)render($('q').value||'')}).catch(()=>{});
 fetch('data/shal.json').then(r=>r.json()).then(j=>SHAL=j).catch(()=>{});
@@ -85,10 +132,10 @@ function render(t){t=t.trim().toLowerCase();const L=IDX.items.filter(i=>i.kind==
  $('list').innerHTML=L.map(i=>{const c=chg(i)/i.prev*100;return `<div class="row" data-id="${i.id}"><div><b>${i.id}</b>${i.n<2?'<span class="tag">بدون شارت</span>':''}${TV&&TV.dead&&TV.dead.indexOf(i.id)>=0?'<span class="tag">بدون بيانات على هذا المصدر</span>':''}<small>${i.name}</small></div><div class="n">${f2(i.last)}<br><span class="${c>=0?'up':'dn'}">${c>=0?'+':''}${c.toFixed(2)}%</span></div></div>`}).join('')||'<div class="row">لا نتائج</div>';
  $('list').querySelectorAll('.row[data-id]').forEach(e=>e.onclick=()=>openSym(e.dataset.id))}
 $('q').oninput=e=>IDX&&render(e.target.value);
-$('back').onclick=()=>{$('chartview').classList.add('hide');$('home').classList.remove('hide');$('panel').classList.add('hide');$('shal').classList.add('hide');$('title').textContent='AlfaChart';foot('1D');if(chart){chart.remove();chart=null}};
+$('back').onclick=()=>{dwStop();$('rail').classList.add('hide');RAIL=false;$('tfpop').classList.add('hide');$('morepop').classList.add('hide');$('indset').classList.add('hide');closeText();$('chartview').classList.add('hide');$('home').classList.remove('hide');$('panel').classList.add('hide');$('shal').classList.add('hide');$('title').textContent='AlfaChart';foot('1D');if(chart){chart.remove();chart=null}};
 function sma(c,n){const o=[];let s=0;c.forEach((x,i)=>{s+=x;if(i>=n)s-=c[i-n];if(i>=n-1)o.push(+(s/n).toFixed(2))});return o}
 async function openSym(id){cur={id,tf:'1D'};const it=byId[id];
- if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:#fbbf24">مفيش تاريخ سعري للسهم ده عند المصدر، فالمعروض آخر سعر فقط من TradingView (متأخر 15 دقيقة).</p></div>`;$('info').textContent='آخر سعر فقط';$('sbtn').classList.add('hide');cs=null;chart=null;return}
+ if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:#fbbf24">مفيش تاريخ سعري للسهم ده عند المصدر، فالمعروض آخر سعر فقط من TradingView (متأخر 15 دقيقة).</p></div>`;$('info').textContent='آخر سعر فقط';dwStop();$('sbtn').classList.add('hide');$('sym').textContent=id;$('indrow').innerHTML='';$('tfb').textContent='يومي ▾';cs=null;chart=null;return}
  $('chart').innerHTML='';$('sbtn').classList.remove('hide');$('shal').classList.add('hide');
  const D=await fetch('data/s/'+id+'.json').then(r=>r.json());cur.DD=D;
  $('home').classList.add('hide');$('chartview').classList.remove('hide');$('title').textContent=id;
@@ -113,16 +160,16 @@ async function setTF(tf){const id=cur.id,it=byId[id];let D,T,lab;
  $('shal').classList.add('hide');$('panel').classList.add('hide');$('sbtn').classList.toggle('hide',tf!=='1D');
  const M2=(TV&&TV.symbols&&TV.symbols[id])||{},opts=[['1D','يومي']];
  if(M2['4h']&&M2['4h'].n)opts.push(['4H','4س']);if(M2['1h']&&M2['1h'].n)opts.push(['1H','1س']);
- $('tfs').innerHTML=opts.map(o=>`<button class="tfb${o[0]===tf?' on':''}" data-tf="${o[0]}">${o[1]}</button>`).join('');
- $('tfs').querySelectorAll('.tfb').forEach(b=>b.onclick=()=>{if(b.dataset.tf!==cur.tf)setTF(b.dataset.tf)});
+ TFO=opts;$('tfb').textContent=(opts.find(o=>o[0]===tf)||opts[0])[1]+' ▾';$('tfpop').classList.add('hide');$('morepop').classList.add('hide');
+ $('sym').textContent=id;
  chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0b0f17'},textColor:'#9ca3af',attributionLogo:true},grid:{vertLines:{color:'#141b27'},horzLines:{color:'#141b27'}},rightPriceScale:{borderColor:'#1f2937'},timeScale:{borderColor:'#1f2937',rightOffset:6,timeVisible:tf!=='1D',secondsVisible:false}});
  cs=chart.addSeries(LW.CandlestickSeries,{upColor:'#22c55e',downColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444',borderVisible:false});cs.setData(cur.bars);
  const v=chart.addSeries(LW.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'vol'});chart.priceScale('vol').applyOptions({scaleMargins:{top:.85,bottom:0}});v.setData(cur.bars.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#14532d':'#7f1d1d'})));
- [[20,'#fbbf24'],[50,'#a78bfa']].forEach(([n,c])=>{const s=chart.addSeries(LW.LineSeries,{color:c,lineWidth:1,priceLineVisible:false,lastValueVisible:false});const m=sma(D.c,n);s.setData(m.map((x,i)=>({time:T[i+n-1],value:x})))});
+ drawInd();
  const n=Math.min(T.length,120);chart.timeScale().setVisibleLogicalRange({from:T.length-n,to:T.length+4});
  const last=D.c[D.c.length-1],ld=tf==='1D'?D.t[D.t.length-1]:cairoStr(T[T.length-1]);cur.ld=ld;
- $('info').innerHTML=`<span style="direction:ltr;display:inline-block">${it?it.name:''}</span><br>${f2(last)} · <span style="direction:ltr;display:inline-block">${ld}</span> · ${D.t.length} ${lab}`;
- foot(tf);drawAll();if(dwOn)dwStart()}
+ $('info').innerHTML=`<b style="color:#e5e7eb;direction:ltr;display:inline-block">${f2(last)}</b> · <span style="direction:ltr;display:inline-block">${ld}</span> · ${D.t.length} ${lab}`;
+ foot(tf);drawAll();dwStart()}
 function clearLines(){lines.forEach(l=>cs.removePriceLine(l));lines=[]}
 let PEND=[];function pl(price,color,title,dash){PEND.push({price,color,title,dash})}
 function flush(){const o=PEND.sort((a,b)=>a.price-b.price),g=[];PEND=[];o.forEach(x=>{const p=g[g.length-1];if(p&&Math.abs(x.price-p.price)/p.price<0.004){p.t.push(x.title);if(!x.dash)p.dash=false}else g.push({price:x.price,color:x.color,dash:x.dash,t:[x.title]})});g.forEach(x=>lines.push(cs.createPriceLine({price:x.price,color:x.color,lineWidth:1.5,lineStyle:x.dash?LW.LineStyle.Dashed:LW.LineStyle.Solid,axisLabelVisible:true,title:[...new Set(x.t)].join(' + ')})))}
@@ -143,6 +190,23 @@ function smc(b){const w=b.slice(-150),{H,L}=pivots(w,3),r={};const sh=H.slice(-2
  // fair value gaps (last 3, unfilled)
  const fv=[];for(let i=2;i<w.length;i++){if(w[i].low>w[i-2].high)fv.push({top:w[i].low,bot:w[i-2].high,dir:'up',i});else if(w[i].high<w[i-2].low)fv.push({top:w[i-2].low,bot:w[i].high,dir:'dn',i})}
  r.fvg=fv.filter(g=>{for(let j=g.i+1;j<w.length;j++){if(g.dir==='up'&&w[j].low<=g.bot)return false;if(g.dir==='dn'&&w[j].high>=g.top)return false}return true}).slice(-2);return r}
+let indS=[];
+const INDD=[{k:'sma1',n:20,c:'#fbbf24'},{k:'sma2',n:50,c:'#a78bfa'}];
+function indCfg(){const s=ls('ind',{});return INDD.map(d=>({...d,...(s[d.k]||{})}))}
+function indSave(cfg){try{localStorage.setItem('ind',JSON.stringify(Object.fromEntries(cfg.map(x=>[x.k,{on:x.on!==false,n:x.n}]))))}catch(e){}}
+function drawInd(){if(!chart||!cs)return;indS.forEach(s=>{try{chart.removeSeries(s)}catch(e){}});indS=[];
+ const cfg=indCfg(),D=cur.D,T=cur.T,vals=[];
+ cfg.forEach(x=>{if(x.on===false)return;const n=Math.max(2,+x.n||20);const m=sma(D.c,n);if(!m.length)return;
+  let s;try{s=chart.addSeries(LW.LineSeries,{color:x.c,lineWidth:1,priceLineVisible:false,lastValueVisible:false})}catch(e){return}
+  s.setData(m.map((v,i)=>({time:T[i+n-1],value:v})));indS.push(s);vals.push({k:x.k,n:n,c:x.c,v:m[m.length-1]})});
+ legend(vals)}
+function legend(vals){$('indrow').innerHTML=(vals||[]).map(x=>`<button class="lg" data-k="${x.k}"><span style="color:${x.c}">●</span> SMA ${x.n} <b>${f2(x.v)}</b> ⌄</button>`).join('');
+ $('indrow').querySelectorAll('.lg').forEach(b=>b.onclick=()=>indSet(b.dataset.k))}
+function indSet(k){const p=$('indset');if(!p.classList.contains('hide')&&p.dataset.k===k){p.classList.add('hide');return}
+ const cfg=indCfg();p.dataset.k=k;p.classList.remove('hide');
+ p.innerHTML='<b style="font-size:12px">المؤشرات</b>'+cfg.map(x=>`<label><input type="checkbox" data-k="${x.k}" ${x.on!==false?'checked':''}><span style="color:${x.c}">●</span> SMA <input type="number" min="2" max="400" value="${x.n}" data-n="${x.k}"></label>`).join('')+'<div style="font-size:10.5px;color:#6b7280;margin-top:4px">متوسط بسيط محسوب من شمعات السهم، مش EMA.</div>';
+ p.querySelectorAll('input[type=checkbox]').forEach(e=>e.onchange=()=>{const c=indCfg();c.forEach(x=>{if(x.k===e.dataset.k)x.on=e.checked});indSave(c);drawInd()});
+ p.querySelectorAll('input[type=number]').forEach(e=>e.onchange=()=>{const c=indCfg();c.forEach(x=>{if(x.k===e.dataset.n)x.n=Math.max(2,+e.value||x.n)});indSave(c);drawInd()})}
 function drawAll(){if(!cs)return;clearLines();const b=cur.bars,id=cur.id,S=cur.sel;
  const L=(LV[id]||{}).levels||[];L.forEach(l=>pl(l.price,l.color,l.title,true));
  ls('usr_'+id,[]).forEach(l=>pl(l.price,'#e879f9',l.title||'خطي',true));
@@ -190,14 +254,19 @@ function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.class
 $('sbtn').onclick=shalPanel;
 
 $('addl').onclick=()=>{const v=parseFloat(prompt('السعر؟'));if(!v)return;const t=prompt('اسم الخط (اختياري)')||'';const k='usr_'+cur.id,a=ls(k,[]);a.push({price:v,title:t});localStorage.setItem(k,JSON.stringify(a));drawAll()};
-$('dwb').onclick=()=>{dwOn?dwStop():dwStart()};
-$('dwnone').onclick=()=>{if(DM){try{DM.setTool(null)}catch(e){}}document.querySelectorAll('#dwtools [data-dt]').forEach(b=>b.classList.remove('on'))};
-$('dwnone').onclick=()=>{if(DM){try{DM.setTool(null)}catch(e){}}document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.classList.remove('on'))};
+$('dwb').onclick=railToggle;
+$('more').onclick=()=>{$('tfpop').classList.add('hide');$('morepop').classList.toggle('hide')};
+$('morepop').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>$('morepop').classList.add('hide')));
+$('tfb').onclick=()=>{const p=$('tfpop');$('morepop').classList.add('hide');
+ if(!p.classList.contains('hide')){p.classList.add('hide');return}
+ p.innerHTML=TFO.map(o=>`<button data-tf="${o[0]}"${o[0]===cur.tf?' class="on"':''}>${o[1]}</button>`).join('');
+ p.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{p.classList.add('hide');if(b.dataset.tf!==cur.tf)setTF(b.dataset.tf)});
+ p.classList.remove('hide')};
+$('dwnone').onclick=()=>{if(DM){try{DM.setTool(null)}catch(e){}}TOOL=null;dwLabel();document.querySelectorAll('#rail [data-dt]').forEach(b=>b.classList.remove('on'))};
 $('dwclear').onclick=()=>{if(DM){try{DM.clear()}catch(e){}}dwSave()};
 document.addEventListener('pointerup',()=>{if(DM){clearTimeout(DWB);DWB=setTimeout(dwSave,300)}});
 document.addEventListener('touchend',()=>{if(DM){clearTimeout(DWB);DWB=setTimeout(dwSave,300)}});
 window.addEventListener('beforeunload',()=>{if(DM)dwSave()});
 window.addEventListener('visibilitychange',()=>{if(document.hidden&&DM)dwSave()});
-$('dwclose').onclick=()=>dwStop();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
