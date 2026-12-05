@@ -81,7 +81,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.1';const LW=LightweightCharts;
+const VERSION='0.8.2';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -142,7 +142,7 @@ const DICTA={'الإصدار ':'Version ',' · تجريبي':' · beta',
 'فوليوم قوي (×2)':'Strong volume (x2)','RSI في النطاق 50-75':'RSI in 50-75','MACD إيجابي':'MACD positive',
 'أسبوعي':'Weekly','شهري':'Monthly','ربع سنوي':'Quarterly','نصف سنوي':'Semi-annual','سنوي':'Yearly',
 'ممتاز':'Excellent','متحفظ':'Cautious','تجميع حذر':'Careful accumulation','جيد':'Good','ضعيف':'Weak','قوي':'Strong'};
-const DICTB={'تنبيهات المستويات':'Level alerts','آخر جلسة: ':'Last session: ',' تقاطع':' crossings','محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية.':'Computed on the daily close once the daily update lands, not live.','مفيش تقاطعات على مستوياتك في آخر جلسة.':'No crossings on your levels in the last session.','إغلاق':'Close','▲ فوق':'▲ above','▼ تحت':'▼ below','المستوى ':'level ','الإغلاق ':'close ',' · مستواك':' · your level'};
+const DICTB={'تنبيهات المستويات':'Level alerts','آخر جلسة: ':'Last session: ',' تقاطع':' crossings','محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية. الفيبو لأسماء قائمتك، ومستوياتك لكل السوق.':'Computed on the daily close once the daily update lands, not live. Fib is for the names on your list; your own levels cover every symbol.','مفيش تقاطعات على مستوياتك في آخر جلسة.':'No crossings on your levels in the last session.','إغلاق':'Close','▲ فوق':'▲ above','▼ تحت':'▼ below','المستوى ':'level ','الإغلاق ':'close ',' · مستواك':' · your level'};
 function langDict(){DICT=Object.assign({},DICTA,DICTB);Object.keys(DWL).forEach(k=>{if(!DICT[DWL[k]])DICT[DWL[k]]=TITLE(k)});
  DK=Object.keys(DICT).sort((a,b)=>b.length-a.length)}
 const TN=k=>DWL[k]?L(DWL[k]):TITLE(k);
@@ -364,7 +364,7 @@ function alertList(){const a=((AL&&AL.alerts)||[]).slice();
 function alertHTML(){const a=alertList(),n=a.length,d=(a[0]&&a[0].date)||String((AL&&AL.asof)||'').slice(0,10);
  let h=L(`<div class="ah"><b style="display:flex;align-items:center;gap:6px">${BELL} تنبيهات المستويات</b><button id="alx" style="font-size:12px;padding:4px 9px">إغلاق</button></div>
  <div style="font-size:11.5px;color:#9ca3af;margin:3px 0 7px">آخر جلسة: <span style="direction:ltr;display:inline-block">${d}</span> · ${n} تقاطع</div>
- <div style="font-size:11.5px;color:#fbbf24;margin-bottom:6px">محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية.</div>`);
+ <div style="font-size:11.5px;color:#fbbf24;margin-bottom:6px">محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية. الفيبو لأسماء قائمتك، ومستوياتك لكل السوق.</div>`);
  if(!n)return h+L('<div style="color:#9ca3af;font-size:12.5px;padding:10px 0">مفيش تقاطعات على مستوياتك في آخر جلسة.</div>');
  return h+a.map(x=>L(`<div class="alr" data-s="${x.symbol}"><div class="alh"><b style="direction:ltr">${x.symbol}</b><span class="${x.side==='up'?'up':'dn'}">${x.side==='up'?'▲ فوق':'▼ تحت'}</span></div><div class="all">المستوى ${f2(x.price)} · ${x.label}${x.src==='levels'?' · مستواك':''}</div><div class="alc">الإغلاق <span style="direction:ltr;unicode-bidi:isolate;display:inline-block">${f2(x.prev_close)} → ${f2(x.last_close)}</span></div></div>`)).join('');
 }
