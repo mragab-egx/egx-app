@@ -1,1 +1,1814 @@
-[{"id":"EGX30","name":"مؤشر EGX30","y":"^CASE30","kind":"index"},{"id":"EGX70","name":"مؤشر EGX70 EWI","y":"^EGX70EWI","kind":"index"},{"id":"USDEGP","name":"الدولار / الجنيه","y":"EGP=X","kind":"fx"},{"id":"GOLD","name":"الذهب أونصة (عقود COMEX)","y":"GC=F","kind":"gold"},{"id":"AALR","name":"General Co. for Land Reclamation Development & Reconstruction","y":"AALR.CA","kind":"stock"},{"id":"ABUK","name":"Abou Kir Fertilizers & Chemical Industries Co.","y":"ABUK.CA","kind":"stock"},{"id":"ACAMD","name":"Arab Co. for Asset Management & Development","y":"ACAMD.CA","kind":"stock"},{"id":"ACAP","name":"A Capital Holding","y":"ACAP.CA","kind":"stock"},{"id":"ACFR","name":"Alexandria Company For Refractories","y":"ACFR.CA","kind":"stock"},{"id":"ACGC","name":"Arab Cotton Ginning Co.","y":"ACGC.CA","kind":"stock"},{"id":"ACTF","name":"Act Financial","y":"ACTF.CA","kind":"stock"},{"id":"ADCI","name":"Arab Pharmaceuticals","y":"ADCI.CA","kind":"stock"},{"id":"ADIB","name":"Abu Dhabi Islamic Bank-Egypt","y":"ADIB.CA","kind":"stock"},{"id":"ADPC","name":"Arab Dairy Products Co. Arab Dairy - Panda","y":"ADPC.CA","kind":"stock"},{"id":"ADRI","name":"Arab Development & Real Estate Investment","y":"ADRI.CA","kind":"stock"},{"id":"AFDI","name":"Alahly For Development & Investment","y":"AFDI.CA","kind":"stock"},{"id":"AFMC","name":"Alexandria Flour Mills Co.","y":"AFMC.CA","kind":"stock"},{"id":"AIDC","name":"Arabia for Investment and Development","y":"AIDC.CA","kind":"stock"},{"id":"AIFI","name":"Atlas for Investment & Food Industries SAE","y":"AIFI.CA","kind":"stock"},{"id":"AIH","name":"Arabia Investments Holding SAE","y":"AIH.CA","kind":"stock"},{"id":"AJWA","name":"Ajwa for Food Industries Co. Egypt","y":"AJWA.CA","kind":"stock"},{"id":"ALCN","name":"Alexandria Containers & Goods","y":"ALCN.CA","kind":"stock"},{"id":"ALEX","name":"Alexandria Cement Co.","y":"ALEX.CA","kind":"stock"},{"id":"ALUM","name":"Arab Aluminum Co. SAE","y":"ALUM.CA","kind":"stock"},{"id":"ALXD","name":"Alexandria For Investment and Urban Development","y":"ALXD.CA","kind":"stock"},{"id":"AMER","name":"Amer Group Holding","y":"AMER.CA","kind":"stock"},{"id":"AMES","name":"Alexandria New Medical Center Co.","y":"AMES.CA","kind":"stock"},{"id":"AMIA","name":"Arab Moltaqa Investments Company","y":"AMIA.CA","kind":"stock"},{"id":"AMII","name":"Arabian Metal Industries and Industrial Investments","y":"AMII.CA","kind":"stock"},{"id":"AMOC","name":"Alexandria Mineral Oils Co.","y":"AMOC.CA","kind":"stock"},{"id":"AMPI","name":"AL Moasher Pay for Electronic Payment and Collection (S.A.E)","y":"AMPI.CA","kind":"stock"},{"id":"ANCC","name":"ALNAHDA Industrial Co.","y":"ANCC.CA","kind":"stock"},{"id":"APPC","name":"Advanced Pharmaceutical Packaging Co.","y":"APPC.CA","kind":"stock"},{"id":"APPF","name":"Alamal Alsharif for Plastics","y":"APPF.CA","kind":"stock"},{"id":"APSW","name":"Arab Polvara Spinning & Weaving Co.","y":"APSW.CA","kind":"stock"},{"id":"ARAB","name":"Arab Developers Holding","y":"ARAB.CA","kind":"stock"},{"id":"ARCC","name":"Arabian Cement Company","y":"ARCC.CA","kind":"stock"},{"id":"AREH","name":"Egyptian Real Estate Group","y":"AREH.CA","kind":"stock"},{"id":"ASCM","name":"ASEC Co. for Mining","y":"ASCM.CA","kind":"stock"},{"id":"ASPI","name":"Aspire Capital Holding for Financial Investments","y":"ASPI.CA","kind":"stock"},{"id":"ATLC","name":"Al Tawfeek Leasing Company-A.T.LEASE","y":"ATLC.CA","kind":"stock"},{"id":"ATQA","name":"Misr National Steel","y":"ATQA.CA","kind":"stock"},{"id":"AXPH","name":"Alexandria Company for Pharmaceuticals and Chemical Industries","y":"AXPH.CA","kind":"stock"},{"id":"BIDI","name":"El Badr Investment and Development - BID","y":"BIDI.CA","kind":"stock"},{"id":"BIGP","name":"ElBarbary Investment Group","y":"BIGP.CA","kind":"stock"},{"id":"BINV","name":"B Investments Holding SAE","y":"BINV.CA","kind":"stock"},{"id":"BIOC","name":"GlaxoSmithKline S.A.E.","y":"BIOC.CA","kind":"stock"},{"id":"BONY","name":"Bonyan for Development and Trade","y":"BONY.CA","kind":"stock"},{"id":"BQDC","name":"Banque du Caire","y":"BQDC.CA","kind":"stock"},{"id":"BTFH","name":"Beltone Holding","y":"BTFH.CA","kind":"stock"},{"id":"CAED","name":"Cairo Educational Services","y":"CAED.CA","kind":"stock"},{"id":"CANA","name":"Suez Canal Bank SAE","y":"CANA.CA","kind":"stock"},{"id":"CCAP","name":"QALA For Financial Investments","y":"CCAP.CA","kind":"stock"},{"id":"CCRS","name":"Gulf Canadian Real Estate Investment Co.","y":"CCRS.CA","kind":"stock"},{"id":"CEFM","name":"Middle Egypt Flour Mills","y":"CEFM.CA","kind":"stock"},{"id":"CERA","name":"Arab Ceramic Co. - Ceramica Remas","y":"CERA.CA","kind":"stock"},{"id":"CFGH","name":"Concrete Fashion Group for Commercial and Industrial Investments S.A.E","y":"CFGH.CA","kind":"stock"},{"id":"CICH","name":"CI Capital Holding for Financial Investments","y":"CICH.CA","kind":"stock"},{"id":"CID","name":"Chemical Development Industries (CID)","y":"CID.CA","kind":"stock"},{"id":"CIEB","name":"Credit Agricole Egypt","y":"CIEB.CA","kind":"stock"},{"id":"CIRA","name":"Cairo For Investment And Real Estate Developments -CIRA Education","y":"CIRA.CA","kind":"stock"},{"id":"CLHO","name":"Cleopatra Hospital Company","y":"CLHO.CA","kind":"stock"},{"id":"CNFN","name":"Contact Financial Holding SAE","y":"CNFN.CA","kind":"stock"},{"id":"COMI","name":"Commercial International Bank - Egypt (CIB) S.A.E.","y":"COMI.CA","kind":"stock"},{"id":"COPR","name":"Cooper for Commercial Investment & Real Estate Development","y":"COPR.CA","kind":"stock"},{"id":"COSG","name":"Cairo Oils & Soap","y":"COSG.CA","kind":"stock"},{"id":"CPCI","name":"Kahira Pharmaceuticals & Chemical Industries Co.","y":"CPCI.CA","kind":"stock"},{"id":"CPME","name":"Catalyst Partners Middle East","y":"CPME.CA","kind":"stock"},{"id":"CRST","name":"Creast Mark For Contracting And Real Estate Development","y":"CRST.CA","kind":"stock"},{"id":"CSAG","name":"Canal Shipping Agencies Co.","y":"CSAG.CA","kind":"stock"},{"id":"DAPH","name":"Development & Engineering Consultants","y":"DAPH.CA","kind":"stock"},{"id":"DCCC","name":"Damietta Container and Cargo Handling","y":"DCCC.CA","kind":"stock"},{"id":"DCRC","name":"Delta Construction & Rebuilding Co.","y":"DCRC.CA","kind":"stock"},{"id":"DEIN","name":"Delta Insurance","y":"DEIN.CA","kind":"stock"},{"id":"DGTZ","name":"Digitize for Investment And Technology","y":"DGTZ.CA","kind":"stock"},{"id":"DOMT","name":"Arabian Food Industries Co.","y":"DOMT.CA","kind":"stock"},{"id":"DSCW","name":"Dice Sports & Casual Wear Manufacturers SAE","y":"DSCW.CA","kind":"stock"},{"id":"DTPP","name":"Delta for Printing & Packaging","y":"DTPP.CA","kind":"stock"},{"id":"EALR","name":"El Arabia for Land Reclamation","y":"EALR.CA","kind":"stock"},{"id":"EASB","name":"Egyptian Arabian Company for Securities Brokerage EAC","y":"EASB.CA","kind":"stock"},{"id":"EAST","name":"Eastern Company","y":"EAST.CA","kind":"stock"},{"id":"EBSC","name":"Osool ESB Securities Brokerage","y":"EBSC.CA","kind":"stock"},{"id":"ECAP","name":"El Ezz Ceramics & Porcelain Co. (Gemma)","y":"ECAP.CA","kind":"stock"},{"id":"EDFM","name":"East Delta Flour Mills Co.","y":"EDFM.CA","kind":"stock"},{"id":"EEII","name":"El Arabia Engineering Industries","y":"EEII.CA","kind":"stock"},{"id":"EEP","name":"Egypt Education Platform - EEP","y":"EEP.CA","kind":"stock"},{"id":"EFAC","name":"Egyptian Ferro All Egp10","y":"EFAC.CA","kind":"stock"},{"id":"EFIC","name":"Egyptian Financial & Industrial Co.","y":"EFIC.CA","kind":"stock"},{"id":"EFID","name":"Edita Food Industries SAE","y":"EFID.CA","kind":"stock"},{"id":"EFIH","name":"e-finance for Digital and Financial Investments S.A.E.","y":"EFIH.CA","kind":"stock"},{"id":"EGAL","name":"Egypt Aluminum","y":"EGAL.CA","kind":"stock"},{"id":"EGAS","name":"Egypt Gas Co.","y":"EGAS.CA","kind":"stock"},{"id":"EGBE","name":"Egyptian Gulf Bank","y":"EGBE.CA","kind":"stock"},{"id":"EGCH","name":"Egyptian Chemical Industries","y":"EGCH.CA","kind":"stock"},{"id":"EGOTH","name":"El Masreyah Touris Egp100","y":"EGOTH.CA","kind":"stock"},{"id":"EGREF","name":"Egyptians Real Estate Fund","y":"EGREF.CA","kind":"stock"},{"id":"EGS30AJ1C016-EGP","name":"International Dry Ice Co.","y":"EGS30AJ1C016-EGP.CA","kind":"stock"},{"id":"EGS370O1C013","name":"National Printing","y":"EGS370O1C013.CA","kind":"stock"},{"id":"EGS3E071C013-EGP","name":"Acrow Misr","y":"EGS3E071C013-EGP.CA","kind":"stock"},{"id":"EGS3I0S1C019","name":"Future Care For Medical Industries","y":"EGS3I0S1C019.CA","kind":"stock"},{"id":"EGS48271C018-EGP","name":"Egypt - South Africa for Communication","y":"EGS48271C018-EGP.CA","kind":"stock"},{"id":"EGS65101C015","name":"National Investment & Reconstruction","y":"EGS65101C015.CA","kind":"stock"},{"id":"EGS65621C012","name":"El Nasr Housing & Egp5","y":"EGS65621C012.CA","kind":"stock"},{"id":"EGS65861C014","name":"Egyptian Contracting Co.-AL- ABD","y":"EGS65861C014.CA","kind":"stock"},{"id":"EGS659O1C015","name":"Misr Kuwait Investment & Trading Co.","y":"EGS659O1C015.CA","kind":"stock"},{"id":"EGS72L31C011","name":"SOLARSOL For Energy","y":"EGS72L31C011.CA","kind":"stock"},{"id":"EGSA","name":"Egyptian Satellite Co.","y":"EGSA.CA","kind":"stock"},{"id":"EGTS","name":"Egyptian for Tourism Resorts","y":"EGTS.CA","kind":"stock"},{"id":"EGWA","name":"General Warehouses of Egypt","y":"EGWA.CA","kind":"stock"},{"id":"EHDR","name":"Egyptians Housing Development & Reconstruction","y":"EHDR.CA","kind":"stock"},{"id":"EITP","name":"Egyptian International Tourism Projects","y":"EITP.CA","kind":"stock"},{"id":"ELAB","name":"Egyptian Linear Alkyl Benzene Company","y":"ELAB.CA","kind":"stock"},{"id":"ELEC","name":"Electro Cable Egypt","y":"ELEC.CA","kind":"stock"},{"id":"ELKA","name":"El Kahera Housing","y":"ELKA.CA","kind":"stock"},{"id":"ELNA","name":"El Nasr for Manufacturing Agricultural Crops","y":"ELNA.CA","kind":"stock"},{"id":"ELSH","name":"El-Shams Housing & Development SA","y":"ELSH.CA","kind":"stock"},{"id":"ELWA","name":"Elwadi for International Investment & Development","y":"ELWA.CA","kind":"stock"},{"id":"EMFD","name":"Emaar Misr for Development SAE","y":"EMFD.CA","kind":"stock"},{"id":"ENGC","name":"Industrial Engineering Co. for Construction & Development","y":"ENGC.CA","kind":"stock"},{"id":"ENPI","name":"Engineering for the Petroleum and Process Industries","y":"ENPI.CA","kind":"stock"},{"id":"EOSB","name":"El Orouba Securities Brokerage","y":"EOSB.CA","kind":"stock"},{"id":"EPCO","name":"Egypt for Poultry Co.","y":"EPCO.CA","kind":"stock"},{"id":"EPPK","name":"El Ahram Co. for Printing & Packing","y":"EPPK.CA","kind":"stock"},{"id":"ETEL","name":"Telecom Egypt","y":"ETEL.CA","kind":"stock"},{"id":"ETRS","name":"Egyptian Transport And Commercial Services Co. (Egytrans Nosco)","y":"ETRS.CA","kind":"stock"},{"id":"EXPA","name":"Export Development Bank of Egypt","y":"EXPA.CA","kind":"stock"},{"id":"FAIT","name":"Faisal Islamic Bank of Egypt","y":"FAIT.CA","kind":"stock"},{"id":"FAITA","name":"Faisal Islamic Bank of Egypt","y":"FAITA.CA","kind":"stock"},{"id":"FERC","name":"Ferchem Misr Co. for Fertilizers & Chemicals","y":"FERC.CA","kind":"stock"},{"id":"FIRE","name":"First Investment & Real Estate Development","y":"FIRE.CA","kind":"stock"},{"id":"FNAR","name":"Al Fanar Contracting Construction Trade Import & Export Co.","y":"FNAR.CA","kind":"stock"},{"id":"FTNS","name":"Fitness Prime","y":"FTNS.CA","kind":"stock"},{"id":"FWRY","name":"Fawry For Banking Technology And Electronic Payment","y":"FWRY.CA","kind":"stock"},{"id":"GBCO","name":"GB Corp","y":"GBCO.CA","kind":"stock"},{"id":"GDWA","name":"Gadwa For Industrial Development","y":"GDWA.CA","kind":"stock"},{"id":"GEOS","name":"Geos for trading and contracting","y":"GEOS.CA","kind":"stock"},{"id":"GGCC","name":"Giza General Contracting & Real Estate Investment","y":"GGCC.CA","kind":"stock"},{"id":"GGRN","name":"Gogreen for Agricultural Investment and Development Company","y":"GGRN.CA","kind":"stock"},{"id":"GIHD","name":"Gharbia Islamic Housing Development","y":"GIHD.CA","kind":"stock"},{"id":"GMCI","name":"GMC Group for Industrial Commercial & Financial Investments","y":"GMCI.CA","kind":"stock"},{"id":"GOUR","name":"Gourmet Egypt.Com Foods","y":"GOUR.CA","kind":"stock"},{"id":"GPIM","name":"GPI For Urban Growth","y":"GPIM.CA","kind":"stock"},{"id":"GPPL","name":"Golden Pyramids Plaza","y":"GPPL.CA","kind":"stock"},{"id":"GRCA","name":"Grand Investment Capital","y":"GRCA.CA","kind":"stock"},{"id":"GROV","name":"Grova Special Purpose Acquisition Company","y":"GROV.CA","kind":"stock"},{"id":"GSSC","name":"General Silos & Storage Co.","y":"GSSC.CA","kind":"stock"},{"id":"GTEX","name":"G-TEX for Commercial and Industrial Investments S.A.E","y":"GTEX.CA","kind":"stock"},{"id":"GTHE","name":"Global Telecom Holding S.A.E.","y":"GTHE.CA","kind":"stock"},{"id":"GTWL","name":"Golden Textiles & Clothes Wool","y":"GTWL.CA","kind":"stock"},{"id":"HBCO","name":"Heibco for Commercial Investments & Real Estate Development","y":"HBCO.CA","kind":"stock"},{"id":"HDBK","name":"Housing & Development Bank","y":"HDBK.CA","kind":"stock"},{"id":"HDST","name":"HEDGESTONE INVESTMENT","y":"HDST.CA","kind":"stock"},{"id":"HELI","name":"Heliopolis Housing","y":"HELI.CA","kind":"stock"},{"id":"HRHO","name":"EFG Holding S.A.E.","y":"HRHO.CA","kind":"stock"},{"id":"IBCT","name":"International Business Corp. for Trading & Agencies","y":"IBCT.CA","kind":"stock"},{"id":"ICFC","name":"International Co. for Fertilizers & Chemicals","y":"ICFC.CA","kind":"stock"},{"id":"ICID","name":"International Company for Investment & Development","y":"ICID.CA","kind":"stock"},{"id":"ICLE","name":"International Co. for Leasing SAE","y":"ICLE.CA","kind":"stock"},{"id":"IDRE","name":"Ismailia Development & Real Estate Co.","y":"IDRE.CA","kind":"stock"},{"id":"IEEC","name":"Industrial & Engineering Enterprises Co.","y":"IEEC.CA","kind":"stock"},{"id":"IFAP","name":"International Agricultural Products","y":"IFAP.CA","kind":"stock"},{"id":"INEG","name":"Integrated Engineering Group S.A.E","y":"INEG.CA","kind":"stock"},{"id":"INFI","name":"Ismailia National Food Industries","y":"INFI.CA","kind":"stock"},{"id":"IRAX","name":"El Ezz Aldekhela Steel-Alexandria","y":"IRAX.CA","kind":"stock"},{"id":"IRON","name":"Egyptian Iron & Steel","y":"IRON.CA","kind":"stock"},{"id":"ISMA","name":"Ismailia Misr Poultry","y":"ISMA.CA","kind":"stock"},{"id":"ISMQ","name":"Iron & Steel for Mines & Quarries","y":"ISMQ.CA","kind":"stock"},{"id":"ISPH","name":"Ibnsina Pharma","y":"ISPH.CA","kind":"stock"},{"id":"JUFO","name":"Juhayna Food Industries","y":"JUFO.CA","kind":"stock"},{"id":"KABO","name":"El Nasr Clothing & Textiles Co.","y":"KABO.CA","kind":"stock"},{"id":"KNGC","name":"EL- Nasr Glass And Crystal","y":"KNGC.CA","kind":"stock"},{"id":"KORA","name":"KORRA","y":"KORA.CA","kind":"stock"},{"id":"KRDI","name":"Al Khair River for Development Agriculture Investment and Environmental Services","y":"KRDI.CA","kind":"stock"},{"id":"KWIN","name":"El Kahera El Watania Investment","y":"KWIN.CA","kind":"stock"},{"id":"KZPC","name":"Kafr El Zayat Pesticides & Chemical Co.","y":"KZPC.CA","kind":"stock"},{"id":"LCSW","name":"Lecico Egypt SAE","y":"LCSW.CA","kind":"stock"},{"id":"LKGP","name":"The Holding Company for Financial Investment - The Lakah Group","y":"LKGP.CA","kind":"stock"},{"id":"LUTS","name":"Lotus For Agricultural Investments And Development","y":"LUTS.CA","kind":"stock"},{"id":"MAAL","name":"Marseilla Al Masreia Al Khalegeya for Holding Investment","y":"MAAL.CA","kind":"stock"},{"id":"MASR","name":"Madinet Masr for Housing & Development","y":"MASR.CA","kind":"stock"},{"id":"MBEG","name":"MB for Engineering & Contracting","y":"MBEG.CA","kind":"stock"},{"id":"MBSC","name":"Misr Beni Suef Cement Co. SAE","y":"MBSC.CA","kind":"stock"},{"id":"MCQE","name":"Misr Cement Co. (Qena)","y":"MCQE.CA","kind":"stock"},{"id":"MCRO","name":"Macro Group Pharmaceutical S.A.E.","y":"MCRO.CA","kind":"stock"},{"id":"MEGM","name":"Middle East Glass Manufacturing SAE","y":"MEGM.CA","kind":"stock"},{"id":"MENA","name":"Mena Touristic & Real Estate Investment","y":"MENA.CA","kind":"stock"},{"id":"MEPA","name":"Medical Packaging Company","y":"MEPA.CA","kind":"stock"},{"id":"MFPC","name":"Misr Fertilizers Production Company MOPCO","y":"MFPC.CA","kind":"stock"},{"id":"MFSC","name":"Misr Duty Free Shops Co.","y":"MFSC.CA","kind":"stock"},{"id":"MHOT","name":"Misr Hotels Co.","y":"MHOT.CA","kind":"stock"},{"id":"MICH","name":"Misr Chemical Industries Ltd.","y":"MICH.CA","kind":"stock"},{"id":"MILS","name":"North Cairo Mills Co.","y":"MILS.CA","kind":"stock"},{"id":"MIPH","name":"Minapharm Pharmaceuticals","y":"MIPH.CA","kind":"stock"},{"id":"MISR","name":"MISR Intercontinental for Granite & Marble","y":"MISR.CA","kind":"stock"},{"id":"MITR","name":"Misr Travel&Touris Egp6","y":"MITR.CA","kind":"stock"},{"id":"MLIC","name":"Misr Life Insurance","y":"MLIC.CA","kind":"stock"},{"id":"MMAT","name":"Marsa Marsa Alam for Tourism Development","y":"MMAT.CA","kind":"stock"},{"id":"MMHC","name":"El Mamoura Company For Construction & Tourism Development","y":"MMHC.CA","kind":"stock"},{"id":"MOED","name":"Egyptian Modern Education Systems","y":"MOED.CA","kind":"stock"},{"id":"MOIL","name":"Maridive & Oil Services SAE","y":"MOIL.CA","kind":"stock"},{"id":"MOIN","name":"Mohandes Insurance Co.","y":"MOIN.CA","kind":"stock"},{"id":"MOSC","name":"Misr Oils & Soap Co.","y":"MOSC.CA","kind":"stock"},{"id":"MPCI","name":"Memphis Pharmaceutical & Chemical Industries","y":"MPCI.CA","kind":"stock"},{"id":"MPCO","name":"Mansourah Poultry Co.","y":"MPCO.CA","kind":"stock"},{"id":"MPRC","name":"Egyptian Media Production City","y":"MPRC.CA","kind":"stock"},{"id":"MTIE","name":"MM Group for Industry & International Trade","y":"MTIE.CA","kind":"stock"},{"id":"NAHO","name":"Naeem Holding Co.","y":"NAHO.CA","kind":"stock"},{"id":"NAMI","name":"National Asset Management And Investment","y":"NAMI.CA","kind":"stock"},{"id":"NARE","name":"Naeem Real Estate Holding Group","y":"NARE.CA","kind":"stock"},{"id":"NBCC","name":"ALNASR For Building And Construction Company","y":"NBCC.CA","kind":"stock"},{"id":"NBKE","name":"National Bank of Kuwait - Egypt","y":"NBKE.CA","kind":"stock"},{"id":"NCCW","name":"Nasr Co. for Civil Works","y":"NCCW.CA","kind":"stock"},{"id":"NCGC","name":"Nile Cotton Ginning","y":"NCGC.CA","kind":"stock"},{"id":"NDRL","name":"National Drilling Co.","y":"NDRL.CA","kind":"stock"},{"id":"NEDA","name":"Northern Upper Egypt Development & Agricultural Production","y":"NEDA.CA","kind":"stock"},{"id":"NFCI","name":"ELNASR Co For Fertilizers And Chemical Industries","y":"NFCI.CA","kind":"stock"},{"id":"NHPS","name":"National Housing for Professional Syndicates","y":"NHPS.CA","kind":"stock"},{"id":"NINH","name":"Nozha International Hospital","y":"NINH.CA","kind":"stock"},{"id":"NIPH","name":"El-Nile Co. for Pharmaceuticals & Chemical Industries","y":"NIPH.CA","kind":"stock"},{"id":"NMIN","name":"El Nasr Mining Co Egp10","y":"NMIN.CA","kind":"stock"},{"id":"OBRI","name":"El Obour Real Estate Investment","y":"OBRI.CA","kind":"stock"},{"id":"OCAP","name":"OG Capital For Investments SPAC","y":"OCAP.CA","kind":"stock"},{"id":"OCDI","name":"Six of October Development & Investment (SODIC)","y":"OCDI.CA","kind":"stock"},{"id":"OCPH","name":"October Pharma Co.","y":"OCPH.CA","kind":"stock"},{"id":"ODIN","name":"ODIN Investments","y":"ODIN.CA","kind":"stock"},{"id":"OFH","name":"O B Financial Holding","y":"OFH.CA","kind":"stock"},{"id":"OIH","name":"Orascom Investment Holding SAE","y":"OIH.CA","kind":"stock"},{"id":"OLFI","name":"Obour Land for Food Industries","y":"OLFI.CA","kind":"stock"},{"id":"ORAS","name":"Orascom Construction Plc","y":"ORAS.CA","kind":"stock"},{"id":"ORHD","name":"Orascom Development Egypt (S.A.E)","y":"ORHD.CA","kind":"stock"},{"id":"ORWE","name":"Oriental Weavers Carpet","y":"ORWE.CA","kind":"stock"},{"id":"PACH","name":"Paints & Chemical Industries Co.","y":"PACH.CA","kind":"stock"},{"id":"PHAR","name":"Egyptian International Pharmaceutical Industries Co.","y":"PHAR.CA","kind":"stock"},{"id":"PHDC","name":"Palm Hills Development Co.","y":"PHDC.CA","kind":"stock"},{"id":"PHGC","name":"Premium Healthcare Group","y":"PHGC.CA","kind":"stock"},{"id":"PHTV","name":"Pyramisa Hotels","y":"PHTV.CA","kind":"stock"},{"id":"PMSC","name":"Petroleum Marine Services Company","y":"PMSC.CA","kind":"stock"},{"id":"POCO","name":"Port Said Container And Cargo Handling","y":"POCO.CA","kind":"stock"},{"id":"POUL","name":"Cairo Poultry Co.","y":"POUL.CA","kind":"stock"},{"id":"PRCL","name":"General Co. for Ceramic & Porcelain Products","y":"PRCL.CA","kind":"stock"},{"id":"PRDC","name":"Pioneers Properties for Urban Development","y":"PRDC.CA","kind":"stock"},{"id":"PRMH","name":"Prime Holding","y":"PRMH.CA","kind":"stock"},{"id":"QNBE","name":"Qatar National Bank","y":"QNBE.CA","kind":"stock"},{"id":"RACC","name":"Raya Contact Center","y":"RACC.CA","kind":"stock"},{"id":"RAKT","name":"Rakta Paper Manufacturing","y":"RAKT.CA","kind":"stock"},{"id":"RAYA","name":"Raya Holding for Financial Investments SAE","y":"RAYA.CA","kind":"stock"},{"id":"RKAZ","name":"REKAZ Financial Holding","y":"RKAZ.CA","kind":"stock"},{"id":"RMDA","name":"Tenth of Ramadan Pharmaceutical Industries & Diagnostic-Rameda","y":"RMDA.CA","kind":"stock"},{"id":"RMTV","name":"Rowad Misr Tourism Investment","y":"RMTV.CA","kind":"stock"},{"id":"ROTO","name":"Rowad Tourism (Al Rowad) Co","y":"ROTO.CA","kind":"stock"},{"id":"RREI","name":"Arab Real Estate Investment Co.","y":"RREI.CA","kind":"stock"},{"id":"RTVC","name":"Remco for Touristic Villages Construction","y":"RTVC.CA","kind":"stock"},{"id":"RUBX","name":"Rubex International for Plastic & Acrylic Manufacturing","y":"RUBX.CA","kind":"stock"},{"id":"SAIB","name":"Societe Arabe Internationale de Banque","y":"SAIB.CA","kind":"stock"},{"id":"SAUD","name":"Al Baraka Bank Egypt","y":"SAUD.CA","kind":"stock"},{"id":"SCEM","name":"Sinai Cement Co.","y":"SCEM.CA","kind":"stock"},{"id":"SCFM","name":"South Cairo & Giza Mills & Bakeries","y":"SCFM.CA","kind":"stock"},{"id":"SCTS","name":"Sues Canal Co. for Technology Settling","y":"SCTS.CA","kind":"stock"},{"id":"SDTI","name":"Sharm Dreams Co. for Tourism Investment","y":"SDTI.CA","kind":"stock"},{"id":"SEIG","name":"Saudi Egyptian Investment & Finance Co. SAE","y":"SEIG.CA","kind":"stock"},{"id":"SIEG","name":"Egyptian Company for Pipes and Cement Products -Siegwart","y":"SIEG.CA","kind":"stock"},{"id":"SINA","name":"Sinai Manganese Company","y":"SINA.CA","kind":"stock"},{"id":"SIPC","name":"Sabaa International Company for Pharmaceutial and Chemical Industry","y":"SIPC.CA","kind":"stock"},{"id":"SKPC","name":"Sidi Kerir Petrochemicals","y":"SKPC.CA","kind":"stock"},{"id":"SMFR","name":"Samad Misr-EGYFERT","y":"SMFR.CA","kind":"stock"},{"id":"SMPP","name":"Modern Shorouk Printing & Packaging","y":"SMPP.CA","kind":"stock"},{"id":"SNFC","name":"Sharkia National Food","y":"SNFC.CA","kind":"stock"},{"id":"SNFI","name":"Souhag National Food Industries","y":"SNFI.CA","kind":"stock"},{"id":"SPHT","name":"El Shams Pyramids Co. for Hotels & Touristic Projects SAE","y":"SPHT.CA","kind":"stock"},{"id":"SPIN","name":"Alexandria Spinning & Weaving","y":"SPIN.CA","kind":"stock"},{"id":"SPMD","name":"Speed Medical SAE","y":"SPMD.CA","kind":"stock"},{"id":"SPRK","name":"Spark For Acquisition - SPAC","y":"SPRK.CA","kind":"stock"},{"id":"SUCE","name":"Suez Cement Co.","y":"SUCE.CA","kind":"stock"},{"id":"SUGR","name":"Delta Sugar","y":"SUGR.CA","kind":"stock"},{"id":"SVCE","name":"South Valley Cement Co.","y":"SVCE.CA","kind":"stock"},{"id":"SWDY","name":"El Sewedy Electric Company","y":"SWDY.CA","kind":"stock"},{"id":"TALM","name":"Taaleem Management Services S.A.E","y":"TALM.CA","kind":"stock"},{"id":"TANM","name":"Tanmiya for Real Estate Investment","y":"TANM.CA","kind":"stock"},{"id":"TAQA","name":"TAQA Arabia","y":"TAQA.CA","kind":"stock"},{"id":"TMGH","name":"Talaat Moustafa Group Holding","y":"TMGH.CA","kind":"stock"},{"id":"TORA","name":"Tourah Cement Co","y":"TORA.CA","kind":"stock"},{"id":"TOUR","name":"Tourism Urbanization","y":"TOUR.CA","kind":"stock"},{"id":"TRTO","name":"TransOceans Tours","y":"TRTO.CA","kind":"stock"},{"id":"TWSA","name":"Tawasoa Factoring","y":"TWSA.CA","kind":"stock"},{"id":"TYCN","name":"Tycoon Holding Company For Financial Investments","y":"TYCN.CA","kind":"stock"},{"id":"UBEE","name":"United Bank SAE","y":"UBEE.CA","kind":"stock"},{"id":"UEFM","name":"Upper Egypt Flour Mills Co.","y":"UEFM.CA","kind":"stock"},{"id":"UEGC","name":"El-Saeed Contracting & Real Estate Investment Co. SCCD","y":"UEGC.CA","kind":"stock"},{"id":"UNIP","name":"Universal Co. for Paper & Packaging Materials-Unipack","y":"UNIP.CA","kind":"stock"},{"id":"UNIT","name":"United Housing Construction SA","y":"UNIT.CA","kind":"stock"},{"id":"UPMS","name":"Union Pharmacist Company For Medical Services And Investment","y":"UPMS.CA","kind":"stock"},{"id":"UTOP","name":"Utopia Real Estate Investment & Tourism SAE","y":"UTOP.CA","kind":"stock"},{"id":"VALU","name":"U Consumer Finance S.A.E","y":"VALU.CA","kind":"stock"},{"id":"VERT","name":"Vertika for Industry & Trade","y":"VERT.CA","kind":"stock"},{"id":"VLMR","name":"Valmore Holding","y":"VLMR.CA","kind":"stock"},{"id":"VLMRA","name":"Valmore Holding","y":"VLMRA.CA","kind":"stock"},{"id":"WATP","name":"Modern Co. for Water Proofing","y":"WATP.CA","kind":"stock"},{"id":"WCDF","name":"Middle & West Delta Flour Mills Co.","y":"WCDF.CA","kind":"stock"},{"id":"WKOL","name":"Wadi Kom Ombo Land Reclamation","y":"WKOL.CA","kind":"stock"},{"id":"YAYT","name":"Spring & Transportation Needs Manufacturing Co.","y":"YAYT.CA","kind":"stock"},{"id":"ZEOT","name":"Extracted Oils & Derivatives Co.","y":"ZEOT.CA","kind":"stock"},{"id":"ZMID","name":"Zahraa Maadi Investment & Development","y":"ZMID.CA","kind":"stock"}]
+[
+ {
+  "id": "EGX30",
+  "name": "مؤشر EGX30",
+  "y": "^CASE30",
+  "kind": "index"
+ },
+ {
+  "id": "EGX70",
+  "name": "مؤشر EGX70 EWI",
+  "y": "^EGX70EWI",
+  "kind": "index"
+ },
+ {
+  "id": "USDEGP",
+  "name": "الدولار / الجنيه",
+  "y": "EGP=X",
+  "kind": "fx"
+ },
+ {
+  "id": "GOLD",
+  "name": "الذهب أونصة (عقود COMEX)",
+  "y": "GC=F",
+  "kind": "gold"
+ },
+ {
+  "id": "AALR",
+  "name": "General Co. for Land Reclamation Development & Reconstruction",
+  "y": "AALR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ABUK",
+  "name": "Abou Kir Fertilizers & Chemical Industries Co.",
+  "y": "ABUK.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ACAMD",
+  "name": "Arab Co. for Asset Management & Development",
+  "y": "ACAMD.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ACAP",
+  "name": "A Capital Holding",
+  "y": "ACAP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ACFR",
+  "name": "Alexandria Company For Refractories",
+  "y": "ACFR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ACGC",
+  "name": "Arab Cotton Ginning Co.",
+  "y": "ACGC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ACTF",
+  "name": "Act Financial",
+  "y": "ACTF.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ADCI",
+  "name": "Arab Pharmaceuticals",
+  "y": "ADCI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ADIB",
+  "name": "Abu Dhabi Islamic Bank-Egypt",
+  "y": "ADIB.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ADPC",
+  "name": "Arab Dairy Products Co. Arab Dairy - Panda",
+  "y": "ADPC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ADRI",
+  "name": "Arab Development & Real Estate Investment",
+  "y": "ADRI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AFDI",
+  "name": "Alahly For Development & Investment",
+  "y": "AFDI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AFMC",
+  "name": "Alexandria Flour Mills Co.",
+  "y": "AFMC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AIDC",
+  "name": "Arabia for Investment and Development",
+  "y": "AIDC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AIFI",
+  "name": "Atlas for Investment & Food Industries SAE",
+  "y": "AIFI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AIH",
+  "name": "Arabia Investments Holding SAE",
+  "y": "AIH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AJWA",
+  "name": "Ajwa for Food Industries Co. Egypt",
+  "y": "AJWA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ALCN",
+  "name": "Alexandria Containers & Goods",
+  "y": "ALCN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ALEX",
+  "name": "Alexandria Cement Co.",
+  "y": "ALEX.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ALUM",
+  "name": "Arab Aluminum Co. SAE",
+  "y": "ALUM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ALXD",
+  "name": "Alexandria For Investment and Urban Development",
+  "y": "ALXD.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AMER",
+  "name": "Amer Group Holding",
+  "y": "AMER.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AMES",
+  "name": "Alexandria New Medical Center Co.",
+  "y": "AMES.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AMIA",
+  "name": "Arab Moltaqa Investments Company",
+  "y": "AMIA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AMII",
+  "name": "Arabian Metal Industries and Industrial Investments",
+  "y": "AMII.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AMOC",
+  "name": "Alexandria Mineral Oils Co.",
+  "y": "AMOC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AMPI",
+  "name": "AL Moasher Pay for Electronic Payment and Collection (S.A.E)",
+  "y": "AMPI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ANCC",
+  "name": "ALNAHDA Industrial Co.",
+  "y": "ANCC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "APPC",
+  "name": "Advanced Pharmaceutical Packaging Co.",
+  "y": "APPC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "APPF",
+  "name": "Alamal Alsharif for Plastics",
+  "y": "APPF.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "APSW",
+  "name": "Arab Polvara Spinning & Weaving Co.",
+  "y": "APSW.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ARAB",
+  "name": "Arab Developers Holding",
+  "y": "ARAB.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ARCC",
+  "name": "Arabian Cement Company",
+  "y": "ARCC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AREH",
+  "name": "Egyptian Real Estate Group",
+  "y": "AREH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ASCM",
+  "name": "ASEC Co. for Mining",
+  "y": "ASCM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ASPI",
+  "name": "Aspire Capital Holding for Financial Investments",
+  "y": "ASPI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ATLC",
+  "name": "Al Tawfeek Leasing Company-A.T.LEASE",
+  "y": "ATLC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ATQA",
+  "name": "Misr National Steel",
+  "y": "ATQA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "AXPH",
+  "name": "Alexandria Company for Pharmaceuticals and Chemical Industries",
+  "y": "AXPH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "BIDI",
+  "name": "El Badr Investment and Development - BID",
+  "y": "BIDI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "BIGP",
+  "name": "ElBarbary Investment Group",
+  "y": "BIGP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "BINV",
+  "name": "B Investments Holding SAE",
+  "y": "BINV.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "BIOC",
+  "name": "GlaxoSmithKline S.A.E.",
+  "y": "BIOC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "BONY",
+  "name": "Bonyan for Development and Trade",
+  "y": "BONY.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "BQDC",
+  "name": "Banque du Caire",
+  "y": "BQDC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "BTFH",
+  "name": "Beltone Holding",
+  "y": "BTFH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CAED",
+  "name": "Cairo Educational Services",
+  "y": "CAED.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CANA",
+  "name": "Suez Canal Bank SAE",
+  "y": "CANA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CCAP",
+  "name": "QALA For Financial Investments",
+  "y": "CCAP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CCRS",
+  "name": "Gulf Canadian Real Estate Investment Co.",
+  "y": "CCRS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CEFM",
+  "name": "Middle Egypt Flour Mills",
+  "y": "CEFM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CERA",
+  "name": "Arab Ceramic Co. - Ceramica Remas",
+  "y": "CERA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CFGH",
+  "name": "Concrete Fashion Group for Commercial and Industrial Investments S.A.E",
+  "y": "CFGH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CICH",
+  "name": "CI Capital Holding for Financial Investments",
+  "y": "CICH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CID",
+  "name": "Chemical Development Industries (CID)",
+  "y": "CID.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CIEB",
+  "name": "Credit Agricole Egypt",
+  "y": "CIEB.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CIRA",
+  "name": "Cairo For Investment And Real Estate Developments -CIRA Education",
+  "y": "CIRA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CLHO",
+  "name": "Cleopatra Hospital Company",
+  "y": "CLHO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CNFN",
+  "name": "Contact Financial Holding SAE",
+  "y": "CNFN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "COMI",
+  "name": "Commercial International Bank - Egypt (CIB) S.A.E.",
+  "y": "COMI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "COPR",
+  "name": "Cooper for Commercial Investment & Real Estate Development",
+  "y": "COPR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "COSG",
+  "name": "Cairo Oils & Soap",
+  "y": "COSG.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CPCI",
+  "name": "Kahira Pharmaceuticals & Chemical Industries Co.",
+  "y": "CPCI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CPME",
+  "name": "Catalyst Partners Middle East",
+  "y": "CPME.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CRST",
+  "name": "Creast Mark For Contracting And Real Estate Development",
+  "y": "CRST.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "CSAG",
+  "name": "Canal Shipping Agencies Co.",
+  "y": "CSAG.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "DAPH",
+  "name": "Development & Engineering Consultants",
+  "y": "DAPH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "DCCC",
+  "name": "Damietta Container and Cargo Handling",
+  "y": "DCCC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "DCRC",
+  "name": "Delta Construction & Rebuilding Co.",
+  "y": "DCRC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "DEIN",
+  "name": "Delta Insurance",
+  "y": "DEIN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "DGTZ",
+  "name": "Digitize for Investment And Technology",
+  "y": "DGTZ.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "DOMT",
+  "name": "Arabian Food Industries Co.",
+  "y": "DOMT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "DSCW",
+  "name": "Dice Sports & Casual Wear Manufacturers SAE",
+  "y": "DSCW.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "DTPP",
+  "name": "Delta for Printing & Packaging",
+  "y": "DTPP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EALR",
+  "name": "El Arabia for Land Reclamation",
+  "y": "EALR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EASB",
+  "name": "Egyptian Arabian Company for Securities Brokerage EAC",
+  "y": "EASB.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EAST",
+  "name": "Eastern Company",
+  "y": "EAST.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EBSC",
+  "name": "Osool ESB Securities Brokerage",
+  "y": "EBSC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ECAP",
+  "name": "El Ezz Ceramics & Porcelain Co. (Gemma)",
+  "y": "ECAP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EDFM",
+  "name": "East Delta Flour Mills Co.",
+  "y": "EDFM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EEII",
+  "name": "El Arabia Engineering Industries",
+  "y": "EEII.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EEP",
+  "name": "Egypt Education Platform - EEP",
+  "y": "EEP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EFAC",
+  "name": "Egyptian Ferro All Egp10",
+  "y": "EFAC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EFIC",
+  "name": "Egyptian Financial & Industrial Co.",
+  "y": "EFIC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EFID",
+  "name": "Edita Food Industries SAE",
+  "y": "EFID.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EFIH",
+  "name": "e-finance for Digital and Financial Investments S.A.E.",
+  "y": "EFIH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGAL",
+  "name": "Egypt Aluminum",
+  "y": "EGAL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGAS",
+  "name": "Egypt Gas Co.",
+  "y": "EGAS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGBE",
+  "name": "Egyptian Gulf Bank",
+  "y": "EGBE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGCH",
+  "name": "Egyptian Chemical Industries",
+  "y": "EGCH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGOTH",
+  "name": "El Masreyah Touris Egp100",
+  "y": "EGOTH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGREF",
+  "name": "Egyptians Real Estate Fund",
+  "y": "EGREF.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS30AJ1C016-EGP",
+  "name": "International Dry Ice Co.",
+  "y": "EGS30AJ1C016-EGP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS370O1C013",
+  "name": "National Printing",
+  "y": "EGS370O1C013.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS3E071C013-EGP",
+  "name": "Acrow Misr",
+  "y": "EGS3E071C013-EGP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS3I0S1C019",
+  "name": "Future Care For Medical Industries",
+  "y": "EGS3I0S1C019.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS48271C018-EGP",
+  "name": "Egypt - South Africa for Communication",
+  "y": "EGS48271C018-EGP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS65101C015",
+  "name": "National Investment & Reconstruction",
+  "y": "EGS65101C015.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS65621C012",
+  "name": "El Nasr Housing & Egp5",
+  "y": "EGS65621C012.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS65861C014",
+  "name": "Egyptian Contracting Co.-AL- ABD",
+  "y": "EGS65861C014.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS659O1C015",
+  "name": "Misr Kuwait Investment & Trading Co.",
+  "y": "EGS659O1C015.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGS72L31C011",
+  "name": "SOLARSOL For Energy",
+  "y": "EGS72L31C011.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGSA",
+  "name": "Egyptian Satellite Co.",
+  "y": "EGSA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGTS",
+  "name": "Egyptian for Tourism Resorts",
+  "y": "EGTS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EGWA",
+  "name": "General Warehouses of Egypt",
+  "y": "EGWA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EHDR",
+  "name": "Egyptians Housing Development & Reconstruction",
+  "y": "EHDR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EITP",
+  "name": "Egyptian International Tourism Projects",
+  "y": "EITP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ELAB",
+  "name": "Egyptian Linear Alkyl Benzene Company",
+  "y": "ELAB.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ELEC",
+  "name": "Electro Cable Egypt",
+  "y": "ELEC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ELKA",
+  "name": "El Kahera Housing",
+  "y": "ELKA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ELNA",
+  "name": "El Nasr for Manufacturing Agricultural Crops",
+  "y": "ELNA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ELSH",
+  "name": "El-Shams Housing & Development SA",
+  "y": "ELSH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ELWA",
+  "name": "Elwadi for International Investment & Development",
+  "y": "ELWA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EMFD",
+  "name": "Emaar Misr for Development SAE",
+  "y": "EMFD.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ENGC",
+  "name": "Industrial Engineering Co. for Construction & Development",
+  "y": "ENGC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ENPI",
+  "name": "Engineering for the Petroleum and Process Industries",
+  "y": "ENPI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EOSB",
+  "name": "El Orouba Securities Brokerage",
+  "y": "EOSB.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EPCO",
+  "name": "Egypt for Poultry Co.",
+  "y": "EPCO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EPPK",
+  "name": "El Ahram Co. for Printing & Packing",
+  "y": "EPPK.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ETEL",
+  "name": "Telecom Egypt",
+  "y": "ETEL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ETRS",
+  "name": "Egyptian Transport And Commercial Services Co. (Egytrans Nosco)",
+  "y": "ETRS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "EXPA",
+  "name": "Export Development Bank of Egypt",
+  "y": "EXPA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "FAIT",
+  "name": "Faisal Islamic Bank of Egypt",
+  "y": "FAIT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "FAITA",
+  "name": "Faisal Islamic Bank of Egypt",
+  "y": "FAITA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "FERC",
+  "name": "Ferchem Misr Co. for Fertilizers & Chemicals",
+  "y": "FERC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "FIRE",
+  "name": "First Investment & Real Estate Development",
+  "y": "FIRE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "FNAR",
+  "name": "Al Fanar Contracting Construction Trade Import & Export Co.",
+  "y": "FNAR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "FTNS",
+  "name": "Fitness Prime",
+  "y": "FTNS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "FWRY",
+  "name": "Fawry For Banking Technology And Electronic Payment",
+  "y": "FWRY.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GBCO",
+  "name": "GB Corp",
+  "y": "GBCO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GDWA",
+  "name": "Gadwa For Industrial Development",
+  "y": "GDWA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GEOS",
+  "name": "Geos for trading and contracting",
+  "y": "GEOS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GGCC",
+  "name": "Giza General Contracting & Real Estate Investment",
+  "y": "GGCC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GGRN",
+  "name": "Gogreen for Agricultural Investment and Development Company",
+  "y": "GGRN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GIHD",
+  "name": "Gharbia Islamic Housing Development",
+  "y": "GIHD.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GMCI",
+  "name": "GMC Group for Industrial Commercial & Financial Investments",
+  "y": "GMCI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GOUR",
+  "name": "Gourmet Egypt.Com Foods",
+  "y": "GOUR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GPIM",
+  "name": "GPI For Urban Growth",
+  "y": "GPIM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GPPL",
+  "name": "Golden Pyramids Plaza",
+  "y": "GPPL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GRCA",
+  "name": "Grand Investment Capital",
+  "y": "GRCA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GROV",
+  "name": "Grova Special Purpose Acquisition Company",
+  "y": "GROV.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GSSC",
+  "name": "General Silos & Storage Co.",
+  "y": "GSSC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GTEX",
+  "name": "G-TEX for Commercial and Industrial Investments S.A.E",
+  "y": "GTEX.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GTHE",
+  "name": "Global Telecom Holding S.A.E.",
+  "y": "GTHE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "GTWL",
+  "name": "Golden Textiles & Clothes Wool",
+  "y": "GTWL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "HBCO",
+  "name": "Heibco for Commercial Investments & Real Estate Development",
+  "y": "HBCO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "HDBK",
+  "name": "Housing & Development Bank",
+  "y": "HDBK.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "HDST",
+  "name": "HEDGESTONE INVESTMENT",
+  "y": "HDST.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "HELI",
+  "name": "Heliopolis Housing",
+  "y": "HELI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "HRHO",
+  "name": "EFG Holding S.A.E.",
+  "y": "HRHO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "IBCT",
+  "name": "International Business Corp. for Trading & Agencies",
+  "y": "IBCT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ICFC",
+  "name": "International Co. for Fertilizers & Chemicals",
+  "y": "ICFC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ICID",
+  "name": "International Company for Investment & Development",
+  "y": "ICID.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ICLE",
+  "name": "International Co. for Leasing SAE",
+  "y": "ICLE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "IDRE",
+  "name": "Ismailia Development & Real Estate Co.",
+  "y": "IDRE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "IEEC",
+  "name": "Industrial & Engineering Enterprises Co.",
+  "y": "IEEC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "IFAP",
+  "name": "International Agricultural Products",
+  "y": "IFAP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "INEG",
+  "name": "Integrated Engineering Group S.A.E",
+  "y": "INEG.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "INFI",
+  "name": "Ismailia National Food Industries",
+  "y": "INFI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "IRAX",
+  "name": "El Ezz Aldekhela Steel-Alexandria",
+  "y": "IRAX.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "IRON",
+  "name": "Egyptian Iron & Steel",
+  "y": "IRON.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ISMA",
+  "name": "Ismailia Misr Poultry",
+  "y": "ISMA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ISMQ",
+  "name": "Iron & Steel for Mines & Quarries",
+  "y": "ISMQ.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ISPH",
+  "name": "Ibnsina Pharma",
+  "y": "ISPH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "JUFO",
+  "name": "Juhayna Food Industries",
+  "y": "JUFO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "KABO",
+  "name": "El Nasr Clothing & Textiles Co.",
+  "y": "KABO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "KNGC",
+  "name": "EL- Nasr Glass And Crystal",
+  "y": "KNGC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "KORA",
+  "name": "KORRA",
+  "y": "KORA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "KRDI",
+  "name": "Al Khair River for Development Agriculture Investment and Environmental Services",
+  "y": "KRDI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "KWIN",
+  "name": "El Kahera El Watania Investment",
+  "y": "KWIN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "KZPC",
+  "name": "Kafr El Zayat Pesticides & Chemical Co.",
+  "y": "KZPC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "LCSW",
+  "name": "Lecico Egypt SAE",
+  "y": "LCSW.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "LKGP",
+  "name": "The Holding Company for Financial Investment - The Lakah Group",
+  "y": "LKGP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "LUTS",
+  "name": "Lotus For Agricultural Investments And Development",
+  "y": "LUTS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MAAL",
+  "name": "Marseilla Al Masreia Al Khalegeya for Holding Investment",
+  "y": "MAAL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MASR",
+  "name": "Madinet Masr for Housing & Development",
+  "y": "MASR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MBEG",
+  "name": "MB for Engineering & Contracting",
+  "y": "MBEG.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MBSC",
+  "name": "Misr Beni Suef Cement Co. SAE",
+  "y": "MBSC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MCQE",
+  "name": "Misr Cement Co. (Qena)",
+  "y": "MCQE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MCRO",
+  "name": "Macro Group Pharmaceutical S.A.E.",
+  "y": "MCRO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MEGM",
+  "name": "Middle East Glass Manufacturing SAE",
+  "y": "MEGM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MENA",
+  "name": "Mena Touristic & Real Estate Investment",
+  "y": "MENA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MEPA",
+  "name": "Medical Packaging Company",
+  "y": "MEPA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MFPC",
+  "name": "Misr Fertilizers Production Company MOPCO",
+  "y": "MFPC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MFSC",
+  "name": "Misr Duty Free Shops Co.",
+  "y": "MFSC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MHOT",
+  "name": "Misr Hotels Co.",
+  "y": "MHOT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MICH",
+  "name": "Misr Chemical Industries Ltd.",
+  "y": "MICH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MILS",
+  "name": "North Cairo Mills Co.",
+  "y": "MILS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MIPH",
+  "name": "Minapharm Pharmaceuticals",
+  "y": "MIPH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MISR",
+  "name": "MISR Intercontinental for Granite & Marble",
+  "y": "MISR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MITR",
+  "name": "Misr Travel&Touris Egp6",
+  "y": "MITR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MLIC",
+  "name": "Misr Life Insurance",
+  "y": "MLIC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MMAT",
+  "name": "Marsa Marsa Alam for Tourism Development",
+  "y": "MMAT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MMHC",
+  "name": "El Mamoura Company For Construction & Tourism Development",
+  "y": "MMHC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MOED",
+  "name": "Egyptian Modern Education Systems",
+  "y": "MOED.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MOIL",
+  "name": "Maridive & Oil Services SAE",
+  "y": "MOIL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MOIN",
+  "name": "Mohandes Insurance Co.",
+  "y": "MOIN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MOSC",
+  "name": "Misr Oils & Soap Co.",
+  "y": "MOSC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MPCI",
+  "name": "Memphis Pharmaceutical & Chemical Industries",
+  "y": "MPCI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MPCO",
+  "name": "Mansourah Poultry Co.",
+  "y": "MPCO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MPRC",
+  "name": "Egyptian Media Production City",
+  "y": "MPRC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "MTIE",
+  "name": "MM Group for Industry & International Trade",
+  "y": "MTIE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NAHO",
+  "name": "Naeem Holding Co.",
+  "y": "NAHO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NAMI",
+  "name": "National Asset Management And Investment",
+  "y": "NAMI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NARE",
+  "name": "Naeem Real Estate Holding Group",
+  "y": "NARE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NBCC",
+  "name": "ALNASR For Building And Construction Company",
+  "y": "NBCC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NBKE",
+  "name": "National Bank of Kuwait - Egypt",
+  "y": "NBKE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NCCW",
+  "name": "Nasr Co. for Civil Works",
+  "y": "NCCW.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NCGC",
+  "name": "Nile Cotton Ginning",
+  "y": "NCGC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NDRL",
+  "name": "National Drilling Co.",
+  "y": "NDRL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NEDA",
+  "name": "Northern Upper Egypt Development & Agricultural Production",
+  "y": "NEDA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NFCI",
+  "name": "ELNASR Co For Fertilizers And Chemical Industries",
+  "y": "NFCI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NHPS",
+  "name": "National Housing for Professional Syndicates",
+  "y": "NHPS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NINH",
+  "name": "Nozha International Hospital",
+  "y": "NINH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NIPH",
+  "name": "El-Nile Co. for Pharmaceuticals & Chemical Industries",
+  "y": "NIPH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "NMIN",
+  "name": "El Nasr Mining Co Egp10",
+  "y": "NMIN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "OBRI",
+  "name": "El Obour Real Estate Investment",
+  "y": "OBRI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "OCAP",
+  "name": "OG Capital For Investments SPAC",
+  "y": "OCAP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "OCDI",
+  "name": "Six of October Development & Investment (SODIC)",
+  "y": "OCDI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "OCPH",
+  "name": "October Pharma Co.",
+  "y": "OCPH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ODIN",
+  "name": "ODIN Investments",
+  "y": "ODIN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "OFH",
+  "name": "O B Financial Holding",
+  "y": "OFH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "OIH",
+  "name": "Orascom Investment Holding SAE",
+  "y": "OIH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "OLFI",
+  "name": "Obour Land for Food Industries",
+  "y": "OLFI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ORAS",
+  "name": "Orascom Construction Plc",
+  "y": "ORAS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ORHD",
+  "name": "Orascom Development Egypt (S.A.E)",
+  "y": "ORHD.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ORWE",
+  "name": "Oriental Weavers Carpet",
+  "y": "ORWE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PACH",
+  "name": "Paints & Chemical Industries Co.",
+  "y": "PACH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PHAR",
+  "name": "Egyptian International Pharmaceutical Industries Co.",
+  "y": "PHAR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PHDC",
+  "name": "Palm Hills Development Co.",
+  "y": "PHDC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PHGC",
+  "name": "Premium Healthcare Group",
+  "y": "PHGC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PHTV",
+  "name": "Pyramisa Hotels",
+  "y": "PHTV.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PMSC",
+  "name": "Petroleum Marine Services Company",
+  "y": "PMSC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "POCO",
+  "name": "Port Said Container And Cargo Handling",
+  "y": "POCO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "POUL",
+  "name": "Cairo Poultry Co.",
+  "y": "POUL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PRCL",
+  "name": "General Co. for Ceramic & Porcelain Products",
+  "y": "PRCL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PRDC",
+  "name": "Pioneers Properties for Urban Development",
+  "y": "PRDC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "PRMH",
+  "name": "Prime Holding",
+  "y": "PRMH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "QNBE",
+  "name": "Qatar National Bank",
+  "y": "QNBE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RACC",
+  "name": "Raya Contact Center",
+  "y": "RACC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RAKT",
+  "name": "Rakta Paper Manufacturing",
+  "y": "RAKT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RAYA",
+  "name": "Raya Holding for Financial Investments SAE",
+  "y": "RAYA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RKAZ",
+  "name": "REKAZ Financial Holding",
+  "y": "RKAZ.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RMDA",
+  "name": "Tenth of Ramadan Pharmaceutical Industries & Diagnostic-Rameda",
+  "y": "RMDA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RMTV",
+  "name": "Rowad Misr Tourism Investment",
+  "y": "RMTV.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ROTO",
+  "name": "Rowad Tourism (Al Rowad) Co",
+  "y": "ROTO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RREI",
+  "name": "Arab Real Estate Investment Co.",
+  "y": "RREI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RTVC",
+  "name": "Remco for Touristic Villages Construction",
+  "y": "RTVC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "RUBX",
+  "name": "Rubex International for Plastic & Acrylic Manufacturing",
+  "y": "RUBX.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SAIB",
+  "name": "Societe Arabe Internationale de Banque",
+  "y": "SAIB.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SAUD",
+  "name": "Al Baraka Bank Egypt",
+  "y": "SAUD.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SCEM",
+  "name": "Sinai Cement Co.",
+  "y": "SCEM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SCFM",
+  "name": "South Cairo & Giza Mills & Bakeries",
+  "y": "SCFM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SCTS",
+  "name": "Sues Canal Co. for Technology Settling",
+  "y": "SCTS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SDTI",
+  "name": "Sharm Dreams Co. for Tourism Investment",
+  "y": "SDTI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SEIG",
+  "name": "Saudi Egyptian Investment & Finance Co. SAE",
+  "y": "SEIG.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SIEG",
+  "name": "Egyptian Company for Pipes and Cement Products -Siegwart",
+  "y": "SIEG.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SINA",
+  "name": "Sinai Manganese Company",
+  "y": "SINA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SIPC",
+  "name": "Sabaa International Company for Pharmaceutial and Chemical Industry",
+  "y": "SIPC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SKPC",
+  "name": "Sidi Kerir Petrochemicals",
+  "y": "SKPC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SMFR",
+  "name": "Samad Misr-EGYFERT",
+  "y": "SMFR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SMPP",
+  "name": "Modern Shorouk Printing & Packaging",
+  "y": "SMPP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SNFC",
+  "name": "Sharkia National Food",
+  "y": "SNFC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SNFI",
+  "name": "Souhag National Food Industries",
+  "y": "SNFI.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SPHT",
+  "name": "El Shams Pyramids Co. for Hotels & Touristic Projects SAE",
+  "y": "SPHT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SPIN",
+  "name": "Alexandria Spinning & Weaving",
+  "y": "SPIN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SPMD",
+  "name": "Speed Medical SAE",
+  "y": "SPMD.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SPRK",
+  "name": "Spark For Acquisition - SPAC",
+  "y": "SPRK.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SUCE",
+  "name": "Suez Cement Co.",
+  "y": "SUCE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SUGR",
+  "name": "Delta Sugar",
+  "y": "SUGR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SVCE",
+  "name": "South Valley Cement Co.",
+  "y": "SVCE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "SWDY",
+  "name": "El Sewedy Electric Company",
+  "y": "SWDY.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TALM",
+  "name": "Taaleem Management Services S.A.E",
+  "y": "TALM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TANM",
+  "name": "Tanmiya for Real Estate Investment",
+  "y": "TANM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TAQA",
+  "name": "TAQA Arabia",
+  "y": "TAQA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TMGH",
+  "name": "Talaat Moustafa Group Holding",
+  "y": "TMGH.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TORA",
+  "name": "Tourah Cement Co",
+  "y": "TORA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TOUR",
+  "name": "Tourism Urbanization",
+  "y": "TOUR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TRTO",
+  "name": "TransOceans Tours",
+  "y": "TRTO.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TWSA",
+  "name": "Tawasoa Factoring",
+  "y": "TWSA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "TYCN",
+  "name": "Tycoon Holding Company For Financial Investments",
+  "y": "TYCN.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "UBEE",
+  "name": "United Bank SAE",
+  "y": "UBEE.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "UEFM",
+  "name": "Upper Egypt Flour Mills Co.",
+  "y": "UEFM.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "UEGC",
+  "name": "El-Saeed Contracting & Real Estate Investment Co. SCCD",
+  "y": "UEGC.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "UNIP",
+  "name": "Universal Co. for Paper & Packaging Materials-Unipack",
+  "y": "UNIP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "UNIT",
+  "name": "United Housing Construction SA",
+  "y": "UNIT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "UPMS",
+  "name": "Union Pharmacist Company For Medical Services And Investment",
+  "y": "UPMS.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "UTOP",
+  "name": "Utopia Real Estate Investment & Tourism SAE",
+  "y": "UTOP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "VALU",
+  "name": "U Consumer Finance S.A.E",
+  "y": "VALU.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "VERT",
+  "name": "Vertika for Industry & Trade",
+  "y": "VERT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "VLMR",
+  "name": "Valmore Holding",
+  "y": "VLMR.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "VLMRA",
+  "name": "Valmore Holding",
+  "y": "VLMRA.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "WATP",
+  "name": "Modern Co. for Water Proofing",
+  "y": "WATP.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "WCDF",
+  "name": "Middle & West Delta Flour Mills Co.",
+  "y": "WCDF.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "WKOL",
+  "name": "Wadi Kom Ombo Land Reclamation",
+  "y": "WKOL.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "YAYT",
+  "name": "Spring & Transportation Needs Manufacturing Co.",
+  "y": "YAYT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ZEOT",
+  "name": "Extracted Oils & Derivatives Co.",
+  "y": "ZEOT.CA",
+  "kind": "stock"
+ },
+ {
+  "id": "ZMID",
+  "name": "Zahraa Maadi Investment & Development",
+  "y": "ZMID.CA",
+  "kind": "stock"
+ }
+]
