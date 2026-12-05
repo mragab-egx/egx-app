@@ -81,7 +81,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.4';const LW=LightweightCharts;
+const VERSION='0.8.5';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -155,7 +155,7 @@ function applyLang(){langDict();const rtl=LANG==='ar';
  $('ver').textContent=L('الإصدار v'+VERSION+' · تجريبي');
  if(typeof bellPaint==='function')bellPaint();
  if(dwOn)dwLabel();
- if(!$('chartview').classList.contains('hide')&&cur&&cur.bars){setTF(cur.tf)}
+ if(!$('chartview').classList.contains('hide')&&cur&&cur.id){if(cur.bars)setTF(cur.tf);else openSym(cur.id)}
  else{strip();if(IDX)render($('q').value||'');foot('1D')}}
 let DM=null,dwOn=false,DWB=null,RAIL=false,TOOL=null,TXD=null,TFO=[],DWKEY=null;
 const dwKey=()=>'dw_'+cur.id+'_'+cur.tf;
