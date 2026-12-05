@@ -8,7 +8,7 @@ header{padding:10px 14px;display:flex;justify-content:space-between;align-items:
 h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;padding:3px 8px;border-radius:10px;direction:ltr}
 .hide{display:none!important}button{font:inherit;color:inherit;background:#1f2937;border:1px solid #374151;border-radius:8px;padding:7px 12px}
 .strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px}.card{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:8px 10px;font-size:12px;color:#9ca3af}.card b{display:block;font-size:17px;color:#fff;direction:ltr;text-align:right}
-.up{color:#22c55e!important}.dn{color:#ef4444!important}
+.up{color:#22c55e!important}.tfb.on{background:#1d4ed8;border-color:#3b82f6}.dn{color:#ef4444!important}
 #q{margin:0 14px 8px;padding:10px;border-radius:10px;border:1px solid #374151;background:#111827;color:#fff;font:inherit;width:calc(100% - 28px)}
 #list{flex:1;overflow:auto}.row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #141b27}.row>div:first-child{min-width:0;flex:1;padding-inline-end:10px}.row small{color:#6b7280;display:block;white-space:normal;word-break:normal;overflow-wrap:break-word;direction:ltr;text-align:start;line-height:1.35}.tag{font-size:10.5px;color:#fbbf24;border:1px solid #92400e;border-radius:6px;padding:0 5px;margin-inline-start:6px}.row .n{direction:ltr;text-align:left}
 #chartview{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -25,27 +25,27 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
  <div id="list"></div>
 </div>
 <div id="chartview" class="hide">
- <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="tfbtn" class="hide"></button><button id="addl">+ خط</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
+ <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><span id="tfs" style="display:flex;gap:6px"></span><button id="addl">+ خط</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
  <div id="chart"></div>
 </div>
 <div id="panel" class="hide"></div><div id="shal" class="hide"></div>
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script>
-const VERSION='0.5.1';const LW=LightweightCharts;
+const VERSION='0.6.0';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
-let H4={},SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
+let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 fetch('config.json').then(r=>r.json()).then(c=>CFG=c).catch(()=>{});
-fetch('data/h4/index.json').then(r=>r.json()).then(j=>{const o={};(j.with_bars||[]).forEach(k=>o[k]=j.items[k]);H4=o;H4M=j}).catch(()=>{});
+fetch('data/tv/index.json').then(r=>r.json()).then(j=>{TV=j;H4M=j;if(IDX)render($('q').value||'')}).catch(()=>{});
 fetch('data/shal.json').then(r=>r.json()).then(j=>SHAL=j).catch(()=>{});
 fetch('levels.json').then(r=>r.json()).then(l=>LV=l).catch(()=>{});
 fetch('data/index.json').then(r=>r.json()).then(j=>{IDX=j;j.items.forEach(i=>byId[i.id]=i);strip();render('');if(location.hash.length>1)openSym(location.hash.slice(1).split('+')[0]).then(()=>{if(location.hash.includes('+sh')){setTimeout(shalPanel,300)}if(location.hash.includes('+p')){cur.sel={fib:1,sr:1,ee:1,smc:1};panel();$('panel').style.maxHeight='42dvh'}});
  FOOTJ=j;foot('1D')}).catch(e=>$('list').textContent='لا توجد بيانات بعد (data/index.json)');
 let FOOTJ=null,H4M=null;
 function foot(tf){const j=FOOTJ;if(!j)return;const lw=' · الرسم: <a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> (Apache-2.0) · ليست نصيحة استثمار';
- if(tf==='4H'){const m=H4M;$('foot').innerHTML=`المصدر: TradingView (غير رسمي، استخدام شخصي) · بيانات 4 ساعات${m?'، آخر تحديث '+m.fetched_at.slice(0,16).replace('T',' ')+' UTC':''}`+lw}
+ if(tf==='4H'||tf==='1H'){const m=H4M;$('foot').innerHTML=`المصدر: TradingView (غير رسمي، استخدام شخصي) · بيانات ${tf==='4H'?'4 ساعات':'ساعة'}${m?'، آخر تحديث '+m.fetched_at.slice(0,16).replace('T',' ')+' UTC':''}`+lw}
  else $('foot').innerHTML=`المصدر: ${j.source} (غير رسمي، استخدام شخصي) · بيانات يومية، آخر تحديث ${j.fetched_at.slice(0,16).replace('T',' ')} UTC · متاح بيانات لـ ${j.ok} رمز من ${j.ok+j.missing.length}`+lw}
 function chg(i){return i.last-i.prev}
 function strip(){const g=byId.GOLD,u=byId.USDEGP,s=[];
@@ -55,7 +55,7 @@ function strip(){const g=byId.GOLD,u=byId.USDEGP,s=[];
  if(g&&u)s.push(`<div class="card">جرام 24 (محسوب)<b>${f2(g.last/31.1035*u.last)}</b><span>تكافؤ عالمي، السعر المحلي أعلى ~3.5%</span></div>`);
  $('strip').innerHTML=s.join('');$('strip').querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>openSym(e.dataset.id))}
 function render(t){t=t.trim().toLowerCase();const L=IDX.items.filter(i=>i.kind==='stock'&&(!t||i.id.toLowerCase().includes(t)||i.name.toLowerCase().includes(t)));
- $('list').innerHTML=L.map(i=>{const c=chg(i)/i.prev*100;return `<div class="row" data-id="${i.id}"><div><b>${i.id}</b>${i.n<2?'<span class="tag">بدون شارت</span>':''}<small>${i.name}</small></div><div class="n">${f2(i.last)}<br><span class="${c>=0?'up':'dn'}">${c>=0?'+':''}${c.toFixed(2)}%</span></div></div>`}).join('')||'<div class="row">لا نتائج</div>';
+ $('list').innerHTML=L.map(i=>{const c=chg(i)/i.prev*100;return `<div class="row" data-id="${i.id}"><div><b>${i.id}</b>${i.n<2?'<span class="tag">بدون شارت</span>':''}${TV&&TV.dead&&TV.dead.indexOf(i.id)>=0?'<span class="tag">بدون بيانات على هذا المصدر</span>':''}<small>${i.name}</small></div><div class="n">${f2(i.last)}<br><span class="${c>=0?'up':'dn'}">${c>=0?'+':''}${c.toFixed(2)}%</span></div></div>`}).join('')||'<div class="row">لا نتائج</div>';
  $('list').querySelectorAll('.row[data-id]').forEach(e=>e.onclick=()=>openSym(e.dataset.id))}
 $('q').oninput=e=>IDX&&render(e.target.value);
 $('back').onclick=()=>{$('chartview').classList.add('hide');$('home').classList.remove('hide');$('panel').classList.add('hide');$('shal').classList.add('hide');$('title').textContent='AlfaChart';foot('1D');if(chart){chart.remove();chart=null}};
@@ -71,12 +71,23 @@ function cairo(ts){const q={};CF.formatToParts(new Date(ts*1000)).forEach(x=>q[x
 function cairoStr(c){return new Date(c*1000).toISOString().slice(0,16).replace('T',' ')}
 async function setTF(tf){const id=cur.id,it=byId[id];let D,T,lab;
  if(tf==='1D'){D=cur.DD;T=D.t;lab='شمعة يومية'}
- else{try{if(!cur.H)cur.H=await fetch('data/h4/'+id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('info').textContent='مفيش بيانات 4 ساعات للسهم ده';return}
-  const H=cur.H,n=H.t.length,k=Math.max(0,n-2000);D={t:H.t.slice(k),o:H.o.slice(k),h:H.h.slice(k),l:H.l.slice(k),c:H.c.slice(k),v:H.v.slice(k)};T=D.t.map(cairo);lab='شمعة 4 ساعات'}
+ else{const key=tf==='4H'?'4h':'1h';
+  try{const M=(TV&&TV.symbols&&TV.symbols[id])||{};const meta=M[key];if(!meta||!meta.n)throw 0;
+   cur.C=cur.C||{};
+   if(!cur.C[key]){const dir=tf==='4H'?'data/h4/':'data/h1/',ps=(meta.p||[]).slice(tf==='4H'?-5:-2);
+    const arr=await Promise.all(ps.map(p=>fetch(dir+id+'/'+p+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null)));
+    let t=[],o=[],h=[],l=[],c=[],v=[];arr.forEach(j=>{if(!j)return;t=t.concat(j.t);o=o.concat(j.o);h=h.concat(j.h);l=l.concat(j.l);c=c.concat(j.c);v=v.concat(j.v)});
+    if(!t.length)throw 0;cur.C[key]={t,o,h,l,c,v}}
+   const H=cur.C[key],n=H.t.length,k=Math.max(0,n-2000);
+   D={t:H.t.slice(k),o:H.o.slice(k),h:H.h.slice(k),l:H.l.slice(k),c:H.c.slice(k),v:H.v.slice(k)};T=D.t.map(cairo);lab=tf==='4H'?'شمعة 4 ساعات':'شمعة ساعة';
+  }catch(e){$('info').textContent='مفيش بيانات '+(tf==='4H'?'4 ساعات':'ساعة')+' للسهم ده';return}}
  if(chart){chart.remove();chart=null}lines=[];$('chart').innerHTML='';
  cur.tf=tf;cur.D=D;cur.T=T;cur.bars=T.map((t,i)=>({time:t,open:D.o[i],high:D.h[i],low:D.l[i],close:D.c[i],volume:D.v[i]}));
  $('shal').classList.add('hide');$('panel').classList.add('hide');$('sbtn').classList.toggle('hide',tf!=='1D');
- const tb=$('tfbtn');if(H4[id]){tb.classList.remove('hide');tb.textContent=tf==='1D'?'4س':'يومي';tb.onclick=()=>setTF(tf==='1D'?'4H':'1D')}else tb.classList.add('hide');
+ const M2=(TV&&TV.symbols&&TV.symbols[id])||{},opts=[['1D','يومي']];
+ if(M2['4h']&&M2['4h'].n)opts.push(['4H','4س']);if(M2['1h']&&M2['1h'].n)opts.push(['1H','1س']);
+ $('tfs').innerHTML=opts.map(o=>`<button class="tfb${o[0]===tf?' on':''}" data-tf="${o[0]}">${o[1]}</button>`).join('');
+ $('tfs').querySelectorAll('.tfb').forEach(b=>b.onclick=()=>{if(b.dataset.tf!==cur.tf)setTF(b.dataset.tf)});
  chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0b0f17'},textColor:'#9ca3af',attributionLogo:true},grid:{vertLines:{color:'#141b27'},horzLines:{color:'#141b27'}},rightPriceScale:{borderColor:'#1f2937'},timeScale:{borderColor:'#1f2937',rightOffset:6,timeVisible:tf!=='1D',secondsVisible:false}});
  cs=chart.addSeries(LW.CandlestickSeries,{upColor:'#22c55e',downColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444',borderVisible:false});cs.setData(cur.bars);
  const v=chart.addSeries(LW.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'vol'});chart.priceScale('vol').applyOptions({scaleMargins:{top:.85,bottom:0}});v.setData(cur.bars.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#14532d':'#7f1d1d'})));
@@ -84,7 +95,7 @@ async function setTF(tf){const id=cur.id,it=byId[id];let D,T,lab;
  const n=Math.min(T.length,120);chart.timeScale().setVisibleLogicalRange({from:T.length-n,to:T.length+4});
  const last=D.c[D.c.length-1],ld=tf==='1D'?D.t[D.t.length-1]:cairoStr(T[T.length-1]);cur.ld=ld;
  $('info').innerHTML=`<span style="direction:ltr;display:inline-block">${it?it.name:''}</span><br>${f2(last)} · <span style="direction:ltr;display:inline-block">${ld}</span> · ${D.t.length} ${lab}`;
- foot(tf==='1D'?'1D':'4H');drawAll()}
+ foot(tf);drawAll()}
 function clearLines(){lines.forEach(l=>cs.removePriceLine(l));lines=[]}
 let PEND=[];function pl(price,color,title,dash){PEND.push({price,color,title,dash})}
 function flush(){const o=PEND.sort((a,b)=>a.price-b.price),g=[];PEND=[];o.forEach(x=>{const p=g[g.length-1];if(p&&Math.abs(x.price-p.price)/p.price<0.004){p.t.push(x.title);if(!x.dash)p.dash=false}else g.push({price:x.price,color:x.color,dash:x.dash,t:[x.title]})});g.forEach(x=>lines.push(cs.createPriceLine({price:x.price,color:x.color,lineWidth:1.5,lineStyle:x.dash?LW.LineStyle.Dashed:LW.LineStyle.Solid,axisLabelVisible:true,title:[...new Set(x.t)].join(' + ')})))}
@@ -124,7 +135,7 @@ function panel(){const p=$('panel');p.classList.toggle('hide');if(p.classList.co
  p.innerHTML=`<b>التحليل · ${cur.id} · ${cur.tf}</b><p>أرقام محسوبة بقواعد ثابتة من الشموع اليومية داخل الصفحة، مش حكم ولا توصية، ومش تحليل من ذكاء اصطناعي.</p>`+Object.keys(T).map(k=>`<label><input type="checkbox" data-k="${k}" ${cur.sel[k]?'checked':''}> ${T[k]}</label>`).join('')+'<pre id="sum"></pre><button id="send">أرسل الطلب لـ Instinct</button> <span id="sent" style="font-size:12px"></span>';
  const upd=()=>{ls;localStorage.setItem('sel_'+cur.id,JSON.stringify(cur.sel));drawAll();$('sum').textContent=summary().join('\n\n')||'اختار نوع تحليل'};
  p.querySelectorAll('input').forEach(e=>e.onchange=()=>{cur.sel[e.dataset.k]=e.checked;upd()});upd();
- $('send').onclick=async()=>{const ks=Object.keys(T).filter(k=>cur.sel[k]);const txt=`📊 طلب تحليل من تطبيق البورصة\nالسهم: ${cur.id}\nالفريم: ${cur.tf==='1D'?'يومي (1D)':'4 ساعات (4H)'}\nالأنواع: ${ks.map(k=>T[k]).join('، ')||'(لم يتم اختيار)'}\nآخر إغلاق: ${f2(cur.D.c[cur.D.c.length-1])} (${cur.ld})`;
+ $('send').onclick=async()=>{const ks=Object.keys(T).filter(k=>cur.sel[k]);const txt=`📊 طلب تحليل من تطبيق البورصة\nالسهم: ${cur.id}\nالفريم: ${cur.tf==='1D'?'يومي (1D)':(cur.tf==='4H'?'4 ساعات (4H)':'ساعة (1H)')}\nالأنواع: ${ks.map(k=>T[k]).join('، ')||'(لم يتم اختيار)'}\nآخر إغلاق: ${f2(cur.D.c[cur.D.c.length-1])} (${cur.ld})`;
   try{await navigator.clipboard.writeText(txt)}catch(e){}
   if(CFG.chat){location.href=CFG.chat+encodeURIComponent(txt)}else $('sent').textContent='اتنسخ النص، الصقه في المحادثة'}}
 $('pbtn').onclick=()=>{$('shal').classList.add('hide');panel()};
