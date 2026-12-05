@@ -25,23 +25,24 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
  <div id="list"></div>
 </div>
 <div id="chartview" class="hide">
- <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
+ <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="tfbtn" class="hide"></button><button id="addl">+ خط</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
  <div id="chart"></div>
 </div>
 <div id="panel" class="hide"></div><div id="shal" class="hide"></div>
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script>
-const VERSION='0.4.6';const LW=LightweightCharts;
+const VERSION='0.5.0';const LW=LightweightCharts;
 document.getElementById('ver').textContent='الإصدار v'+VERSION+' · تجريبي';
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
-let SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
+let H4={},SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 fetch('config.json').then(r=>r.json()).then(c=>CFG=c).catch(()=>{});
+fetch('data/h4/index.json').then(r=>r.json()).then(j=>{const o={};(j.with_bars||[]).forEach(k=>o[k]=j.items[k]);H4=o}).catch(()=>{});
 fetch('data/shal.json').then(r=>r.json()).then(j=>SHAL=j).catch(()=>{});
 fetch('levels.json').then(r=>r.json()).then(l=>LV=l).catch(()=>{});
 fetch('data/index.json').then(r=>r.json()).then(j=>{IDX=j;j.items.forEach(i=>byId[i.id]=i);strip();render('');if(location.hash.length>1)openSym(location.hash.slice(1).split('+')[0]).then(()=>{if(location.hash.includes('+sh')){setTimeout(shalPanel,300)}if(location.hash.includes('+p')){cur.sel={fib:1,sr:1,ee:1,smc:1};panel();$('panel').style.maxHeight='42dvh'}});
- $('foot').innerHTML=`المصدر: ${j.source} (غير رسمي، استخدام شخصي) · بيانات يومية، آخر تحديث ${j.fetched_at.slice(0,16).replace('T',' ')} UTC · متاح بيانات لـ ${j.ok} رمز من ${j.ok+j.missing.length} · الرسم: <a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> (Apache-2.0) · ليست نصيحة استثمار`}).catch(e=>$('list').textContent='لا توجد بيانات بعد (data/index.json)');
+ $('foot').innerHTML=`المصدر: ${j.source} (غير رسمي، استخدام شخصي) · بيانات يومية + 4 ساعات (TradingView غير رسمي)، آخر تحديث ${j.fetched_at.slice(0,16).replace('T',' ')} UTC · متاح بيانات لـ ${j.ok} رمز من ${j.ok+j.missing.length} · الرسم: <a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> (Apache-2.0) · ليست نصيحة استثمار`}).catch(e=>$('list').textContent='لا توجد بيانات بعد (data/index.json)');
 function chg(i){return i.last-i.prev}
 function strip(){const g=byId.GOLD,u=byId.USDEGP,s=[];
  const card=(id,t,v,i)=>{const c=i?chg(i)/i.prev*100:0;return `<div class="card" ${i&&i.n<2?'':'data-id="'+id+'"'}>${t}${i&&i.n<2?' <small>(آخر سعر فقط)</small>':''}<b>${v}</b><span class="${c>=0?'up':'dn'}">${i?(c>=0?'+':'')+c.toFixed(2)+'%':''}</span></div>`};
@@ -58,15 +59,28 @@ function sma(c,n){const o=[];let s=0;c.forEach((x,i)=>{s+=x;if(i>=n)s-=c[i-n];if
 async function openSym(id){cur={id,tf:'1D'};const it=byId[id];
  if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:#fbbf24">مفيش تاريخ سعري للسهم ده عند المصدر، فالمعروض آخر سعر فقط من TradingView (متأخر 15 دقيقة).</p></div>`;$('info').textContent='آخر سعر فقط';$('sbtn').classList.add('hide');cs=null;chart=null;return}
  $('chart').innerHTML='';$('sbtn').classList.remove('hide');$('shal').classList.add('hide');
- const D=await fetch('data/s/'+id+'.json').then(r=>r.json());cur.D=D;cur.bars=D.t.map((t,i)=>({time:t,open:D.o[i],high:D.h[i],low:D.l[i],close:D.c[i],volume:D.v[i]}));
+ const D=await fetch('data/s/'+id+'.json').then(r=>r.json());cur.DD=D;
  $('home').classList.add('hide');$('chartview').classList.remove('hide');$('title').textContent=id;
- chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0b0f17'},textColor:'#9ca3af',attributionLogo:true},grid:{vertLines:{color:'#141b27'},horzLines:{color:'#141b27'}},rightPriceScale:{borderColor:'#1f2937'},timeScale:{borderColor:'#1f2937',rightOffset:6}});
+ cur.sel=ls('sel_'+id,{});await setTF('1D');$('panel').classList.add('hide')}
+const CF=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
+function cairo(ts){const q={};CF.formatToParts(new Date(ts*1000)).forEach(x=>q[x.type]=+x.value);return Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute,q.second)/1000}
+function cairoStr(c){return new Date(c*1000).toISOString().slice(0,16).replace('T',' ')}
+async function setTF(tf){const id=cur.id,it=byId[id];let D,T,lab;
+ if(tf==='1D'){D=cur.DD;T=D.t;lab='شمعة يومية'}
+ else{try{if(!cur.H)cur.H=await fetch('data/h4/'+id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('info').textContent='مفيش بيانات 4 ساعات للسهم ده';return}
+  const H=cur.H,n=H.t.length,k=Math.max(0,n-2000);D={t:H.t.slice(k),o:H.o.slice(k),h:H.h.slice(k),l:H.l.slice(k),c:H.c.slice(k),v:H.v.slice(k)};T=D.t.map(cairo);lab='شمعة 4 ساعات'}
+ if(chart){chart.remove();chart=null}lines=[];$('chart').innerHTML='';
+ cur.tf=tf;cur.D=D;cur.T=T;cur.bars=T.map((t,i)=>({time:t,open:D.o[i],high:D.h[i],low:D.l[i],close:D.c[i],volume:D.v[i]}));
+ $('shal').classList.add('hide');$('panel').classList.add('hide');$('sbtn').classList.toggle('hide',tf!=='1D');
+ const tb=$('tfbtn');if(H4[id]){tb.classList.remove('hide');tb.textContent=tf==='1D'?'4س':'يومي';tb.onclick=()=>setTF(tf==='1D'?'4H':'1D')}else tb.classList.add('hide');
+ chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0b0f17'},textColor:'#9ca3af',attributionLogo:true},grid:{vertLines:{color:'#141b27'},horzLines:{color:'#141b27'}},rightPriceScale:{borderColor:'#1f2937'},timeScale:{borderColor:'#1f2937',rightOffset:6,timeVisible:tf!=='1D',secondsVisible:false}});
  cs=chart.addSeries(LW.CandlestickSeries,{upColor:'#22c55e',downColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444',borderVisible:false});cs.setData(cur.bars);
  const v=chart.addSeries(LW.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'vol'});chart.priceScale('vol').applyOptions({scaleMargins:{top:.85,bottom:0}});v.setData(cur.bars.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#14532d':'#7f1d1d'})));
- [[20,'#fbbf24'],[50,'#a78bfa']].forEach(([n,c])=>{const s=chart.addSeries(LW.LineSeries,{color:c,lineWidth:1,priceLineVisible:false,lastValueVisible:false});const m=sma(D.c,n);s.setData(m.map((x,i)=>({time:D.t[i+n-1],value:x})))});
- const n=Math.min(D.t.length,120);chart.timeScale().setVisibleLogicalRange({from:D.t.length-n,to:D.t.length+4});
- const last=D.c[D.c.length-1];$('info').innerHTML=`<span style="direction:ltr;display:inline-block">${it?it.name:''}</span><br>${f2(last)} · ${D.t[D.t.length-1]} · ${D.t.length} شمعة يومية`;
- cur.sel=ls('sel_'+id,{});drawAll();$('panel').classList.add('hide')}
+ [[20,'#fbbf24'],[50,'#a78bfa']].forEach(([n,c])=>{const s=chart.addSeries(LW.LineSeries,{color:c,lineWidth:1,priceLineVisible:false,lastValueVisible:false});const m=sma(D.c,n);s.setData(m.map((x,i)=>({time:T[i+n-1],value:x})))});
+ const n=Math.min(T.length,120);chart.timeScale().setVisibleLogicalRange({from:T.length-n,to:T.length+4});
+ const last=D.c[D.c.length-1],ld=tf==='1D'?D.t[D.t.length-1]:cairoStr(T[T.length-1]);cur.ld=ld;
+ $('info').innerHTML=`<span style="direction:ltr;display:inline-block">${it?it.name:''}</span><br>${f2(last)} · <span style="direction:ltr;display:inline-block">${ld}</span> · ${D.t.length} ${lab}`;
+ drawAll()}
 function clearLines(){lines.forEach(l=>cs.removePriceLine(l));lines=[]}
 let PEND=[];function pl(price,color,title,dash){PEND.push({price,color,title,dash})}
 function flush(){const o=PEND.sort((a,b)=>a.price-b.price),g=[];PEND=[];o.forEach(x=>{const p=g[g.length-1];if(p&&Math.abs(x.price-p.price)/p.price<0.004){p.t.push(x.title);if(!x.dash)p.dash=false}else g.push({price:x.price,color:x.color,dash:x.dash,t:[x.title]})});g.forEach(x=>lines.push(cs.createPriceLine({price:x.price,color:x.color,lineWidth:1.5,lineStyle:x.dash?LW.LineStyle.Dashed:LW.LineStyle.Solid,axisLabelVisible:true,title:[...new Set(x.t)].join(' + ')})))}
@@ -106,7 +120,7 @@ function panel(){const p=$('panel');p.classList.toggle('hide');if(p.classList.co
  p.innerHTML=`<b>التحليل · ${cur.id} · ${cur.tf}</b><p>أرقام محسوبة بقواعد ثابتة من الشموع اليومية داخل الصفحة، مش حكم ولا توصية، ومش تحليل من ذكاء اصطناعي.</p>`+Object.keys(T).map(k=>`<label><input type="checkbox" data-k="${k}" ${cur.sel[k]?'checked':''}> ${T[k]}</label>`).join('')+'<pre id="sum"></pre><button id="send">أرسل الطلب لـ Instinct</button> <span id="sent" style="font-size:12px"></span>';
  const upd=()=>{ls;localStorage.setItem('sel_'+cur.id,JSON.stringify(cur.sel));drawAll();$('sum').textContent=summary().join('\n\n')||'اختار نوع تحليل'};
  p.querySelectorAll('input').forEach(e=>e.onchange=()=>{cur.sel[e.dataset.k]=e.checked;upd()});upd();
- $('send').onclick=async()=>{const ks=Object.keys(T).filter(k=>cur.sel[k]);const txt=`📊 طلب تحليل من تطبيق البورصة\nالسهم: ${cur.id}\nالفريم: يومي (1D)\nالأنواع: ${ks.map(k=>T[k]).join('، ')||'(لم يتم اختيار)'}\nآخر إغلاق: ${f2(cur.D.c[cur.D.c.length-1])} (${cur.D.t[cur.D.t.length-1]})`;
+ $('send').onclick=async()=>{const ks=Object.keys(T).filter(k=>cur.sel[k]);const txt=`📊 طلب تحليل من تطبيق البورصة\nالسهم: ${cur.id}\nالفريم: ${cur.tf==='1D'?'يومي (1D)':'4 ساعات (4H)'}\nالأنواع: ${ks.map(k=>T[k]).join('، ')||'(لم يتم اختيار)'}\nآخر إغلاق: ${f2(cur.D.c[cur.D.c.length-1])} (${cur.ld})`;
   try{await navigator.clipboard.writeText(txt)}catch(e){}
   if(CFG.chat){location.href=CFG.chat+encodeURIComponent(txt)}else $('sent').textContent='اتنسخ النص، الصقه في المحادثة'}}
 $('pbtn').onclick=()=>{$('shal').classList.add('hide');panel()};
