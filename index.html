@@ -81,7 +81,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.2';const LW=LightweightCharts;
+const VERSION='0.8.3';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -357,7 +357,7 @@ $('lang').onclick=()=>{LANG=LANG==='ar'?'en':'ar';try{localStorage.setItem('lang
 /* ---- level alerts bell (reads data/alerts.json, written by the daily job) ---- */
 var AL=null;
 const BELL='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
-fetch('data/alerts.json').then(r=>r.json()).then(j=>{AL=j;bellPaint()}).catch(()=>{});
+fetch('data/alerts.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{AL=j;bellPaint()}).catch(()=>{});
 function alertList(){const a=((AL&&AL.alerts)||[]).slice();
  a.sort((x,y)=>((y.src==='levels'?1:0)-(x.src==='levels'?1:0))||String(x.symbol).localeCompare(String(y.symbol)));
  return a}
