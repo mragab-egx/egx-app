@@ -27,7 +27,9 @@ h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;
 .rit.on{background:#1d4ed8}
 #legend{position:absolute;top:6px;left:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:60%}
 #info{font-size:11px;color:#9ca3af;line-height:1.45;text-align:start;white-space:nowrap;background:rgba(11,15,23,.74);padding:4px 7px;border-radius:7px}
-.lg{font-size:11px;padding:3px 7px;background:rgba(17,24,39,.88);border:1px solid #1f2937;border-radius:7px;direction:ltr}
+.lg{font-size:11px;padding:4px 8px;background:rgba(17,24,39,.88);border:1px solid #1f2937;border-radius:7px;direction:ltr;display:inline-flex;align-items:center;gap:5px}
+.lg .eye{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;color:#e5e7eb;border-radius:5px;background:#1f2937}
+.lg.off{opacity:.55}.lg.off .eye{background:#111827;color:#6b7280}.lg.off b{color:#9ca3af}
 .lg b{color:#fff;font-weight:600}
 #indset{position:absolute;top:0;left:0;background:#0f1522;border:1px solid #374151;border-radius:10px;padding:10px;z-index:8;width:252px;box-shadow:0 8px 24px #000a}
 #indset label{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px}
@@ -81,14 +83,14 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.6';const LW=LightweightCharts;
+const VERSION='0.8.7';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 let LANG=ls('lang','ar'),DICT={},DK=[];
 const L=s=>{if(LANG==='ar'||s==null)return s;s=String(s);for(const k of DK)s=s.split(k).join(DICT[k]);return s};
 const TITLE=k=>String(k).split('-').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ');
-const DICTA={'الإصدار ':'Version ',' · تجريبي':' · beta',
+const DICTA={'الإصدار ':'Version ',' · تجريبي':' · beta','متوسط أسي (EMA) محسوب من شمعات السهم.':'Exponential average (EMA) computed from the symbol bars.','إظهار/إخفاء':'show/hide',
 'يومي':'1D','4س':'4h','1س':'1h','خطوط':'Lines','فيبوناتشي':'Fibonacci','جان':'Gann','أشكال':'Shapes','نصوص':'Text','قياس':'Measure','أنماط':'Patterns','أخرى':'Other',
 'الأدوات مش متاحة':'Tools not available','رسم':'Draw','فيبو تصحيح':'Fib retracement','نص':'Text',
 'ابحث برمز السهم أو الاسم':'Search by symbol or name','لا نتائج':'No results',
@@ -222,6 +224,9 @@ function render(t){t=t.trim().toLowerCase();const LST=IDX.items.filter(i=>i.kind
 $('q').oninput=e=>IDX&&render(e.target.value);
 $('back').onclick=()=>{dwStop();$('rail').classList.add('hide');RAIL=false;$('tfpop').classList.add('hide');$('morepop').classList.add('hide');$('indset').classList.add('hide');closeText();$('chartview').classList.add('hide');$('home').classList.remove('hide');$('panel').classList.add('hide');$('shal').classList.add('hide');$('title').textContent='AlfaChart';foot('1D');if(chart){chart.remove();chart=null}};
 function sma(c,n){const o=[];let s=0;c.forEach((x,i)=>{s+=x;if(i>=n)s-=c[i-n];if(i>=n-1)o.push(+(s/n).toFixed(2))});return o}
+function ema(c,n){const k=2/(n+1),o=[];let p=0;for(let i=0;i<c.length;i++){if(i===n-1){let s=0;for(let j=0;j<n;j++)s+=c[j];p=s/n;o.push({i,v:+p.toFixed(2)})}else if(i>=n){p=c[i]*k+p*(1-k);o.push({i,v:+p.toFixed(2)})}}return o}
+const EYE='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYEOFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2"/><path d="M1 1l22 22"/></svg>';
 async function openSym(id){cur={id,tf:'1D'};const it=byId[id];
  if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=L(`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:#fbbf24">مفيش تاريخ سعري للسهم ده عند المصدر، فالمعروض آخر سعر فقط من TradingView (متأخر 15 دقيقة).</p></div>`);$('info').textContent=L('آخر سعر فقط');dwStop();$('sbtn').classList.add('hide');$('sym').textContent=id;$('indrow').innerHTML='';$('tfb').textContent='يومي ▾';cs=null;chart=null;return}
  $('chart').innerHTML='';$('sbtn').classList.remove('hide');$('shal').classList.add('hide');
@@ -279,21 +284,24 @@ function smc(b){const w=b.slice(-150),{H,L}=pivots(w,3),r={};const sh=H.slice(-2
  const fv=[];for(let i=2;i<w.length;i++){if(w[i].low>w[i-2].high)fv.push({top:w[i].low,bot:w[i-2].high,dir:'up',i});else if(w[i].high<w[i-2].low)fv.push({top:w[i-2].low,bot:w[i].high,dir:'dn',i})}
  r.fvg=fv.filter(g=>{for(let j=g.i+1;j<w.length;j++){if(g.dir==='up'&&w[j].low<=g.bot)return false;if(g.dir==='dn'&&w[j].high>=g.top)return false}return true}).slice(-2);return r}
 let indS=[];
-const INDD=[{k:'sma1',n:20,c:'#fbbf24'},{k:'sma2',n:50,c:'#a78bfa'}];
+const INDD=[{k:'ema50',n:50,c:'#a78bfa'},{k:'ema200',n:200,c:'#fbbf24'}];
 function indCfg(){const s=ls('ind',{});return INDD.map(d=>({...d,...(s[d.k]||{})}))}
 function indSave(cfg){try{localStorage.setItem('ind',JSON.stringify(Object.fromEntries(cfg.map(x=>[x.k,{on:x.on!==false,n:x.n}]))))}catch(e){}}
 function drawInd(){if(!chart||!cs)return;indS.forEach(s=>{try{chart.removeSeries(s)}catch(e){}});indS=[];
  const cfg=indCfg(),D=cur.D,T=cur.T,vals=[];
- cfg.forEach(x=>{if(x.on===false)return;const n=Math.max(2,+x.n||20);const m=sma(D.c,n);if(!m.length)return;
-  let s;try{s=chart.addSeries(LW.LineSeries,{color:x.c,lineWidth:1,priceLineVisible:false,lastValueVisible:false})}catch(e){return}
-  s.setData(m.map((v,i)=>({time:T[i+n-1],value:v})));indS.push(s);vals.push({k:x.k,n:n,c:x.c,v:m[m.length-1]})});
+ cfg.forEach(x=>{const n=Math.max(2,+x.n||20);const m=ema(D.c,n);
+  if(x.on!==false&&m.length){let s;try{s=chart.addSeries(LW.LineSeries,{color:x.c,lineWidth:1,priceLineVisible:false,lastValueVisible:false})}catch(e){s=null}
+   if(s){s.setData(m.map(p=>({time:T[p.i],value:p.v})));indS.push(s)}}
+  vals.push({k:x.k,n:n,c:x.c,on:x.on!==false,v:m.length?m[m.length-1].v:null})});
  legend(vals)}
-function legend(vals){$('indrow').innerHTML=L((vals||[]).map(x=>`<button class="lg" data-k="${x.k}"><span style="color:${x.c}">●</span> SMA ${x.n} <b>${f2(x.v)}</b> ⌄</button>`).join(''));
+function toggleInd(k){const c=indCfg();c.forEach(x=>{if(x.k===k)x.on=!(x.on!==false)});indSave(c);drawInd()}
+function legend(vals){$('indrow').innerHTML=(vals||[]).map(x=>`<button class="lg${x.on===false?' off':''}" data-k="${x.k}"><span class="eye" data-eye="${x.k}" title="إظهار/إخفاء">${x.on===false?EYEOFF:EYE}</span><span style="color:${x.c}">●</span> EMA ${x.n} <b>${x.v==null?'—':f2(x.v)}</b></button>`).join('');
+ $('indrow').querySelectorAll('.eye').forEach(e=>e.onclick=ev=>{ev.stopPropagation();toggleInd(e.dataset.eye)});
  $('indrow').querySelectorAll('.lg').forEach(b=>b.onclick=()=>indSet(b.dataset.k))}
 function legendReset(){$('indrow').innerHTML=''}
 function indSet(k){const p=$('indset');if(!p.classList.contains('hide')&&p.dataset.k===k){p.classList.add('hide');return}
  const cfg=indCfg();p.dataset.k=k;p.classList.remove('hide');
- p.innerHTML=L('<b style="font-size:12px">المؤشرات</b>'+cfg.map(x=>`<label><input type="checkbox" data-k="${x.k}" ${x.on!==false?'checked':''}><span style="color:${x.c}">●</span> SMA <input type="number" min="2" max="400" value="${x.n}" data-n="${x.k}"></label>`).join('')+'<div style="font-size:10.5px;color:#6b7280;margin-top:4px">متوسط بسيط محسوب من شمعات السهم، مش EMA.</div>');
+ p.innerHTML=L('<b style="font-size:12px">المؤشرات</b>'+cfg.map(x=>`<label><input type="checkbox" data-k="${x.k}" ${x.on!==false?'checked':''}><span style="color:${x.c}">●</span> EMA <input type="number" min="2" max="400" value="${x.n}" data-n="${x.k}"></label>`).join('')+'<div style="font-size:10.5px;color:#6b7280;margin-top:4px">متوسط أسي (EMA) محسوب من شمعات السهم.</div>');
  p.querySelectorAll('input[type=checkbox]').forEach(e=>e.onchange=()=>{const c=indCfg();c.forEach(x=>{if(x.k===e.dataset.k)x.on=e.checked});indSave(c);drawInd()});
  p.querySelectorAll('input[type=number]').forEach(e=>e.onchange=()=>{const c=indCfg();c.forEach(x=>{if(x.k===e.dataset.n)x.n=Math.max(2,+e.value||x.n)});indSave(c);drawInd()})}
 function drawAll(){if(!cs)return;clearLines();const b=cur.bars,id=cur.id,S=cur.sel;
