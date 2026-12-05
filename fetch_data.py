@@ -22,6 +22,7 @@ def one(s):
             T.append(d.datetime.fromtimestamp(t,d.timezone(d.timedelta(hours=2))).strftime('%Y-%m-%d'))
             O.append(round(q['open'][i],2));H.append(round(q['high'][i],2));L.append(round(q['low'][i],2));C.append(round(q['close'][i],2));V.append(q['volume'][i] or 0)
         if len(C)<2:raise Exception('no bars')
+        if max(C)-min(C)==0:raise Exception('frozen series')
         if s['kind']=='stock' and len(C)>=60:
             try:
                 bars=[dict(t=d.date.fromisoformat(T[i]),o=q['open'][j],h=q['high'][j],l=q['low'][j],c=q['close'][j],v=V[i]) for i,j in enumerate([j for j in range(len(r['timestamp'])) if q['close'][j] is not None])]
