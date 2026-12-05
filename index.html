@@ -27,7 +27,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 </div>
 <div id="chartview" class="hide">
  <div class="bar"><button id="back">رجوع ›</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><span id="tfs" style="display:flex;gap:6px"></span><button id="addl">+ خط</button><button id="dwb">✏️ رسم</button><span id="info" style="font-size:12px;color:#9ca3af"></span></div>
- <div id="dwtb" class="hide"><button data-dt="trend-line">خط اتجاه</button><button data-dt="horizontal-line">خط أفقي</button><button data-dt="none">إلغاء الأداة</button><button id="dwclear">مسح الكل</button><button id="dwclose">إغلاق</button></div>
+ <div id="dwtb" class="hide"><button data-dt="trend-line">خط اتجاه</button><button data-dt="horizontal-line">خط أفقي</button><button data-dt="fib-retracement">فيبوناتشي</button><button data-dt="rectangle">مستطيل</button><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button><button id="dwclose">إغلاق</button></div>
  <div id="chart"></div>
 </div>
 <div id="panel" class="hide"></div><div id="shal" class="hide"></div>
@@ -50,8 +50,8 @@ function dwStart(){if(DM||!chart||!cs||!window.LightweightChartsDrawing)return;
  try{DM.on('changed',()=>{clearTimeout(DWB);DWB=setTimeout(dwSave,400)})}catch(e){}}
 function dwStop(){if(DM){dwSave();try{DM.destroy()}catch(e){}DM=null}
  dwOn=false;$('dwtb').classList.add('hide');$('dwb').classList.remove('on')}
-function dwTool(t){if(!DM)return;if(t==='none'){try{DM.setTool(null)}catch(e){};document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.classList.remove('on'));return}
- try{DM.setTool(t)}catch(e){};document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.classList.toggle('on',b.dataset.dt===t))}
+function dwTool(t){if(!DM)return;try{DM.setTool(t)}catch(e){}
+ document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.classList.toggle('on',b.dataset.dt===t))}
 fetch('config.json').then(r=>r.json()).then(c=>CFG=c).catch(()=>{});
 fetch('data/tv/index.json').then(r=>r.json()).then(j=>{TV=j;H4M=j;if(IDX)render($('q').value||'')}).catch(()=>{});
 fetch('data/shal.json').then(r=>r.json()).then(j=>SHAL=j).catch(()=>{});
@@ -180,6 +180,7 @@ $('sbtn').onclick=shalPanel;
 $('addl').onclick=()=>{const v=parseFloat(prompt('السعر؟'));if(!v)return;const t=prompt('اسم الخط (اختياري)')||'';const k='usr_'+cur.id,a=ls(k,[]);a.push({price:v,title:t});localStorage.setItem(k,JSON.stringify(a));drawAll()};
 $('dwb').onclick=()=>{dwOn?dwStop():dwStart()};
 document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.onclick=()=>dwTool(b.dataset.dt));
+$('dwnone').onclick=()=>{if(DM){try{DM.setTool(null)}catch(e){}}document.querySelectorAll('#dwtb [data-dt]').forEach(b=>b.classList.remove('on'))};
 $('dwclear').onclick=()=>{if(DM){try{DM.clear()}catch(e){}}dwSave()};
 document.addEventListener('pointerup',()=>{if(DM){clearTimeout(DWB);DWB=setTimeout(dwSave,300)}});
 document.addEventListener('touchend',()=>{if(DM){clearTimeout(DWB);DWB=setTimeout(dwSave,300)}});
