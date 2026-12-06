@@ -26,7 +26,7 @@ h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;
 .rit .g{width:14px;text-align:center;opacity:.85;flex:0 0 14px}
 .rit.on{background:#1d4ed8}
 #legend{position:absolute;top:6px;left:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:60%}
-#info{font-size:11px;color:#9ca3af;line-height:1.45;text-align:start;white-space:nowrap;background:rgba(11,15,23,.74);padding:4px 7px;border-radius:7px}
+#info{font-size:11px;color:#9ca3af;line-height:1.45;text-align:start;white-space:normal;max-width:min(64vw,320px);background:rgba(11,15,23,.74);padding:4px 7px;border-radius:7px}
 .lg{font-size:11px;padding:4px 8px;background:rgba(17,24,39,.88);border:1px solid #1f2937;border-radius:7px;direction:ltr;display:inline-flex;align-items:center;gap:5px}
 .lg .eye{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;color:#e5e7eb;border-radius:5px;background:#1f2937}
 .lg.off{opacity:.55}.lg.off .eye{background:#111827;color:#6b7280}.lg.off b{color:#9ca3af}
@@ -53,6 +53,13 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 .up{color:#16a34a}.dn{color:#dc2626}
 .all{font-size:12px;color:#e5e7eb;margin-top:1px;font-variant-numeric:tabular-nums}
 .alc{font-size:11.5px;color:#9ca3af;font-variant-numeric:tabular-nums}
+#ana{position:fixed;inset:auto 0 0 0;max-width:100vw;box-sizing:border-box;max-height:64dvh;overflow:auto;background:#0f1522;border-top:1px solid #374151;padding:12px 14px;border-radius:14px 14px 0 0;z-index:6}
+#ana .mk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+#ana .mk button{font-size:13px;padding:9px 8px;border-radius:9px;border:1px solid #374151;background:#111827;color:#e5e7eb;font-family:inherit}
+#ana .mk button.on{border-color:#22c55e;background:#14321f;color:#fff}
+#ana .rd{font-size:12.5px;line-height:1.9;color:#e5e7eb;white-space:pre-wrap;border-top:1px solid #1f2937;padding-top:8px;direction:rtl}
+#ana .rd b{color:#fff;direction:ltr;display:inline-block}
+#ana .rd i{color:#9ca3af;font-style:normal}
 </style></head><body>
 <header><h1 id="title">AlfaChart</h1><span style="display:flex;gap:6px;align-items:center"><button id="bell" title="تنبيهات المستويات"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="belln" class="bn hide">0</span></button><button id="lang" style="font-size:12px;padding:4px 9px">EN</button><span class="ver" id="ver"></span></span></header>
 <div id="home" style="display:flex;flex-direction:column;flex:1;min-height:0">
@@ -66,7 +73,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
   <div id="chart"></div>
   <div id="legend"><div id="info"></div><div id="indrow"></div><div id="indset" class="hide"></div></div>
   <div id="tfpop" class="hide"></div>
-  <div id="morepop" class="hide"><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button></div>
+  <div id="morepop" class="hide"><button id="anab">مدارس التحليل</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button></div>
  </div>
  <div id="cbar">
   <button id="back" title="رجوع">›</button>
@@ -77,20 +84,20 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
  </div>
 </div>
 <div id="txted" class="hide"><input id="txin" placeholder="اكتب النص" autocomplete="off"><button id="txok">تأكيد</button><button id="txno">إلغاء</button></div>
-<div id="panel" class="hide"></div><div id="shal" class="hide"></div>
+<div id="panel" class="hide"></div><div id="shal" class="hide"></div><div id="ana" class="hide"></div>
 <div id="alrt" class="hide"></div>
 <footer id="foot"></footer>
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.7';const LW=LightweightCharts;
+const VERSION='0.8.8';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 let LANG=ls('lang','ar'),DICT={},DK=[];
 const L=s=>{if(LANG==='ar'||s==null)return s;s=String(s);for(const k of DK)s=s.split(k).join(DICT[k]);return s};
 const TITLE=k=>String(k).split('-').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ');
-const DICTA={'الإصدار ':'Version ',' · تجريبي':' · beta','متوسط أسي (EMA) محسوب من شمعات السهم.':'Exponential average (EMA) computed from the symbol bars.','إظهار/إخفاء':'show/hide',
+const DICTA={'الإصدار ':'Version ',' · تجريبي':' · beta','متوسط أسي (EMA) محسوب من شمعات السهم.':'Exponential average (EMA) computed from the symbol bars.','إظهار/إخفاء':'show/hide','مدارس التحليل':'Analysis schools','دعم ومقاومة':'Support/Resistance','موجات إليوت':'Elliott waves','آخر شمعة':'Last candle','أقرب دعم':'Nearest support','أقرب مقاومة':'Nearest resistance','الإبطال':'Invalidation','كسر لأعلى':'Break up','كسر لأسفل':'Break down','لمسة':'touches','السعر فوقه بـ':'price is above it by','السعر تحتها بـ':'price is below it by','الطريقة':'Method','الموجة':'Wave','الهيكل':'Structure','كسر هيكل':'Structure break','أوردر بلوك':'Order block','فجوات FVG':'FVGs','سحب سيولة':'Liquidity sweep','بريميوم / ديسكاونت':'Premium / discount','العدّ':'Count','الشروط':'Rules','الوضع':'Position','إسقاط':'Projection','جيب ذهبي':'Golden pocket','المنطقة التالية':'next zone','امتداد بعرض المنطقة':'extension by the zone width','إغلاق تحت':'close below','وإغلاق فوق':'and a close above','يلغي السيناريو الصاعد':'cancels the bullish scenario','يلغي الهابط':'cancels the bearish one','السعر عند':'price at','تصحيح':'retracement','استمرار الموجة الهابطة':'continuation of the down move','بداية الموجة':'wave start','يبطل الترقيم الحالي':'invalidates the current count','قاع الموجة 4':'wave-4 low','قمة الموجة 4':'wave-4 high','يبطل العدّ':'invalidates the count','امتداد':'extension','الارتداد':'retracement zone','السعر الآن':'price now','مفيش دعم تحت السعر في آخر 180 شمعة':'no support below price in the last 180 bars','مفيش مقاومة فوق السعر في آخر 180 شمعة':'no resistance above price in the last 180 bars','السعر تحت كل مستويات التصحيح':'price is below every retracement level','السعر فوق كل مستويات التصحيح':'price is above every retracement level','دافعة صاعدة':'bullish impulse','دافعة هابطة':'bearish impulse','الموجة 2 ما كسرتش البداية':'wave 2 did not break the start','الموجة 3 مش الأقصر':'wave 3 is not the shortest','الموجة 4 ما تداخلتش مع 1':'wave 4 did not overlap wave 1','الموجة 5 قمة جديدة':'wave 5 made a new extreme','تصحيح بعد 5 موجات، منطقة ارتداد محتملة':'correction after 5 waves, possible bounce zone','العدّ مش مكتمل الشروط، الارتداد المعروض احتمال مش تأكيد':'count does not meet all rules, the bounce shown is a maybe not a confirmation','مش كفاية قمم وقيعان لعرض 5 موجات':'not enough swings to show 5 waves','فوق قمة':'above a high','تحت قاع':'below a low','برجوع وإغلاق جوه النطاق':'wicked through and closed back inside','مفيش سحب على آخر 6 شموع':'no sweep in the last 6 bars','هيكل / MSS':'Structure / MSS','كسر':'break of','مفيش كسر هيكل مؤكد':'no confirmed structure break','التوازن':'Equilibrium','السعر الآن في':'price is now in','بريميوم':'premium','ديسكاونت':'discount','إغلاق برة':'close outside','مفيش بلوك واضح قبل الكسر':'no clear block before the break','فجوات FVG':'FVGs','غير مغلقة':'unfilled','مفيش فجوة غير مغلقة':'no unfilled gap','السعر فوقه':'price above it','السعر تحته':'price below it','مفيش كسر مؤكد':'no confirmed break','مناطق من قمم وقيعان محورية على آخر 180 شمعة، واللمسة = كل قمة أو قاع داخل النطاق. عرض المنطقة من ATR':'zones from swing highs and lows over the last 180 bars; a touch is each swing inside the band. Band width from ATR','أعلى وأدنى نقطة في آخر 120 شمعة، والمستويات نسب تصحيح قياسية. الجيب الذهبي 0.5–0.618':'high and low of the last 120 bars; levels are standard retracements. Golden pocket 0.5-0.618','قمم وقيعان محورية على آخر 150 شمعة، والكسر لما الإغلاق يعدي آخر قمة أو قاع':'swing highs and lows over the last 150 bars; a break is a close beyond the last swing','FVG و OB وسحب السيولة من شموع اليومي. Killzones وسيولة الجلسات محتاجة بيانات داخل اليوم، مش محسوبة هنا':'FVG, OB and liquidity sweeps from the daily candles. Killzones and session liquidity need intraday data, not computed here','ترقيم آلي من القمم والقيعان المحورية مع فحص شروط الموجات. إليوت اجتهاد، والعدّ هنا احتمال مش تأكيد':'automatic numbering from swing highs and lows with the wave rules checked. Elliott is a judgement call; this count is a maybe, not a confirmation','مش قادر أحسب الطريقة دي على البيانات الحالية':'cannot compute this method on the current data',
 'يومي':'1D','4س':'4h','1س':'1h','خطوط':'Lines','فيبوناتشي':'Fibonacci','جان':'Gann','أشكال':'Shapes','نصوص':'Text','قياس':'Measure','أنماط':'Patterns','أخرى':'Other',
 'الأدوات مش متاحة':'Tools not available','رسم':'Draw','فيبو تصحيح':'Fib retracement','نص':'Text',
 'ابحث برمز السهم أو الاسم':'Search by symbol or name','لا نتائج':'No results',
@@ -222,7 +229,7 @@ function render(t){t=t.trim().toLowerCase();const LST=IDX.items.filter(i=>i.kind
  $('list').innerHTML=L(LST.map(i=>{const c=chg(i)/i.prev*100;return `<div class="row" data-id="${i.id}"><div><b>${i.id}</b>${i.n<2?'<span class="tag">بدون شارت</span>':''}${TV&&TV.dead&&TV.dead.indexOf(i.id)>=0?'<span class="tag">بدون بيانات على هذا المصدر</span>':''}<small>${i.name}</small></div><div class="n">${f2(i.last)}<br><span class="${c>=0?'up':'dn'}">${c>=0?'+':''}${c.toFixed(2)}%</span></div></div>`}).join('')||'<div class="row">لا نتائج</div>');
  $('list').querySelectorAll('.row[data-id]').forEach(e=>e.onclick=()=>openSym(e.dataset.id))}
 $('q').oninput=e=>IDX&&render(e.target.value);
-$('back').onclick=()=>{dwStop();$('rail').classList.add('hide');RAIL=false;$('tfpop').classList.add('hide');$('morepop').classList.add('hide');$('indset').classList.add('hide');closeText();$('chartview').classList.add('hide');$('home').classList.remove('hide');$('panel').classList.add('hide');$('shal').classList.add('hide');$('title').textContent='AlfaChart';foot('1D');if(chart){chart.remove();chart=null}};
+$('back').onclick=()=>{dwStop();$('ana').classList.add('hide');ANA={k:null,bands:[],read:''};if(BP)BP.bands=[];$('rail').classList.add('hide');RAIL=false;$('tfpop').classList.add('hide');$('morepop').classList.add('hide');$('indset').classList.add('hide');closeText();$('chartview').classList.add('hide');$('home').classList.remove('hide');$('panel').classList.add('hide');$('shal').classList.add('hide');$('title').textContent='AlfaChart';foot('1D');if(chart){chart.remove();chart=null}};
 function sma(c,n){const o=[];let s=0;c.forEach((x,i)=>{s+=x;if(i>=n)s-=c[i-n];if(i>=n-1)o.push(+(s/n).toFixed(2))});return o}
 function ema(c,n){const k=2/(n+1),o=[];let p=0;for(let i=0;i<c.length;i++){if(i===n-1){let s=0;for(let j=0;j<n;j++)s+=c[j];p=s/n;o.push({i,v:+p.toFixed(2)})}else if(i>=n){p=c[i]*k+p*(1-k);o.push({i,v:+p.toFixed(2)})}}return o}
 const EYE='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -256,13 +263,14 @@ async function setTF(tf){const id=cur.id,it=byId[id];let D,T,lab;
  TFO=opts;$('tfb').textContent=L((opts.find(o=>o[0]===tf)||opts[0])[1])+' ▾';$('tfpop').classList.add('hide');$('morepop').classList.add('hide');
  $('sym').textContent=id;
  chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0b0f17'},textColor:'#9ca3af',attributionLogo:true},grid:{vertLines:{color:'#141b27'},horzLines:{color:'#141b27'}},rightPriceScale:{borderColor:'#1f2937'},timeScale:{borderColor:'#1f2937',rightOffset:6,timeVisible:tf!=='1D',secondsVisible:false}});
- cs=chart.addSeries(LW.CandlestickSeries,{upColor:'#22c55e',downColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444',borderVisible:false});cs.setData(cur.bars);
+ cs=chart.addSeries(LW.CandlestickSeries,{upColor:'#22c55e',downColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444',borderVisible:false});cs.setData(cur.bars);BP=bandsPrim(cs);try{cs.attachPrimitive(BP)}catch(e){BP=null}
  const v=chart.addSeries(LW.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'vol'});chart.priceScale('vol').applyOptions({scaleMargins:{top:.85,bottom:0}});v.setData(cur.bars.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#14532d':'#7f1d1d'})));
  drawInd();
  const n=Math.min(T.length,120);chart.timeScale().setVisibleLogicalRange({from:T.length-n,to:T.length+4});
  const last=D.c[D.c.length-1],ld=tf==='1D'?D.t[D.t.length-1]:cairoStr(T[T.length-1]);cur.ld=ld;
- $('info').innerHTML=L(`<b style="color:#e5e7eb;direction:ltr;display:inline-block">${f2(last)}</b> · <span style="direction:ltr;display:inline-block">${ld}</span> · ${D.t.length} ${lab}`);
- foot(tf);drawAll();dwStart()}
+ const pv=D.c[D.c.length-2],ch0=pv?pct(last,pv):0;
+ $('info').innerHTML=L(`<b style="color:#e5e7eb;direction:ltr;display:inline-block">${f2(last)}</b> <span class="${ch0>=0?'up':'dn'}" style="direction:ltr;display:inline-block">${sgn(ch0)}</span><br>${L('آخر شمعة')} <span style="direction:ltr;display:inline-block">${ld}</span> · ${D.t.length} ${lab}`);
+ foot(tf);drawAll();dwStart();if(ANA.k)anaDraw(ANA.k)}
 function clearLines(){lines.forEach(l=>cs.removePriceLine(l));lines=[]}
 let PEND=[];function pl(price,color,title,dash){PEND.push({price,color,title,dash})}
 function flush(){const o=PEND.sort((a,b)=>a.price-b.price),g=[];PEND=[];o.forEach(x=>{const p=g[g.length-1];if(p&&Math.abs(x.price-p.price)/p.price<0.004){p.t.push(x.title);if(!x.dash)p.dash=false}else g.push({price:x.price,color:x.color,dash:x.dash,t:[x.title]})});g.forEach(x=>lines.push(cs.createPriceLine({price:x.price,color:x.color,lineWidth:1.5,lineStyle:x.dash?LW.LineStyle.Dashed:LW.LineStyle.Solid,axisLabelVisible:true,title:[...new Set(x.t)].join(' + ')})))}
@@ -327,6 +335,137 @@ function panel(){const p=$('panel');p.classList.toggle('hide');if(p.classList.co
   try{await navigator.clipboard.writeText(txt)}catch(e){}
   if(CFG.chat){location.href=CFG.chat+encodeURIComponent(txt)}else $('sent').textContent=L('اتنسخ النص، الصقه في المحادثة')}}
 $('pbtn').onclick=()=>{$('shal').classList.add('hide');panel()};
+// ================= analysis schools (local, from our own candles) =================
+const ANAC={res:'#fb923c',sup:'#38bdf8',ob:'#a78bfa',fvg:'#67e8f9',fib:'#facc15',ell:'#34d399',prem:'#f87171',disc:'#4ade80'};
+let ANA={k:null,bands:[],read:''},BP=null;
+const pct=(a,b)=>b?((a-b)/b*100):0,sgn=v=>(v>=0?'+':'')+v.toFixed(2)+'%',rp=v=>Math.round(v*100)/100;
+function zoneOf(g,a){let lo=g.lo,hi=g.hi;const pad=Math.max(a*0.12,(hi-lo)*0.15);lo-=pad;hi+=pad;const min=a*0.4;if(hi-lo<min){const m=(lo+hi)/2;lo=m-min/2;hi=m+min/2}return{lo:+lo.toFixed(2),hi:+hi.toFixed(2),mid:+((lo+hi)/2).toFixed(2)}}
+function zones(b,win,tol,a){const w=b.slice(-win),{H,L}=pivots(w,3),pts=[...H.map(x=>({p:x.p,t:'H'})),...L.map(x=>({p:x.p,t:'L'}))].sort((x,y)=>x.p-y.p),out=[];
+ pts.forEach(x=>{const g=out[out.length-1];
+  if(g&&x.p<=g.hi*(1+tol)){g.hi=Math.max(g.hi,x.p);g.lo=Math.min(g.lo,x.p);g.n++;g.sum+=x.p;g.H+=x.t==='H'?1:0;g.L+=x.t==='L'?1:0}
+  else out.push({lo:x.p,hi:x.p,n:1,sum:x.p,H:x.t==='H'?1:0,L:x.t==='L'?1:0})});
+ return out.map(g=>{const z=zoneOf(g,a);return{...z,n:g.n,side:g.H>=g.L?'res':'sup'}})}
+function bandsPrim(series){return{bands:[],_s:series,updateAllViews(){},
+ paneViews(){const self=this;return[{renderer(){return{draw(t){self._draw(t)}}}}]},
+ _draw(target){const s=this._s,b=this.bands;if(!s||!b.length)return;
+  const ys=b.map(x=>{try{return[s.priceToCoordinate(x.hi),s.priceToCoordinate(x.lo)]}catch(e){return null}});
+  target.useMediaCoordinateSpace(sc=>{const ctx=sc.context,w=sc.mediaSize.width;b.forEach((x,i)=>{const y=ys[i];if(!y||y[0]==null||y[1]==null)return;
+   const top=Math.min(y[0],y[1]),h=Math.max(1,Math.abs(y[1]-y[0]));
+   ctx.fillStyle=x.fill;ctx.fillRect(0,top,w,h);
+   ctx.strokeStyle=x.color;ctx.globalAlpha=.75;ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(0,top+.5);ctx.lineTo(w,top+.5);ctx.moveTo(0,top+h-.5);ctx.lineTo(w,top+h-.5);ctx.stroke();ctx.globalAlpha=1})})}}}
+const head=b=>{const c=b[b.length-1].close,p=b[b.length-2]?b[b.length-2].close:null;
+ return `<b>${f2(c)}</b> <i>${p?sgn(pct(c,p)):''}</i> · <i>${L('آخر شمعة')}</i> <b>${cur.ld||''}</b>`}
+function anaSR(b){
+ const a=atr(b),last=b[b.length-1].close,zs=zones(b,180,0.012,a).sort((x,y)=>x.mid-y.mid);
+ const res=zs.filter(z=>z.lo>last).sort((x,y)=>x.lo-y.lo),sup=zs.filter(z=>z.hi<last).sort((x,y)=>y.hi-x.hi);
+ const bands=[],lv=[],rd=[];
+ if(sup[0]){bands.push({lo:sup[0].lo,hi:sup[0].hi,color:ANAC.sup,fill:'rgba(56,189,248,.20)'});lv.push([sup[0].lo,ANAC.sup,L('دعم')+' '+sup[0].n+'×',true]);lv.push([sup[0].hi,ANAC.sup,'',true])}
+ if(res[0]){bands.push({lo:res[0].lo,hi:res[0].hi,color:ANAC.res,fill:'rgba(251,146,60,.20)'});lv.push([res[0].lo,ANAC.res,'',true]);lv.push([res[0].hi,ANAC.res,L('مقاومة')+' '+res[0].n+'×',true])}
+ rd.push(head(b));
+ rd.push(sup[0]?`<i>${L('أقرب دعم')}</i> <b>${sup[0].lo}–${sup[0].hi}</b> (${sup[0].n} ${L('لمسة')}) · ${L('السعر فوقه بـ')} ${f2(pct(last,sup[0].hi))}%`
+            :`<i>${L('أقرب دعم')}</i> ${L('مفيش دعم تحت السعر في آخر 180 شمعة')}`);
+ rd.push(res[0]?`<i>${L('أقرب مقاومة')}</i> <b>${res[0].lo}–${res[0].hi}</b> (${res[0].n} ${L('لمسة')}) · ${L('السعر تحتها بـ')} ${f2(pct(res[0].hi,last))}%`
+            :`<i>${L('أقرب مقاومة')}</i> ${L('مفيش مقاومة فوق السعر في آخر 180 شمعة')}`);
+ if(sup[0]&&res[0]){
+  const upT=res[1]?res[1].lo:rp(res[0].hi+(res[0].hi-res[0].lo));
+  const dnT=sup[1]?sup[1].hi:rp(sup[0].lo-(sup[0].hi-sup[0].lo));
+  rd.push(`<i>${L('الإبطال')}</i> ${L('إغلاق تحت')} <b>${sup[0].lo}</b> ${L('يلغي السيناريو الصاعد')} · ${L('وإغلاق فوق')} <b>${res[0].hi}</b> ${L('يلغي الهابط')}`);
+  rd.push(`<i>${L('كسر لأعلى')}</i> <b>${res[0].hi}</b> → <b>${f2(upT)}</b>${res[1]?' ('+L('المنطقة التالية')+')':' ('+L('امتداد بعرض المنطقة')+')'}`);
+  rd.push(`<i>${L('كسر لأسفل')}</i> <b>${sup[0].lo}</b> → <b>${f2(dnT)}</b>${sup[1]?' ('+L('المنطقة التالية')+')':' ('+L('امتداد بعرض المنطقة')+')'}`);
+ }
+ rd.push(`<i>${L('الطريقة')}</i> ${L('مناطق من قمم وقيعان محورية على آخر 180 شمعة، واللمسة = كل قمة أو قاع داخل النطاق. عرض المنطقة من ATR')} ${f2(a)}`);
+ return{bands,lv,rd:rd.join('\n')}}
+function anaFib(b){
+ const x=fib(b),last=b[b.length-1].close,H=x.H,Lw=x.L,up=x.up,rng=H-Lw;
+ const p=r=>up?H-rng*r:Lw+rng*r;
+ const g1=p(0.5),g2=p(0.618),gp={lo:+Math.min(g1,g2).toFixed(2),hi:+Math.max(g1,g2).toFixed(2)};
+ const bands=[{lo:gp.lo,hi:gp.hi,color:ANAC.fib,fill:'rgba(250,204,21,.13)'}],lv=[];
+ x.lv.forEach(l=>lv.push([l.p,ANAC.fib,'',false]));
+ lv.push([gp.lo,ANAC.fib,L('جيب ذهبي'),false]);
+ const below=x.lv.filter(l=>l.p<last).sort((a,c)=>c.p-a.p)[0],above=x.lv.filter(l=>l.p>last).sort((a,c)=>a.p-c.p)[0];
+ const ext1=up?H+rng*0.272:Lw-rng*0.272,start=up?Lw:H;
+ const rd=[head(b)];
+ rd.push(`<i>${L('الموجة')}</i> ${up?L('صاعدة'):L('هابطة')} ${L('من')} <b>${f2(Lw)}</b> ${L('إلى')} <b>${f2(H)}</b> · ${L('السعر عند')} <b>${f2(Math.abs(up?(H-last)/rng:(last-Lw)/rng)*100)}%</b> ${L('تصحيح')}`);
+ rd.push(below?`<i>${L('أقرب دعم فيبو')}</i> <b>${f2(below.p)}</b> (${below.r})`:`<i>${L('أقرب دعم فيبو')}</i> ${L('السعر تحت كل مستويات التصحيح')}`);
+ rd.push(above?`<i>${L('أقرب مقاومة فيبو')}</i> <b>${f2(above.p)}</b> (${above.r})`:`<i>${L('أقرب مقاومة فيبو')}</i> ${L('السعر فوق كل مستويات التصحيح')}`);
+ rd.push(`<i>${L('الإبطال')}</i> ${L('إغلاق')} ${up?L('تحت'):L('فوق')} <b>${f2(start)}</b> (${L('بداية الموجة')}) ${L('يبطل الترقيم الحالي')}`);
+ rd.push(`<i>${L('كسر لأعلى')}</i> <b>${f2(up?H:Lw)}</b> → <b>${f2(ext1)}</b> (1.272 ${L('امتداد')})`);
+ rd.push(`<i>${L('كسر لأسفل')}</i> <b>${f2(up?Lw:H)}</b> → ${L('استمرار الموجة الهابطة')}`);
+ rd.push(`<i>${L('الطريقة')}</i> ${L('أعلى وأدنى نقطة في آخر 120 شمعة، والمستويات نسب تصحيح قياسية. الجيب الذهبي 0.5–0.618')}`);
+ return{bands,lv,rd:rd.join('\n')}}
+function anaSMC(b){
+ const x=smc(b),last=b[b.length-1].close,bands=[],lv=[],rd=[head(b)];
+ rd.push(`<i>${L('الهيكل')}</i> ${L(x.trend)}`);
+ if(x.bos){lv.push([x.bos.p,'#c084fc','BOS '+(x.bos.dir==='up'?'↑':'↓'),false]);
+  rd.push(`<i>${L('كسر هيكل')}</i> ${x.bos.dir==='up'?L('لأعلى'):L('لأسفل')} <b>${f2(x.bos.p)}</b>${last>x.bos.p?' ('+L('السعر فوقه')+')':' ('+L('السعر تحته')+')'}`)}
+ else rd.push(`<i>${L('كسر هيكل')}</i> ${L('مفيش كسر مؤكد')}`);
+ if(x.ob){bands.push({lo:x.ob.bot,hi:x.ob.top,color:ANAC.ob,fill:'rgba(167,139,250,.15)'});lv.push([x.ob.top,ANAC.ob,'OB',true]);lv.push([x.ob.bot,ANAC.ob,'',true]);
+  rd.push(`<i>${L('أوردر بلوك')}</i> <b>${f2(x.ob.bot)}–${f2(x.ob.top)}</b> · ${L('الإبطال')} ${L('إغلاق')} ${x.ob.dir==='up'?L('تحت'):L('فوق')} <b>${f2(x.ob.dir==='up'?x.ob.bot:x.ob.top)}</b>`)}
+ else rd.push(`<i>${L('أوردر بلوك')}</i> ${L('مفيش بلوك واضح قبل الكسر')}`);
+ if(x.fvg.length){x.fvg.forEach(g=>{bands.push({lo:g.bot,hi:g.top,color:ANAC.fvg,fill:'rgba(103,232,249,.12)'});lv.push([g.top,ANAC.fvg,'FVG',true]);lv.push([g.bot,ANAC.fvg,'',true])});
+  rd.push(`<i>${L('فجوات FVG')}</i> ${x.fvg.map(g=>f2(g.bot)+'–'+f2(g.top)).join(' · ')} (${L('غير مغلقة')})`)}
+ else rd.push(`<i>${L('فجوات FVG')}</i> ${L('مفيش فجوة غير مغلقة')}`);
+ rd.push(`<i>${L('الطريقة')}</i> ${L('قمم وقيعان محورية على آخر 150 شمعة، والكسر لما الإغلاق يعدي آخر قمة أو قاع')}`);
+ return{bands,lv,rd:rd.join('\n')}}
+function anaICT(b){
+ const w=b.slice(-150),a=atr(b),last=b[b.length-1].close,{H:HH,L:LL}=pivots(w,3),bands=[],lv=[],rd=[head(b)];
+ const hi=Math.max(...w.slice(-60).map(x=>x.high)),lo=Math.min(...w.slice(-60).map(x=>x.low)),eq=(hi+lo)/2;
+ bands.push({lo:eq,hi:hi,color:ANAC.prem,fill:'rgba(248,113,113,.10)'});
+ bands.push({lo:lo,hi:eq,color:ANAC.disc,fill:'rgba(74,222,128,.10)'});
+ lv.push([eq,'#94a3b8',L('توازن')+' '+f2(eq),true]);
+ const ph=HH.filter(x=>x.i<w.length-6).slice(-1)[0],plw=LL.filter(x=>x.i<w.length-6).slice(-1)[0];
+ let sweep=null;
+ for(let i=w.length-6;i<w.length;i++){if(ph&&w[i].high>ph.p&&w[i].close<ph.p)sweep={dir:'up',p:ph.p,when:w[i].time};if(plw&&w[i].low<plw.p&&w[i].close>plw.p)sweep={dir:'dn',p:plw.p,when:w[i].time}}
+ const x=smc(b);
+ if(x.bos){lv.push([x.bos.p,'#c084fc','MSS',false])}
+ if(x.ob){bands.push({lo:x.ob.bot,hi:x.ob.top,color:ANAC.ob,fill:'rgba(167,139,250,.13)'});lv.push([x.ob.top,ANAC.ob,'OB',true]);lv.push([x.ob.bot,ANAC.ob,'',true])}
+ x.fvg.forEach(g=>{bands.push({lo:g.bot,hi:g.top,color:ANAC.fvg,fill:'rgba(103,232,249,.12)'});lv.push([g.top,ANAC.fvg,'FVG',true]);lv.push([g.bot,ANAC.fvg,'',true])});
+ rd.push(sweep?`<i>${L('سحب سيولة')}</i> ${sweep.dir==='up'?L('فوق قمة'):L('تحت قاع')} <b>${f2(sweep.p)}</b> ${L('برجوع وإغلاق جوه النطاق')}`:`<i>${L('سحب سيولة')}</i> ${L('مفيش سحب على آخر 6 شموع')}`);
+ rd.push(`<i>${L('هيكل / MSS')}</i> ${x.bos?`${L('كسر')} <b>${f2(x.bos.p)}</b> ${x.bos.dir==='up'?L('لأعلى'):L('لأسفل')}`:L('مفيش كسر هيكل مؤكد')}`);
+ rd.push(`<i>${L('بريميوم / ديسكاونت')}</i> ${L('التوازن')} <b>${f2(eq)}</b> · ${L('السعر الآن في')} <b>${last>eq?L('بريميوم'):L('ديسكاونت')}</b>`);
+ rd.push(`<i>${L('الإبطال')}</i> ${x.ob?`${L('إغلاق')} ${x.ob.dir==='up'?L('تحت'):L('فوق')} <b>${f2(x.ob.dir==='up'?x.ob.bot:x.ob.top)}</b>`:`${L('إغلاق برة')} <b>${f2(eq)}</b>`}`);
+ rd.push(`<i>${L('الطريقة')}</i> ${L('FVG و OB وسحب السيولة من شموع اليومي. Killzones وسيولة الجلسات محتاجة بيانات داخل اليوم، مش محسوبة هنا')}`);
+ return{bands,lv,rd:rd.join('\n')}}
+function anaELL(b){
+ const w=b.slice(-200),{H:HH,L:LL}=pivots(w,3),pts=[...HH.map(x=>({i:x.i,p:x.p,t:'H'})),...LL.map(x=>({i:x.i,p:x.p,t:'L'}))].sort((x,y)=>x.i-y.i);
+ const zz=[];pts.forEach(x=>{const p=zz[zz.length-1];if(!p||p.t!==x.t)zz.push({...x});else if((x.t==='H'&&x.p>p.p)||(x.t==='L'&&x.p<p.p)){p.p=x.p;p.i=x.i}});
+ const sq=zz.slice(-6),bands=[],lv=[],rd=[head(b)];
+ const last=b[b.length-1].close;
+ if(sq.length>=6){
+  const[p0,p1,p2,p3,p4,p5]=sq,up=p0.t==='L';
+  const r2=(p2.p-p0.p)/(p1.p-p0.p),w1=Math.abs(p1.p-p0.p),w3=Math.abs(p3.p-p2.p),w5=Math.abs(p5.p-p4.p);
+  const ok2=up?p2.p>p0.p:p2.p<p0.p, ok3=w3>=w1, ok4=up?p4.p>p1.p:p4.p<p1.p, ok5=(up?p5.p>p3.p:p5.p<p3.p);
+  const valid=ok2&&ok3&&ok4;
+  const rng=Math.abs(p5.p-p0.p),r1=p5.p-(up?rng*0.382:-rng*0.382),r2b=p5.p-(up?rng*0.618:-rng*0.618);
+  bands.push({lo:+Math.min(r1,r2b).toFixed(2),hi:+Math.max(r1,r2b).toFixed(2),color:ANAC.ell,fill:'rgba(52,211,153,.13)'});
+  lv.push([p0.p,ANAC.ell,'0',false]);lv.push([p1.p,ANAC.ell,'1',false]);lv.push([p2.p,ANAC.ell,'2',false]);lv.push([p3.p,ANAC.ell,'3',false]);lv.push([p4.p,ANAC.ell,'4',false]);lv.push([p5.p,ANAC.ell,'5',false]);
+  rd.push(`<i>${L('العدّ')}</i> ${up?L('دافعة صاعدة'):L('دافعة هابطة')} ${L('من')} <b>${f2(p0.p)}</b> ${L('إلى')} <b>${f2(p5.p)}</b>`);
+  rd.push(`<i>${L('الشروط')}</i> ${L('الموجة 2 ما كسرتش البداية')} ${ok2?'✓':'✗'} · ${L('الموجة 3 مش الأقصر')} ${ok3?'✓':'✗'} · ${L('الموجة 4 ما تداخلتش مع 1')} ${ok4?'✓':'✗'} · ${L('الموجة 5 قمة جديدة')} ${ok5?'✓':'✗'}`);
+  rd.push(valid?`<i>${L('الوضع')}</i> ${L('تصحيح بعد 5 موجات، منطقة ارتداد محتملة')} <b>${f2(Math.min(r1,r2b))}–${f2(Math.max(r1,r2b))}</b>`:`<i>${L('الوضع')}</i> ${L('العدّ مش مكتمل الشروط، الارتداد المعروض احتمال مش تأكيد')}`);
+  rd.push(`<i>${L('الإبطال')}</i> ${L('كسر')} <b>${f2(p4.p)}</b> (${up?L('قاع الموجة 4'):L('قمة الموجة 4')}) ${L('يبطل العدّ')}`);
+  rd.push(up?`<i>${L('كسر لأعلى')}</i> <b>${f2(p5.p)}</b> → <b>${f2(p5.p+rng*0.272)}</b> (1.272 ${L('امتداد')})`
+           :`<i>${L('كسر لأسفل')}</i> <b>${f2(p5.p)}</b> → <b>${f2(p5.p-rng*0.272)}</b> (1.272 ${L('امتداد')})`);
+  rd.push(`<i>${L('إسقاط')}</i> ${L('الارتداد')} ${f2(Math.min(r1,r2b))}–${f2(Math.max(r1,r2b))} · ${L('السعر الآن')} <b>${f2(last)}</b>`);
+ }else rd.push(`<i>${L('العدّ')}</i> ${L('مش كفاية قمم وقيعان لعرض 5 موجات')}`);
+ rd.push(`<i>${L('الطريقة')}</i> ${L('ترقيم آلي من القمم والقيعان المحورية مع فحص شروط الموجات. إليوت اجتهاد، والعدّ هنا احتمال مش تأكيد')}`);
+ return{bands,lv,rd:rd.join('\n')}}
+const ANAM={sr:{t:'دعم ومقاومة',f:anaSR},fib:{t:'فيبوناتشي',f:anaFib},smc:{t:'SMC',f:anaSMC},ict:{t:'ICT',f:anaICT},ell:{t:'موجات إليوت',f:anaELL}};
+function anaDraw(k){if(!cur||!cur.bars)return;ANA.k=k;
+ let r;try{r=ANAM[k].f(cur.bars)}catch(e){r={bands:[],lv:[],rd:L('مش قادر أحسب الطريقة دي على البيانات الحالية')}}
+ ANA.bands=r.bands||[];if(BP)BP.bands=ANA.bands;
+ drawAll();(r.lv||[]).forEach(([p,c,t,d])=>pl(p,c,L(t||''),d));flush();
+ anaSheet(k,r.rd)}
+function anaSheet(k,rd){const p=$('ana');p.classList.remove('hide');$('panel').classList.add('hide');$('shal').classList.add('hide');
+ const tfL=cur.tf==='1D'?'يومي':(cur.tf==='4H'?'4 ساعات':'ساعة');
+ p.innerHTML=L(`<b>تحليل الشارت · ${cur.id} · ${tfL}</b><div class="mk">`+
+  Object.keys(ANAM).map(x=>`<button data-m="${x}" class="${x===k?'on':''}">${ANAM[x].t}</button>`).join('')+
+  `</div><div class="rd">${rd}</div><div style="font-size:11px;color:#6b7280;margin-top:8px;line-height:1.6">محسوب داخل الصفحة من الشموع المعروضة نفسها، من غير سيرفر ومن غير أي نموذج. مش توصية.</div>`);
+ p.querySelectorAll('.mk button').forEach(b=>b.onclick=()=>anaDraw(b.dataset.m))}
+$('anab').onclick=()=>{$('morepop').classList.add('hide');const p=$('ana');
+ if(!p.classList.contains('hide')&&ANA.k){p.classList.add('hide');return}
+ anaDraw(ANA.k||'sr')};
+
 const CN=['الاتجاه (×2)','السعر فوق EMA20','EMA20 فوق EMA50','فوق السحابة','تقاطع إشيموكو','السعر فوق EMA200','فوليوم قوي (×2)','RSI في النطاق 50-75','MACD إيجابي'];
 const TFN={D:'يومي',W:'أسبوعي',M:'شهري','3M':'ربع سنوي','6M':'نصف سنوي','12M':'سنوي'};
 function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.classList.add('hide');return}
