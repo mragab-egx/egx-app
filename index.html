@@ -3,84 +3,144 @@
 <meta name="theme-color" content="#0b0f17"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <title>AlfaChart</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0f17;color:#e5e7eb;font-family:system-ui,"Noto Naskh Arabic",sans-serif;height:100dvh;display:flex;flex-direction:column}
-header{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937}
-h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;padding:3px 8px;border-radius:10px;direction:ltr}
-.hide{display:none!important}button{font:inherit;color:inherit;background:#1f2937;border:1px solid #374151;border-radius:8px;padding:7px 12px}
-.strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px}.card{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:8px 10px;font-size:12px;color:#9ca3af}.card b{display:block;font-size:17px;color:#fff;direction:ltr;text-align:right}
-.up{color:#22c55e!important}.tfb.on{background:#1d4ed8;border-color:#3b82f6}.dn{color:#ef4444!important}
-#q{margin:0 14px 8px;padding:10px;border-radius:10px;border:1px solid #374151;background:#111827;color:#fff;font:inherit;width:calc(100% - 28px)}
-#list{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#upd{position:fixed;left:10px;right:10px;bottom:10px;z-index:40;display:flex;align-items:center;gap:10px;background:#14532d;border:1px solid #22c55e;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px #000a}#upd span{flex:1;font-size:13px}#upd button{background:#22c55e;color:#04210f;border:0;border-radius:9px;padding:9px 16px;font-weight:700;font-family:inherit;font-size:14px}#veil{position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.001)}.srail{position:fixed;width:4px;border-radius:2px;background:#6b7280;opacity:.85;z-index:20;pointer-events:none}.sheet-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;background:#0f1522;padding:2px 0 8px;margin-bottom:2px}.sheet-head b{flex:1;min-width:0}.xbtn{font-size:13px;line-height:1;padding:9px 12px;border-radius:9px;border:1px solid #374151;background:#1f2937;color:#e5e7eb;font-family:inherit}.row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #141b27}.row>div:first-child{min-width:0;flex:1;padding-inline-end:10px}.row small{color:#6b7280;display:block;white-space:normal;word-break:normal;overflow-wrap:break-word;direction:ltr;text-align:start;line-height:1.35}.tag{font-size:10.5px;color:#fbbf24;border:1px solid #92400e;border-radius:6px;padding:0 5px;margin-inline-start:6px}.row .n{direction:ltr;text-align:left}
+:root{--bg:#0b0e13;--s1:#12171f;--s2:#171d27;--hair:rgba(255,255,255,.055);--line:rgba(255,255,255,.09);--txt:#e8ebf0;--dim:#8d97a6;--dim2:#6b7484;--acc:#22c55e;--neg:#ef4444;--r:14px;--pad:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Noto Naskh Arabic",sans-serif;font-size:12.5px;line-height:1.5;height:100dvh;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+.hide{display:none!important}
+button{font:inherit;font-family:inherit;color:inherit;background:none;border:0;border-radius:10px;padding:8px 10px;cursor:pointer}
+a{color:var(--acc)}
+.up{color:var(--acc)!important}.dn{color:var(--neg)!important}
+header{display:flex;align-items:center;gap:10px;padding:12px var(--pad) 8px}
+h1{font-size:15px;font-weight:700;margin:0;direction:ltr;letter-spacing:.2px}
+.ver{font-size:11px;color:var(--dim2);direction:ltr;padding:8px 12px 4px}
+.bn{background:var(--acc);color:#04210f;border-radius:9px;font-size:10px;font-weight:700;padding:0 5px;line-height:15px;min-width:15px;text-align:center;direction:ltr}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 var(--pad) 10px}
+.card{background:var(--s1);border-radius:var(--r);padding:10px 12px;font-size:11px;color:var(--dim);cursor:pointer}
+.card b{display:block;font-size:17px;color:var(--txt);direction:ltr;text-align:start;font-variant-numeric:tabular-nums;line-height:1.25;margin:1px 0}
+.card span{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+#q{margin:0 var(--pad) 8px;padding:11px 12px;border-radius:12px;border:1px solid transparent;background:var(--s1);color:var(--txt);font:inherit;width:calc(100% - 28px)}
+#q:focus{outline:none;border-color:var(--acc)}
+#list{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 var(--pad)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--hair);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row b{font-size:13px;direction:ltr;font-weight:600}
+.row small{display:block;font-size:11px;color:var(--dim2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58vw;direction:ltr;text-align:start}
+.row .n{font-size:13px;direction:ltr;text-align:end;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.row .n span{font-size:11.5px;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.tag{font-size:10px;color:var(--dim2);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-inline-start:6px}
 #chartview{flex:1;display:flex;flex-direction:column;min-height:0}
-.bar{display:flex;gap:8px;padding:8px 14px;align-items:center;flex-wrap:wrap}#chart{flex:1;min-height:0}
-#panel{position:fixed;inset:auto 0 0 0;max-height:75dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#0f1522;border-top:1px solid #374151;padding:14px 14px 24px;border-radius:14px 14px 0 0;z-index:5}
-#shal{position:fixed;inset:auto 0 0 0;max-height:78dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#0f1522;border-top:1px solid #374151;padding:12px 14px 24px;border-radius:14px 14px 0 0;z-index:6}.sr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;margin:5px 0;font-size:14px;color:#fff}.sr small{color:#d1d5db;font-size:11px}.sl{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #1a2230;font-size:13px}.sl span:last-child{direction:ltr}.sh{font-size:12px;color:#fbbf24;margin:10px 0 2px}#chartwrap{position:relative;flex:1;min-height:0;display:flex;min-width:0}
+#hero{padding:0 var(--pad) 8px;display:flex;flex-direction:column;gap:1px}
+#hname{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hprice{display:flex;align-items:baseline;gap:10px;direction:ltr}
+.hprice b{font-size:30px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}
+.chip{font-size:12px;font-variant-numeric:tabular-nums;background:var(--s1);border-radius:8px;padding:2px 8px;direction:ltr;color:var(--dim)}
+.chip.up{color:var(--acc);background:rgba(34,197,94,.10)}
+.chip.dn{color:var(--neg);background:rgba(239,68,68,.10)}
+#hsub{font-size:11px;color:var(--dim)}
+#hsub b{color:var(--txt);font-variant-numeric:tabular-nums}
+.lag{color:var(--acc)}
+#chartwrap{position:relative;flex:1;min-height:0;display:flex;min-width:0}
 #chart{flex:1;min-width:0}
-#cbar{display:flex;gap:6px;padding:6px 8px;align-items:center;border-top:1px solid #1f2937;background:#0b0f17}
-#cbar button{font-size:12px;padding:6px 9px;line-height:1.1;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#cbar #sym{font-size:13px;font-weight:600;direction:ltr;padding:0 2px;margin-inline-end:auto}
-#cbar #dwb.on{background:#1d4ed8;border-color:#3b82f6}
-#rail{position:absolute;left:0;top:0;bottom:0;width:158px;background:rgba(13,20,32,.96);border-right:1px solid #1f2937;overflow:auto;z-index:5;padding:2px 0 8px}
-.rh{font-size:10.5px;color:#fbbf24;padding:8px 10px 3px;border-top:1px solid #16202e}.rh:first-child{border-top:0}
+#legend{position:absolute;top:4px;left:6px;right:auto;z-index:3;display:flex;flex-direction:column;gap:4px;max-width:calc(100% - 74px)}
+#info{font-size:10.5px;color:var(--dim2);line-height:1.4;text-align:start;white-space:normal}
+#indrow{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}
+#indrow::-webkit-scrollbar{display:none}
+.lg{font-size:10.5px;padding:3px 7px;background:var(--s2);border-radius:8px;direction:ltr;display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.lg .eye{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;color:var(--txt);border-radius:5px;background:rgba(255,255,255,.07)}
+.lg.off{opacity:.5}
+.lg.off b{color:var(--dim)}
+.lg b{color:var(--txt);font-weight:600}
+#indset{position:absolute;top:0;left:0;background:var(--s2);border-radius:12px;padding:8px 12px 10px;z-index:8;width:252px;box-shadow:0 12px 30px #000a}
+#indset label{display:flex;align-items:center;gap:6px;padding:5px 0;font-size:12px}
+#indset input[type=number]{width:58px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:2px 6px;direction:ltr;font:inherit;font-size:12px}
+#tfpop,#morepop{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:var(--s2);border-radius:14px;padding:6px;z-index:7;display:flex;flex-direction:column;gap:2px;min-width:176px;box-shadow:0 14px 34px #000b}
+#tfpop button,#morepop button{font-size:13px;padding:9px 12px;text-align:start;display:flex;align-items:center;gap:8px;border-radius:9px;white-space:nowrap}
+#morepop .bn{margin-inline-start:auto}
+#tfpop button:active,#morepop button:active{background:rgba(255,255,255,.06)}
+#tfpop button.on,#morepop button.on{color:var(--acc)}
+.msep{height:1px;background:var(--hair);margin:4px 6px}
+#cbar{display:flex;gap:2px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));border-top:1px solid var(--hair);background:var(--bg)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:11px;color:var(--dim)}
+.tab .tabi{font-size:18px;line-height:1.1;position:relative;height:20px;display:flex;align-items:center;justify-content:center}
+.tab .tabl{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab.on,.tab.on .tabi{color:var(--acc)}
+.tab.alert .tabi::after{content:"";position:absolute;top:-1px;inset-inline-end:-7px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.grab{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:7px auto 1px}
+#panel,#shal,#ana{position:fixed;inset:auto 0 0 0;background:var(--s2);border-radius:18px 18px 0 0;box-shadow:0 -12px 34px #000a;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 var(--pad) calc(24px + env(safe-area-inset-bottom))}
+#panel{max-height:72dvh;z-index:5}
+#shal{max-height:78dvh;z-index:6}
+#ana{max-height:64dvh;z-index:6}
+.sheet-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 10px;background:var(--s2);font-size:13px;font-weight:600}
+.xbtn{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.07);color:var(--txt);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}
+.sl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:12.5px}
+.sl:last-child{border-bottom:0}
+.sl span:last-child{direction:ltr;font-variant-numeric:tabular-nums;color:var(--txt);text-align:end}
+.sr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 12px;border-radius:12px;margin:8px 0;font-size:13px;background:var(--s1)}
+.sr b{font-variant-numeric:tabular-nums}
+.sh{font-size:11px;color:var(--dim);margin:14px 0 0;letter-spacing:.2px}
+.shaldate{font-size:11px;color:var(--dim);margin-top:2px}
+.shaldate b{color:var(--txt);font-variant-numeric:tabular-nums}
+#rail{position:absolute;left:0;top:0;bottom:0;width:158px;background:rgba(11,14,19,.97);border-right:1px solid var(--hair);overflow:auto;z-index:5;padding:2px 0 8px}
+.rh{font-size:10.5px;color:var(--dim);padding:9px 10px 3px}
 .rit{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-radius:0;padding:7px 10px;font-size:12px;text-align:start}
-.rit .g{width:14px;text-align:center;opacity:.85;flex:0 0 14px}
-.rit.on{background:#1d4ed8}
-#legend{position:absolute;top:6px;left:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:60%}
-#info{font-size:11px;color:#9ca3af;line-height:1.45;text-align:start;white-space:normal;max-width:min(64vw,320px);background:rgba(11,15,23,.74);padding:4px 7px;border-radius:7px}
-.lg{font-size:11px;padding:4px 8px;background:rgba(17,24,39,.88);border:1px solid #1f2937;border-radius:7px;direction:ltr;display:inline-flex;align-items:center;gap:5px}
-.lg .eye{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;color:#e5e7eb;border-radius:5px;background:#1f2937}
-.lg.off{opacity:.55}.lg.off .eye{background:#111827;color:#6b7280}.lg.off b{color:#9ca3af}
-.lg b{color:#fff;font-weight:600}
-#indset{position:absolute;top:0;left:0;background:#0f1522;border:1px solid #374151;border-radius:10px;padding:10px;z-index:8;width:252px;box-shadow:0 8px 24px #000a}
-#indset label{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px}
-#indset input[type=number]{width:58px;background:#111827;color:#fff;border:1px solid #374151;border-radius:6px;padding:2px 6px;direction:ltr;font:inherit;font-size:12px}
-#tfpop,#morepop{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:#0f1522;border:1px solid #374151;border-radius:12px;padding:8px;z-index:7;display:flex;flex-direction:column;gap:6px;min-width:160px;box-shadow:0 8px 24px #000a}
-#tfpop button,#morepop button{font-size:13px;padding:8px 12px;text-align:start}
-#tfpop button.on{background:#1d4ed8;border-color:#3b82f6}
-#txted{position:fixed;left:8px;right:8px;bottom:58px;background:#0f1522;border:1px solid #374151;border-radius:12px;padding:10px;z-index:9;display:flex;gap:6px;align-items:center;box-shadow:0 8px 24px #000a}
-#txin{flex:1;min-width:0;background:#111827;color:#fff;border:1px solid #374151;border-radius:8px;padding:8px;font:inherit;font-size:13px}
-#panel label{display:flex;gap:8px;padding:7px 0;align-items:center}#panel p{font-size:12px;color:#9ca3af;line-height:1.7}
-pre{white-space:pre-wrap;background:#111827;padding:10px;border-radius:8px;font:inherit;font-size:13px;line-height:1.7}
-footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2937;line-height:1.5}footer a{color:#9ca3af}
-#bell{position:relative;font-size:13px;padding:4px 9px;display:flex;align-items:center;gap:5px}
-.bn{background:#dc2626;color:#fff;border-radius:9px;font-size:10px;font-weight:700;padding:0 5px;line-height:15px;min-width:15px;text-align:center;direction:ltr}
-#alrt{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-end}
-#alrt .bx{background:#0b1220;border-top:1px solid #374151;border-radius:14px 14px 0 0;width:100%;max-height:80dvh;overflow:auto;padding:12px 14px 22px}
-.ah{display:flex;justify-content:space-between;align-items:center}
-.alr{padding:9px 0;border-top:1px solid #16202e;cursor:pointer}
+.rit .g{width:14px;text-align:center;opacity:.8;flex:0 0 14px}
+.rit.on{color:var(--acc);background:rgba(34,197,94,.10)}
+.srail{position:fixed;width:3px;border-radius:2px;background:rgba(255,255,255,.28);z-index:20;pointer-events:none}
+#txted{position:fixed;left:8px;right:8px;bottom:58px;background:var(--s2);border-radius:14px;padding:10px;z-index:9;display:flex;gap:6px;align-items:center;box-shadow:0 12px 30px #000a}
+#txin{flex:1;min-width:0;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;font-size:13px}
+#panel label{display:flex;gap:8px;padding:9px 0;align-items:center;font-size:13px;border-bottom:1px solid var(--hair)}
+#panel p{font-size:11.5px;color:var(--dim);line-height:1.7}
+pre{white-space:pre-wrap;background:var(--s1);padding:10px 12px;border-radius:12px;font:inherit;font-size:12.5px;line-height:1.7;color:var(--dim);margin:10px 0 0}
+#ana .mk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px}
+#ana .mk button{font-size:12.5px;padding:9px 8px;border-radius:10px;background:var(--s1);color:var(--txt)}
+#ana .mk button.on{color:var(--acc);background:rgba(34,197,94,.10)}
+#ana .rd{margin-top:4px}
+.rrow{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--hair);font-size:12.5px;line-height:1.65}
+.rrow:last-child{border-bottom:0}
+.rrow .rl{color:var(--dim);font-size:11.5px;white-space:nowrap}
+.rrow .rv{color:var(--txt);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rrow .rv b{color:#fff;font-weight:650;direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+.rrow .rv i{color:var(--dim);font-style:normal}
+.rrow.key .rv b{font-size:15px}
+.rrow.key .rl{color:var(--txt)}
+.rrow.wide{grid-template-columns:minmax(0,1fr)}
+.rrow.sess .rv{color:var(--acc)}
+#sent{font-size:11.5px;color:var(--acc);margin-top:6px}
+footer{padding:6px var(--pad) calc(6px + env(safe-area-inset-bottom));font-size:10.5px;color:var(--dim2);line-height:1.5;border-top:1px solid var(--hair)}
+footer a{color:var(--dim)}
+#alrt{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end}
+#alrt .bx{background:var(--s2);border-radius:18px 18px 0 0;width:100%;max-height:80dvh;overflow-y:auto;padding:0 var(--pad) calc(22px + env(safe-area-inset-bottom))}
+.ah{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--s2);padding:8px 0}
+.alr{padding:9px 0;border-top:1px solid var(--hair);cursor:pointer}
 .alh{display:flex;align-items:baseline;gap:7px}
-.alh b{font-size:13px}
-.up{color:#16a34a}.dn{color:#dc2626}
-.all{font-size:12px;color:#e5e7eb;margin-top:1px;font-variant-numeric:tabular-nums}
-.alc{font-size:11.5px;color:#9ca3af;font-variant-numeric:tabular-nums}
-#ana{position:fixed;inset:auto 0 0 0;max-width:100vw;box-sizing:border-box;max-height:64dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#0f1522;border-top:1px solid #374151;padding:12px 14px 24px;border-radius:14px 14px 0 0;z-index:6}
-#ana .mk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
-#ana .mk button{font-size:13px;padding:9px 8px;border-radius:9px;border:1px solid #374151;background:#111827;color:#e5e7eb;font-family:inherit}
-#ana .mk button.on{border-color:#22c55e;background:#14321f;color:#fff}
-#ana .rd{font-size:12.5px;line-height:1.9;color:#e5e7eb;white-space:pre-wrap;border-top:1px solid #1f2937;padding-top:8px;direction:rtl}
-#ana .rd b{color:#fff;direction:ltr;display:inline-block}
-#ana .rd i{color:#9ca3af;font-style:normal}
+.alh b{font-size:13px;direction:ltr}
+.all{font-size:12px;margin-top:1px;font-variant-numeric:tabular-nums}
+.alc{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+#upd{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:10px;background:var(--s2);border-radius:14px;padding:10px 12px;box-shadow:0 14px 34px #000b}
+#upd span{flex:1;font-size:12.5px}
+#upd button{background:var(--acc);color:#04210f;border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px}
+#veil{position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.001)}
 </style></head><body>
-<header><h1 id="title">AlfaChart</h1><span style="display:flex;gap:6px;align-items:center"><button id="bell" title="تنبيهات المستويات"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="belln" class="bn hide">0</span></button><button id="lang" style="font-size:12px;padding:4px 9px">EN</button><span class="ver" id="ver"></span></span></header>
+<header><h1 id="title">AlfaChart</h1></header>
 <div id="home" style="display:flex;flex-direction:column;flex:1;min-height:0">
  <div class="strip" id="strip"></div>
  <input id="q" placeholder="ابحث برمز السهم أو الاسم" autocomplete="off">
  <div id="list"></div>
 </div>
 <div id="chartview" class="hide">
+ <div id="hero"><div id="hname"></div><div class="hprice"><b id="hp">—</b><span id="hc" class="chip up">—</span></div><div id="hsub"></div></div>
  <div id="chartwrap">
   <div id="rail" class="hide"></div>
   <div id="chart"></div>
   <div id="legend"><div id="info"></div><div id="indrow"></div><div id="indset" class="hide"></div></div>
   <div id="tfpop" class="hide"></div>
-  <div id="morepop" class="hide"><button id="anab">AI analysis</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button></div>
+  <div id="morepop" class="hide"><button id="anab">AI analysis</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button><div class="msep"></div><button id="bell" title="تنبيهات المستويات"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>تنبيهات المستويات</span><span id="belln" class="bn hide">0</span></button><button id="lang">English</button><div class="ver" id="ver"></div></div>
  </div>
  <div id="cbar">
-  <button id="back" title="رجوع">›</button>
-  <b id="sym"></b>
-  <button id="tfb">يومي ▾</button>
-  <button id="dwb">✎ رسم</button>
-  <button id="more" title="المزيد">⋯</button>
+  <button id="back" class="tab" title="رجوع"><span class="tabi">›</span><span class="tabl" id="bkl">رجوع</span></button>
+  <button id="tfb" class="tab"><span class="tabi">◷</span><span class="tabl" id="tfl">يومي</span></button>
+  <button id="dwb" class="tab"><span class="tabi">✎</span><span class="tabl" id="dwl">رسم</span></button>
+  <button id="more" class="tab" title="المزيد"><span class="tabi">⋯</span><span class="tabl" id="mrl">المزيد</span></button>
  </div>
 </div>
 <div id="txted" class="hide"><input id="txin" placeholder="اكتب النص" autocomplete="off"><button id="txok">تأكيد</button><button id="txno">إلغاء</button></div>
@@ -90,7 +150,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.11';const LW=LightweightCharts;
+const VERSION='0.9.0';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -151,13 +211,16 @@ const DICTA={'الإصدار ':'Version ',' · تجريبي':' · beta','متو�
 'فوليوم قوي (×2)':'Strong volume (x2)','RSI في النطاق 50-75':'RSI in 50-75','MACD إيجابي':'MACD positive',
 'أسبوعي':'Weekly','شهري':'Monthly','ربع سنوي':'Quarterly','نصف سنوي':'Semi-annual','سنوي':'Yearly',
 'ممتاز':'Excellent','متحفظ':'Cautious','تجميع حذر':'Careful accumulation','جيد':'Good','ضعيف':'Weak','قوي':'Strong'};
-const DICTB={'تنبيهات المستويات':'Level alerts','آخر جلسة: ':'Last session: ',' تقاطع':' crossings','محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية. الفيبو لأسماء قائمتك، ومستوياتك لكل السوق.':'Computed on the daily close once the daily update lands, not live. Fib is for the names on your list; your own levels cover every symbol.','مفيش تقاطعات على مستوياتك في آخر جلسة.':'No crossings on your levels in the last session.','إغلاق':'Close','▲ فوق':'▲ above','▼ تحت':'▼ below','المستوى ':'level ','الإغلاق ':'close ',' · مستواك':' · your level'};
+const DICTB={'تنبيهات المستويات':'Level alerts','رجوع':'Back','المزيد':'More','آخر جلسة':'Last session','آخر جلسة: ':'Last session: ','المصدر لسه ما نزّلش شمعة الجلسة الأخيرة':'source has not published the latest session bar yet',' تقاطع':' crossings','محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية. الفيبو لأسماء قائمتك، ومستوياتك لكل السوق.':'Computed on the daily close once the daily update lands, not live. Fib is for the names on your list; your own levels cover every symbol.','مفيش تقاطعات على مستوياتك في آخر جلسة.':'No crossings on your levels in the last session.','إغلاق':'Close','▲ فوق':'▲ above','▼ تحت':'▼ below','المستوى ':'level ','الإغلاق ':'close ',' · مستواك':' · your level'};
 function langDict(){DICT=Object.assign({},DICTA,DICTB);Object.keys(DWL).forEach(k=>{if(!DICT[DWL[k]])DICT[DWL[k]]=TITLE(k)});
  DK=Object.keys(DICT).sort((a,b)=>b.length-a.length)}
 const TN=k=>DWL[k]?L(DWL[k]):TITLE(k);
 function applyLang(){langDict();const rtl=LANG==='ar';
  document.documentElement.lang=LANG;document.documentElement.dir=rtl?'rtl':'ltr';
- const lb=$('lang');if(lb)lb.textContent=rtl?'EN':'عربي';
+ const lb=$('lang');if(lb)lb.textContent=LANG==='ar'?'English':'عربي';
+ ['bkl','mrl'].forEach(i=>{const e=$(i);if(e)e.textContent=L(i==='bkl'?'رجوع':'المزيد')});
+ {const e=$('tfl');if(e&&cur)e.textContent=L((TFO.find(o=>o[0]===cur.tf)||['1D','يومي'])[1])}
+ if(typeof dwLabel==='function')dwLabel();
  $('q').placeholder=L('ابحث برمز السهم أو الاسم');
  [['pbtn','تحليل ▲'],['sbtn','شلبوكة'],['addl','+ خط'],['dwnone','إلغاء الأداة'],['dwclear','مسح الكل']].forEach(([id,k])=>{const e=$(id);if(e)e.textContent=L(k)});
  $('txin').placeholder=L('اكتب النص');$('txok').textContent=L('تأكيد');$('txno').textContent=L('إلغاء');
@@ -174,7 +237,7 @@ async function relang(){const pOpen=!$('panel').classList.contains('hide'),sOpen
 let DM=null,dwOn=false,DWB=null,RAIL=false,TOOL=null,TXD=null,TFO=[],DWKEY=null;
 const dwKey=()=>'dw_'+cur.id+'_'+cur.tf;
 function dwSave(){if(!DM||!DWKEY)return;try{localStorage.setItem(DWKEY,DM.exportJSON())}catch(e){}}
-function dwLabel(){const b=$('dwb');if(TOOL){const t=TN(TOOL);b.textContent=t.length>14?t.slice(0,13)+'…':t;b.classList.add('on')}else{b.textContent='✎ '+L('رسم');b.classList.remove('on')}}
+function dwLabel(){const b=$('dwb'),l=$('dwl');if(TOOL){const t=TN(TOOL);l.textContent=t.length>10?t.slice(0,9)+'…':t;b.classList.add('on')}else{l.textContent=L('رسم');b.classList.remove('on')}}
 function dwStart(){if(DM||!chart||!cs||!window.LightweightChartsDrawing)return;
  DM=new LightweightChartsDrawing.DrawingManager(chart,cs,{magnet:'weak',stayInDrawingMode:true});
  DWKEY=dwKey();try{const s=localStorage.getItem(DWKEY);if(s)DM.importJSON(s)}catch(e){}
@@ -216,8 +279,8 @@ fetch('data/index.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{IDX=j;j.i
  FOOTJ=j;foot('1D')}).catch(e=>$('list').textContent='لا توجد بيانات بعد (data/index.json)');
 let FOOTJ=null,H4M=null;
 function foot(tf){const j=FOOTJ;if(!j)return;const lw=' · الرسم: <a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> (Apache-2.0) · ليست نصيحة استثمار';
- if(tf==='4H'||tf==='1H'){const m=H4M;$('foot').innerHTML=L(`المصدر: TradingView (غير رسمي، استخدام شخصي) · بيانات ${tf==='4H'?'4 ساعات':'ساعة'}${m?'، آخر تحديث '+m.fetched_at.slice(0,16).replace('T',' ')+' UTC':''}`+lw)}
- else $('foot').innerHTML=L(`المصدر: ${j.source} (غير رسمي، استخدام شخصي) · بيانات يومية، آخر تحديث ${j.fetched_at.slice(0,16).replace('T',' ')} UTC · متاح بيانات لـ ${j.ok} رمز من ${j.ok+j.missing.length}`+lw)}
+ if(tf==='4H'||tf==='1H'){const m=H4M;$('foot').innerHTML=L(`المصدر: TradingView (غير رسمي، استخدام شخصي) · بيانات ${tf==='4H'?'4 ساعات':'ساعة'}${m?'، آخر تحديث '+m.fetched_at.slice(0,16).replace('T',' ')+' UTC':''}`+lw+' · v'+VERSION)}
+ else $('foot').innerHTML=L(`المصدر: ${j.source} (غير رسمي، استخدام شخصي) · بيانات يومية، آخر تحديث ${j.fetched_at.slice(0,16).replace('T',' ')} UTC · متاح بيانات لـ ${j.ok} رمز من ${j.ok+j.missing.length}`+lw+' · v'+VERSION)}
 function chg(i){return i.last-i.prev}
 function strip(){const g=byId.GOLD,u=byId.USDEGP,s=[];
  const card=(id,t,v,i)=>{const c=i?chg(i)/i.prev*100:0;return `<div class="card" ${i&&i.n<2?'':'data-id="'+id+'"'}>${t}${i&&i.n<2?' <small>(آخر سعر فقط)</small>':''}<b>${v}</b><span class="${c>=0?'up':'dn'}">${i?(c>=0?'+':'')+c.toFixed(2)+'%':''}</span></div>`};
@@ -235,7 +298,7 @@ function ema(c,n){const k=2/(n+1),o=[];let p=0;for(let i=0;i<c.length;i++){if(i=
 const EYE='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYEOFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2"/><path d="M1 1l22 22"/></svg>';
 async function openSym(id){cur={id,tf:'1D'};const it=byId[id];
- if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=L(`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:#fbbf24">مفيش تاريخ سعري للسهم ده عند المصدر، فالمعروض آخر سعر فقط من TradingView (متأخر 15 دقيقة).</p></div>`);$('info').textContent=L('آخر سعر فقط');dwStop();$('sbtn').classList.add('hide');$('sym').textContent=id;$('indrow').innerHTML='';$('tfb').textContent='يومي ▾';cs=null;chart=null;return}
+ if(it&&it.n<2){$('home').classList.add('hide');$('chartview').classList.remove('hide');$('panel').classList.add('hide');$('title').textContent=id;const c=chg(it)/it.prev*100;$('chart').innerHTML=L(`<div style="padding:24px;line-height:2"><b style="font-size:15px;direction:ltr;display:block">${it.name}</b><div style="font-size:30px;direction:ltr;text-align:right">${f2(it.last)}</div><div class="${c>=0?'up':'dn'}" style="direction:ltr;text-align:right">${c>=0?'+':''}${c.toFixed(2)}%</div><p style="color:var(--dim)">مفيش تاريخ سعري للسهم ده عند المصدر، فالمعروض آخر سعر فقط من TradingView (متأخر 15 دقيقة).</p></div>`);$('info').textContent=L('آخر سعر فقط');dwStop();$('sbtn').classList.add('hide');$('hname').textContent=it.name||'';$('hp').textContent=f2(it.last);{const c2=chg(it)/it.prev*100,h=$('hc');h.textContent=sgn(c2);h.className='chip '+(c2>=0?'up':'dn')}$('hsub').textContent=L('آخر سعر فقط');$('indrow').innerHTML='';$('tfl').textContent=L('يومي');cs=null;chart=null;return}
  $('chart').innerHTML='';$('sbtn').classList.remove('hide');$('shal').classList.add('hide');
  let D;try{D=await fetch('data/s/'+id+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){byId[id]={...(it||{id,name:id}),n:0};return openSym(id)}cur.DD=D;
  $('home').classList.add('hide');$('chartview').classList.remove('hide');$('title').textContent=id;
@@ -260,16 +323,15 @@ async function setTF(tf){const id=cur.id,it=byId[id];let D,T,lab;
  $('shal').classList.add('hide');$('panel').classList.add('hide');$('sbtn').classList.toggle('hide',tf!=='1D');
  const M2=(TV&&TV.symbols&&TV.symbols[id])||{},opts=[['1D','يومي']];
  if(M2['4h']&&M2['4h'].n)opts.push(['4H','4س']);if(M2['1h']&&M2['1h'].n)opts.push(['1H','1س']);
- TFO=opts;$('tfb').textContent=L((opts.find(o=>o[0]===tf)||opts[0])[1])+' ▾';$('tfpop').classList.add('hide');$('morepop').classList.add('hide');
- $('sym').textContent=id;
+ TFO=opts;$('tfl').textContent=L((opts.find(o=>o[0]===tf)||opts[0])[1]);$('tfpop').classList.add('hide');$('morepop').classList.add('hide');
  chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0b0f17'},textColor:'#9ca3af',attributionLogo:true},grid:{vertLines:{color:'#141b27'},horzLines:{color:'#141b27'}},rightPriceScale:{borderColor:'#1f2937'},timeScale:{borderColor:'#1f2937',rightOffset:6,timeVisible:tf!=='1D',secondsVisible:false}});
  cs=chart.addSeries(LW.CandlestickSeries,{upColor:'#22c55e',downColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444',borderVisible:false});cs.setData(cur.bars);BP=bandsPrim(cs);try{cs.attachPrimitive(BP)}catch(e){BP=null}
  const v=chart.addSeries(LW.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'vol'});chart.priceScale('vol').applyOptions({scaleMargins:{top:.85,bottom:0}});v.setData(cur.bars.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#14532d':'#7f1d1d'})));
  drawInd();
  const n=Math.min(T.length,120);chart.timeScale().setVisibleLogicalRange({from:T.length-n,to:T.length+4});
  const last=D.c[D.c.length-1],ld=tf==='1D'?D.t[D.t.length-1]:cairoStr(T[T.length-1]);cur.ld=ld;
- const pv=D.c[D.c.length-2],ch0=pv?pct(last,pv):0;
- $('info').innerHTML=L(`<b style="color:#e5e7eb;direction:ltr;display:inline-block">${f2(last)}</b> <span class="${ch0>=0?'up':'dn'}" style="direction:ltr;display:inline-block">${sgn(ch0)}</span><br>${L('آخر شمعة')} <span style="direction:ltr;display:inline-block">${ld}</span> · ${D.t.length} ${lab}`);
+ $('info').textContent=L(`${D.t.length} ${lab}`);
+ hero();
  foot(tf);drawAll();dwStart();if(ANA.k)anaDraw(ANA.k)}
 function clearLines(){lines.forEach(l=>cs.removePriceLine(l));lines=[]}
 let PEND=[];function pl(price,color,title,dash){PEND.push({price,color,title,dash})}
@@ -309,7 +371,7 @@ function legend(vals){$('indrow').innerHTML=(vals||[]).map(x=>`<button class="lg
 function legendReset(){$('indrow').innerHTML=''}
 function indSet(k){const p=$('indset');if(!p.classList.contains('hide')&&p.dataset.k===k){p.classList.add('hide');return}
  const cfg=indCfg();p.dataset.k=k;p.classList.remove('hide');
- p.innerHTML=L('<div class="sheet-head"><b style="font-size:12px">المؤشرات</b><button class="xbtn" id="indx" aria-label="إغلاق">✕</button></div>'+cfg.map(x=>`<label><input type="checkbox" data-k="${x.k}" ${x.on!==false?'checked':''}><span style="color:${x.c}">●</span> EMA <input type="number" min="2" max="400" value="${x.n}" data-n="${x.k}"></label>`).join('')+'<div style="font-size:10.5px;color:#6b7280;margin-top:4px">متوسط أسي (EMA) محسوب من شمعات السهم.</div>');
+ p.innerHTML=L('<div class="sheet-head"><b style="font-size:12px">المؤشرات</b><button class="xbtn" id="indx" aria-label="إغلاق">✕</button></div>'+cfg.map(x=>`<label><input type="checkbox" data-k="${x.k}" ${x.on!==false?'checked':''}><span style="color:${x.c}">●</span> EMA <input type="number" min="2" max="400" value="${x.n}" data-n="${x.k}"></label>`).join('')+'<div style="font-size:10.5px;color:var(--dim2);margin-top:4px">متوسط أسي (EMA) محسوب من شمعات السهم.</div>');
  $('indx').onclick=e=>{e.stopPropagation();p.classList.add('hide')};
  p.querySelectorAll('input[type=checkbox]').forEach(e=>e.onchange=()=>{const c=indCfg();c.forEach(x=>{if(x.k===e.dataset.k)x.on=e.checked});indSave(c);drawInd()});
  p.querySelectorAll('input[type=number]').forEach(e=>e.onchange=()=>{const c=indCfg();c.forEach(x=>{if(x.k===e.dataset.n)x.n=Math.max(2,+e.value||x.n)});indSave(c);drawInd()})}
@@ -329,10 +391,10 @@ function summary(){const b=cur.bars,S=cur.sel,o=[];
  return o}
 const T={fib:'فيبوناتشي (Retracement)',sr:'الدعم والمقاومة',ee:'الدخول والخروج',smc:'SMC أساسي (هيكل، OB، FVG)'};
 function panel(){const p=$('panel');p.classList.toggle('hide');if(p.classList.contains('hide'))return;
- veilOn();p.innerHTML=L(`<div class="sheet-head"><b>التحليل · ${cur.id} · ${cur.tf}</b><button class="xbtn" id="panelx" aria-label="إغلاق">✕</button></div><p>أرقام محسوبة بقواعد ثابتة من الشموع اليومية داخل الصفحة، مش حكم ولا توصية، ومش تحليل من ذكاء اصطناعي.</p>`+Object.keys(T).map(k=>`<label><input type="checkbox" data-k="${k}" ${cur.sel[k]?'checked':''}> ${T[k]}</label>`).join('')+'<pre id="sum"></pre><button id="send">أرسل الطلب لـ Instinct</button> <span id="sent" style="font-size:12px"></span>');
+ veilOn();p.innerHTML=L(`<div class="grab"></div><div class="sheet-head"><b>التحليل · ${cur.id} · ${cur.tf}</b><button class="xbtn" id="panelx" aria-label="إغلاق">✕</button></div><p>أرقام محسوبة بقواعد ثابتة من الشموع اليومية داخل الصفحة، مش حكم ولا توصية، ومش تحليل من ذكاء اصطناعي.</p>`+Object.keys(T).map(k=>`<label><input type="checkbox" data-k="${k}" ${cur.sel[k]?'checked':''}> ${T[k]}</label>`).join('')+'<pre id="sum"></pre><button id="send">أرسل الطلب لـ Instinct</button> <span id="sent" style="font-size:12px"></span>');
  const upd=()=>{ls;localStorage.setItem('sel_'+cur.id,JSON.stringify(cur.sel));drawAll();$('sum').textContent=L(summary().join('\n\n')||'اختار نوع تحليل')};
  p.querySelectorAll('input').forEach(e=>e.onchange=()=>{cur.sel[e.dataset.k]=e.checked;upd()});upd();
- $('panelx').onclick=closeSheets;
+ $('panelx').onclick=closeSheets;grabWire(p);
  $('send').onclick=async()=>{const ks=Object.keys(T).filter(k=>cur.sel[k]);const txt=L(`📊 طلب تحليل من تطبيق البورصة\nالسهم: ${cur.id}\nالفريم: ${cur.tf==='1D'?'يومي (1D)':(cur.tf==='4H'?'4 ساعات (4H)':'ساعة (1H)')}\nالأنواع: ${ks.map(k=>T[k]).join('، ')||'(لم يتم اختيار)'}\nآخر إغلاق: ${f2(cur.D.c[cur.D.c.length-1])} (${cur.ld})`);
   try{await navigator.clipboard.writeText(txt)}catch(e){}
   if(CFG.chat){location.href=CFG.chat+encodeURIComponent(txt)}else $('sent').textContent=L('اتنسخ النص، الصقه في المحادثة')}}
@@ -461,11 +523,11 @@ function anaDraw(k){if(!cur||!cur.bars)return;ANA.k=k;
  anaSheet(k,r.rd)}
 function anaSheet(k,rd){const p=$('ana');p.classList.remove('hide');veilOn();$('panel').classList.add('hide');$('shal').classList.add('hide');
  const tfL=cur.tf==='1D'?'يومي':(cur.tf==='4H'?'4 ساعات':'ساعة');
- p.innerHTML=L(`<div class="sheet-head"><b>تحليل الشارت · ${cur.id} · ${tfL}</b><button class="xbtn" id="anax" aria-label="إغلاق">✕</button></div><div class="mk">`+
+ p.innerHTML=L(`<div class="grab"></div><div class="sheet-head"><b>تحليل الشارت · ${cur.id} · ${tfL}</b><button class="xbtn" id="anax" aria-label="إغلاق">✕</button></div><div class="mk">`+
   Object.keys(ANAM).map(x=>`<button data-m="${x}" class="${x===k?'on':''}">${ANAM[x].t}</button>`).join('')+
-  `</div><div class="rd">${rd}</div><div style="font-size:11px;color:#6b7280;margin-top:8px;line-height:1.6">محسوب داخل الصفحة من الشموع المعروضة نفسها، من غير سيرفر ومن غير أي نموذج. مش توصية.</div>`);
+  `</div><div class="rd">${fmtRead(rd)}</div><div style="font-size:11px;color:var(--dim2);margin-top:8px;line-height:1.6">محسوب داخل الصفحة من الشموع المعروضة نفسها، من غير سيرفر ومن غير أي نموذج. مش توصية.</div>`);
  p.querySelectorAll('.mk button').forEach(b=>b.onclick=()=>anaDraw(b.dataset.m));
- $('anax').onclick=closeSheets}
+ $('anax').onclick=closeSheets;grabWire(p)}
 
 // ---- visible scroll indicator for the sheets and the list ----
 const RAILS=[];
@@ -482,7 +544,7 @@ function railUpd(){RAILS.forEach(el=>{const r=el._rail;if(!r)return;
 ['ana','panel','shal','list'].forEach(id=>makeRail($(id)));
 setInterval(railUpd,400);
 function veilOn(){$('veil').classList.remove('hide')}
-function closeSheets(){$('panel').classList.add('hide');$('ana').classList.add('hide');$('shal').classList.add('hide');$('veil').classList.add('hide');$('indset').classList.add('hide');railUpd()}
+function closeSheets(){['panel','ana','shal','alrt'].forEach(i=>{const e=$(i);if(e){e.classList.add('hide');e.style.transform=''}});$('veil').classList.add('hide');$('indset').classList.add('hide');railUpd()}
 $('veil').onclick=closeSheets;
 // tap outside closes any popover/menu
 document.addEventListener('pointerdown',e=>{const t=e.target;if(!t.closest)return;
@@ -507,14 +569,14 @@ const CN=['الاتجاه (×2)','السعر فوق EMA20','EMA20 فوق EMA50',
 const TFN={D:'يومي',W:'أسبوعي',M:'شهري','3M':'ربع سنوي','6M':'نصف سنوي','12M':'سنوي'};
 function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.classList.add('hide');return}
  $('panel').classList.add('hide');const r=SHAL[cur&&cur.id];p.classList.remove('hide');
- if(!r){p.innerHTML=L('<b>شلبوكة</b><p style="color:#9ca3af">مفيش حساب للسهم ده (محتاج تاريخ يومي كفاية من المصدر).</p>');return}
+ if(!r){p.innerHTML=L('<div class="grab"></div><div class="sheet-head"><b>شلبوكة</b><button class="xbtn" id="shalx" aria-label="إغلاق">✕</button></div><p style="color:var(--dim)">مفيش حساب للسهم ده (محتاج تاريخ يومي كفاية من المصدر).</p>');grabWire(p);return}
  const G='#16a34a',A='#d97706',Rd='#dc2626',col=v=>v==='ممتاز'?G:(v==='متحفظ'||v==='تجميع حذر'?A:Rd),f=x=>x==null?'--':(+x).toFixed(2);
  const warn=((r.inv.D>=5)===(r.trend===1))?'':' ⚠ اليومي '+(r.inv.D>=5?'صاعد':'مش صاعد'),basis=r.verdict==='ممتاز'?'≥ 75%':(r.verdict==='متحفظ'?'من 60% لأقل من 75%':'أقل من 60%'),sh=r.sharia!=null,ft=!r.in_trade?' (لو دخلت الآن)':'';
- veilOn();p.innerHTML=L(`<div class="sheet-head"><b>شلبوكة V5.3 · يومي</b><button class="xbtn" id="shalx" aria-label="إغلاق">✕</button></div> <div style="font-size:11px;color:#9ca3af;margin-top:2px">آخر شمعة: <span style="direction:ltr;display:inline-block">${r.date}</span></div><div style="font-size:11px;color:#9ca3af">عدد الشمعات اليومية في الحساب: <span style="direction:ltr;display:inline-block">${r.n}</span></div>
- <div style="font-size:13px;margin-top:4px">${r.trend===1?'▲ صاعد':'▼ هابط'} · يومي<span style="color:#fbbf24">${warn}</span></div>
- <div style="font-size:12px;color:#fbbf24;line-height:1.6;margin:6px 0">الأرقام محسوبة من شمعات Yahoo اليومية وممكن تختلف شوية عن Algomatex، وأي شرط ممكن يتقلب لو السعر قريب من المتوسط بفرق صغير.</div>
- <div class="sr" style="background:${col(r.verdict)}"><span>القرار (9 شروط · يومي)</span><b>${r.verdict}: ${Math.round(r.pct)}% ${basis}</b></div>
- <div class="sr" style="background:${sh?G:Rd}"><span>الحكم الشرعي</span><b>${sh?'● شرعي ('+r.sharia+'/8)':'● غير شرعي'}</b></div>
+ veilOn();p.innerHTML=L(`<div class="grab"></div><div class="sheet-head"><b>شلبوكة V5.3 · يومي</b><button class="xbtn" id="shalx" aria-label="إغلاق">✕</button></div> <div class="shaldate">${shalDate(r.date)}</div><div style="font-size:11px;color:var(--dim)">عدد الشمعات اليومية في الحساب: <span style="direction:ltr;display:inline-block">${r.n}</span></div>
+ <div style="font-size:13px;margin-top:4px">${r.trend===1?'▲ صاعد':'▼ هابط'} · يومي<span style="color:var(--dim)">${warn}</span></div>
+ <div style="font-size:12px;color:var(--dim);line-height:1.6;margin:6px 0">الأرقام محسوبة من شمعات Yahoo اليومية وممكن تختلف شوية عن Algomatex، وأي شرط ممكن يتقلب لو السعر قريب من المتوسط بفرق صغير.</div>
+ <div class="sr"><span>القرار (9 شروط · يومي)</span><b style="color:${col(r.verdict)}">${r.verdict}: ${Math.round(r.pct)}% ${basis}</b></div>
+ <div class="sr"><span>الحكم الشرعي</span><b style="color:${sh?G:Rd}">${sh?'● شرعي ('+r.sharia+'/8)':'● غير شرعي'}</b></div>
  <div class="sl"><span>الدرجة</span><span style="direction:rtl;unicode-bidi:isolate">${r.cnt}/9 (موزونة ${Math.round(r.pct)}%)</span></div>
  <div class="sl"><span>RSI</span><span>${r.rsi==null?'--':r.rsi.toFixed(1)}</span></div>
  <div class="sl"><span>الوقف${ft}</span><span>${f(r.sl)} (${((r.sl-r.entry)/r.entry*100).toFixed(2)}%)</span></div>
@@ -522,8 +584,8 @@ function shalPanel(){const p=$('shal');if(!p.classList.contains('hide')){p.class
  <div class="sl"><span>الصفقة</span><span>${r.in_trade?'● شغالة':'○ مفيش'}</span></div>
  <div class="sh">الشروط</div>${CN.map((n,i)=>`<div class="sl"><span>${n}</span><span style="color:${r.conds[i]?'#22c55e':'#ef4444'}">${r.conds[i]?'● نعم':'○ لا'}</span></div>`).join('')}
  <div class="sh">الحصن الاستثماري (من 8 لكل فريم)</div>${Object.keys(TFN).map(k=>`<div class="sl"><span>${TFN[k]}</span><span>${r.inv[k]}/8</span></div>`).join('')}
- <div class="sr" style="background:${col(r.inv_verdict)}"><span>الحكم الشامل · ${r.inv_tot} من 48</span><b>${r.inv_verdict}</b></div>
- <p style="font-size:11px;color:#9ca3af;line-height:1.7">أرقام محسوبة بقواعد ثابتة من شمعات يومية في التحديث اليومي (مش لحظية، ومش ذكاء اصطناعي). نفس قواعد مؤشر Shalboka V5.3 على الفريم اليومي فقط. القوة النسبية مش موجودة هنا.</p>`)}
+ <div class="sr"><span>الحكم الشامل · ${r.inv_tot} من 48</span><b style="color:${col(r.inv_verdict)}">${r.inv_verdict}</b></div>
+ <p style="font-size:11px;color:var(--dim);line-height:1.7">أرقام محسوبة بقواعد ثابتة من شمعات يومية في التحديث اليومي (مش لحظية، ومش ذكاء اصطناعي). نفس قواعد مؤشر Shalboka V5.3 على الفريم اليومي فقط. القوة النسبية مش موجودة هنا.</p>`);grabWire(p)}
 $('sbtn').onclick=shalPanel;
 
 $('addl').onclick=()=>{const v=parseFloat(prompt(L('السعر؟')));if(!v)return;const t=prompt(L('اسم الخط (اختياري)'))||'';const k='usr_'+cur.id,a=ls(k,[]);a.push({price:v,title:t});localStorage.setItem(k,JSON.stringify(a));drawAll()};
@@ -551,20 +613,52 @@ function alertList(){const a=((AL&&AL.alerts)||[]).slice();
  a.sort((x,y)=>((y.src==='levels'?1:0)-(x.src==='levels'?1:0))||String(x.symbol).localeCompare(String(y.symbol)));
  return a}
 function alertHTML(){const a=alertList(),n=a.length,d=(a[0]&&a[0].date)||String((AL&&AL.asof)||'').slice(0,10);
- let h=L(`<div class="ah"><b style="display:flex;align-items:center;gap:6px">${BELL} تنبيهات المستويات</b><button id="alx" style="font-size:12px;padding:4px 9px">إغلاق</button></div>
- <div style="font-size:11.5px;color:#9ca3af;margin:3px 0 7px">آخر جلسة: <span style="direction:ltr;display:inline-block">${d}</span> · ${n} تقاطع</div>
- <div style="font-size:11.5px;color:#fbbf24;margin-bottom:6px">محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية. الفيبو لأسماء قائمتك، ومستوياتك لكل السوق.</div>`);
- if(!n)return h+L('<div style="color:#9ca3af;font-size:12.5px;padding:10px 0">مفيش تقاطعات على مستوياتك في آخر جلسة.</div>');
+ let h=L(`<div class="grab"></div><div class="ah"><b style="display:flex;align-items:center;gap:6px">${BELL} تنبيهات المستويات</b><button class="xbtn" id="alx" aria-label="إغلاق">✕</button></div>
+ <div style="font-size:11.5px;color:var(--dim);margin:3px 0 7px">آخر جلسة: <span style="direction:ltr;display:inline-block">${d}</span> · ${n} تقاطع</div>
+ <div style="font-size:11.5px;color:var(--dim);margin-bottom:6px">محسوبة على الإغلاق اليومي بعد ما ينزل التحديث، مش لحظية. الفيبو لأسماء قائمتك، ومستوياتك لكل السوق.</div>`);
+ if(!n)return h+L('<div style="color:var(--dim);font-size:12.5px;padding:10px 0">مفيش تقاطعات على مستوياتك في آخر جلسة.</div>');
  return h+a.map(x=>L(`<div class="alr" data-s="${x.symbol}"><div class="alh"><b style="direction:ltr">${x.symbol}</b><span class="${x.side==='up'?'up':'dn'}">${x.side==='up'?'▲ فوق':'▼ تحت'}</span></div><div class="all">المستوى ${f2(x.price)} · ${x.label}${x.src==='levels'?' · مستواك':''}</div><div class="alc">الإغلاق <span style="direction:ltr;unicode-bidi:isolate;display:inline-block">${f2(x.prev_close)} → ${f2(x.last_close)}</span></div></div>`)).join('');
 }
-function alrWire(){const p=$('alrt');if(!p)return;const x=$('alx');if(x)x.onclick=e=>{e.stopPropagation();p.classList.add('hide')};
+function alrWire(){const p=$('alrt');if(!p)return;grabWire(p.querySelector('.bx'));const x=$('alx');if(x)x.onclick=e=>{e.stopPropagation();p.classList.add('hide')};
  p.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{p.classList.add('hide');openSym(e.dataset.s)})}
-function bellPaint(){const b=$('belln');if(!b)return;const n=((AL&&AL.alerts)||[]).length;b.textContent=n;b.classList.toggle('hide',!n);
+function bellPaint(){const b=$('belln');if(!b)return;const n=((AL&&AL.alerts)||[]).length;b.textContent=n;b.classList.toggle('hide',!n);$('more').classList.toggle('alert',!!n);
  $('bell').title=L('تنبيهات المستويات');
  const p=$('alrt');if(!p||p.classList.contains('hide'))return;p.innerHTML='<div class="bx">'+alertHTML()+'</div>';alrWire()}
 $('bell').onclick=e=>{e.stopPropagation();const p=$('alrt');if(!p.classList.contains('hide')){p.classList.add('hide');return}
  p.classList.remove('hide');p.innerHTML='<div class="bx">'+alertHTML()+'</div>';alrWire()};
 $('alrt').onclick=e=>{if(e.target.id==='alrt')$('alrt').classList.add('hide')};
+/* ---- session date: EGX trades Sun-Thu, closes 14:30 Cairo ---- */
+const ARWD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const ARM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function cairoToday(){const q={};CF.formatToParts(new Date()).forEach(x=>q[x.type]=+x.value);return{d:new Date(Date.UTC(q.year,q.month-1,q.day)),min:q.hour*60+q.minute}}
+function isEGX(x){const w=x.getUTCDay();return w!==5&&w!==6}
+function lastSession(){const t=cairoToday(),x=new Date(t.d.getTime());
+ if(isEGX(x)&&t.min>=870)return x;
+ do{x.setUTCDate(x.getUTCDate()-1)}while(!isEGX(x));return x}
+const ymd=d=>d.toISOString().slice(0,10);
+function arDate(iso){const p=String(iso).split('-').map(Number);const d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return ARWD[d.getUTCDay()]+' '+p[2]+' '+ARM[p[1]-1]}
+function sessInfo(bar){if(!bar||String(bar).length<10)return{lag:false,txt:''};const b=String(bar).slice(0,10);return{lag:b<ymd(lastSession()),txt:arDate(b)}}
+function sessLine(bar){const s=sessInfo(bar);return L('آخر جلسة: ')+'<b>'+(LANG==='en'?String(bar).slice(0,10):s.txt)+'</b>'+(s.lag?' <span class="lag">· '+L('المصدر لسه ما نزّلش شمعة الجلسة الأخيرة')+'</span>':'')}
+function shalDate(d){return sessLine(d)}
+function hero(){if(!cur||!cur.D)return;const D=cur.D,last=D.c[D.c.length-1],pv=D.c[D.c.length-2],c0=pv?pct(last,pv):0;
+ $('hname').textContent=(byId[cur.id]&&byId[cur.id].name)||'';
+ $('hp').textContent=f2(last);
+ const hc=$('hc');hc.textContent=sgn(c0);hc.className='chip '+(c0>=0?'up':'dn');
+ const sub=$('hsub');
+ if(cur.tf==='1D')sub.innerHTML=sessLine(cur.ld);
+ else sub.textContent=L('آخر شمعة: ')+cur.ld}
+function grabWire(el){if(!el)return;const g=el.querySelector('.grab');if(!g)return;let y0=null,dy=0;
+ const mv=e=>{if(y0==null)return;dy=Math.max(0,(e.clientY||0)-y0);el.style.transition='none';el.style.transform='translateY('+dy+'px)'};
+ const up=()=>{if(y0==null)return;y0=null;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+  el.style.transition='transform .18s';el.style.transform='';const d=dy;dy=0;if(d>70)closeSheets()};
+ g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})}
+function fmtRead(txt){const lines=String(txt||'').split('\n').filter(x=>x.trim()),out=[];
+ if(cur&&cur.tf==='1D')out.push('<div class="rrow sess"><div class="rl">'+L('آخر جلسة')+'</div><div class="rv">'+sessLine(cur.ld).replace(/^[^<]*/,'')+'</div></div>');
+ lines.forEach(l=>{const m=l.match(/^<i>([\s\S]*?)<\/i>\s*([\s\S]*)$/);
+  if(!m){out.push('<div class="rrow wide"><div class="rv">'+l+'</div></div>');return}
+  const key=/^(أقرب دعم|أقرب مقاومة|الإبطال|Nearest support|Nearest resistance|Invalidation)/.test(m[1].trim());
+  out.push('<div class="rrow'+(key?' key':'')+'"><div class="rl">'+m[1]+'</div><div class="rv">'+m[2]+'</div></div>')});
+ return out.join('')}
 applyLang();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
