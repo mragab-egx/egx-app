@@ -73,7 +73,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
   <div id="chart"></div>
   <div id="legend"><div id="info"></div><div id="indrow"></div><div id="indset" class="hide"></div></div>
   <div id="tfpop" class="hide"></div>
-  <div id="morepop" class="hide"><button id="anab">مدارس التحليل</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button></div>
+  <div id="morepop" class="hide"><button id="anab">AI analysis</button><button id="pbtn">تحليل ▲</button><button id="sbtn">شلبوكة</button><button id="addl">+ خط</button><button id="dwnone">إلغاء الأداة</button><button id="dwclear">مسح الكل</button></div>
  </div>
  <div id="cbar">
   <button id="back" title="رجوع">›</button>
@@ -90,7 +90,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.8';const LW=LightweightCharts;
+const VERSION='0.8.9';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
