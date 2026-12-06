@@ -1,11 +1,11 @@
 {
-"updated_at": "2026-12-05T10:28:04Z",
+"updated_at": "2026-12-06T19:59:06Z",
 "session": "2026-12-03",
 "fib_scope": "watchlist",
 "basis": "daily close",
-"asof": "2026-12-04T18:03:21+00:00",
+"asof": "2026-12-06T14:19:57+00:00",
 "checked": {
-"symbols": 212,
+"symbols": 210,
 "levels": 4,
 "fib": 518
 },
