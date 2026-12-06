@@ -10,7 +10,7 @@ h1{font-size:17px;margin:0}.ver{font-size:12px;background:#1f2937;color:#fbbf24;
 .strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px}.card{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:8px 10px;font-size:12px;color:#9ca3af}.card b{display:block;font-size:17px;color:#fff;direction:ltr;text-align:right}
 .up{color:#22c55e!important}.tfb.on{background:#1d4ed8;border-color:#3b82f6}.dn{color:#ef4444!important}
 #q{margin:0 14px 8px;padding:10px;border-radius:10px;border:1px solid #374151;background:#111827;color:#fff;font:inherit;width:calc(100% - 28px)}
-#list{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#veil{position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.001)}.srail{position:fixed;width:4px;border-radius:2px;background:#6b7280;opacity:.85;z-index:20;pointer-events:none}.sheet-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;background:#0f1522;padding:2px 0 8px;margin-bottom:2px}.sheet-head b{flex:1;min-width:0}.xbtn{font-size:13px;line-height:1;padding:9px 12px;border-radius:9px;border:1px solid #374151;background:#1f2937;color:#e5e7eb;font-family:inherit}.row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #141b27}.row>div:first-child{min-width:0;flex:1;padding-inline-end:10px}.row small{color:#6b7280;display:block;white-space:normal;word-break:normal;overflow-wrap:break-word;direction:ltr;text-align:start;line-height:1.35}.tag{font-size:10.5px;color:#fbbf24;border:1px solid #92400e;border-radius:6px;padding:0 5px;margin-inline-start:6px}.row .n{direction:ltr;text-align:left}
+#list{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#upd{position:fixed;left:10px;right:10px;bottom:10px;z-index:40;display:flex;align-items:center;gap:10px;background:#14532d;border:1px solid #22c55e;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px #000a}#upd span{flex:1;font-size:13px}#upd button{background:#22c55e;color:#04210f;border:0;border-radius:9px;padding:9px 16px;font-weight:700;font-family:inherit;font-size:14px}#veil{position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.001)}.srail{position:fixed;width:4px;border-radius:2px;background:#6b7280;opacity:.85;z-index:20;pointer-events:none}.sheet-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;background:#0f1522;padding:2px 0 8px;margin-bottom:2px}.sheet-head b{flex:1;min-width:0}.xbtn{font-size:13px;line-height:1;padding:9px 12px;border-radius:9px;border:1px solid #374151;background:#1f2937;color:#e5e7eb;font-family:inherit}.row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #141b27}.row>div:first-child{min-width:0;flex:1;padding-inline-end:10px}.row small{color:#6b7280;display:block;white-space:normal;word-break:normal;overflow-wrap:break-word;direction:ltr;text-align:start;line-height:1.35}.tag{font-size:10.5px;color:#fbbf24;border:1px solid #92400e;border-radius:6px;padding:0 5px;margin-inline-start:6px}.row .n{direction:ltr;text-align:left}
 #chartview{flex:1;display:flex;flex-direction:column;min-height:0}
 .bar{display:flex;gap:8px;padding:8px 14px;align-items:center;flex-wrap:wrap}#chart{flex:1;min-height:0}
 #panel{position:fixed;inset:auto 0 0 0;max-height:75dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#0f1522;border-top:1px solid #374151;padding:14px 14px 24px;border-radius:14px 14px 0 0;z-index:5}
@@ -90,7 +90,7 @@ footer{padding:6px 14px;font-size:10.5px;color:#6b7280;border-top:1px solid #1f2
 <script src="lwc.js"></script>
 <script src="drawing.js"></script>
 <script>
-const VERSION='0.8.10';const LW=LightweightCharts;
+const VERSION='0.8.11';const LW=LightweightCharts;
 const $=id=>document.getElementById(id),f2=n=>Number(n).toFixed(2);
 let H4={},TV=null,SHAL={},IDX,LV={},CFG={chat:''},byId={},cur=null,chart=null,cs=null,lines=[];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -309,7 +309,8 @@ function legend(vals){$('indrow').innerHTML=(vals||[]).map(x=>`<button class="lg
 function legendReset(){$('indrow').innerHTML=''}
 function indSet(k){const p=$('indset');if(!p.classList.contains('hide')&&p.dataset.k===k){p.classList.add('hide');return}
  const cfg=indCfg();p.dataset.k=k;p.classList.remove('hide');
- p.innerHTML=L('<b style="font-size:12px">المؤشرات</b>'+cfg.map(x=>`<label><input type="checkbox" data-k="${x.k}" ${x.on!==false?'checked':''}><span style="color:${x.c}">●</span> EMA <input type="number" min="2" max="400" value="${x.n}" data-n="${x.k}"></label>`).join('')+'<div style="font-size:10.5px;color:#6b7280;margin-top:4px">متوسط أسي (EMA) محسوب من شمعات السهم.</div>');
+ p.innerHTML=L('<div class="sheet-head"><b style="font-size:12px">المؤشرات</b><button class="xbtn" id="indx" aria-label="إغلاق">✕</button></div>'+cfg.map(x=>`<label><input type="checkbox" data-k="${x.k}" ${x.on!==false?'checked':''}><span style="color:${x.c}">●</span> EMA <input type="number" min="2" max="400" value="${x.n}" data-n="${x.k}"></label>`).join('')+'<div style="font-size:10.5px;color:#6b7280;margin-top:4px">متوسط أسي (EMA) محسوب من شمعات السهم.</div>');
+ $('indx').onclick=e=>{e.stopPropagation();p.classList.add('hide')};
  p.querySelectorAll('input[type=checkbox]').forEach(e=>e.onchange=()=>{const c=indCfg();c.forEach(x=>{if(x.k===e.dataset.k)x.on=e.checked});indSave(c);drawInd()});
  p.querySelectorAll('input[type=number]').forEach(e=>e.onchange=()=>{const c=indCfg();c.forEach(x=>{if(x.k===e.dataset.n)x.n=Math.max(2,+e.value||x.n)});indSave(c);drawInd()})}
 function drawAll(){if(!cs)return;clearLines();const b=cur.bars,id=cur.id,S=cur.sel;
@@ -483,6 +484,21 @@ setInterval(railUpd,400);
 function veilOn(){$('veil').classList.remove('hide')}
 function closeSheets(){$('panel').classList.add('hide');$('ana').classList.add('hide');$('shal').classList.add('hide');$('veil').classList.add('hide');$('indset').classList.add('hide');railUpd()}
 $('veil').onclick=closeSheets;
+// tap outside closes any popover/menu
+document.addEventListener('pointerdown',e=>{const t=e.target;if(!t.closest)return;
+ [['indset','#indset,#indrow'],['tfpop','#tfpop,#tfb'],['morepop','#morepop,#more'],['alrt','#alrt,#bell']].forEach(([id,keep])=>{const el=$(id);if(el&&!el.classList.contains('hide')&&!t.closest(keep))el.classList.add('hide')})},true);
+// update path: compare the running build with the deployed one
+let UPD_SHOWN=false;
+async function checkUpdate(){if(UPD_SHOWN)return;try{
+ const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+ const m=(await r.text()).match(/VERSION='([0-9.]+)'/);if(!m||m[1]===VERSION)return;
+ UPD_SHOWN=true;const d=document.createElement('div');d.id='upd';
+ d.innerHTML=`<span>${LANG==='en'?'New version '+m[1]+' is ready':'فيه إصدار جديد '+m[1]+' جاهز'}</span><button id="updgo">${LANG==='en'?'Update':'تحديث'}</button>`;
+ document.body.appendChild(d);
+ $('updgo').onclick=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(x=>x.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
+  location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(_){}}
+setTimeout(checkUpdate,3000);setInterval(checkUpdate,300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 $('anab').onclick=()=>{$('morepop').classList.add('hide');const p=$('ana');
  if(!p.classList.contains('hide')&&ANA.k){p.classList.add('hide');return}
  anaDraw(ANA.k||'sr');railUpd()};
