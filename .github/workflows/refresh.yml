@@ -8,8 +8,13 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install websockets
       - run: python3 fetch_data.py
       - run: |
           git config user.name "egx-bot"
