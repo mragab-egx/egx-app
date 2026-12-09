@@ -1,9 +1,76 @@
-# Daily candles from Yahoo Finance chart endpoint (unofficial, personal use). Writes data/s/<ID>.json and data/index.json
+# Daily candles: TradingView socket feed first (the same feed refresh-tv uses), Yahoo Finance as fallback.
+# Writes data/s/<ID>.json and data/index.json
 import shalboka
-import json,os,time,urllib.request,urllib.parse,datetime as d
+import json,os,time,urllib.request,urllib.parse,datetime as d,asyncio,random,re,string
+import websockets
 os.makedirs('data/s',exist_ok=True)
 SH=json.load(open('sharia.json'));SHAL={}
 S=json.load(open('symbols.json'));idx=[];missing=[];err={}
+TZ=d.timezone(d.timedelta(hours=2))
+def ymd(t):return d.datetime.fromtimestamp(t,TZ).strftime('%Y-%m-%d')
+def expected_session():
+    now=d.datetime.now(TZ);x=now.date()
+    if now.hour<15:x-=d.timedelta(days=1)
+    while x.weekday() in (4,5):x-=d.timedelta(days=1)
+    return x.isoformat()
+EXPECTED=expected_session()
+PAR=4;RECV=30;ATTEMPTS=3
+def m(s):return f"~m~{len(s)}~m~{s}"
+def msg(f,p):return m(json.dumps({"m":f,"p":p},separators=(',',':')))
+async def tv_fetch(sid,n=400):
+    cs="cs_"+''.join(random.choices(string.ascii_lowercase,k=12))
+    async with websockets.connect("wss://data.tradingview.com/socket.io/websocket",origin="https://www.tradingview.com",open_timeout=20,max_size=None) as ws:
+        await ws.send(msg("set_auth_token",["unauthorized_user_token"]))
+        await ws.send(msg("chart_create_session",[cs,""]))
+        await ws.send(msg("resolve_symbol",[cs,"sds_sym_1",'={"symbol":"EGX:%s","adjustment":"splits"}'%sid]))
+        await ws.send(msg("create_series",[cs,"sds_1","s1","sds_sym_1","1D",n]))
+        bars=None
+        while True:
+            r=await asyncio.wait_for(ws.recv(),RECV)
+            for part in re.split(r"~m~\d+~m~",r):
+                if part.startswith("~h~"):
+                    await ws.send(m(part));continue
+                if not part.startswith("{"):continue
+                j=json.loads(part);mm=j.get("m")
+                if mm=="timescale_update":
+                    s=j["p"][1].get("sds_1",{}).get("s",[])
+                    if s:bars=s
+                elif mm=="series_completed":
+                    s=j["p"][2].get("s",[]) if isinstance(j["p"][2],dict) else []
+                    if s:bars=s
+                    return bars or []
+                elif mm in ("symbol_error","critical_error","protocol_error"):
+                    raise RuntimeError(mm)
+async def tv_one(sid,sem):
+    async with sem:
+        last=None
+        for a in range(ATTEMPTS):
+            try:
+                raw=await tv_fetch(sid)
+                rows=[]
+                for b in raw:
+                    v=b.get("v") or []
+                    if len(v)<5 or v[4] is None:continue
+                    c=float(v[4]);o=v[1] if v[1] is not None else c;h=v[2] if v[2] is not None else c;l=v[3] if v[3] is not None else c
+                    if min(o,h,l,c)<=0 or h<l:continue
+                    rows.append((ymd(v[0]),round(o,2),round(h,2),round(l,2),round(c,2),int(v[5] or 0)))
+                rows.sort()
+                if len(rows)>=2:return sid,rows[-250:],None
+                last='no bars'
+            except Exception as e:
+                last=str(e)[:60]
+            await asyncio.sleep(2)
+        return sid,None,last
+async def tv_batch(ids):
+    sem=asyncio.Semaphore(PAR)
+    return await asyncio.gather(*[tv_one(i,sem) for i in ids])
+STOCKS=[s for s in S if s['kind']=='stock']
+TV={};TVERR={}
+for sid,rows,e in asyncio.run(tv_batch([s['id'] for s in STOCKS])):
+    if rows:TV[sid]=rows
+    else:TVERR[sid]=e or 'fail'
+print('tv daily ok',len(TV),'fail',len(TVERR),'expected session',EXPECTED,flush=True)
+print('tv daily fails sample',list(TVERR.items())[:5],flush=True)
 def get(y):
     u='https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=0&period2=%d&interval=1d'%(urllib.parse.quote(y),int(time.time())+86400)
     for a in range(2):
@@ -14,21 +81,26 @@ def get(y):
 from concurrent.futures import ThreadPoolExecutor
 def one(s):
     try:
-        r=get(s['y']);q=r['indicators']['quote'][0];T=[];O=[];H=[];L=[];C=[];V=[]
-        for i,t in enumerate(r['timestamp']):
-            if q['close'][i] is None:continue
-            for k in ('open','high','low'):
-                if q[k][i] is None:q[k][i]=q['close'][i]
-            T.append(d.datetime.fromtimestamp(t,d.timezone(d.timedelta(hours=2))).strftime('%Y-%m-%d'))
-            O.append(round(q['open'][i],2));H.append(round(q['high'][i],2));L.append(round(q['low'][i],2));C.append(round(q['close'][i],2));V.append(q['volume'][i] or 0)
+        rows=TV.get(s['id']) if s['kind']=='stock' else None
+        if rows:
+            T=[r[0] for r in rows];O=[r[1] for r in rows];H=[r[2] for r in rows];L=[r[3] for r in rows];C=[r[4] for r in rows];V=[r[5] for r in rows]
+            src='tv'
+        else:
+            r=get(s['y']);q=r['indicators']['quote'][0];T=[];O=[];H=[];L=[];C=[];V=[]
+            for i,t in enumerate(r['timestamp']):
+                if q['close'][i] is None:continue
+                for k in ('open','high','low'):
+                    if q[k][i] is None:q[k][i]=q['close'][i]
+                T.append(ymd(t));O.append(round(q['open'][i],2));H.append(round(q['high'][i],2));L.append(round(q['low'][i],2));C.append(round(q['close'][i],2));V.append(q['volume'][i] or 0)
+            T,O,H,L,C,V=T[-250:],O[-250:],H[-250:],L[-250:],C[-250:],V[-250:]
+            src='yahoo'
         if len(C)<2:raise Exception('no bars')
         if max(C)-min(C)==0:raise Exception('frozen series')
         if s['kind']=='stock' and len(C)>=60:
             try:
-                bars=[dict(t=d.date.fromisoformat(T[i]),o=q['open'][j],h=q['high'][j],l=q['low'][j],c=q['close'][j],v=V[i]) for i,j in enumerate([j for j in range(len(r['timestamp'])) if q['close'][j] is not None])]
+                bars=[dict(t=d.date.fromisoformat(T[i]),o=O[i],h=H[i],l=L[i],c=C[i],v=V[i]) for i in range(len(T))]
                 res=shalboka.run(bars,SH.get(s['id']));res['date']=T[-1];res['n']=len(bars);SHAL[s['id']]=res
             except Exception as e:err['shal_'+s['id']]=str(e)[:50]
-        T,O,H,L,C,V=T[-250:],O[-250:],H[-250:],L[-250:],C[-250:],V[-250:]
         json.dump(dict(t=T,o=O,h=H,l=L,c=C,v=V),open('data/s/%s.json'%s['id'],'w'),separators=(',',':'))
         return dict(id=s['id'],name=s['name'],kind=s['kind'],last=C[-1],prev=C[-2],date=T[-1],n=len(C))
     except Exception as e:
@@ -55,7 +127,7 @@ for sy in S:
         x=T[sy['id']];chg=x[3] or 0
         idx.append(dict(id=sy['id'],name=sy['name'],kind='stock',last=x[2],prev=round(x[2]/(1+chg/100),2),date=d.date.today().isoformat(),n=0,src='tv'))
 missing=[s['id'] for s in S if s['id'] not in {i['id'] for i in idx}]
-json.dump(dict(fetched_at=d.datetime.now(d.timezone.utc).isoformat(timespec='seconds'),source='Yahoo Finance',ok=len([i for i in idx if i.get('n',0)>=2]),tv_only=len([i for i in idx if i.get('src')=='tv']),total=len(S),missing=missing,items=idx),open('data/index.json','w'),ensure_ascii=False,separators=(',',':'))
+json.dump(dict(fetched_at=d.datetime.now(d.timezone.utc).isoformat(timespec='seconds'),source='TradingView + Yahoo Finance',ok=len([i for i in idx if i.get('n',0)>=2]),tv_only=len([i for i in idx if i.get('src')=='tv']),total=len(S),missing=missing,items=idx),open('data/index.json','w'),ensure_ascii=False,separators=(',',':'))
 print('ok',len([i for i in idx if i.get('n',0)>=2]),'tv',len([i for i in idx if i.get('src')=='tv']),'missing',len(missing),missing[:40]);print(list(err.items())[:3])
 json.dump(SHAL,open('data/shal.json','w'),ensure_ascii=False,separators=(',',':'))
 print('shal',len(SHAL))
