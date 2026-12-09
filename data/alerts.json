@@ -1,26 +1,103 @@
 {
-"updated_at": "2026-12-09T20:27:09Z",
-"session": "2026-12-08",
+"updated_at": "2026-12-09T20:48:36Z",
+"session": "2026-12-09",
 "fib_scope": "watchlist",
 "basis": "daily close",
-"asof": "2026-12-09T15:12:59+00:00",
+"asof": "2026-12-09T20:47:03+00:00",
 "checked": {
-"symbols": 211,
+"symbols": 265,
 "levels": 4,
-"fib": 518
+"fib": 581
 },
-"count": 11,
+"count": 16,
 "alerts": [
+{
+"symbol": "ALUM",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.236",
+"price": 19.55,
+"side": "down",
+"prev_close": 19.63,
+"last_close": 19.2,
+"date": "2026-12-09"
+},
+{
+"symbol": "BIOC",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.5",
+"price": 337.88,
+"side": "down",
+"prev_close": 355.36,
+"last_close": 335.01,
+"date": "2026-12-09"
+},
 {
 "symbol": "CIRA",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.236",
-"price": 38.03,
+"price": 38.05,
+"side": "up",
+"prev_close": 37.98,
+"last_close": 38.35,
+"date": "2026-12-09"
+},
+{
+"symbol": "COSG",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.236",
+"price": 1.32,
 "side": "down",
-"prev_close": 38.79,
-"last_close": 37.98,
-"date": "2026-12-08"
+"prev_close": 1.32,
+"last_close": 1.31,
+"date": "2026-12-09"
+},
+{
+"symbol": "CPCI",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.382",
+"price": 536.47,
+"side": "down",
+"prev_close": 537.5,
+"last_close": 535.5,
+"date": "2026-12-09"
+},
+{
+"symbol": "CRST",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0",
+"price": 0.95,
+"side": "down",
+"prev_close": 0.98,
+"last_close": 0.91,
+"date": "2026-12-09"
+},
+{
+"symbol": "EALR",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.236",
+"price": 291.51,
+"side": "up",
+"prev_close": 290.71,
+"last_close": 291.8,
+"date": "2026-12-09"
+},
+{
+"symbol": "EFIC",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.236",
+"price": 153.8,
+"side": "down",
+"prev_close": 155.08,
+"last_close": 153.2,
+"date": "2026-12-09"
 },
 {
 "symbol": "EGAS",
@@ -28,32 +105,32 @@
 "kind": "fib",
 "label": "فيبو 0.236",
 "price": 48.83,
-"side": "down",
-"prev_close": 49.08,
-"last_close": 48.52,
-"date": "2026-12-08"
+"side": "up",
+"prev_close": 48.52,
+"last_close": 48.88,
+"date": "2026-12-09"
 },
 {
-"symbol": "INEG",
+"symbol": "ETRS",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0",
-"price": 0.34,
-"side": "down",
-"prev_close": 0.35,
-"last_close": 0.34,
-"date": "2026-12-08"
+"label": "فيبو 0.786",
+"price": 11.3,
+"side": "up",
+"prev_close": 11.15,
+"last_close": 11.31,
+"date": "2026-12-09"
 },
 {
 "symbol": "INFI",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.5",
-"price": 133.75,
+"price": 140.25,
 "side": "up",
-"prev_close": 133.75,
-"last_close": 135.5,
-"date": "2026-12-08"
+"prev_close": 135.5,
+"last_close": 146.9,
+"date": "2026-12-09"
 },
 {
 "symbol": "KABO",
@@ -61,32 +138,32 @@
 "kind": "fib",
 "label": "فيبو 0.382",
 "price": 7.33,
-"side": "down",
-"prev_close": 7.62,
-"last_close": 7.31,
-"date": "2026-12-08"
+"side": "up",
+"prev_close": 7.31,
+"last_close": 7.34,
+"date": "2026-12-09"
 },
 {
-"symbol": "MASR",
+"symbol": "MBEG",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.236",
-"price": 6.39,
+"label": "فيبو 0.618",
+"price": 6.32,
 "side": "down",
-"prev_close": 6.42,
-"last_close": 6.36,
-"date": "2026-12-08"
+"prev_close": 6.63,
+"last_close": 6.29,
+"date": "2026-12-09"
 },
 {
-"symbol": "MILS",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 131.98,
+"symbol": "MBSC",
+"src": "levels",
+"kind": "support",
+"label": "دعم",
+"price": 322.61,
 "side": "down",
-"prev_close": 135.97,
-"last_close": 131.15,
-"date": "2026-12-08"
+"prev_close": 324.1,
+"last_close": 321.23,
+"date": "2026-12-09"
 },
 {
 "symbol": "MOED",
@@ -95,42 +172,20 @@
 "label": "فيبو 0.236",
 "price": 0.51,
 "side": "down",
-"prev_close": 0.52,
-"last_close": 0.51,
-"date": "2026-12-08"
+"prev_close": 0.51,
+"last_close": 0.5,
+"date": "2026-12-09"
 },
 {
-"symbol": "MPCI",
+"symbol": "ORAS",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.618",
-"price": 320.38,
-"side": "up",
-"prev_close": 319.58,
-"last_close": 321.91,
-"date": "2026-12-08"
-},
-{
-"symbol": "MPCO",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.382",
-"price": 2.11,
+"label": "فيبو 0.786",
+"price": 732.43,
 "side": "down",
-"prev_close": 2.12,
-"last_close": 2.1,
-"date": "2026-12-08"
-},
-{
-"symbol": "SUGR",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.5",
-"price": 54.88,
-"side": "up",
-"prev_close": 54.42,
-"last_close": 55.14,
-"date": "2026-12-08"
+"prev_close": 749.9,
+"last_close": 730.0,
+"date": "2026-12-09"
 }
 ]
 }
