@@ -1,81 +1,59 @@
 {
-"updated_at": "2026-12-13T20:23:49Z",
-"session": "2026-12-13",
+"updated_at": "2026-12-14T20:28:26Z",
+"session": "2026-12-14",
 "fib_scope": "watchlist",
 "basis": "daily close",
-"asof": "2026-12-13T14:43:49+00:00",
+"asof": "2026-12-14T15:26:54+00:00",
 "checked": {
 "symbols": 265,
 "levels": 4,
 "fib": 581
 },
-"count": 24,
+"count": 14,
 "alerts": [
-{
-"symbol": "AALR",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 219.16,
-"side": "down",
-"prev_close": 222.64,
-"last_close": 214.12,
-"date": "2026-12-13"
-},
 {
 "symbol": "ADCI",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0",
-"price": 220.0,
+"price": 216.0,
 "side": "down",
-"prev_close": 220.0,
-"last_close": 217.32,
-"date": "2026-12-13"
+"prev_close": 217.32,
+"last_close": 215.0,
+"date": "2026-12-14"
 },
 {
-"symbol": "AMOC",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.5",
-"price": 11.29,
-"side": "down",
-"prev_close": 11.29,
-"last_close": 11.03,
-"date": "2026-12-13"
-},
-{
-"symbol": "ATQA",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 9.54,
-"side": "down",
-"prev_close": 9.68,
-"last_close": 9.49,
-"date": "2026-12-13"
-},
-{
-"symbol": "AXPH",
+"symbol": "ARCC",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.786",
-"price": 1270.17,
+"price": 61.29,
 "side": "down",
-"prev_close": 1285.27,
-"last_close": 1270.0,
-"date": "2026-12-13"
+"prev_close": 62.79,
+"last_close": 59.67,
+"date": "2026-12-14"
 },
 {
-"symbol": "BONY",
+"symbol": "CERA",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.236",
-"price": 3.93,
+"label": "فيبو 0",
+"price": 0.93,
 "side": "down",
-"prev_close": 4.0,
-"last_close": 3.9,
-"date": "2026-12-13"
+"prev_close": 0.96,
+"last_close": 0.91,
+"date": "2026-12-14"
+},
+{
+"symbol": "CLHO",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0",
+"price": 12.51,
+"side": "down",
+"prev_close": 12.83,
+"last_close": 12.21,
+"date": "2026-12-14"
 },
 {
 "symbol": "COSG",
@@ -84,75 +62,64 @@
 "label": "فيبو 0.236",
 "price": 1.32,
 "side": "down",
-"prev_close": 1.34,
-"last_close": 1.32,
-"date": "2026-12-13"
+"prev_close": 1.32,
+"last_close": 1.27,
+"date": "2026-12-14"
 },
 {
-"symbol": "CPCI",
+"symbol": "EEII",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.5",
-"price": 504.8,
+"label": "فيبو 0.382",
+"price": 1.96,
 "side": "down",
-"prev_close": 531.0,
-"last_close": 504.0,
-"date": "2026-12-13"
+"prev_close": 2.01,
+"last_close": 1.94,
+"date": "2026-12-14"
 },
 {
-"symbol": "EALR",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 291.51,
-"side": "down",
-"prev_close": 292.8,
-"last_close": 285.27,
-"date": "2026-12-13"
-},
-{
-"symbol": "EPCO",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 8.57,
-"side": "down",
-"prev_close": 8.73,
-"last_close": 8.56,
-"date": "2026-12-13"
-},
-{
-"symbol": "GOUR",
+"symbol": "ETRS",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.786",
-"price": 13.62,
+"price": 11.3,
 "side": "down",
-"prev_close": 13.96,
-"last_close": 13.5,
-"date": "2026-12-13"
+"prev_close": 11.6,
+"last_close": 10.95,
+"date": "2026-12-14"
 },
 {
-"symbol": "INFI",
+"symbol": "GGRN",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.5",
-"price": 140.25,
+"label": "فيبو 0",
+"price": 0.94,
 "side": "down",
-"prev_close": 141.82,
-"last_close": 134.7,
-"date": "2026-12-13"
+"prev_close": 0.95,
+"last_close": 0.91,
+"date": "2026-12-14"
+},
+{
+"symbol": "INEG",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.382",
+"price": 0.33,
+"side": "down",
+"prev_close": 0.33,
+"last_close": 0.32,
+"date": "2026-12-14"
 },
 {
 "symbol": "LCSW",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.5",
-"price": 35.7,
+"label": "فيبو 0.618",
+"price": 33.65,
 "side": "down",
-"prev_close": 37.6,
-"last_close": 34.75,
-"date": "2026-12-13"
+"prev_close": 34.75,
+"last_close": 32.77,
+"date": "2026-12-14"
 },
 {
 "symbol": "MBEG",
@@ -160,120 +127,43 @@
 "kind": "fib",
 "label": "فيبو 0.618",
 "price": 6.32,
-"side": "up",
-"prev_close": 6.25,
-"last_close": 6.33,
-"date": "2026-12-13"
+"side": "down",
+"prev_close": 6.33,
+"last_close": 5.85,
+"date": "2026-12-14"
 },
 {
-"symbol": "MBSC",
+"symbol": "RACC",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.618",
-"price": 317.14,
+"label": "فيبو 0.382",
+"price": 7.93,
 "side": "down",
-"prev_close": 320.3,
-"last_close": 310.65,
-"date": "2026-12-13"
-},
-{
-"symbol": "MBSC",
-"src": "levels",
-"kind": "stop",
-"label": "وقف الخسارة",
-"price": 319.01,
-"side": "down",
-"prev_close": 320.3,
-"last_close": 310.65,
-"date": "2026-12-13"
-},
-{
-"symbol": "MCRO",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 1.24,
-"side": "down",
-"prev_close": 1.27,
-"last_close": 1.22,
-"date": "2026-12-13"
-},
-{
-"symbol": "MILS",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 131.98,
-"side": "down",
-"prev_close": 133.77,
-"last_close": 129.46,
-"date": "2026-12-13"
-},
-{
-"symbol": "NIPH",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 234.04,
-"side": "down",
-"prev_close": 242.45,
-"last_close": 231.66,
-"date": "2026-12-13"
+"prev_close": 8.04,
+"last_close": 7.85,
+"date": "2026-12-14"
 },
 {
 "symbol": "SCEM",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.382",
-"price": 92.81,
-"side": "down",
-"prev_close": 93.0,
-"last_close": 88.45,
-"date": "2026-12-13"
-},
-{
-"symbol": "SMFR",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.382",
-"price": 220.01,
-"side": "down",
-"prev_close": 222.06,
-"last_close": 217.77,
-"date": "2026-12-13"
-},
-{
-"symbol": "SUGR",
-"src": "fib",
-"kind": "fib",
 "label": "فيبو 0.5",
-"price": 54.88,
+"price": 86.57,
 "side": "down",
-"prev_close": 55.33,
-"last_close": 53.5,
-"date": "2026-12-13"
+"prev_close": 88.45,
+"last_close": 83.62,
+"date": "2026-12-14"
 },
 {
-"symbol": "SVCE",
+"symbol": "SIPC",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.236",
-"price": 8.52,
+"label": "فيبو 0.786",
+"price": 4.11,
 "side": "down",
-"prev_close": 8.63,
-"last_close": 8.5,
-"date": "2026-12-13"
-},
-{
-"symbol": "SWDY",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.5",
-"price": 112.0,
-"side": "down",
-"prev_close": 114.0,
-"last_close": 111.5,
-"date": "2026-12-13"
+"prev_close": 4.28,
+"last_close": 4.09,
+"date": "2026-12-14"
 }
 ]
 }
