@@ -1,9 +1,9 @@
 {
-"updated_at": "2026-12-15T20:25:26Z",
-"session": "2026-12-15",
+"updated_at": "2026-12-16T19:43:45Z",
+"session": "2026-12-16",
 "fib_scope": "watchlist",
 "basis": "daily close",
-"asof": "2026-12-15T15:11:00+00:00",
+"asof": "2026-12-16T14:18:25+00:00",
 "checked": {
 "symbols": 265,
 "levels": 4,
@@ -12,70 +12,70 @@
 "count": 6,
 "alerts": [
 {
-"symbol": "EGAL",
+"symbol": "CIRA",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 1",
-"price": 272.28,
+"label": "فيبو 0.382",
+"price": 36.28,
 "side": "down",
-"prev_close": 277.05,
-"last_close": 271.15,
-"date": "2026-12-15"
+"prev_close": 36.94,
+"last_close": 36.23,
+"date": "2026-12-16"
 },
 {
-"symbol": "JUFO",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0",
-"price": 20.73,
-"side": "down",
-"prev_close": 21.05,
-"last_close": 20.3,
-"date": "2026-12-15"
-},
-{
-"symbol": "RUBX",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 12.28,
-"side": "up",
-"prev_close": 12.14,
-"last_close": 13.03,
-"date": "2026-12-15"
-},
-{
-"symbol": "SIPC",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 4.11,
-"side": "up",
-"prev_close": 4.09,
-"last_close": 4.36,
-"date": "2026-12-15"
-},
-{
-"symbol": "SPIN",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 14.33,
-"side": "down",
-"prev_close": 14.5,
-"last_close": 14.13,
-"date": "2026-12-15"
-},
-{
-"symbol": "SUGR",
+"symbol": "CPCI",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.618",
-"price": 52.62,
+"price": 474.67,
+"side": "up",
+"prev_close": 434.13,
+"last_close": 486.92,
+"date": "2026-12-16"
+},
+{
+"symbol": "LUTS",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.786",
+"price": 0.53,
 "side": "down",
-"prev_close": 52.89,
-"last_close": 52.07,
-"date": "2026-12-15"
+"prev_close": 0.54,
+"last_close": 0.52,
+"date": "2026-12-16"
+},
+{
+"symbol": "MBEG",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.5",
+"price": 5.77,
+"side": "down",
+"prev_close": 5.86,
+"last_close": 5.74,
+"date": "2026-12-16"
+},
+{
+"symbol": "SPMD",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0",
+"price": 0.3,
+"side": "down",
+"prev_close": 0.31,
+"last_close": 0.3,
+"date": "2026-12-16"
+},
+{
+"symbol": "TALM",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.618",
+"price": 19.25,
+"side": "down",
+"prev_close": 19.35,
+"last_close": 19.25,
+"date": "2026-12-16"
 }
 ]
 }
