@@ -130,6 +130,7 @@
   .row:last-child{border-block-end:0}
   .row.muted{opacity:.55}
   .row.grow{grid-template-columns:40px minmax(0,1fr) 64px auto}
+  .row.grow5{grid-template-columns:40px minmax(0,1fr) 64px auto auto}
   .spk{display:grid;place-items:center;direction:ltr;min-width:0}
   .spk svg{display:block}
   .row > .meta{display:none}
@@ -334,9 +335,10 @@ function rowHtml(r){
   const pill = dead ? '<span class="pill flat">—</span>'
     : '<span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>';
   const name = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
-  return '<a class="row' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
+  return '<a class="row grow5' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
     logoHtml(r.ticker, r.ticker) +
     '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
+    '<span class="spk">' + sparkSVG(q.spark) + '</span>' +
     '<span class="px">' + price + pill + '</span>' +
     '<span class="meta dim">' + (r.status === 'suspended' ? t('suspended_tag') : num(fmt(q.bars || 0, 0)) + ' ' + t('bars')) + '</span>' +
     '</a>';
