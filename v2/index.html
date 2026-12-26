@@ -48,7 +48,9 @@
   .idx .c{font-size:clamp(9px,3.2cqw,13px);font-weight:600;line-height:1.2;white-space:normal;overflow:hidden;
           display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .tape{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
-        border-radius:12px;margin-block-end:10px;direction:ltr}
+        border-radius:12px;margin-block-end:10px;direction:ltr;
+        -webkit-mask-image:linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+        mask-image:linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%)}
   .tape .trk{display:flex;width:max-content;animation:tape 30s linear infinite}
   .tape.paused .trk{animation-play-state:paused}
   .tape .it{display:flex;align-items:center;gap:5px;padding:8px 5px;font-size:var(--f12);white-space:nowrap}
@@ -138,7 +140,7 @@
   .row:last-child{border-block-end:0}
   .row.muted{opacity:.55}
   .row.grow{grid-template-columns:40px minmax(0,1fr) 64px auto}
-  .row.grow5{grid-template-columns:40px minmax(0,1fr) 64px auto auto}
+  .row.grow5{grid-template-columns:40px minmax(0,1fr) 64px auto}
   .spk{display:grid;place-items:center;direction:ltr;min-width:0}
   .spk svg{display:block}
   .row > .meta{display:none}
@@ -177,9 +179,9 @@
              border-inline-end:1px solid var(--line);padding-block-start:10px}
     nav.rail a{width:56px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:10px;color:var(--dim);text-align:center}
     nav.rail a.on{background:var(--bg);color:var(--accent)}
-    .row{grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 96px 88px;min-height:44px}
+    .row{grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 110px;min-height:44px}
     .row > .meta{display:block;font-size:var(--f11)}
-    .headrow{display:grid;grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 96px 88px;gap:10px;padding:8px 12px;
+    .headrow{display:grid;grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 110px;gap:10px;padding:8px 12px;
              font-size:var(--f11);color:var(--dim);border-block-end:1px solid var(--line)}
     .stockpage{display:grid;grid-template-columns:1fr 336px;gap:16px;align-items:start}
     #chart{height:336px}
@@ -385,7 +387,6 @@ function rowHtml(r){
     '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
     '<span class="spk">' + sparkSVG(q.spark, q.change_pct == null ? null : q.change_pct >= 0) + '</span>' +
     '<span class="px">' + pill + price + '</span>' +
-    '<span class="meta dim">' + (r.status === 'suspended' ? t('suspended_tag') : num(fmt(q.bars || 0, 0)) + ' ' + t('bars')) + '</span>' +
     '</a>';
 }
 function filtered(){
