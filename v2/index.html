@@ -286,7 +286,7 @@ const DICT = {
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
        no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
-       daily:'يومي', weekly:'أسبوعي', monthly:'شهري', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
+       daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
        levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي',
@@ -311,7 +311,7 @@ const DICT = {
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
        no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
-       daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
+       daily:'Daily', weekly:'Weekly', monthly:'Monthly', hourly:'1h', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
        levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded', chart_loading:'Loading chart…', chart_pending:'Chart series not published yet — it appears after the next data refresh',
@@ -1013,6 +1013,17 @@ function anaSet(tk, cfg){
   try { localStorage.setItem(ANA_KEY, JSON.stringify(all)); } catch(e){}
 }
 
+function tickFmt(time, type){
+  const M = (LANG === 'ar') ? MONTHS_AR : MONTHS_EN;
+  let d;
+  if(typeof time === 'number') d = new Date(time * 1000);
+  else if(time && time.year) d = new Date(Date.UTC(time.year, (time.month || 1) - 1, time.day || 1));
+  else d = new Date(String(time) + 'T00:00:00Z');
+  if(type === 0) return String(d.getUTCFullYear());
+  if(type === 1) return M[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear()).slice(2);
+  if(type === 2) return M[d.getUTCMonth()] + ' ' + d.getUTCDate();
+  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+}
 /* --- indicators, computed from the stored series --- */
 function emaArr(vals, p){
   const k = 2 / (p + 1), out = [];
@@ -1087,7 +1098,7 @@ function fibLevels(bars, look){
 }
 function aggBars(raw, tf){
   const bars = raw.t.map((d, i) => ({ time:d, open:raw.o[i], high:raw.h[i], low:raw.l[i], close:raw.c[i], volume:(raw.v ? raw.v[i] : 0) || 0 }));
-  if(tf === 'D' || tf === '15') return bars;
+  if(tf === 'D' || tf === '15' || tf === '60' || typeof raw.t[0] === 'number') return bars;
   const keyOf = (d) => {
     const dt = new Date(d + 'T00:00:00Z');
     if(tf === 'W'){ const dow = (dt.getUTCDay() + 6) % 7; dt.setUTCDate(dt.getUTCDate() - dow); }
@@ -1230,7 +1241,7 @@ function screenStock(tk){
           : '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
     '</div>' + sessionLine();
   const tfs = '<div class="tfs">' +
-    [['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')], ['15', t('quarter')]].map(x =>
+    [['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')], ['60', t('hourly')], ['15', t('quarter')]].map(x =>
       '<span class="tf' + (ANA.tf === x[0] ? ' on' : '') + '" data-tf="' + x[0] + '">' + x[1] + '</span>').join('') +
     '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span></div>';
   $('#view').innerHTML = head +
@@ -1275,20 +1286,31 @@ async function drawStock(tk, keepRange){
   if(abox) abox.innerHTML = '';
   let raw = STK.cache[ANA.tf];
   if(!raw){
-    raw = await jget(ANA.tf === '15' ? '../data/i/' + tk + '.json' : '../data/s/' + tk + '.json');
-    if(!raw || !raw.t || !raw.t.length){
-      box.innerHTML = '<div class="empty">' + t(ANA.tf === '15' ? 'no_intraday' : 'no_chart') + '</div>';
-      return;
+    if(ANA.tf === '15' || ANA.tf === '60'){
+      const all = await jget('../data/i/' + (ANA.tf === '15' ? 'm15' : 'h1') + '.json');
+      raw = all ? all[tk] : null;
+      if(!raw || !raw.t || !raw.t.length){
+        box.innerHTML = '<div class="empty">' + t('no_intraday') + '</div>';
+        return;
+      }
+    } else {
+      raw = await jget('../data/s/' + tk + '.json');
+      if(!raw || !raw.t || !raw.t.length){
+        box.innerHTML = '<div class="empty">' + t('no_chart') + '</div>';
+        return;
+      }
     }
     STK.cache[ANA.tf] = raw;
   }
   if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
   const bars = aggBars(raw, ANA.tf);
   const closes = bars.map(b => b.close);
+  const intraday = (typeof raw.t[0] === 'number');
   const main = LightweightCharts.createChart(box, {
-    layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false },
+    layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false, fontSize:10 },
     grid:{ vertLines:{color:'rgba(128,128,128,.10)'}, horzLines:{color:'rgba(128,128,128,.10)'} },
-    rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false },
+    rightPriceScale:{ borderVisible:false },
+    timeScale:{ borderVisible:false, timeVisible:intraday, secondsVisible:false, rightOffset:2, tickMarkFormatter:tickFmt },
     height: box.clientHeight || 300, width: box.clientWidth,
     crosshair:{ mode: ANA.on ? 0 : 1 }
   });
@@ -1307,11 +1329,11 @@ async function drawStock(tk, keepRange){
     const lookBars = Math.max(20, Math.round(ANA.look / (ANA.tf === 'W' ? 5 : ANA.tf === 'M' ? 21 : 1)));
     if(ANA.sr){
       const sr = srLevels(bars, lookBars);
-      sr.res.forEach((p, i) => cs.createPriceLine({ price:p, color:'#D64545', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) }));
-      sr.sup.forEach((p, i) => cs.createPriceLine({ price:p, color:'#12855F', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) }));
+      sr.res.forEach((p, i) => cs.createPriceLine({ price:p, color:'#C0392B', axisLabelColor:'#C0392B', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) }));
+      sr.sup.forEach((p, i) => cs.createPriceLine({ price:p, color:'#1E8449', axisLabelColor:'#1E8449', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) }));
     }
     if(ANA.fib){
-      fibLevels(bars, lookBars).forEach(f => cs.createPriceLine({ price:f.p, color:'#8B5CF6', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
+      fibLevels(bars, lookBars).forEach(f => cs.createPriceLine({ price:f.p, color:'#6D28D9', axisLabelColor:'#6D28D9', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
     }
     if(ANA.vol){
       const pv = paneChart('pVol', 62);
@@ -1347,8 +1369,8 @@ async function drawStock(tk, keepRange){
     }
   }
 
-  main.timeScale().fitContent();
   if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
+  else { try { main.timeScale().setVisibleLogicalRange({ from:-2, to: bars.length + 1 }); } catch(e){ main.timeScale().fitContent(); } }
   if(charts.length > 1){
     charts.forEach(c => c.timeScale().subscribeVisibleLogicalRangeChange(r => {
       if(!r || STK.syncing) return;
