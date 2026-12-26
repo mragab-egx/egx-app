@@ -33,7 +33,7 @@
            background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:13px}
   .sessionline{display:flex;align-items:center;gap:8px;padding:8px var(--pad);color:var(--dim);font-size:var(--f12);flex-wrap:wrap}
   .tag{font-size:var(--f11);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
-  main{grid-area:main;padding:var(--pad);max-width:1440px;width:100%;margin-inline:auto;min-width:0}
+  main{grid-area:main;padding:8px var(--pad) var(--pad);max-width:1440px;width:100%;margin-inline:auto;min-width:0}
   nav.bottom{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
              border-block-start:1px solid var(--line);position:sticky;inset-block-end:0;padding-block-end:env(safe-area-inset-bottom)}
   nav.bottom a{display:grid;place-items:center;gap:2px;font-size:var(--f11);color:var(--dim);padding:8px 0}
@@ -142,8 +142,8 @@
   .tk{font-weight:600;direction:ltr;unicode-bidi:isolate;text-align:start;display:block}
   .nm{font-size:var(--f12);color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
       overflow:hidden;white-space:normal;line-height:1.25}
-  .px{text-align:end;white-space:nowrap}
-  .pill{font-size:var(--f11);font-weight:700;padding:3px 8px;border-radius:999px;margin-inline-start:6px}
+  .px{text-align:end;white-space:nowrap;display:inline-flex;align-items:center;justify-content:flex-end;gap:6px}
+  .pill{font-size:var(--f11);font-weight:700;padding:3px 8px;border-radius:999px}
   .pill.up{background:color-mix(in srgb,var(--up) 14%,transparent)}
   .pill.down{background:color-mix(in srgb,var(--down) 14%,transparent)}
   .pill.flat{background:var(--bg);color:var(--dim)}
@@ -246,7 +246,7 @@ const DICT = {
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', quarter:'ربع ساعة', pro:'برو', simple:'بسيط',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
-       levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة' },
+       levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي' },
   en:{ brand:'AlfaChart', nav_market:'Market', nav_global:'Global', nav_inflation:'Inflation',
        market:'Egyptian Market', global:'Global Markets', inflation:'Inflation',
        eod:'End-of-day data', close:'Close', updated:'Updated', session:'Last session',
@@ -265,7 +265,7 @@ const DICT = {
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarter:'15m', pro:'Pro', simple:'Simple',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
-       levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded' }
+       levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded', chart_loading:'Loading chart…', chart_pending:'Chart series not published yet — it appears after the next data refresh' }
 };
 let LANG = localStorage.getItem('ac-lang') ||
   ((String(navigator.language || 'ar').toLowerCase().indexOf('ar') === 0) ? 'ar' : 'en');
@@ -295,14 +295,14 @@ const pct = (v) => (v === null || v === undefined) ? '—' : (v > 0 ? '+' : '') 
 const cls = (v) => (v === null || v === undefined) ? 'flat' : (v > 0 ? 'up' : (v < 0 ? 'down' : 'flat'));
 const num = (s) => '<span class="num">' + s + '</span>';
 
-const S = { meta:null, symbols:[], quotes:{}, indices:[], global:[], q:'', chip:'all', sort:'default', pro:false };
+const S = { meta:null, symbols:[], quotes:{}, indices:[], global:[], inflation:null, q:'', chip:'all', sort:'default', pro:false };
 
 async function jget(p){ try { const r = await fetch(p + '?v=' + Date.now()); if(!r.ok) return null; return await r.json(); } catch(e){ return null; } }
 async function loadData(){
-  const [meta, syms, quotes, idx, glob] = await Promise.all([
+  const [meta, syms, quotes, idx, glob, inf] = await Promise.all([
     jget('../data/meta.json'), jget('../data/egx/symbols.json'), jget('../data/egx/quotes.json'),
-    jget('../data/egx/indices.json'), jget('../data/global/quotes.json')]);
-  S.meta = meta; S.symbols = syms || []; S.indices = idx || []; S.global = glob || [];
+    jget('../data/egx/indices.json'), jget('../data/global/quotes.json'), jget('../data/egx/inflation.json')]);
+  S.meta = meta; S.symbols = syms || []; S.indices = idx || []; S.global = glob || []; S.inflation = inf || null;
   S.quotes = {}; (quotes || []).forEach(q => S.quotes[q.ticker] = q);
 }
 
@@ -341,7 +341,7 @@ function rowHtml(r){
     logoHtml(r.ticker, r.ticker) +
     '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
     '<span class="spk">' + sparkSVG(q.spark) + '</span>' +
-    '<span class="px">' + price + pill + '</span>' +
+    '<span class="px">' + pill + price + '</span>' +
     '<span class="meta dim">' + (r.status === 'suspended' ? t('suspended_tag') : num(fmt(q.bars || 0, 0)) + ' ' + t('bars')) + '</span>' +
     '</a>';
 }
@@ -381,7 +381,12 @@ function indicesHtml(){
       '<div class="v num">' + fmt(i.value) + '</div>' +
       '<div class="c ' + cls(i.change_pct) + '">' + num(pct(i.change_pct)) + '</div></div>';
   });
-  const inf = (S.meta && S.meta.inflation) || null;
+  let inf = S.inflation || (S.meta && S.meta.inflation) || null;
+  if(inf){
+    const v = (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi));
+    const m = inf.month || inf.period || inf.date || '';
+    inf = (v != null) ? {value: v, month: m} : null;
+  }
   cards.push('<div class="card idx"><div class="lb">' + t('inflation') + '</div>' +
     (inf ? '<div class="v num">' + num(inf.value) + '%</div><div class="c dim">' + inf.month + '</div>'
          : '<div class="v num">—</div><div class="c dim">' + t('no_verified') + '</div>') + '</div>');
@@ -584,7 +589,7 @@ function newsHtml(){
   const eg = '<div class="empty">' + t('no_disclosures') + '</div>';
   const gl = (S.global || []).slice(0, 6).map(g =>
       '<a class="newsitem" href="#/global"><span><span class="tk">' + (g.short || SHORT[g.symbol] || cleanSym(g.symbol)) + '</span>' +
-      '<span class="nm" dir="auto">' + g.name_ar + '</span></span>' +
+      '<span class="nm" dir="auto">' + gName(g) + '</span></span>' +
       '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>').join('') +
     '<div style="margin-block-start:10px"><a class="chip" href="#/global">' + t('more_global') + '</a></div>';
   return '<div class="newsblock"><div class="newstabs">' +
@@ -613,15 +618,12 @@ function screenHome(){
   $('#view').innerHTML = '<div class="homewrap">' +
     '<div class="htop">' + tapeHtml() +
       '<div class="indices">' + indicesHtml() + '</div>' +
-      '<div class="searchbar" id="homeSearch"><span>' + t('search_all') + '</span></div>' +
     '</div>' +
     '<div class="hnews">' + newsHtml() + '</div>' +
     '<div class="hrest">' + sessionLine() +
       investmentsHtml() + sectionHtml() +
     '</div></div>';
   wireTape(); wireNews(); wireInvestments(); wireSections();
-  const hs = document.getElementById('homeSearch');
-  if(hs) hs.onclick = openSearch;
 }
 function screenList(){
   setActive('egx');
@@ -723,7 +725,7 @@ function screenGlobal(){
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
     return '<a class="row grow" href="#/g/' + encodeURIComponent(g.symbol) + '"><span class="circ">' + ds.slice(0,4) + '</span><span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + g.name_ar + '</span></span><span class="spk">' + sparkSVG(g.spark) + '</span>' +
-    '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
+    '<span class="px num"><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span>' + fmt(g.last) + '</span></a>';
   }).join('') + '</div>';
 }
 function screenInflation(){
@@ -819,9 +821,13 @@ async function screenGlobalDetail(sym){
     (g ? '<span class="p num">' + fmt(g.last) + '</span><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span>' : '') +
     '</div>';
   $('#screenTitle').textContent = short;
-  $('#view').innerHTML = head + '<div id="chart"></div><div class="empty">' + t('no_chart') + '</div>';
+  $('#view').innerHTML = head + '<div id="chart"></div><div class="empty" id="chartnote">' + t('chart_loading') + '</div>';
   const d = await jget('../data/global/s/' + gslug(sym) + '.json');
-  if(!d || !d.t || !d.t.length){ return; }
+  if(!d || !d.t || !d.t.length){
+    const n = document.getElementById('chartnote');
+    if(n) n.textContent = t('chart_pending');
+    return;
+  }
   const bars = d.t.map((t, i) => ({ time: t, open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i] }));
   $('#view').innerHTML = head + '<div id="chart"></div>' +
     '<div class="card"><div class="kv"><span>' + t('last_candle') + '</span><span class="num">' + new Date(d.t[d.t.length-1]*1000).toISOString().slice(0,10) + '</span></div>' +
