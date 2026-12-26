@@ -119,14 +119,14 @@ idx=[r for r in res if r];missing=[s['id'] for s,r in zip(S,res) if not r]
 def tv():
     body=json.dumps({"filter":[{"left":"type","operation":"in_range","right":["stock"]}],"columns":["name","description","close","change","volume"],"range":[0,600]}).encode()
     out={}
-    for pay in (body,json.dumps({"symbols":{"tickers":["EGX:EGX30","EGX:EGX70EWI"]},"columns":["name","description","close","change","volume"]}).encode()):
+    for pay in (body,json.dumps({"symbols":{"tickers":["EGX:EGX30","EGX:EGX70EWI","EGX:EGX100EWI","EGX:SHARIAH"]},"columns":["name","description","close","change","volume"]}).encode()):
         try:
             r=json.load(urllib.request.urlopen(urllib.request.Request('https://scanner.tradingview.com/egypt/scan',pay,{'Content-Type':'application/json'}),timeout=30))
             for x in r['data']:out[x['s'].split(':')[1]]=x['d']
         except Exception as e:err['_tv']=str(e)[:60]
     return out
 T=tv();have={i['id'] for i in idx}
-for k,sid in (('EGX30','EGX30'),('EGX70','EGX70EWI')):
+for k,sid in (('EGX30','EGX30'),('EGX70','EGX70EWI'),('EGX100','EGX100EWI'),('SHARIA','SHARIAH')):
     x=T.get(sid)
     if x and k not in have:
         idx=[i for i in idx if i['id']!=k];chg=x[3] or 0
