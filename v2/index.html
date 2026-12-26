@@ -1466,6 +1466,20 @@ async function drawStock(tk, keepRange){
   const bars = aggBars(raw, ANA.tf);
   const closes = bars.map(b => b.close);
   const intraday = (typeof raw.t[0] === 'number');
+  /* our own axis boxes are computed first, so the price scale's first label pass already skips them */
+  const lookBars = Math.max(20, Math.round(ANA.look / (ANA.tf === 'W' ? 5 : ANA.tf === 'M' ? 21 : 1)));
+  const SR = (ANA.on && ANA.sr) ? srLevels(bars, lookBars) : null;
+  const FIB = (ANA.on && ANA.fib) ? fibLevels(bars, lookBars) : null;
+  const LEVELS = [];
+  if(SR){ SR.res.forEach(p2 => LEVELS.push(p2)); SR.sup.forEach(p2 => LEVELS.push(p2)); }
+  if(FIB) FIB.forEach(f => LEVELS.push(f.p));
+  const hpx = box.clientHeight || 300;
+  const tailFrom = Math.max(0, bars.length - 60);
+  let tlo = Infinity, thi = -Infinity;
+  for(let i = tailFrom; i < bars.length; i++){ if(bars[i].low < tlo) tlo = bars[i].low; if(bars[i].high > thi) thi = bars[i].high; }
+  /* a box is about 22px tall, so its half height is ~11px of the price axis, scaled to the visible span */
+  const kInit = (isFinite(tlo) && isFinite(thi) && thi > tlo ? (thi - tlo) * 1.2 : 1) * (11 / hpx);
+  COVER = LEVELS.map(p2 => ({ p:p2, k:kInit }));
   const main = LightweightCharts.createChart(box, {
     layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false, fontSize:10 },
     localization:{ priceFormatter: priceFmtCovered },
@@ -1489,29 +1503,16 @@ async function drawStock(tk, keepRange){
         ls.setData(bars.map((b, i) => ({ time:b.time, value:arr[i] })).filter(o => o.value != null));
       });
     }
-    const lookBars = Math.max(20, Math.round(ANA.look / (ANA.tf === 'W' ? 5 : ANA.tf === 'M' ? 21 : 1)));
-    if(ANA.sr){
-      const sr = srLevels(bars, lookBars);
+    if(ANA.sr && SR){
+      const sr = SR;
       const lastClose = bars[bars.length - 1].close;
       const byNear = (arr) => arr.slice().sort((a, b) => Math.abs(a - lastClose) - Math.abs(b - lastClose));
       byNear(sr.res).forEach((p, i) => cs.createPriceLine({ price:p, color:'#C0392B', axisLabelColor:'#C0392B', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) }));
       byNear(sr.sup).forEach((p, i) => cs.createPriceLine({ price:p, color:'#1E8449', axisLabelColor:'#1E8449', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) }));
     }
-    if(ANA.fib){
-      fibLevels(bars, lookBars).forEach(f => cs.createPriceLine({ price:f.p, color:'#6D28D9', axisLabelColor:'#6D28D9', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
+    if(ANA.fib && FIB){
+      FIB.forEach(f => cs.createPriceLine({ price:f.p, color:'#6D28D9', axisLabelColor:'#6D28D9', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
     }
-    /* any scale label sitting under one of our boxes is blanked, so nothing shows half-covered */
-    let lo = Infinity, hi = -Infinity;
-    for(let i = 0; i < bars.length; i++){ if(bars[i].low < lo) lo = bars[i].low; if(bars[i].high > hi) hi = bars[i].high; }
-    const pad = ((hi - lo) || 1) * 0.03;
-    COVER = [];
-    if(ANA.sr){
-      const sr2 = srLevels(bars, lookBars);
-      sr2.res.forEach(p2 => COVER.push({ p:p2, k:pad }));
-      sr2.sup.forEach(p2 => COVER.push({ p:p2, k:pad }));
-    }
-    if(ANA.fib) fibLevels(bars, lookBars).forEach(f => COVER.push({ p:f.p, k:pad }));
-    try { main.applyOptions({ localization:{ priceFormatter: priceFmtCovered } }); } catch(e){}
     if(ANA.vol){
       const pv = paneChart('pVol', 62);
       if(pv){
@@ -1555,6 +1556,23 @@ async function drawStock(tk, keepRange){
       if(axL) axL.textContent = a; if(axR) axR.textContent = (b === a) ? '' : b; } catch(e){} };
   syncAxEnds();
   try { main.timeScale().subscribeVisibleLogicalRangeChange(syncAxEnds); } catch(e){}
+  if(LEVELS.length){
+    const recov = () => {
+      try {
+        const vr = main.timeScale().getVisibleLogicalRange(); if(!vr) return;
+        const a = Math.max(0, Math.floor(vr.from)), b = Math.min(bars.length - 1, Math.ceil(vr.to));
+        let lo = Infinity, hi = -Infinity;
+        for(let i = a; i <= b; i++){ if(bars[i].low < lo) lo = bars[i].low; if(bars[i].high > hi) hi = bars[i].high; }
+        if(!isFinite(lo) || !isFinite(hi) || hi <= lo) return;
+        const hh = box.clientHeight || 300;
+        const k = (hi - lo) * (11 / hh);
+        COVER = LEVELS.map(p2 => ({ p:p2, k:k }));
+        main.applyOptions({ localization:{ priceFormatter: priceFmtCovered } });
+      } catch(e){}
+    };
+    try { main.timeScale().subscribeVisibleLogicalRangeChange(recov); } catch(e){}
+    setTimeout(recov, 80);
+  }
   if(charts.length > 1){
     charts.forEach(c => c.timeScale().subscribeVisibleLogicalRangeChange(r => {
       if(!r || STK.syncing) return;
