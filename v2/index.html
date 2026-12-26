@@ -333,7 +333,7 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
@@ -361,7 +361,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', hourly:'1h', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
@@ -1796,6 +1796,36 @@ function screenIndex(code){
   areaChartInto('ichart', '../data/s/' + code + '.json');
 }
 
+/* ============ move my data between the browser app and the installed app ============ */
+function exportAll(){
+  const data = {};
+  try { Object.keys(localStorage).forEach(k => { if(k.indexOf('ac-') === 0) data[k] = localStorage.getItem(k); }); } catch(e){}
+  return JSON.stringify({ app:'alfachart', v:1, at:new Date().toISOString(), data:data });
+}
+function listCount(){
+  try { const a = JSON.parse(localStorage.getItem('ac-list-v1') || 'null'); return a ? a.length : 0; } catch(e){ return 0; }
+}
+function importAll(txt){
+  let o = null;
+  try { o = JSON.parse(txt); } catch(e){ return { ok:false, msg:t('imp_bad') }; }
+  if(!o || o.app !== 'alfachart' || !o.data) return { ok:false, msg:t('imp_bad') };
+  let added = 0, kept = 0, names = 0;
+  Object.keys(o.data).forEach(k => {
+    if(k.indexOf('ac-') !== 0) return;
+    const cur = localStorage.getItem(k);
+    if(cur === null){ localStorage.setItem(k, o.data[k]); added++; return; }
+    if(k === 'ac-list-v1'){
+      let mine = [], theirs = [];
+      try { mine = JSON.parse(cur) || []; } catch(e){ mine = []; }
+      try { theirs = JSON.parse(o.data[k]) || []; } catch(e){ theirs = []; }
+      const merged = mine.slice();
+      theirs.forEach(tk => { if(merged.indexOf(tk) === -1){ merged.push(tk); names++; } });
+      localStorage.setItem('ac-list-v1', JSON.stringify(merged));
+      added++;
+    } else kept++;
+  });
+  return { ok:true, added:added, kept:kept, names:names, total:listCount() };
+}
 /* ============ settings ============ */
 function openSettings(){
   const row = (label, a, b, cur) => '<div class="kv"><span>' + label + '</span><span>' +
@@ -1809,10 +1839,37 @@ function openSettings(){
     '<div class="kv"><span>' + t('theme') + '</span><span>' +
       '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (document.documentElement.getAttribute('data-theme') !== 'dark' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="light">' + t('light') + '</button> ' +
       '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="dark">' + t('dark') + '</button></span></div>' +
+    '<div class="kv"><span>' + t('data_move') + '</span><span style="display:flex;gap:6px">' +
+      '<button class="btn" id="expBtn" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('copy_data') + '</button>' +
+      '<button class="btn" id="impBtn" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('import_data') + '</button></span></div>' +
+    '<div id="impBox" style="display:none;margin-block-start:6px"><textarea id="impText" rows="4" dir="ltr" style="width:100%;font-size:11px;border-radius:8px;padding:6px;background:var(--card);color:inherit;border:1px solid var(--line)"></textarea>' +
+      '<button class="btn primary" id="impGo" style="margin-block-start:6px">' + t('import_go') + '</button></div>' +
+    '<div id="impRes" class="dim" style="font-size:11px;margin-block-start:6px"></div>' +
     '<div class="kv"><span>' + t('chart_credits') + '</span><span class="dim" style="font-size:11px;text-align:end">' +
       '<a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="text-decoration:underline">' + t('chart_by') + '</a></span></div>' +
     '<div class="row2"><button class="btn primary" id="setClose">' + t('close') + '</button></div>'));
   document.getElementById('setClose').onclick = closeSheet;
+  const eb = document.getElementById('expBtn');
+  if(eb) eb.onclick = async () => {
+    const txt = exportAll(); const r = document.getElementById('impRes');
+    let done = false;
+    try { await navigator.clipboard.writeText(txt); done = true; } catch(e){ done = false; }
+    if(!done){
+      const box = document.getElementById('impBox'); if(box) box.style.display = 'block';
+      const ta = document.getElementById('impText'); if(ta){ ta.value = txt; ta.select(); }
+    }
+    if(r) r.textContent = (done ? t('copied') : t('copied_manual')) + ' · ' + listCount() + ' ' + t('names');
+  };
+  const ib = document.getElementById('impBtn');
+  if(ib) ib.onclick = () => { const box = document.getElementById('impBox'); if(box) box.style.display = (box.style.display === 'none' ? 'block' : 'none'); };
+  const ig = document.getElementById('impGo');
+  if(ig) ig.onclick = () => {
+    const ta = document.getElementById('impText'), r = document.getElementById('impRes');
+    const res = importAll(ta ? ta.value : '');
+    if(!r) return;
+    r.textContent = res.ok ? (t('import_ok') + ' · ' + res.names + ' ' + t('names') + ' · ' + res.total + ' ' + t('total')) : res.msg;
+    if(res.ok) setTimeout(() => { closeSheet(); route(); }, 1400);
+  };
   document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { closeSheet(); setLang(b.getAttribute('data-lang')); route(); });
   document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => { closeSheet(); applyTheme(b.getAttribute('data-theme-set')); route(); });
 }
