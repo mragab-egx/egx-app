@@ -16,6 +16,9 @@ jobs:
           python-version: '3.10'
       - run: pip install websockets
       - run: python3 fetch_data.py
+      - run: python3 tools/build_v2_data.py
+      - run: python3 tools/fetch_global.py
+        continue-on-error: true
       - run: |
           git config user.name "egx-bot"
           git config user.email "egx-bot@users.noreply.github.com"
