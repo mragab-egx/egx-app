@@ -188,7 +188,7 @@
   .susp{font-size:var(--f11);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
   .empty{padding:20px;text-align:center;color:var(--dim);font-size:var(--f12)}
   .stockhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-block-end:8px}
-  #boot{display:grid;place-items:center;padding-block-start:20vh}
+  #boot{display:grid;place-items:center;padding-block-start:20vh;background:var(--bg);min-height:100vh}
   #boot #bootline{stroke-dasharray:380;stroke-dashoffset:380;animation:bootdraw 1.7s cubic-bezier(.35,0,.2,1) infinite}
   #boot #boothead{opacity:0;animation:boothead 1.7s cubic-bezier(.35,0,.2,1) infinite}
   @keyframes bootdraw{0%{stroke-dashoffset:380}68%{stroke-dashoffset:0;opacity:1}92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
@@ -242,6 +242,9 @@
     header{height:48px}
   }
 </style>
+<script>/* theme before first paint: no light flash */
+try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ac-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'));}catch(e){}
+</script>
 </head>
 <body>
 <div class="app">
