@@ -1315,8 +1315,7 @@ async function drawStock(tk, keepRange){
   let raw = STK.cache[ANA.tf];
   if(!raw){
     if(ANA.tf === '15' || ANA.tf === '60'){
-      const all = await jget('../data/i/' + (ANA.tf === '15' ? 'm15' : 'h1') + '.json');
-      raw = all ? all[tk] : null;
+      raw = await jget('../data/i/' + tk + (ANA.tf === '15' ? '_m15' : '_h1') + '.json');
       if(!raw || !raw.t || !raw.t.length){
         box.innerHTML = '<div class="empty">' + t('no_intraday') + '</div>';
         return;
