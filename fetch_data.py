@@ -17,7 +17,7 @@ EXPECTED=expected_session()
 PAR=4;RECV=30;ATTEMPTS=3
 def m(s):return f"~m~{len(s)}~m~{s}"
 def msg(f,p):return m(json.dumps({"m":f,"p":p},separators=(',',':')))
-async def tv_fetch(sid,n=1100):
+async def tv_fetch(sid,n=2000):
     cs="cs_"+''.join(random.choices(string.ascii_lowercase,k=12))
     async with websockets.connect("wss://data.tradingview.com/socket.io/websocket",origin="https://www.tradingview.com",open_timeout=20,max_size=None) as ws:
         await ws.send(msg("set_auth_token",["unauthorized_user_token"]))
@@ -55,7 +55,8 @@ async def tv_one(sid,sem):
                     if min(o,h,l,c)<=0 or h<l:continue
                     rows.append((ymd(v[0]),round(o,2),round(h,2),round(l,2),round(c,2),int(v[5] or 0)))
                 rows.sort()
-                if len(rows)>=2:return sid,rows[-1050:],None
+                rows=[r for r in rows if r[0]>='2020-01-01']
+                if len(rows)>=2:return sid,rows,None
                 last='no bars'
             except Exception as e:
                 last=str(e)[:60]
@@ -98,7 +99,9 @@ def one(s):
                 for k in ('open','high','low'):
                     if q[k][i] is None:q[k][i]=q['close'][i]
                 T.append(ymd(t));O.append(round(q['open'][i],2));H.append(round(q['high'][i],2));L.append(round(q['low'][i],2));C.append(round(q['close'][i],2));V.append(q['volume'][i] or 0)
-            T,O,H,L,C,V=T[-1050:],O[-1050:],H[-1050:],L[-1050:],C[-1050:],V[-1050:]
+            _k=[i for i,x in enumerate(T) if x>='2020-01-01']
+            if len(_k)>=2:
+                T=[T[i] for i in _k];O=[O[i] for i in _k];H=[H[i] for i in _k];L=[L[i] for i in _k];C=[C[i] for i in _k];V=[V[i] for i in _k]
             src='yahoo'
         if len(C)<2:raise Exception('no bars')
         if max(C)-min(C)==0:raise Exception('frozen series')
