@@ -126,8 +126,9 @@
   .spk{display:grid;place-items:center;direction:ltr;min-width:0}
   .spk svg{display:block}
   .row > .meta{display:none}
-  .circ{width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
+  .circ{position:relative;width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
         display:grid;place-items:center;font-size:var(--f11);font-weight:600;direction:ltr;overflow:hidden}
+  .circ img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px;border-radius:50%}
   .tk{font-weight:600;direction:ltr;unicode-bidi:isolate;text-align:start;display:block}
   .nm{font-size:var(--f12);color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
       overflow:hidden;white-space:normal;line-height:1.25}
@@ -315,6 +316,10 @@ function setActive(sec){
 }
 
 /* ============ rows ============ */
+function logoHtml(tk, txt){
+  const ini = (txt || tk || '').slice(0, 4);
+  return '<span class="circ">' + ini + '<img src="assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" /></span>';
+}
 function rowHtml(r){
   const q = S.quotes[r.ticker] || {};
   const dead = r.status === 'suspended' || q.last === null || q.last === undefined;
@@ -323,7 +328,7 @@ function rowHtml(r){
     : '<span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>';
   const name = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
   return '<a class="row' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
-    '<span class="circ">' + r.ticker.slice(0,5) + '</span>' +
+    logoHtml(r.ticker, r.ticker) +
     '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
     '<span class="px">' + price + pill + '</span>' +
     '<span class="meta dim">' + (r.status === 'suspended' ? t('suspended_tag') : num(fmt(q.bars || 0, 0)) + ' ' + t('bars')) + '</span>' +
@@ -391,9 +396,13 @@ function wireTape(){
 
 /* ============ my investments (localStorage) ============ */
 const PORT_KEY = 'ac-port-v1', LIST_KEY = 'ac-list-v1';
+const SEED_LIST = ["AALR", "ACGC", "ADCI", "AIFI", "AJWA", "ALUM", "AMES", "AMII", "AMOC", "APSW", "ARCC", "ATQA", "AXPH", "BIGP", "BIOC", "BONY", "CERA", "CIRA", "CLHO", "COSG", "CPCI", "CRST", "DGTZ", "EALR", "EEII", "EFIC", "EFID", "EGAL", "EGAS", "EPCO", "ETEL", "ETRS", "FCMD", "FNAR", "GGRN", "GOUR", "ICFC", "IEEC", "IFAP", "INEG", "INFI", "ISMA", "ISPH", "JUFO", "KABO", "KRDI", "LCSW", "LUTS", "MBEG", "MBSC", "MCQE", "MCRO", "MILS", "MOED", "MOSC", "MPCI", "MPCO", "MTIE", "NEDA", "NIPH", "OBRI", "OCPH", "OLFI", "ORAS", "ORWE", "PRCL", "RACC", "RMDA", "ROTO", "RUBX", "SCEM", "SIPC", "SKPC", "SMFR", "SPIN", "SPMD", "SVCE", "SWDY", "TALM", "UEFM", "VERT", "ZEOT", "SUGR", "MASR"];
 function getPort(){ try { return JSON.parse(localStorage.getItem(PORT_KEY)) || []; } catch(e){ return []; } }
 function setPort(v){ localStorage.setItem(PORT_KEY, JSON.stringify(v)); }
-function getList(){ try { return JSON.parse(localStorage.getItem(LIST_KEY)) || []; } catch(e){ return []; } }
+function getList(){
+  try { const raw = localStorage.getItem(LIST_KEY); if(raw === null) return SEED_LIST.slice(); return JSON.parse(raw) || []; }
+  catch(e){ return SEED_LIST.slice(); }
+}
 function setList(v){ localStorage.setItem(LIST_KEY, JSON.stringify(v)); }
 function symName(tk){ const r = S.symbols.find(x => x.ticker === tk); if(!r) return tk; return LANG === 'ar' ? (r.name_ar || tk) : (r.name_en || tk); }
 function qOf(tk){ return S.quotes[tk] || {}; }
@@ -498,7 +507,7 @@ function openAddPos(){
     const list = S.symbols.filter(r => r.status !== 'suspended' &&
       (!n || norm(r.ticker).indexOf(n) !== -1 || norm(r.name_ar).indexOf(n) !== -1 || norm(r.name_en).indexOf(n) !== -1)).slice(0, 8);
     document.getElementById('pickList').innerHTML = list.map(r =>
-      '<div class="pick" data-tk="' + r.ticker + '"><span class="circ">' + r.ticker.slice(0, 4) + '</span>' +
+      '<div class="pick" data-tk="' + r.ticker + '">' + logoHtml(r.ticker, r.ticker) +
       '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + symName(r.ticker) + '</span></span>' +
       '<span class="num dim">' + money(qOf(r.ticker).last) + '</span></div>').join('') || '<div class="dim" style="padding:8px 0">' + t('no_results') + '</div>';
     [...document.querySelectorAll('#pickList .pick')].forEach(el => el.onclick = () => {
@@ -534,7 +543,7 @@ function openSell(id){
 function threeColHtml(){
   const top = S.symbols.filter(r => r.status !== 'suspended')
     .sort((a,b) => ((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0)).slice(0,4);
-  const mine = getList().slice(0, 4);
+  const mine = getList().filter(t => S.symbols.some(r => r.ticker === t)).slice(0, 4);
   const mini = r => '<a class="mini" href="#/stock/' + encodeURIComponent(r) + '"><span class="t">' + r + '</span>' +
     '<span class="num ' + cls(qOf(r).change_pct) + '">' + num(pct(qOf(r).change_pct)) + '</span></a>';
   return '<div class="threecol">' +
