@@ -1488,7 +1488,7 @@ async function drawStock(tk, keepRange){
   let tlo = Infinity, thi = -Infinity;
   for(let i = tailFrom; i < bars.length; i++){ if(bars[i].low < tlo) tlo = bars[i].low; if(bars[i].high > thi) thi = bars[i].high; }
   /* a box is about 22px tall, so its half height is ~11px of the price axis, scaled to the visible span */
-  const kInit = (isFinite(tlo) && isFinite(thi) && thi > tlo ? (thi - tlo) * 1.2 : 1) * (11 / hpx);
+  const kInit = (isFinite(tlo) && isFinite(thi) && thi > tlo ? (thi - tlo) * 1.2 : 1) * (17 / hpx);
   COVER = LEVELS.map(p2 => ({ p:p2, k:kInit }));
   const main = LightweightCharts.createChart(box, {
     layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false, fontSize:10 },
@@ -1578,9 +1578,10 @@ async function drawStock(tk, keepRange){
         let k = 0;
         try {
           const y1 = cs.priceToCoordinate(lo), y2 = cs.priceToCoordinate(hi);
-          if(y1 != null && y2 != null && Math.abs(y1 - y2) > 1) k = 12 / (Math.abs(y1 - y2) / (hi - lo));
+          /* half a box label plus half a tick label: anything that close would show through */
+          if(y1 != null && y2 != null && Math.abs(y1 - y2) > 1) k = 17 / (Math.abs(y1 - y2) / (hi - lo));
         } catch(e){ k = 0; }
-        if(!(k > 0)) k = (hi - lo) * (12 / ((box.clientHeight || 300) * 0.82));
+        if(!(k > 0)) k = (hi - lo) * (17 / ((box.clientHeight || 300) * 0.82));
         COVER = LEVELS.map(p2 => ({ p:p2, k:k }));
         main.applyOptions({ localization:{ tickmarksPriceFormatter: tickFmtCovered } });
       } catch(e){}
