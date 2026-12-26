@@ -158,7 +158,7 @@
     <span class="brand" id="brand">ألفاشارت</span>
     <span class="dim" id="screenTitle" style="font-size:12px"></span>
     <span class="hspacer"></span>
-    <button class="iconbtn" id="searchBtn" title="search" aria-label="search">&#9906;</button>
+    <button class="iconbtn" id="searchBtn" title="search" aria-label="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="iconbtn" id="langBtn" title="AR / EN">EN</button>
     <button class="iconbtn" id="themeBtn" title="dark / light">◐</button>
   </header>
@@ -386,7 +386,7 @@ function screenHome(){
   $('#view').innerHTML = '<div class="homewrap">' +
     '<div class="htop">' + tapeHtml() +
       '<div class="indices">' + indicesHtml() + '</div>' +
-      '<div class="searchbar" id="homeSearch"><span style="font-size:15px">&#9906;</span><span>' + t('search_all') + '</span></div>' +
+      '<div class="searchbar" id="homeSearch"><span>' + t('search_all') + '</span></div>' +
     '</div>' +
     '<div class="hnews">' + newsHtml() + '</div>' +
     '<div class="hrest">' + sessionLine() +
