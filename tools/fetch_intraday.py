@@ -1,10 +1,12 @@
-# Intraday bars for the tickers the user follows: 15m and 60m, written as two combined files
-# (data/i/m15.json, data/i/h1.json) so the app loads one small file per timeframe instead of
-# 84 separate requests. Free TradingView chart socket, no key. Daily stays in data/s/.
-import asyncio, json, os, random, re, string, sys
+# Intraday bars for every EGX ticker, one small file per symbol per timeframe:
+#   data/i/<TICKER>_h1.json   (60m, ~500 bars)
+#   data/i/<TICKER>_m15.json  (15m, ~600 bars)
+# The app fetches only the file for the stock being opened, so opening a stock costs one
+# small request and the whole market is never downloaded. Free TradingView chart socket, no key.
+import asyncio, json, os, random, re, string
 import websockets
 
-RES = {"m15": ("15", 600), "h1": ("60", 500)}
+RES = {"h1": ("60", 500), "m15": ("15", 600)}
 OUT = "data/i"
 
 
@@ -46,7 +48,7 @@ async def series(sid, res, n):
                     return bars
 
 
-async def one(sid, res, n, sem, out):
+async def one(sid, name, res, n, sem, done):
     async with sem:
         try:
             raw = await series(sid, res, n)
@@ -62,23 +64,23 @@ async def one(sid, res, n, sem, out):
                 rows.append((int(v[0]), round(o, 2), round(h, 2), round(l, 2), round(c, 2), int(v[5] or 0)))
             rows.sort()
             if len(rows) >= 5:
-                out[sid] = {"t": [r[0] for r in rows], "o": [r[1] for r in rows], "h": [r[2] for r in rows],
-                            "l": [r[3] for r in rows], "c": [r[4] for r in rows], "v": [r[5] for r in rows]}
+                json.dump({"t": [r[0] for r in rows], "o": [r[1] for r in rows], "h": [r[2] for r in rows],
+                           "l": [r[3] for r in rows], "c": [r[4] for r in rows], "v": [r[5] for r in rows]},
+                          open(os.path.join(OUT, "%s_%s.json" % (sid, name)), "w"), separators=(",", ":"))
+                done.append(sid)
         except Exception as e:
-            print("fail", sid, res, str(e)[:60])
+            print("fail", sid, name, str(e)[:60])
 
 
 async def main():
-    tickers = json.load(open("data/i/list.json"))
+    syms = json.load(open("data/egx/symbols.json"))
+    tickers = [s["ticker"] for s in syms if s.get("ticker")]
     os.makedirs(OUT, exist_ok=True)
     for name, (res, n) in RES.items():
-        out = {}
+        done = []
         sem = asyncio.Semaphore(8)
-        await asyncio.gather(*[one(t, res, n, sem, out) for t in tickers])
-        path = os.path.join(OUT, name + ".json")
-        json.dump(out, open(path, "w"), separators=(",", ":"))
-        size = os.path.getsize(path)
-        print(name, "tickers", len(out), "of", len(tickers), "bytes", size)
+        await asyncio.gather(*[one(t, name, res, n, sem, done) for t in tickers])
+        print(name, "written", len(done), "of", len(tickers))
 
 
 asyncio.run(main())
