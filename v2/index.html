@@ -605,7 +605,7 @@ function wireNews(){
     if(body){
       body.innerHTML = NEWS_TAB === 'eg' ? '<div class="empty">' + t('no_disclosures') + '</div>' :
         (S.global || []).slice(0, 6).map(g => '<a class="newsitem" href="#/global"><span><span class="tk">' +
-          (g.short || SHORT[g.symbol] || cleanSym(g.symbol)) + '</span><span class="nm" dir="auto">' + g.name_ar + '</span></span>' +
+          (g.short || SHORT[g.symbol] || cleanSym(g.symbol)) + '</span><span class="nm" dir="auto">' + gName(g) + '</span></span>' +
           '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>').join('') +
         '<div style="margin-block-start:10px"><a class="chip" href="#/global">' + t('more_global') + '</a></div>';
     }
@@ -725,7 +725,7 @@ function screenGlobal(){
   $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g => {
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
     return '<a class="row grow" href="#/g/' + encodeURIComponent(g.symbol) + '"><span class="circ">' + ds.slice(0,4) + '</span><span><span class="tk">' + ds + '</span>' +
-    '<span class="nm" dir="auto">' + g.name_ar + '</span></span><span class="spk">' + sparkSVG(g.spark) + '</span>' +
+    '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
     '<span class="px num"><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span>' + fmt(g.last) + '</span></a>';
   }).join('') + '</div>';
 }
