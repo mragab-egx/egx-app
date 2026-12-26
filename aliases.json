@@ -1,4 +1,11 @@
 {
-  "_note": "Ticker aliases for the same listed company. Key = alias ticker, value.alias_of = the ticker we fetch and show. Used when a source lists both (e.g. the paid EGX universe carries AMII and ARVA for ISIN EGS3E1E1C013).",
-  "ARVA": {"alias_of": "AMII", "isin": "EGS3E1E1C013", "note": "Same company as AMII; TradingView carries only AMII (EGX:ARVA returns symbol_error)."}
+  "_note": "Ticker aliases and exclusions for the EGX universe. aliases: code -> the code we fetch and show (same ISIN, different ticker). exclude: codes that must never be fetched or listed (ETFs, bonds, subscription rights). Verified against TradingView: AIHC/AIND/MATD/ARVA return symbol_error, their primary codes trade.",
+  "aliases": {
+    "AIHC": {"alias_of": "AIH", "isin": "EGS21351C019", "note": "Legacy code for Arabia Investments Holding; AIH is the live ticker."},
+    "AIND": {"alias_of": "AIH", "isin": "EGS21351C019", "note": "Second legacy code for the same company."},
+    "MATD": {"alias_of": "MMAT", "isin": "EGS70P91C010", "note": "Marsa Marsa Alam; MMAT is the live ticker."},
+    "ARVA": {"alias_of": "AMII", "isin": "EGS3E1E1C013", "note": "Same company as AMII; TradingView carries only AMII."}
+  },
+  "exclude": ["EGX30ETF", "EGBKRSK01CV", "CCAP_r2", "DEIN_r1", "GTWL_r1", "RUBX_r2"],
+  "_exclude_note": "EGX30ETF is an ETF, EGBKRSK01CV a Bokra Taskeek bond, the _r1/_r2 codes are subscription rights. Not common stock, so out of the universe."
 }
