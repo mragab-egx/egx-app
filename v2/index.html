@@ -340,7 +340,7 @@ function rowHtml(r){
   return '<a class="row grow5' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
     logoHtml(r.ticker, r.ticker) +
     '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
-    '<span class="spk">' + sparkSVG(q.spark) + '</span>' +
+    '<span class="spk">' + sparkSVG(q.spark, q.change_pct == null ? null : q.change_pct >= 0) + '</span>' +
     '<span class="px">' + pill + price + '</span>' +
     '<span class="meta dim">' + (r.status === 'suspended' ? t('suspended_tag') : num(fmt(q.bars || 0, 0)) + ' ' + t('bars')) + '</span>' +
     '</a>';
@@ -708,13 +708,13 @@ const SHORT = {'^DJI':'DJI','^NDX':'NDX','^GSPC':'SPX','^N225':'N225','^HSI':'HS
 function cleanSym(sym){
   return String(sym || '').replace(/^\^/, '').replace(/=F$/, '').replace(/-USD$/, '').replace(/\.[A-Za-z]{1,3}$/, '');
 }
-function sparkSVG(arr){
+function sparkSVG(arr, upOverride){
   if(!Array.isArray(arr) || arr.length < 2) return '';
   const w = 60, h = 20;
   const min = Math.min.apply(null, arr), max = Math.max.apply(null, arr), rng = (max - min) || 1;
   const pts = arr.map((v, i) => [(i / (arr.length - 1)) * w, h - ((v - min) / rng) * h]);
   const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const up = arr[arr.length - 1] >= arr[0];
+  const up = (typeof upOverride === 'boolean') ? upOverride : (arr[arr.length - 1] >= arr[0]);
   return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true">' +
     '<path d="' + d + '" fill="none" stroke="' + (up ? 'var(--up)' : 'var(--down)') +
     '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
