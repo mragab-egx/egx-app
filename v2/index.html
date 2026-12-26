@@ -384,8 +384,8 @@ function indicesHtml(){
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
   if(inf){
     const v = (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi));
-    const m = inf.month || inf.period || inf.date || '';
-    inf = (v != null) ? {value: v, month: m} : null;
+    const m = (LANG === 'en' ? (inf.month_en || inf.month) : (inf.month_ar || inf.month)) || '';
+    inf = (v != null) ? {value: v, month: m, prev: inf.prev} : null;
   }
   cards.push('<div class="card idx"><div class="lb">' + t('inflation') + '</div>' +
     (inf ? '<div class="v num">' + num(inf.value) + '%</div><div class="c dim">' + inf.month + '</div>'
@@ -661,8 +661,9 @@ function screenStock(tk){
   const tfs = '<div class="tfs"><span class="tf on">' + t('daily') + '</span><span class="tf">' + t('weekly') + '</span>' +
     '<span class="tf">' + t('monthly') + '</span><span class="tf" disabled title="' + t('quarter') + '">' + t('quarter') + '</span>' +
     '<span class="tf" id="proBtn">' + t('pro') + '</span></div>';
-  const tabs = '<div class="tabs">' + [t('summary'), t('levels'), t('discs'), t('fundamentals')].map((x,i) =>
-      '<span class="tab ' + (i===0?'on':'') + '" data-tab="' + i + '">' + x + '</span>').join('') + '</div>' +
+  const tabDefs = [[0, t('summary')]];   // levels / disclosures / fundamentals stay hidden until they carry data
+  const tabs = tabDefs.length > 1 ? '<div class="tabs">' + tabDefs.map(([i, x]) =>
+      '<span class="tab ' + (i===0?'on':'') + '" data-tab="' + i + '">' + x + '</span>').join('') + '</div>' : '';
     '<div class="card"><div class="kv"><span>' + t('last_candle') + '</span><span class="num">' + (q.last_trade || '—') + '</span></div>' +
     '<div class="kv"><span>' + t('bars') + '</span><span class="num">' + fmt(q.bars||0,0) + '</span></div>' +
     '<div class="kv"><span>' + t('prev_close') + '</span><span class="num">' + fmt(q.prev_close) + '</span></div>' +
@@ -844,13 +845,16 @@ function route(){
   const gm = h.match(/^#\/g\/(.+)$/);
   if(gm) return screenGlobalDetail(decodeURIComponent(gm[1]));
   if(h.startsWith('#/global')) return screenGlobal();
-  if(h.startsWith('#/inflation')) return screenInflation();
+  if(h.startsWith('#/inflation')) return S.inflation ? screenInflation() : screenHome();
   return screenHome();
 }
 window.addEventListener('hashchange', route);
 setLang(LANG);
 wireSearch();
-loadData().then(() => route());
+loadData().then(() => {
+  document.querySelectorAll('a[href="#/inflation"]').forEach(a => { a.style.display = S.inflation ? '' : 'none'; });
+  route();
+});
 </script>
 <script src="../lwc.js"></script>
 </body>
