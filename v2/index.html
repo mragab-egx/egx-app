@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>ألفاشارت</title>
+<title>ألفا شرت</title>
 <style>
   :root{
     --bg:#F6F7F9; --card:#FFFFFF; --line:#E7E9EE; --text:#14161A; --dim:#667085;
@@ -27,7 +27,9 @@
        grid-template-areas:"head" "main" "nav";min-width:0}
   header{grid-area:head;display:flex;align-items:center;gap:8px;padding-inline:var(--pad);
          background:var(--card);border-block-end:1px solid var(--line);position:sticky;inset-block-start:0;z-index:20}
-  .brand{font-weight:700;font-size:var(--f16)}
+  .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:46vw}
+  .brand{font-weight:700;font-size:var(--f16);white-space:nowrap}
+  .brandblock #screenTitle{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hspacer{flex:1}
   .iconbtn{min-width:36px;height:36px;padding-inline:10px;border-radius:10px;border:1px solid var(--line);
            background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:13px}
@@ -72,10 +74,10 @@
   .newstabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .newsitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-block-end:1px solid var(--line)}
   .newsitem:last-child{border-block-end:0}
-  .newsrail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  .newsrail{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
             -webkit-overflow-scrolling:touch;padding-block-end:2px}
   .newsrail::-webkit-scrollbar{display:none}
-  .ncard{flex:0 0 84%;scroll-snap-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;
+  .ncard{flex:0 0 100%;scroll-snap-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;
          padding:10px;display:flex;flex-direction:column;gap:6px;min-height:76px}
   .ncard .nsrc{font-size:var(--f11);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ncard .nt{font-size:var(--f12);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -90,7 +92,9 @@
   .member{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-block-end:1px solid var(--line)}
   .member:last-child{border-block-end:0}
   .member .bar{display:block;height:5px;border-radius:3px;background:var(--accent);opacity:.5;margin-block-start:4px}
-  @media (min-width:1100px){.ncard{flex-basis:calc(50% - 4px)}}
+  .ndots{display:flex;gap:4px;justify-content:center;margin-block-start:8px}
+  .ndot{width:5px;height:5px;border-radius:3px;background:var(--line);transition:width .15s,background .15s}
+  .ndot.on{width:14px;background:var(--accent)}
   @media (min-width:1100px){
     .homewrap{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"news top" "news rest";gap:16px;align-items:start}
     .htop{grid-area:top} .hnews{grid-area:news} .hrest{grid-area:rest}
@@ -221,8 +225,7 @@
 <body>
 <div class="app">
   <header>
-    <span class="brand" id="brand">ألفاشارت</span>
-    <span class="dim" id="screenTitle" style="font-size:12px"></span>
+    <div class="brandblock"><span class="brand" id="brand">ألفا شرت</span><span class="dim" id="screenTitle"></span></div>
     <span class="hspacer"></span>
     <button class="iconbtn" id="searchBtn" title="search" aria-label="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="iconbtn" id="langBtn" title="AR / EN">EN</button>
@@ -256,7 +259,7 @@
 <script>
 /* ============ i18n + direction token ============ */
 const DICT = {
-  ar:{ brand:'ألفاشارت', nav_market:'السوق', nav_global:'عالمي', nav_inflation:'تضخم',
+  ar:{ brand:'ألفا شرت', nav_market:'السوق', nav_global:'عالمي', nav_inflation:'تضخم',
        market:'السوق المصري', global:'الأسواق العالمية', inflation:'التضخم',
        eod:'بيانات نهاية يوم', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
        all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف',
@@ -756,7 +759,9 @@ function newsCard(it, tab, i){
 function newsRail(tab){
   const items = newsItems(tab);
   if(!items.length) return '<div class="empty">' + (tab === 'eg' ? t('no_disclosures') : t('no_news_ar')) + '</div>';
-  return '<div class="newsrail">' + items.slice(0, 8).map((it, i) => newsCard(it, tab, i)).join('') + '</div>';
+  const show = items.slice(0, 8);
+  return '<div class="newsrail">' + show.map((it, i) => newsCard(it, tab, i)).join('') + '</div>' +
+    (show.length > 1 ? '<div class="ndots">' + show.map((x, i) => '<span class="ndot' + (i === 0 ? ' on' : '') + '" data-dot="' + i + '"></span>').join('') + '</div>' : '');
 }
 function newsHtml(){
   return '<div class="newsblock" id="newsblock"><div class="newstabs">' +
@@ -764,6 +769,14 @@ function newsHtml(){
     '<button data-ntab="global" class="' + (NEWS_TAB === 'global' ? 'on' : '') + '">' + t('news_global') + '</button>' +
     '</div><div id="newsbody">' + newsRail(NEWS_TAB) + '</div>' +
     '<button class="morebtn" id="newsMore">' + t('news_all') + '</button></div>';
+}
+function updateNewsDots(){
+  const rail = document.querySelector('.newsrail');
+  const dots = document.querySelectorAll('.ndot');
+  if(!rail || !dots.length) return;
+  const w = rail.clientWidth || 1;
+  const i = Math.round(Math.abs(rail.scrollLeft) / w);
+  [].forEach.call(dots, (d, k) => d.classList.toggle('on', k === i));
 }
 function wireNewsRail(){
   const rail = document.querySelector('.newsrail');
@@ -773,6 +786,12 @@ function wireNewsRail(){
   rail.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; moved = false; }, {passive:true});
   rail.addEventListener('pointermove', e => { if(Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) moved = true; }, {passive:true});
   rail.addEventListener('click', e => { if(moved){ e.preventDefault(); e.stopPropagation(); } }, true);
+  rail.addEventListener('scroll', () => updateNewsDots(), {passive:true});
+  [].forEach.call(document.querySelectorAll('.ndot'), d => d.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const k = parseInt(d.getAttribute('data-dot'), 10) || 0;
+    rail.scrollTo({ left: (rail.scrollLeft < 0 ? -1 : 1) * k * (rail.clientWidth || 1), behavior: 'smooth' });
+  }));
 }
 function wireNews(){
   [].slice.call(document.querySelectorAll('[data-ntab]')).forEach(b => b.onclick = (e) => {
