@@ -1,6 +1,6 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
-const CACHE_VERSION = 'ac-2026-12-26s';
+const CACHE_VERSION = 'ac-2026-12-26t';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js', '../data/meta.json', '../data/egx/symbols.json'];
 
