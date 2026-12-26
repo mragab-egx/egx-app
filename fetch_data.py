@@ -17,7 +17,7 @@ EXPECTED=expected_session()
 PAR=4;RECV=30;ATTEMPTS=3
 def m(s):return f"~m~{len(s)}~m~{s}"
 def msg(f,p):return m(json.dumps({"m":f,"p":p},separators=(',',':')))
-async def tv_fetch(sid,n=400):
+async def tv_fetch(sid,n=900):
     cs="cs_"+''.join(random.choices(string.ascii_lowercase,k=12))
     async with websockets.connect("wss://data.tradingview.com/socket.io/websocket",origin="https://www.tradingview.com",open_timeout=20,max_size=None) as ws:
         await ws.send(msg("set_auth_token",["unauthorized_user_token"]))
@@ -55,7 +55,7 @@ async def tv_one(sid,sem):
                     if min(o,h,l,c)<=0 or h<l:continue
                     rows.append((ymd(v[0]),round(o,2),round(h,2),round(l,2),round(c,2),int(v[5] or 0)))
                 rows.sort()
-                if len(rows)>=2:return sid,rows[-250:],None
+                if len(rows)>=2:return sid,rows[-800:],None
                 last='no bars'
             except Exception as e:
                 last=str(e)[:60]
@@ -64,7 +64,12 @@ async def tv_one(sid,sem):
 async def tv_batch(ids):
     sem=asyncio.Semaphore(PAR)
     return await asyncio.gather(*[tv_one(i,sem) for i in ids])
-STOCKS=[s for s in S if s['kind']=='stock']
+try:
+    ALIAS=json.load(open('aliases.json'))
+    ALIAS={k:v['alias_of'] for k,v in ALIAS.items() if isinstance(v,dict) and v.get('alias_of')}
+except Exception:
+    ALIAS={}
+STOCKS=[s for s in S if s['kind']=='stock' and s['id'] not in ALIAS]
 TV={};TVERR={}
 for sid,rows,e in asyncio.run(tv_batch([s['id'] for s in STOCKS])):
     if rows:TV[sid]=rows
@@ -92,7 +97,7 @@ def one(s):
                 for k in ('open','high','low'):
                     if q[k][i] is None:q[k][i]=q['close'][i]
                 T.append(ymd(t));O.append(round(q['open'][i],2));H.append(round(q['high'][i],2));L.append(round(q['low'][i],2));C.append(round(q['close'][i],2));V.append(q['volume'][i] or 0)
-            T,O,H,L,C,V=T[-250:],O[-250:],H[-250:],L[-250:],C[-250:],V[-250:]
+            T,O,H,L,C,V=T[-800:],O[-800:],H[-800:],L[-800:],C[-800:],V[-800:]
             src='yahoo'
         if len(C)<2:raise Exception('no bars')
         if max(C)-min(C)==0:raise Exception('frozen series')
@@ -126,7 +131,7 @@ for sy in S:
     if sy['kind']=='stock' and sy['id'] not in have and sy['id'] in T and T[sy['id']][2] is not None:
         x=T[sy['id']];chg=x[3] or 0
         idx.append(dict(id=sy['id'],name=sy['name'],kind='stock',last=x[2],prev=round(x[2]/(1+chg/100),2),date=d.date.today().isoformat(),n=0,src='tv'))
-missing=[s['id'] for s in S if s['id'] not in {i['id'] for i in idx}]
+missing=[s['id'] for s in S if s['id'] not in {i['id'] for i in idx} and s['id'] not in ALIAS]
 json.dump(dict(fetched_at=d.datetime.now(d.timezone.utc).isoformat(timespec='seconds'),source='TradingView + Yahoo Finance',ok=len([i for i in idx if i.get('n',0)>=2]),tv_only=len([i for i in idx if i.get('src')=='tv']),total=len(S),missing=missing,items=idx),open('data/index.json','w'),ensure_ascii=False,separators=(',',':'))
 print('ok',len([i for i in idx if i.get('n',0)>=2]),'tv',len([i for i in idx if i.get('src')=='tv']),'missing',len(missing),missing[:40]);print(list(err.items())[:3])
 json.dump(SHAL,open('data/shal.json','w'),ensure_ascii=False,separators=(',',':'))
