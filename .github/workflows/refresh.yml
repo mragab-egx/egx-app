@@ -17,6 +17,8 @@ jobs:
       - run: pip install websockets
       - run: python3 fetch_data.py
       - run: python3 tools/build_v2_data.py
+      - run: python3 tools/fetch_index_series.py
+        continue-on-error: true
       - run: python3 tools/fetch_global.py
         continue-on-error: true
       - run: python3 tools/fetch_news.py
