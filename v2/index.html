@@ -49,9 +49,9 @@
           display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .tape{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
         border-radius:12px;margin-block-end:10px;direction:ltr}
-  .tape .trk{display:flex;width:max-content;animation:tape 46s linear infinite}
+  .tape .trk{display:flex;width:max-content;animation:tape 30s linear infinite}
   .tape.paused .trk{animation-play-state:paused}
-  .tape .it{display:flex;align-items:center;gap:6px;padding:8px 14px;font-size:var(--f12);white-space:nowrap}
+  .tape .it{display:flex;align-items:center;gap:5px;padding:8px 5px;font-size:var(--f12);white-space:nowrap}
   .tape .tt{font-size:var(--f11);color:var(--dim);font-weight:600}
   .tape .dv{width:4px;height:4px;border-radius:50%;background:var(--line)}
   @keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -202,6 +202,7 @@
     <button class="iconbtn" id="searchBtn" title="search" aria-label="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="iconbtn" id="langBtn" title="AR / EN">EN</button>
     <button class="iconbtn" id="themeBtn" title="dark / light">◐</button>
+    <button class="iconbtn" id="setBtn" title="settings" aria-label="settings">&#9881;</button>
   </header>
 
   <nav class="rail" id="rail">
@@ -244,7 +245,7 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       no_verified:'مفيش رقم', inflation:'التضخم', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم', inflation:'التضخم', settings:'الإعدادات', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', quarter:'ربع ساعة', pro:'برو', simple:'بسيط',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
@@ -263,7 +264,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       no_verified:'no figure', inflation:'Inflation', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no figure', inflation:'Inflation', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarter:'15m', pro:'Pro', simple:'Simple',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
@@ -768,6 +769,25 @@ function screenInflation(){
   $('#view').innerHTML = sessionLine() + '<div class="empty">' + t('no_inflation') + '</div>';
 }
 
+/* ============ settings ============ */
+function openSettings(){
+  const row = (label, a, b, cur) => '<div class="kv"><span>' + label + '</span><span>' +
+    '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (cur === a ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-set="' + a + '">' + a + '</button> ' +
+    '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (cur === b ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-set="' + b + '">' + b + '</button></span></div>';
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(
+    '<h3>' + t('settings') + '</h3>' +
+    '<div class="kv"><span>' + t('language') + '</span><span>' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (LANG === 'ar' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-lang="ar">العربية</button> ' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (LANG === 'en' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-lang="en">English</button></span></div>' +
+    '<div class="kv"><span>' + t('theme') + '</span><span>' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (document.documentElement.getAttribute('data-theme') !== 'dark' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="light">' + t('light') + '</button> ' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="dark">' + t('dark') + '</button></span></div>' +
+    '<div class="row2"><button class="btn primary" id="setClose">' + t('close') + '</button></div>'));
+  document.getElementById('setClose').onclick = closeSheet;
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { closeSheet(); setLang(b.getAttribute('data-lang')); route(); });
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => { closeSheet(); applyTheme(b.getAttribute('data-theme-set')); route(); });
+}
+
 /* ============ global search: one index over both data files ============ */
 function norm(s){
   return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/\s+/g, ' ').trim();
@@ -885,6 +905,7 @@ function route(){
 window.addEventListener('hashchange', route);
 setLang(LANG);
 wireSearch();
+document.getElementById('setBtn').onclick = openSettings;
 loadData().then(() => {
   document.querySelectorAll('a[href="#/inflation"]').forEach(a => { a.style.display = S.inflation ? '' : 'none'; });
   route();
