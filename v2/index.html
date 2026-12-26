@@ -1267,7 +1267,9 @@ function screenStock(tk){
 }
 async function drawStock(tk, keepRange){
   const box = $('#chart'); if(!box) return;
-  const oldRange = (keepRange && STK.charts[0]) ? STK.charts[0].timeScale().getVisibleLogicalRange() : null;
+  const sameTf = (STK.lastTf === ANA.tf);
+  const oldRange = (keepRange && sameTf && STK.charts[0]) ? STK.charts[0].timeScale().getVisibleLogicalRange() : null;
+  STK.lastTf = ANA.tf;
   stkClear();
   const abox = document.getElementById('anaBox');
   if(abox) abox.innerHTML = '';
@@ -1302,13 +1304,14 @@ async function drawStock(tk, keepRange){
         ls.setData(bars.map((b, i) => ({ time:b.time, value:arr[i] })).filter(o => o.value != null));
       });
     }
+    const lookBars = Math.max(20, Math.round(ANA.look / (ANA.tf === 'W' ? 5 : ANA.tf === 'M' ? 21 : 1)));
     if(ANA.sr){
-      const sr = srLevels(bars, ANA.look);
+      const sr = srLevels(bars, lookBars);
       sr.res.forEach((p, i) => cs.createPriceLine({ price:p, color:'#D64545', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) }));
       sr.sup.forEach((p, i) => cs.createPriceLine({ price:p, color:'#12855F', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) }));
     }
     if(ANA.fib){
-      fibLevels(bars, ANA.look).forEach(f => cs.createPriceLine({ price:f.p, color:'#8B5CF6', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
+      fibLevels(bars, lookBars).forEach(f => cs.createPriceLine({ price:f.p, color:'#8B5CF6', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
     }
     if(ANA.vol){
       const pv = paneChart('pVol', 62);
