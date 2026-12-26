@@ -69,6 +69,33 @@
     .homewrap{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"news top" "news rest";gap:16px;align-items:start}
     .htop{grid-area:top} .hnews{grid-area:news} .hrest{grid-area:rest}
   }
+  .invtiles{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block-end:4px}
+  .invtiles::-webkit-scrollbar{display:none}
+  .invtile{flex:0 0 auto;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);min-width:140px}
+  .invtile .nm2{font-size:var(--f11);color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .invtile .big{font-size:var(--f16);font-weight:700;margin-block-start:4px}
+  .invtile .pl{font-size:var(--f12);font-weight:700}
+  .addbtn{width:40px;height:40px;border-radius:50%;border:1px dashed var(--line);background:transparent;color:var(--accent);
+          font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
+  .sumline{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--f12);color:var(--dim);margin-block-start:10px}
+  .sumline b{color:var(--text);font-weight:700}
+  .modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+  .modal.on{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px;max-height:88vh;overflow:auto}
+  .sheet h3{margin:0 0 8px;font-size:var(--f16)}
+  .sheet label{font-size:var(--f11);color:var(--dim);display:block;margin-block-start:8px}
+  .sheet input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit}
+  .pick{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;
+        border-block-end:1px solid var(--line);cursor:pointer}
+  .sheet .row2{display:flex;gap:8px;margin-block-start:12px}
+  .btn{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .threecol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block-start:8px}
+  .threecol .col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+  .threecol h3{font-size:var(--f12);margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini{font-size:var(--f11);display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-block-end:1px solid var(--line)}
+  .mini:last-child{border-block-end:0}
+  .mini .t{font-weight:600;direction:ltr}
   #sov{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
   #sov.on{display:flex}
   #sov .sh{display:flex;align-items:center;gap:8px;padding:10px var(--pad);background:var(--card);border-block-end:1px solid var(--line)}
@@ -195,8 +222,12 @@ const DICT = {
        eod:'بيانات نهاية يوم', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
        all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف',
        search:'ابحث بالرمز أو الاسم', stocks:'سهم', sort_default:'الترتيب الافتراضي', sort_change:'التغير', sort_bars:'عدد الشموع',
-       indices:'المؤشرات', holdings:'مراكزي', disclosures:'أهم الإفصاحات', most_traded:'الأكثر تداولاً', all_stocks:'كل الأسهم',
-       no_holdings:'مفيش قائمة محفوظة لسه', no_disclosures:'مفيش إفصاحات لسه', no_news:'الأخبار العالمية لسه ما نزلتش',
+       indices:'المؤشرات', holdings:'استثماراتي', disclosures:'أهم الإفصاحات', most_traded:'الأكثر تداولاً', all_stocks:'كل الأسهم',
+       egx_stocks:'أسهم البورصة', my_list:'قائمتي',
+       no_holdings:'لسه مفيش مراكز مسجّلة', add_pos:'أضف مركز', avg_price:'متوسط الشراء', qty:'الكمية', save:'حفظ', cancel:'إلغاء',
+       pick_stock:'اختار السهم', sell:'بيع', sold_price:'سعر البيع', sold_date:'تاريخ البيع', realised:'أرباح محققة',
+       day_pl:'اليوم', week_pl:'الأسبوع', total_value:'قيمة المحفظة', no_list:'لسه مفيش أسهم في قائمتك', follow:'تابع', unfollow:'إلغاء المتابعة',
+       closed_pos:'مراكز مقفولة', confirm_sell:'أكّد البيع', no_disclosures:'مفيش إفصاحات لسه', no_news:'الأخبار العالمية لسه ما نزلتش',
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
@@ -210,8 +241,12 @@ const DICT = {
        eod:'End-of-day data', close:'Close', updated:'Updated', session:'Last session',
        all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
        search:'Search ticker or name', stocks:'stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
-       indices:'Indices', holdings:'My holdings', disclosures:'Top disclosures', most_traded:'Most traded', all_stocks:'All stocks',
-       no_holdings:'No saved list yet', no_disclosures:'No disclosures yet', no_news:'Global news not published yet',
+       indices:'Indices', holdings:'My investments', disclosures:'Top disclosures', most_traded:'Most traded', all_stocks:'All stocks',
+       egx_stocks:'EGX Stocks', my_list:'My list',
+       no_holdings:'No positions recorded yet', add_pos:'Add position', avg_price:'Average buy price', qty:'Quantity', save:'Save', cancel:'Cancel',
+       pick_stock:'Pick a stock', sell:'Sell', sold_price:'Sold price', sold_date:'Sold date', realised:'Realised',
+       day_pl:'Today', week_pl:'This week', total_value:'Portfolio value', no_list:'Nothing in your list yet', follow:'Follow', unfollow:'Unfollow',
+       closed_pos:'Closed positions', confirm_sell:'Confirm sale', no_disclosures:'No disclosures yet', no_news:'Global news not published yet',
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
@@ -353,6 +388,165 @@ function wireTape(){
   ['touchstart','pointerdown'].forEach(e => tp.addEventListener(e, stop, {passive:true}));
   ['touchend','touchcancel','pointerup','pointercancel','pointerleave'].forEach(e => tp.addEventListener(e, go, {passive:true}));
 }
+
+/* ============ my investments (localStorage) ============ */
+const PORT_KEY = 'ac-port-v1', LIST_KEY = 'ac-list-v1';
+function getPort(){ try { return JSON.parse(localStorage.getItem(PORT_KEY)) || []; } catch(e){ return []; } }
+function setPort(v){ localStorage.setItem(PORT_KEY, JSON.stringify(v)); }
+function getList(){ try { return JSON.parse(localStorage.getItem(LIST_KEY)) || []; } catch(e){ return []; } }
+function setList(v){ localStorage.setItem(LIST_KEY, JSON.stringify(v)); }
+function symName(tk){ const r = S.symbols.find(x => x.ticker === tk); if(!r) return tk; return LANG === 'ar' ? (r.name_ar || tk) : (r.name_en || tk); }
+function qOf(tk){ return S.quotes[tk] || {}; }
+function openPositions(){ return getPort().filter(p => !p.closed); }
+function closedPositions(){ return getPort().filter(p => p.closed); }
+
+let WEEK = {};
+function loadWeekCloses(){
+  openPositions().slice(0, 12).forEach(p => {
+    if(WEEK[p.ticker] !== undefined) return;
+    jget('../data/s/' + p.ticker + '.json').then(d => {
+      if(!d || !d.c || d.c.length < 6) return;
+      WEEK[p.ticker] = d.c[d.c.length - 6];
+      const el = document.getElementById('invsum');
+      if(el) el.innerHTML = sumLineHtml();
+    }).catch(() => {});
+  });
+}
+function invStats(){
+  const open = openPositions();
+  let value = 0, cost = 0, day = 0, week = 0, weekKnown = true;
+  open.forEach(p => {
+    const q = qOf(p.ticker), last = (q.last != null ? q.last : p.avg);
+    value += last * p.qty; cost += p.avg * p.qty;
+    if(q.prev_close != null) day += (last - q.prev_close) * p.qty;
+    if(WEEK[p.ticker] != null) week += (last - WEEK[p.ticker]) * p.qty; else weekKnown = false;
+  });
+  const realised = closedPositions().reduce((a, p) => a + (p.sold - p.avg) * p.qty, 0);
+  return {open, value, cost, day, week, weekKnown, realised, pl: value - cost};
+}
+function money(x){ return fmt(x); }
+function sumLineHtml(){
+  const st = invStats();
+  if(!st.open.length) return '';
+  return '<div class="sumline" id="invsum">' +
+    '<span>' + t('total_value') + ' <b class="num">' + money(st.value) + '</b></span>' +
+    '<span>' + t('day_pl') + ' <b class="num ' + cls(st.day) + '">' + (st.day >= 0 ? '+' : '') + money(st.day) + '</b></span>' +
+    '<span>' + t('week_pl') + ' <b class="num ' + (st.weekKnown ? cls(st.week) : 'dim') + '">' + (st.weekKnown ? ((st.week >= 0 ? '+' : '') + money(st.week)) : '—') + '</b></span>' +
+    '<span>' + t('realised') + ' <b class="num ' + cls(st.realised) + '">' + (st.realised >= 0 ? '+' : '') + money(st.realised) + '</b></span>' +
+    '</div>';
+}
+function invTileHtml(p, totalValue){
+  const q = qOf(p.ticker), last = (q.last != null ? q.last : p.avg);
+  const val = last * p.qty, pl = (last - p.avg) * p.qty;
+  const plPct = p.avg ? ((last - p.avg) / p.avg * 100) : 0;
+  const share = totalValue ? Math.max(0.8, Math.min(3, (val / totalValue) * 3)) : 1;
+  return '<div class="invtile" style="flex:' + share.toFixed(2) + ' 1 140px">' +
+    '<div class="nm2" dir="auto">' + symName(p.ticker) + '</div>' +
+    '<div class="big num">' + money(val) + '</div>' +
+    '<div class="pl ' + cls(pl) + '">' + (pl >= 0 ? '+' : '') + money(pl) + ' (' + num(plPct.toFixed(1)) + '%)</div>' +
+    '<div class="nm2 num" style="margin-block-start:4px">' + num(p.qty) + ' × ' + money(p.avg) + '</div>' +
+    '<button class="btn" style="margin-block-start:8px;padding:6px" data-sell="' + p.id + '">' + t('sell') + '</button>' +
+    '</div>';
+}
+function investmentsHtml(){
+  const st = invStats();
+  let head = '<h2>' + t('holdings') + '</h2>';
+  if(!st.open.length){
+    return head + '<div class="card" style="display:flex;align-items:center;gap:12px">' +
+      '<button class="addbtn" id="addPos">+</button>' +
+      '<div><div style="font-weight:600">' + t('no_holdings') + '</div>' +
+      '<div class="dim" style="font-size:var(--f12)">' + t('add_pos') + '</div></div></div>';
+  }
+  return head + '<div class="invtiles">' + st.open.map(p => invTileHtml(p, st.value)).join('') +
+    '<div class="invtile" style="display:grid;place-items:center;min-width:64px"><button class="addbtn" id="addPos">+</button></div>' +
+    '</div>' + sumLineHtml();
+}
+function wireInvestments(){
+  const a = document.getElementById('addPos');
+  if(a) a.onclick = openAddPos;
+  document.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => openSell(b.getAttribute('data-sell')));
+  loadWeekCloses();
+}
+
+/* ---- add position sheet ---- */
+function sheetHtml(inner){ return '<div class="modal on" id="sheetModal"><div class="sheet">' + inner + '</div></div>'; }
+function closeSheet(){ const m = document.getElementById('sheetModal'); if(m) m.remove(); }
+let PICK = null;
+function openAddPos(){
+  PICK = null;
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(
+    '<h3>' + t('add_pos') + '</h3>' +
+    '<label>' + t('pick_stock') + '</label>' +
+    '<input id="pickQ" type="search" autocomplete="off" placeholder="' + t('search') + '" />' +
+    '<div id="pickList"></div>' +
+    '<label>' + t('avg_price') + '</label><input id="posAvg" type="number" inputmode="decimal" step="0.01" />' +
+    '<label>' + t('qty') + '</label><input id="posQty" type="number" inputmode="numeric" step="1" />' +
+    '<div class="row2"><button class="btn" id="posCancel">' + t('cancel') + '</button>' +
+    '<button class="btn primary" id="posSave">' + t('save') + '</button></div>'));
+  document.getElementById('posCancel').onclick = closeSheet;
+  document.getElementById('posSave').onclick = () => {
+    const avg = parseFloat(document.getElementById('posAvg').value);
+    const qty = parseFloat(document.getElementById('posQty').value);
+    if(!PICK || !(avg > 0) || !(qty > 0)) return;
+    const port = getPort();
+    port.push({id: 'p' + Date.now(), ticker: PICK, avg: avg, qty: qty, opened: new Date().toISOString().slice(0, 10), closed: false});
+    setPort(port); closeSheet(); route();
+  };
+  const inp = document.getElementById('pickQ');
+  const draw = () => {
+    const n = norm(inp.value);
+    const list = S.symbols.filter(r => r.status !== 'suspended' &&
+      (!n || norm(r.ticker).indexOf(n) !== -1 || norm(r.name_ar).indexOf(n) !== -1 || norm(r.name_en).indexOf(n) !== -1)).slice(0, 8);
+    document.getElementById('pickList').innerHTML = list.map(r =>
+      '<div class="pick" data-tk="' + r.ticker + '"><span class="circ">' + r.ticker.slice(0, 4) + '</span>' +
+      '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + symName(r.ticker) + '</span></span>' +
+      '<span class="num dim">' + money(qOf(r.ticker).last) + '</span></div>').join('') || '<div class="dim" style="padding:8px 0">' + t('no_results') + '</div>';
+    [...document.querySelectorAll('#pickList .pick')].forEach(el => el.onclick = () => {
+      PICK = el.getAttribute('data-tk');
+      inp.value = PICK + ' — ' + symName(PICK);
+      document.getElementById('pickList').innerHTML = '';
+      const q = qOf(PICK); if(q.last != null) document.getElementById('posAvg').value = q.last;
+    });
+  };
+  inp.oninput = draw; draw();
+  setTimeout(() => inp.focus(), 50);
+}
+function openSell(id){
+  const port = getPort(), p = port.find(x => x.id === id);
+  if(!p) return;
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(
+    '<h3>' + t('sell') + ' — ' + p.ticker + '</h3>' +
+    '<label>' + t('sold_price') + '</label><input id="soldP" type="number" inputmode="decimal" step="0.01" value="' + (qOf(p.ticker).last || p.avg) + '" />' +
+    '<label>' + t('sold_date') + '</label><input id="soldD" type="date" value="' + new Date().toISOString().slice(0, 10) + '" />' +
+    '<div class="row2"><button class="btn" id="sellCancel">' + t('cancel') + '</button>' +
+    '<button class="btn primary" id="sellOk">' + t('confirm_sell') + '</button></div>'));
+  document.getElementById('sellCancel').onclick = closeSheet;
+  document.getElementById('sellOk').onclick = () => {
+    const sp = parseFloat(document.getElementById('soldP').value);
+    const sd = document.getElementById('soldD').value;
+    if(!(sp > 0)) return;
+    p.sold = sp; p.soldDate = sd; p.closed = true;
+    setPort(port); closeSheet(); route();
+  };
+}
+
+/* ---- three column bottom row ---- */
+function threeColHtml(){
+  const top = S.symbols.filter(r => r.status !== 'suspended')
+    .sort((a,b) => ((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0)).slice(0,4);
+  const mine = getList().slice(0, 4);
+  const mini = r => '<a class="mini" href="#/stock/' + encodeURIComponent(r) + '"><span class="t">' + r + '</span>' +
+    '<span class="num ' + cls(qOf(r).change_pct) + '">' + num(pct(qOf(r).change_pct)) + '</span></a>';
+  return '<div class="threecol">' +
+    '<div class="col"><h3>' + t('egx_stocks') + '</h3>' +
+      '<div class="mini"><span class="dim">' + t('all_stocks') + '</span><b class="num">' + num(S.symbols.length) + '</b></div>' +
+      '<a class="mini" href="#/list"><span>' + t('all_stocks') + '</span><span>›</span></a></div>' +
+    '<div class="col"><h3>' + t('most_traded') + '</h3>' + top.map(r => mini(r.ticker)).join('') + '</div>' +
+    '<div class="col"><h3>' + t('my_list') + '</h3>' +
+      (mine.length ? mine.map(mini).join('') : '<div class="dim" style="font-size:var(--f11)">' + t('no_list') + '</div>') + '</div>' +
+    '</div>';
+}
+
 let NEWS_TAB = 'eg';
 function newsHtml(){
   const eg = '<div class="empty">' + t('no_disclosures') + '</div>';
@@ -391,11 +585,9 @@ function screenHome(){
     '</div>' +
     '<div class="hnews">' + newsHtml() + '</div>' +
     '<div class="hrest">' + sessionLine() +
-      '<h2>' + t('holdings') + '</h2><div class="card empty">' + t('no_holdings') + '</div>' +
-      '<h2>' + t('most_traded') + '</h2><div class="rowlist">' + top.map(rowHtml).join('') + '</div>' +
-      '<div style="margin-block-start:12px"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a></div>' +
+      investmentsHtml() + threeColHtml() +
     '</div></div>';
-  wireTape(); wireNews();
+  wireTape(); wireNews(); wireInvestments();
   const hs = document.getElementById('homeSearch');
   if(hs) hs.onclick = openSearch;
 }
@@ -428,6 +620,7 @@ function screenStock(tk){
   const dead = sym.status === 'suspended';
   const head = '<div class="stockhead"><a href="#/list" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
     '<b class="ltr">' + tk + '</b><span class="dim" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
+    '<button class="iconbtn" id="followBtn">' + (getList().indexOf(tk) !== -1 ? '★' : '☆') + '</button>' +
     (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
           : '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
     '</div>' + sessionLine();
