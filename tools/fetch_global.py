@@ -42,7 +42,35 @@ def grab(sym):
             "change_pct": round((last - prev) / prev * 100, 2) if prev else None,
             "spark": spark}
 
+def slug(sym):
+    return sym.replace("^", "").replace("=", "").replace(".", "_")
+
+def series(sym):
+    """One year of daily OHLC for the detail screen."""
+    u = ("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) +
+         "?range=1y&interval=1d")
+    req = urllib.request.Request(u, headers=UA)
+    with urllib.request.urlopen(req, timeout=25) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    res = (j.get("chart") or {}).get("result") or []
+    if not res:
+        return None
+    r0 = res[0]
+    ts = r0.get("timestamp") or []
+    q = r0["indicators"]["quote"][0]
+    bars = []
+    for i, t in enumerate(ts):
+        try:
+            o, h, l, c = q["open"][i], q["high"][i], q["low"][i], q["close"][i]
+        except Exception:
+            continue
+        if None in (o, h, l, c):
+            continue
+        bars.append([int(t), round(o, 4), round(h, 4), round(l, 4), round(c, 4)])
+    return bars or None
+
 out = []
+os.makedirs("data/global/s", exist_ok=True)
 for sym, name, group in INSTR:
     try:
         d = grab(sym)
@@ -51,6 +79,14 @@ for sym, name, group in INSTR:
     if d:
         out.append({"symbol": sym, "name_ar": name, "group": group,
                     "last": d["last"], "change_pct": d["change_pct"], "spark": d["spark"]})
+        try:
+            bars = series(sym)
+            if bars:
+                json.dump({"t": [b[0] for b in bars], "o": [b[1] for b in bars], "h": [b[2] for b in bars],
+                           "l": [b[3] for b in bars], "c": [b[4] for b in bars]},
+                          open("data/global/s/%s.json" % slug(sym), "w"), separators=(",", ":"))
+        except Exception as e:
+            print("series fail", sym, str(e)[:50])
     time.sleep(0.3)
 os.makedirs("data/global", exist_ok=True)
 json.dump(out, open("data/global/quotes.json", "w"), ensure_ascii=False, separators=(",", ":"))
