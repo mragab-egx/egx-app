@@ -1,0 +1,22 @@
+name: apk-sign-check
+on:
+  workflow_dispatch:
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode the stored keystore
+        run: |
+          echo "${{ secrets.ALFACHART_KEYSTORE_B64 }}" | base64 -d > /tmp/alfachart.jks
+          ls -l /tmp/alfachart.jks
+      - name: Certificate held by the stored key
+        run: |
+          keytool -list -v -keystore /tmp/alfachart.jks -storepass "${{ secrets.ALFACHART_KEYSTORE_PASS }}" -alias alfachart | grep -E "Owner:|SHA256:"
+      - name: Re-sign the published APK with the stored key
+        run: |
+          set -e
+          BT=$(ls -d $ANDROID_HOME/build-tools/* 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$BT" ]; then echo "no build-tools on the runner"; exit 0; fi
+          "$BT/apksigner" sign --ks /tmp/alfachart.jks --ks-pass "pass:${{ secrets.ALFACHART_KEYSTORE_PASS }}" --ks-key-alias alfachart --out /tmp/resigned.apk AlfaChart-1.0.3.apk
+          "$BT/apksigner" verify --print-certs /tmp/resigned.apk | grep -E "SHA-256|DN"
