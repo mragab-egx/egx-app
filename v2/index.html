@@ -45,7 +45,8 @@
   .idx{min-width:0;padding:8px clamp(6px,1.4vw,12px);border-radius:12px;container-type:inline-size}
   .idx .lb{font-size:clamp(9px,2.6cqw,13px);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .idx .v{font-size:clamp(11px,5.4cqw,20px);font-weight:700;margin-block-start:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .idx .c{font-size:clamp(9px,3.2cqw,13px);font-weight:600;white-space:nowrap}
+  .idx .c{font-size:clamp(9px,3.2cqw,13px);font-weight:600;line-height:1.2;white-space:normal;overflow:hidden;
+          display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .tape{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
         border-radius:12px;margin-block-end:10px;direction:ltr}
   .tape .trk{display:flex;width:max-content;animation:tape 46s linear infinite}
@@ -90,11 +91,12 @@
   .sheet .row2{display:flex;gap:8px;margin-block-start:12px}
   .btn{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .secheads{display:flex;gap:16px;margin-block:12px 6px;overflow-x:auto;scrollbar-width:none}
+  .secheads{display:flex;gap:8px;margin-block:18px 10px;overflow-x:auto;scrollbar-width:none}
   .secheads::-webkit-scrollbar{display:none}
-  .sechead{background:none;border:0;font:inherit;font-size:var(--f14);font-weight:700;color:var(--dim);
-           padding:4px 0;cursor:pointer;white-space:nowrap;border-block-end:2px solid transparent}
-  .sechead.on{color:var(--text);border-block-end-color:var(--accent)}
+  .sechead{background:none;border:1px solid transparent;font:inherit;font-size:var(--f14);font-weight:700;color:var(--dim);
+           padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .sechead + .sechead{margin-inline-start:4px}
+  .sechead.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
   .plainrows{display:block}
   .plainrows .row{background:transparent;border-radius:0}
   .threecol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block-start:8px}
@@ -240,7 +242,7 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       no_verified:'مفيش رقم متحقق', inflation:'التضخم', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم', inflation:'التضخم', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', quarter:'ربع ساعة', pro:'برو', simple:'بسيط',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
@@ -259,7 +261,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       no_verified:'no verified figure', inflation:'Inflation', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no figure', inflation:'Inflation', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarter:'15m', pro:'Pro', simple:'Simple',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
