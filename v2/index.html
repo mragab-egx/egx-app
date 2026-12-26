@@ -327,11 +327,14 @@ async function drawChart(tk){
     grid:{ vertLines:{color:'rgba(128,128,128,.12)'}, horzLines:{color:'rgba(128,128,128,.12)'} },
     rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false },
     height: box.clientHeight, width: box.clientWidth, crosshair:{ mode: S.pro ? 0 : 1 } });
-  const cs = ch.addCandlestickSeries({ upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' });
+  const candleOpts = { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' };
+  const cs = ch.addCandlestickSeries ? ch.addCandlestickSeries(candleOpts)
+            : ch.addSeries(LightweightCharts.CandlestickSeries, candleOpts);
   cs.setData(bars);
   if(S.pro){
-    ch.addLineSeries({ color:'#4F46E5', lineWidth:1, priceLineVisible:false }).setData(
-      bars.map((b,i,arr) => { const w = arr.slice(Math.max(0,i-19), i+1); return { time:b.time, value: w.reduce((s,x)=>s+x.close,0)/w.length }; }));
+    const lineOpts = { color:'#4F46E5', lineWidth:1, priceLineVisible:false };
+    const ls = ch.addLineSeries ? ch.addLineSeries(lineOpts) : ch.addSeries(LightweightCharts.LineSeries, lineOpts);
+    ls.setData(bars.map((b,i,arr) => { const w = arr.slice(Math.max(0,i-19), i+1); return { time:b.time, value: w.reduce((s,x)=>s+x.close,0)/w.length }; }));
   }
   ch.timeScale().fitContent();
   window.addEventListener('resize', () => ch.applyOptions({ width: box.clientWidth, height: box.clientHeight }));
