@@ -390,7 +390,9 @@ function setLang(l){
 }
 /* ============ theme ============ */
 const THEME_DEFAULT = 'light';
-function applyTheme(x){ document.documentElement.setAttribute('data-theme', x); localStorage.setItem('ac-theme', x); }
+function nativeTheme(x){ try { if(window.AlfaNative && window.AlfaNative.setTheme) window.AlfaNative.setTheme(x); } catch(e){} }
+function applyTheme(x){ document.documentElement.setAttribute('data-theme', x); localStorage.setItem('ac-theme', x); nativeTheme(x); }
+nativeTheme(localStorage.getItem('ac-theme') || ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'));
 document.documentElement.setAttribute('data-theme', localStorage.getItem('ac-theme') ||
   (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 document.getElementById('themeBtn').onclick = () =>
