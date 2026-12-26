@@ -1115,6 +1115,12 @@ const ANA_DEFAULT = { on:false, tf:'D', sr:true, ema:true, ema1:50, ema2:200, ma
 let ANA = null;
 let STK = { tk:null, cache:{}, charts:[], syncing:false };
 let GOPEN = null;   /* set while a global instrument is open, so the loader reads data/global/s */
+let COVER = [];     /* price ranges covered by our own axis boxes (S/R, fib): their tick labels are suppressed */
+function priceFmtCovered(p){
+  for(let i = 0; i < COVER.length; i++){ const c = COVER[i];
+    if(Math.abs(p - c.p) < c.k && Math.abs(p - c.p) > 1e-9) return ''; }
+  return fmt(p, 2);
+}
 
 function anaGet(tk){
   let all = {};
@@ -1425,6 +1431,7 @@ async function drawStock(tk, keepRange){
   const intraday = (typeof raw.t[0] === 'number');
   const main = LightweightCharts.createChart(box, {
     layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false, fontSize:10 },
+    localization:{ priceFormatter: priceFmtCovered },
     grid:{ vertLines:{color:'rgba(128,128,128,.10)'}, horzLines:{color:'rgba(128,128,128,.10)'} },
     rightPriceScale:{ borderVisible:false, entireTextOnly:true },
     timeScale:{ borderVisible:false, timeVisible:intraday, secondsVisible:false, rightOffset:2, tickMarkFormatter:tickFmt },
@@ -1456,6 +1463,18 @@ async function drawStock(tk, keepRange){
     if(ANA.fib){
       fibLevels(bars, lookBars).forEach(f => cs.createPriceLine({ price:f.p, color:'#6D28D9', axisLabelColor:'#6D28D9', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
     }
+    /* any scale label sitting under one of our boxes is blanked, so nothing shows half-covered */
+    let lo = Infinity, hi = -Infinity;
+    for(let i = 0; i < bars.length; i++){ if(bars[i].low < lo) lo = bars[i].low; if(bars[i].high > hi) hi = bars[i].high; }
+    const pad = ((hi - lo) || 1) * 0.03;
+    COVER = [];
+    if(ANA.sr){
+      const sr2 = srLevels(bars, lookBars);
+      sr2.res.forEach(p2 => COVER.push({ p:p2, k:pad }));
+      sr2.sup.forEach(p2 => COVER.push({ p:p2, k:pad }));
+    }
+    if(ANA.fib) fibLevels(bars, lookBars).forEach(f => COVER.push({ p:f.p, k:pad }));
+    try { main.applyOptions({ localization:{ priceFormatter: priceFmtCovered } }); } catch(e){}
     if(ANA.vol){
       const pv = paneChart('pVol', 62);
       if(pv){
