@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -42,10 +42,10 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
   h2{font-size:var(--f16);margin:16px 0 8px}
   .indices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block-end:2px}
-  .idx{min-width:0;padding:8px 10px;border-radius:12px}
-  .idx .lb{font-size:var(--f11);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .idx .v{font-size:var(--f14);font-weight:700;margin-block-start:2px;white-space:nowrap}
-  .idx .c{font-size:var(--f11);font-weight:600;white-space:nowrap}
+  .idx{min-width:0;padding:8px clamp(6px,1.4vw,12px);border-radius:12px;container-type:inline-size}
+  .idx .lb{font-size:clamp(9px,2.6cqw,13px);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .idx .v{font-size:clamp(11px,5.4cqw,20px);font-weight:700;margin-block-start:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .idx .c{font-size:clamp(9px,3.2cqw,13px);font-weight:600;white-space:nowrap}
   .tape{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
         border-radius:12px;margin-block-end:10px;direction:ltr}
   .tape .trk{display:flex;width:max-content;animation:tape 46s linear infinite}
@@ -199,7 +199,7 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم متحقق', inflation:'التضخم', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', quarter:'ربع ساعة', pro:'برو', simple:'بسيط',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
@@ -214,7 +214,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no verified figure', inflation:'Inflation', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarter:'15m', pro:'Pro', simple:'Simple',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
@@ -317,14 +317,21 @@ const GNAME = {'^DJI':['داو جونز','Dow Jones'],'^NDX':['ناسداك 100'
   'DX-Y.NYB':['مؤشر الدولار','Dollar index'],'EGP=X':['دولار/جنيه','USD/EGP'],'BTC-USD':['بيتكوين','Bitcoin'],'ETH-USD':['إيثريوم','Ethereum']};
 const TAPE_NAMES = GNAME;
 function L(x){ return x[(LANG === 'en') ? 1 : 0]; }
+const IDX_ORDER = ['EGX30', 'EGX70', 'EGX100'];
 function indicesHtml(){
-  if(!S.indices.length) return '<div class="card idx"><div class="lb">' + t('indices') + '</div><div class="v num">—</div></div>';
-  return S.indices.map(i => {
-    const lb = IDX_LABEL[i.code] ? L(IDX_LABEL[i.code]) : i.code;
+  const cards = IDX_ORDER.map(code => {
+    const i = S.indices.find(x => x.code === code);
+    const lb = IDX_LABEL[code] ? L(IDX_LABEL[code]) : code;
+    if(!i) return '<div class="card idx"><div class="lb">' + lb + '</div><div class="v num">—</div><div class="c dim">' + t('no_data') + '</div></div>';
     return '<div class="card idx"><div class="lb">' + lb + '</div>' +
       '<div class="v num">' + fmt(i.value) + '</div>' +
       '<div class="c ' + cls(i.change_pct) + '">' + num(pct(i.change_pct)) + '</div></div>';
-  }).join('');
+  });
+  const inf = (S.meta && S.meta.inflation) || null;
+  cards.push('<div class="card idx"><div class="lb">' + t('inflation') + '</div>' +
+    (inf ? '<div class="v num">' + num(inf.value) + '%</div><div class="c dim">' + inf.month + '</div>'
+         : '<div class="v num">—</div><div class="c dim">' + t('no_verified') + '</div>') + '</div>');
+  return cards.join('');
 }
 function tapeHtml(){
   const g = TAPE_SYMS.map(sy => S.global.find(x => x.symbol === sy)).filter(Boolean);
