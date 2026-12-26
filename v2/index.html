@@ -64,7 +64,8 @@
   .charthead b{font-size:var(--f14);color:var(--text)}
   .idx{background:var(--card);border:1px solid var(--line);cursor:pointer;font:inherit;color:inherit;text-align:start}
   .idx.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-  .infline{font-size:var(--f11);color:var(--dim);margin:-2px 0 10px;padding-inline:4px}
+  .infline{font-size:var(--f11);color:var(--dim);margin:8px 0 12px;padding-inline:6px;line-height:1.5;clear:both}
+  .infline a{display:inline-block;padding-block:3px}
   .infline a{text-decoration:underline}
   #hchart{height:168px;direction:ltr}
   .newsitem .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;font-size:var(--f12)}
@@ -507,7 +508,7 @@ function inflationLine(){
   const v = (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi));
   if(v == null) return '';
   const m = (LANG === 'en' ? (inf.month_en || inf.month) : (inf.month_ar || inf.month)) || '';
-  return '<div class="infline"><a href="#/inflation">' + t('inflation') + ' ' + num(fmt(v, 1) + '%') + (m ? ' · ' + m : '') + ' ›</a></div>';
+  return '<div class="infline"><a href="#/inflation">' + t('inflation') + ' ' + num(fmt(v, 1) + '%') + (m ? ' · ' + m : '') + (LANG === 'ar' ? ' ‹' : ' ›') + '</a></div>';
 }
 function setHomeChart(code){
   try { localStorage.setItem(HCHART_KEY, code); } catch(e){}
