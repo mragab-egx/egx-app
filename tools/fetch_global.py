@@ -1,0 +1,57 @@
+# Fetches the twelve global instruments the v2 global screen needs (Yahoo chart endpoint).
+# Writes data/global/quotes.json in the same shape build_v2_data.py emits.
+import json, os, time, urllib.request, urllib.parse, datetime as dt
+
+INSTR = [
+    ("^DJI",   "داو جونز",        "index"),
+    ("^NDX",   "ناسداك 100",      "index"),
+    ("^GSPC",  "إس آند بي 500",   "index"),
+    ("^TASI.SR","تاسي",           "index"),
+    ("^N225",  "نيكاي",           "index"),
+    ("^HSI",   "هانج سنج",        "index"),
+    ("000001.SS","شنغهاي",        "index"),
+    ("^TNX",   "عائد ١٠ سنين",    "index"),
+    ("^VIX",   "VIX",             "index"),
+    ("GC=F",   "الذهب",           "commodity"),
+    ("SI=F",   "الفضة",           "commodity"),
+    ("BZ=F",   "برنت",            "commodity"),
+    ("CL=F",   "WTI",             "commodity"),
+    ("DX-Y.NYB","DXY",            "fx"),
+    ("EGP=X",  "دولار/جنيه",      "fx"),
+    ("BTC-USD","بيتكوين",         "crypto"),
+    ("ETH-USD","إيثريوم",         "crypto"),
+]
+UA = {"User-Agent": "Mozilla/5.0"}
+
+def grab(sym):
+    u = ("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) +
+         "?range=1mo&interval=1d")
+    req = urllib.request.Request(u, headers=UA)
+    with urllib.request.urlopen(req, timeout=25) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    res = (j.get("chart") or {}).get("result") or []
+    if not res:
+        return None
+    q = res[0]["indicators"]["quote"][0]
+    closes = [c for c in q["close"] if c is not None]
+    if len(closes) < 2:
+        return None
+    last, prev = closes[-1], closes[-2]
+    spark = [round(c, 4) for c in closes[-20:]]
+    return {"last": round(last, 4), "prev_close": round(prev, 4),
+            "change_pct": round((last - prev) / prev * 100, 2) if prev else None,
+            "spark": spark}
+
+out = []
+for sym, name, group in INSTR:
+    try:
+        d = grab(sym)
+    except Exception as e:
+        print("fail", sym, str(e)[:60]); d = None
+    if d:
+        out.append({"symbol": sym, "name_ar": name, "group": group,
+                    "last": d["last"], "change_pct": d["change_pct"], "spark": d["spark"]})
+    time.sleep(0.3)
+os.makedirs("data/global", exist_ok=True)
+json.dump(out, open("data/global/quotes.json", "w"), ensure_ascii=False, separators=(",", ":"))
+print("global instruments:", len(out), "of", len(INSTR))
