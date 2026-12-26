@@ -1,0 +1,4 @@
+{
+  "_note": "Ticker aliases for the same listed company. Key = alias ticker, value.alias_of = the ticker we fetch and show. Used when a source lists both (e.g. the paid EGX universe carries AMII and ARVA for ISIN EGS3E1E1C013).",
+  "ARVA": {"alias_of": "AMII", "isin": "EGS3E1E1C013", "note": "Same company as AMII; TradingView carries only AMII (EGX:ARVA returns symbol_error)."}
+}
