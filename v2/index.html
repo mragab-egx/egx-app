@@ -209,6 +209,9 @@
   .tf[disabled]{opacity:.45;cursor:not-allowed}
   #chart{height:372px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);direction:ltr}
   .axends{display:flex;justify-content:space-between;padding:0 6px;margin-top:-2px;font-size:10px;color:var(--dim);direction:ltr}
+  .itab{width:100%;border-collapse:collapse;font-size:var(--f12);margin-block-start:6px}
+  .itab td{padding:6px 0;border-block-end:1px solid var(--line)}
+  .itab tr:last-child td{border-block-end:0}
   .tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{font-size:var(--f12);padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
@@ -320,6 +323,9 @@ const DICT = {
        news:'الأخبار', news_all:'كل الأخبار ›', index:'مؤشر', composition:'التركيب', weights_asof:'الأوزان المعلنة',
        open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
        inflation_note:'التضخم السنوي في المدن', inflation_source:'البنك المركزي المصري / الإحصاء',
+       infl_annual_hist:'التضخم السنوي — التاريخ كامل', infl_monthly_hist:'التغير الشهري', infl_years:'المتوسط السنوي',
+       infl_last12:'آخر ١٢ شهر', infl_from:'من', infl_to:'إلى', year:'السنة', avg:'المتوسط', months:'شهور',
+       infl_hist_note:'سلسلة شهرية من البنك المركزي، من يناير ٢٠٠٣ لآخر شهر منشور.',
        members_missing:'قائمة المكونات مش منشورة في مصدرنا الحالي — القاعدة موضحة فوق.',
        no_news_ar:'الأخبار العالمية مش متاحة بالعربي دلوقتي', chart_credits:'الرسوم البيانية',
        chart_by:'TradingView Lightweight Charts — رخصة Apache 2.0' },
@@ -345,6 +351,9 @@ const DICT = {
        news:'News', news_all:'All news ›', index:'Index', composition:'Composition', weights_asof:'Weights published',
        open_original:'Open on the publisher site', source:'Source', change:'Change', prev_month:'Previous month',
        inflation_note:'Annual urban inflation', inflation_source:'Central Bank of Egypt / CAPMAS',
+       infl_annual_hist:'Annual inflation — full history', infl_monthly_hist:'Monthly change', infl_years:'Yearly average',
+       infl_last12:'Last 12 months', infl_from:'from', infl_to:'to', year:'Year', avg:'Average', months:'months',
+       infl_hist_note:'Monthly series from the Central Bank of Egypt, January 2003 to the latest published month.',
        members_missing:'The constituent list is not published in our current feed — the rule is above.',
        no_news_ar:'Global news is not available in Arabic right now', chart_credits:'Charts',
        chart_by:'TradingView Lightweight Charts — Apache 2.0' },
@@ -379,15 +388,17 @@ const num = (s) => '<span class="num">' + s + '</span>';
 
 let READY = false;
 const BOOT_T0 = Date.now();
-const S = { meta:null, symbols:[], quotes:{}, indices:[], global:[], inflation:null, news:null, q:'', chip:'all', sort:'default', pro:false };
+const S = { meta:null, symbols:[], quotes:{}, indices:[], global:[], inflation:null, inflHist:null, news:null, q:'', chip:'all', sort:'default', pro:false };
 
 async function jget(p){ try { const r = await fetch(p); if(!r.ok) return null; return await r.json(); } catch(e){ return null; } }
 async function loadData(){
-  const [meta, syms, quotes, idx, glob, inf, news] = await Promise.all([
+  const [meta, syms, quotes, idx, glob, inf, ih, news] = await Promise.all([
     jget('../data/meta.json'), jget('../data/egx/symbols.json'), jget('../data/egx/quotes.json'),
     jget('../data/egx/indices.json'), jget('../data/global/quotes.json'), jget('../data/egx/inflation.json'),
+ jget('../data/egx/inflation_history.json'),
     jget('../data/news.json')]);
   S.meta = meta; S.symbols = syms || []; S.indices = idx || []; S.global = glob || []; S.inflation = inf || null; S.news = news || null;
+ S.inflHist = ih || null;
   S.quotes = {}; (quotes || []).forEach(q => S.quotes[q.ticker] = q);
   S.members = await jget('../data/egx/members.json') || null;
   await fillMissingIndices();
@@ -934,7 +945,7 @@ function niceStep(raw){
 }
 let AGID = 0;
 /* own SVG area chart: even price ticks, month labels across the whole range, no third-party mark */
-function areaChartSVG(d, W, H){
+function areaChartSVG(d, W, H, dec){
   const c = d.c || [], tt = d.t || [], n = c.length;
   if(n < 2 || !W || !H) return '';
   const padR = 52, padT = 8, padB = 30, padL = 2;
@@ -951,7 +962,7 @@ function areaChartSVG(d, W, H){
   for(let v = lo; v <= hi + step * 0.001; v += step){
     const y = yOf(v);
     grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
-    ylab += '<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + fmt(v, 0) + '</text>';
+    ylab += '<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 0 : dec) + '</text>';
   }
   let line = '';
   for(let i = 0; i < n; i++) line += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ' ' + yOf(c[i]).toFixed(1) + ' ';
@@ -987,6 +998,55 @@ function areaChartSVG(d, W, H){
     '<path d="' + line + '" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
     '<circle cx="' + xOf(n - 1).toFixed(1) + '" cy="' + yOf(c[n - 1]).toFixed(1) + '" r="3" style="fill:var(--accent)"/>' +
     ylab + xlab + '</svg>';
+}
+/* zero-based bar chart: monthly change, red below zero, green above */
+function barChartSVG(d, W, H, dec){
+  const c = d.c || [], tt = d.t || [], n = c.length;
+  if(n < 2 || !W || !H) return '';
+  const padR = 44, padT = 8, padB = 30, padL = 2;
+  const pw = Math.max(20, W - padR - padL), ph = Math.max(20, H - padT - padB);
+  let lo = 0, hi = 0;
+  for(let i = 0; i < n; i++){ if(c[i] < lo) lo = c[i]; if(c[i] > hi) hi = c[i]; }
+  const step = niceStep(((hi - lo) || 1) / 3);
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const yOf = v => padT + ph - ((v - lo) / ((hi - lo) || 1)) * ph;
+  let grid = '', ylab = '';
+  for(let v = lo; v <= hi + step * 0.001; v += step){
+    const y = yOf(v);
+    grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
+    ylab += '<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 1 : dec) + '</text>';
+  }
+  const bw = Math.max(1, (pw / n) * 0.72), y0 = yOf(0);
+  let bars = '';
+  for(let i = 0; i < n; i++){
+    const x = padL + (i + 0.5) * (pw / n) - bw / 2, y = yOf(c[i]);
+    const top = Math.min(y, y0), hh = Math.max(1, Math.abs(y - y0));
+    bars += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="' + (c[i] >= 0 ? '#12855F' : '#D64545') + '" opacity=".8"/>';
+  }
+  const M = (LANG === 'ar') ? MONTHS_AR : MONTHS_EN;
+  const marks = [];
+  let prevKey = -1;
+  for(let i = 0; i < n; i++){
+    const dd = new Date(tt[i] * 1000), key = dd.getUTCFullYear() * 12 + dd.getUTCMonth();
+    if(key !== prevKey){ marks.push({ i: i, m: dd.getUTCMonth(), y: dd.getUTCFullYear() }); prevKey = key; }
+  }
+  const kept = [];
+  for(let k = marks.length - 1; k >= 0; k--){
+    const x = padL + (marks[k].i + 0.5) * (pw / n);
+    if(!kept.length || (kept[kept.length - 1].x - x) >= 54) kept.push({ x: x, m: marks[k].m, y: marks[k].y });
+  }
+  kept.reverse();
+  let xlab = '';
+  kept.forEach(k => {
+    const x = Math.min(Math.max(k.x, 20), padL + pw - 18);
+    xlab += '<text x="' + x.toFixed(1) + '" y="' + (H - 17) + '" text-anchor="middle" font-size="10" style="fill:var(--dim)">' + M[k.m] + (k.m === 0 ? ' ' + k.y : '') + '</text>';
+  });
+  const yA = new Date(tt[0] * 1000).getUTCFullYear(), yB = new Date(tt[n - 1] * 1000).getUTCFullYear();
+  xlab += '<text x="' + (padL + 1) + '" y="' + (H - 4) + '" text-anchor="start" font-size="10" style="fill:var(--dim);direction:ltr">' + yA + '</text>';
+  xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yB + '</text>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img">' +
+    grid + '<line x1="' + padL + '" y1="' + y0.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y0.toFixed(1) + '" style="stroke:var(--dim)" stroke-width="1"/>' +
+    bars + ylab + xlab + '</svg>';
 }
 function areaChartInto(id, path, labelId){
   const box = document.getElementById(id); if(!box) return;
@@ -1513,7 +1573,50 @@ function screenInflation(){
     (delta != null ? '<div class="kv"><span>' + t('change') + '</span><span class="num ' + (delta > 0 ? 'up' : delta < 0 ? 'down' : 'dim') + '">' + (delta > 0 ? '+' : '') + delta.toFixed(1) + '</span></div>' : '') +
     (inf.monthly != null ? '<div class="kv"><span>' + t('monthly') + '</span><span class="num">' + fmt(inf.monthly, 1) + '%</span></div>' : '') +
     (src ? '<div class="kv"><span>' + t('source') + '</span><span><a href="' + esc(src) + '" target="_blank" rel="noopener" style="text-decoration:underline">' + t('inflation_source') + '</a></span></div>' : '') +
-    '</div>';
+    '</div>' + inflHistoryHtml();
+  drawInflCharts();
+}
+/* full monthly history from CBE: annual rate, monthly change, last 12 months, yearly averages */
+function inflHistoryHtml(){
+  const H = S.inflHist;
+  const hist = (H && H.series) ? H.series : [];
+  if(hist.length < 2) return '';
+  const first = hist[0].m, last = hist[hist.length - 1].m;
+  const last12 = hist.slice(-12).reverse();
+  const rows12 = last12.map(r => '<tr><td>' + esc(monthLabel(r.m)) + '</td>' +
+    '<td class="num">' + (r.yoy != null ? fmt(r.yoy, 1) + '%' : '—') + '</td>' +
+    '<td class="num ' + (r.mom == null ? 'dim' : r.mom > 0 ? 'up' : r.mom < 0 ? 'down' : 'dim') + '">' +
+      (r.mom != null ? (r.mom > 0 ? '+' : '') + r.mom.toFixed(1) + '%' : '—') + '</td></tr>').join('');
+  const years = (H.annual || []).slice().reverse().slice(0, 12).map(y =>
+    '<tr><td class="num">' + y.y + '</td><td class="num">' + fmt(y.avg, 1) + '%</td><td class="num dim">' + y.months + '</td></tr>').join('');
+  return '<div class="card" style="margin-block-start:12px">' +
+      '<div class="charthead" style="padding:0 0 6px"><b>' + t('infl_annual_hist') + '</b>' +
+      '<span class="dim" style="font-size:var(--f11);margin-inline-start:auto">' + esc(first) + ' — ' + esc(last) + '</span></div>' +
+      '<div id="ihYoy" style="height:200px"></div></div>' +
+    '<div class="card" style="margin-block-start:12px">' +
+      '<div class="charthead" style="padding:0 0 6px"><b>' + t('infl_monthly_hist') + '</b></div>' +
+      '<div id="ihMom" style="height:150px"></div></div>' +
+    '<div class="card" style="margin-block-start:12px"><b style="font-size:var(--f13)">' + t('infl_last12') + '</b>' +
+      '<table class="itab">' + rows12 + '</table></div>' +
+    '<div class="card" style="margin-block-start:12px"><b style="font-size:var(--f13)">' + t('infl_years') + '</b>' +
+      '<table class="itab">' + years + '</table></div>' +
+    '<div class="dim" style="font-size:var(--f11);padding:10px var(--pad)">' + t('infl_hist_note') + '</div>';
+}
+function monthLabel(m){
+  const M = (LANG === 'ar') ? MONTHS_AR : MONTHS_EN;
+  const p = String(m).split('-');
+  const mi = parseInt(p[1], 10) - 1;
+  return (M[mi] || p[1]) + ' ' + p[0];
+}
+function drawInflCharts(){
+  const H = S.inflHist; const hist = (H && H.series) ? H.series : [];
+  if(hist.length < 2) return;
+  const yoy = hist.filter(r => r.yoy != null).map(r => ({ t: Math.floor(Date.parse(r.m + '-01T00:00:00Z') / 1000), v: r.yoy }));
+  const el = document.getElementById('ihYoy');
+  if(el && yoy.length > 1) el.innerHTML = areaChartSVG({ t: yoy.map(x => x.t), c: yoy.map(x => x.v) }, el.clientWidth || 320, el.clientHeight || 200, 1);
+  const mom = hist.filter(r => r.mom != null).map(r => ({ t: Math.floor(Date.parse(r.m + '-01T00:00:00Z') / 1000), v: r.mom }));
+  const el2 = document.getElementById('ihMom');
+  if(el2 && mom.length > 1) el2.innerHTML = barChartSVG({ t: mom.map(x => x.t), c: mom.map(x => x.v) }, el2.clientWidth || 320, el2.clientHeight || 150, 1);
 }
 
 /* ============ index detail ============ */
