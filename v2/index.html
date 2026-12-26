@@ -58,6 +58,9 @@
        padding:8px 12px;border-block-end:1px solid var(--line)}
   .row:last-child{border-block-end:0}
   .row.muted{opacity:.55}
+  .row.grow{grid-template-columns:40px minmax(0,1fr) 64px auto}
+  .spk{display:grid;place-items:center;direction:ltr;min-width:0}
+  .spk svg{display:block}
   .row > .meta{display:none}
   .circ{width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
         display:grid;place-items:center;font-size:var(--f11);font-weight:600;direction:ltr;overflow:hidden}
@@ -105,6 +108,8 @@
   @media (max-height:480px) and (orientation:landscape){
     .app{grid-template-rows:48px 1fr;grid-template-columns:1fr 56px;grid-template-areas:"head head" "main nav"}
     nav.bottom{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);border-block-start:0;border-inline-start:1px solid var(--line)}
+    nav.bottom a{color:var(--text);font-weight:600;font-size:var(--f12)}
+    nav.bottom a.on{color:var(--accent)}
     header{height:48px}
   }
 </style>
@@ -339,14 +344,29 @@ async function drawChart(tk){
   ch.timeScale().fitContent();
   window.addEventListener('resize', () => ch.applyOptions({ width: box.clientWidth, height: box.clientHeight }));
 }
+function cleanSym(sym){
+  return String(sym || '').replace(/^\^/, '').replace(/=F$/, '').replace(/-USD$/, '').replace(/\.[A-Za-z]{1,3}$/, '');
+}
+function sparkSVG(arr){
+  if(!Array.isArray(arr) || arr.length < 2) return '';
+  const w = 60, h = 20;
+  const min = Math.min.apply(null, arr), max = Math.max.apply(null, arr), rng = (max - min) || 1;
+  const pts = arr.map((v, i) => [(i / (arr.length - 1)) * w, h - ((v - min) / rng) * h]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const up = arr[arr.length - 1] >= arr[0];
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true">' +
+    '<path d="' + d + '" fill="none" stroke="' + (up ? 'var(--up)' : 'var(--down)') +
+    '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
 function screenGlobal(){
   setActive('global');
   if(!S.global.length){ $('#view').innerHTML = sessionLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
-  $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g =>
-    '<div class="row"><span class="circ">' + g.symbol.slice(0,4) + '</span><span><span class="tk">' + g.symbol + '</span>' +
-    '<span class="nm" dir="auto">' + g.name_ar + '</span></span><span class="px num">' + fmt(g.last) + '</span>' +
-    '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></div>').join('') + '</div>' +
-    '<div class="empty">' + t('no_news') + '</div>';
+  $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g => {
+    const ds = cleanSym(g.symbol);
+    return '<div class="row grow"><span class="circ">' + ds.slice(0,4) + '</span><span><span class="tk">' + ds + '</span>' +
+    '<span class="nm" dir="auto">' + g.name_ar + '</span></span><span class="spk">' + sparkSVG(g.spark) + '</span>' +
+    '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></div>';
+  }).join('') + '</div>';
 }
 function screenInflation(){
   setActive('inflation');
