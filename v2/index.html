@@ -208,6 +208,7 @@
   .tf.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .tf[disabled]{opacity:.45;cursor:not-allowed}
   #chart{height:372px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);direction:ltr}
+  .axends{display:flex;justify-content:space-between;padding:0 6px;margin-top:-2px;font-size:10px;color:var(--dim);direction:ltr}
   .tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{font-size:var(--f12);padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
@@ -409,7 +410,8 @@ function sessionLine(){
   const d = new Date(S.meta.session_date + 'T00:00:00');
   const M_ar = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const M_en = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const ds = LANG === 'ar' ? d.getDate() + ' ' + M_ar[d.getMonth()] : M_en[d.getMonth()] + ' ' + d.getDate();
+  const ds = LANG === 'ar' ? d.getDate() + ' ' + M_ar[d.getMonth()] + ' ' + d.getFullYear()
+                                        : M_en[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
   const tt = new Date(S.meta.last_update);
   const hh = String(tt.getHours()).padStart(2, '0'), mm = String(tt.getMinutes()).padStart(2, '0');
   return '<div class="sessionline">' + t('close') + ' ' + num(ds) + ' · ' + t('updated') + ' ' + num(hh + ':' + mm) +
@@ -935,7 +937,7 @@ let AGID = 0;
 function areaChartSVG(d, W, H){
   const c = d.c || [], tt = d.t || [], n = c.length;
   if(n < 2 || !W || !H) return '';
-  const padR = 52, padT = 8, padB = 20, padL = 2;
+  const padR = 52, padT = 8, padB = 30, padL = 2;
   const pw = Math.max(20, W - padR - padL), ph = Math.max(20, H - padT - padB);
   let lo = Infinity, hi = -Infinity;
   for(let i = 0; i < n; i++){ if(c[i] < lo) lo = c[i]; if(c[i] > hi) hi = c[i]; }
@@ -971,9 +973,12 @@ function areaChartSVG(d, W, H){
   let xlab = '';
   kept.forEach((k, idx) => {
     const x = Math.min(Math.max(k.x, 20), padL + pw - 18);
-    const txt = M[k.m] + (((idx === 0) || k.m === 0) ? ' ' + k.y : '');
-    xlab += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" style="fill:var(--dim)">' + txt + '</text>';
+    const txt = M[k.m] + (k.m === 0 ? ' ' + k.y : '');
+    xlab += '<text x="' + x.toFixed(1) + '" y="' + (H - 17) + '" text-anchor="middle" font-size="10" style="fill:var(--dim)">' + txt + '</text>';
   });
+  const yFirst = new Date(tt[0] * 1000).getUTCFullYear(), yLast = new Date(tt[n - 1] * 1000).getUTCFullYear();
+  xlab += '<text x="' + (padL + 1) + '" y="' + (H - 4) + '" text-anchor="start" font-size="10" style="fill:var(--dim);direction:ltr">' + yFirst + '</text>';
+  xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yLast + '</text>';
   const gid = 'ag' + (++AGID);
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img">' +
     '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
@@ -1285,6 +1290,7 @@ function screenStock(tk){
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs +
       '<div id="chart"></div>' +
+      '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div>' +
       '<div id="anaBox"></div>' +
     '</div>';
@@ -1412,6 +1418,12 @@ async function drawStock(tk, keepRange){
 
   if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
   else { try { main.timeScale().setVisibleLogicalRange({ from:-2, to: bars.length + 1 }); } catch(e){ main.timeScale().fitContent(); } }
+  const axL = document.getElementById('axL'), axR = document.getElementById('axR');
+  const yearOf = (t) => (typeof t === 'number') ? new Date(t * 1000).getUTCFullYear() : ((t && t.year) ? t.year : String(t).slice(0, 4));
+  const syncAxEnds = () => { try { const vr = main.timeScale().getVisibleRange(); if(!vr) return;
+      if(axL) axL.textContent = yearOf(vr.from); if(axR) axR.textContent = yearOf(vr.to); } catch(e){} };
+  syncAxEnds();
+  try { main.timeScale().subscribeVisibleLogicalRangeChange(syncAxEnds); } catch(e){}
   if(charts.length > 1){
     charts.forEach(c => c.timeScale().subscribeVisibleLogicalRangeChange(r => {
       if(!r || STK.syncing) return;
