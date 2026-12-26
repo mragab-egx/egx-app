@@ -69,7 +69,7 @@ for s in STOCKS:
     })
 
 indices = []
-for k in ('EGX30', 'EGX70', 'EGX100'):
+for k in ('EGX30', 'EGX70', 'EGX100', 'SHARIA'):
     it = items.get(k)
     if it:
         chg = None
