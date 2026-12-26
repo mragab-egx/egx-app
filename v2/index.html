@@ -62,6 +62,10 @@
   .chartcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 4px;margin-block-end:10px}
   .charthead{display:flex;align-items:baseline;gap:8px;font-size:var(--f12);color:var(--dim);padding-block-end:4px}
   .charthead b{font-size:var(--f14);color:var(--text)}
+  .idx{background:var(--card);border:1px solid var(--line);cursor:pointer;font:inherit;color:inherit;text-align:start}
+  .idx.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .infline{font-size:var(--f11);color:var(--dim);margin:-2px 0 10px;padding-inline:4px}
+  .infline a{text-decoration:underline}
   #hchart{height:168px;direction:ltr}
   .newsitem .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;font-size:var(--f12)}
   .newsitem .src{font-size:var(--f11);color:var(--dim);margin-block-start:2px}
@@ -379,9 +383,8 @@ function sessionLine(){
   const M_en = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const ds = LANG === 'ar' ? d.getDate() + ' ' + M_ar[d.getMonth()] : M_en[d.getMonth()] + ' ' + d.getDate();
   const tt = new Date(S.meta.last_update);
-  const hh = tt.getHours() % 12 || 12, mm = String(tt.getMinutes()).padStart(2,'0');
-  const ap = LANG === 'ar' ? (tt.getHours() < 12 ? 'ص' : 'م') : (tt.getHours() < 12 ? 'AM' : 'PM');
-  return '<div class="sessionline">' + t('close') + ' ' + num(ds) + ' · ' + t('updated') + ' ' + num(hh + ':' + mm + ' ' + ap) +
+  const hh = String(tt.getHours()).padStart(2, '0'), mm = String(tt.getMinutes()).padStart(2, '0');
+  return '<div class="sessionline">' + t('close') + ' ' + num(ds) + ' · ' + t('updated') + ' ' + num(hh + ':' + mm) +
     ' <span class="tag">' + t('eod') + '</span></div>';
 }
 function setActive(sec){
@@ -469,25 +472,55 @@ const GNAME = {'^DJI':['داو جونز','Dow Jones'],'^NDX':['ناسداك 100'
 const TAPE_NAMES = GNAME;
 function L(x){ return x[(LANG === 'en') ? 1 : 0]; }
 const IDX_ORDER = ['EGX30', 'EGX70', 'EGX100'];
+const HCHART_KEY = 'ac-hchart';
+function hchartCode(){ try { return localStorage.getItem(HCHART_KEY) || 'EGX30'; } catch(e){ return 'EGX30'; } }
+function hchartData(code){
+  if(code === 'GOLD'){
+    const g = (S.global || []).find(x => x.symbol === 'GC=F') || {};
+    return { label: L(['الذهب (أونصة)','Gold (oz)']), path:'../data/global/s/GCF.json',
+             chg: g.change_pct, href:'#/g/' + encodeURIComponent('GC=F') };
+  }
+  const i = S.indices.find(x => x.code === code) || {};
+  return { label: code, path:'../data/s/' + code + '.json', chg: i.change_pct, href:'#/i/' + code };
+}
 function indicesHtml(){
-  const cards = IDX_ORDER.map(code => {
+  const cur = hchartCode();
+  const card = (code, label, value, chg) => {
+    const on = (code === cur);
+    return '<button class="card idx' + (on ? ' on' : '') + '" data-hc="' + code + '">' +
+      '<div class="lb">' + label + '</div>' +
+      '<div class="v num">' + (value == null ? '—' : fmt(value)) + '</div>' +
+      '<div class="c ' + cls(chg) + '">' + (chg == null ? '—' : num(pct(chg))) + '</div></button>';
+  };
+  let out = IDX_ORDER.map(code => {
     const i = S.indices.find(x => x.code === code);
     const lb = IDX_LABEL[code] ? L(IDX_LABEL[code]) : code;
-    if(!i) return '<a class="card idx" href="#/i/' + code + '"><div class="lb">' + lb + '</div><div class="v num">—</div><div class="c dim">' + t('no_data') + '</div></a>';
-    return '<a class="card idx" href="#/i/' + code + '"><div class="lb">' + lb + '</div>' +
-      '<div class="v num">' + fmt(i.value) + '</div>' +
-      '<div class="c ' + cls(i.change_pct) + '">' + num(pct(i.change_pct)) + '</div></a>';
-  });
+    return card(code, lb, i ? i.value : null, i ? i.change_pct : null);
+  }).join('');
+  const g = (S.global || []).find(x => x.symbol === 'GC=F');
+  out += card('GOLD', L(['الذهب','Gold']), g ? g.last : null, g ? g.change_pct : null);
+  return out;
+}
+function inflationLine(){
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
-  if(inf){
-    const v = (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi));
-    const m = (LANG === 'en' ? (inf.month_en || inf.month) : (inf.month_ar || inf.month)) || '';
-    inf = (v != null) ? {value: v, month: m, prev: inf.prev} : null;
-  }
-  cards.push('<a class="card idx" href="#/inflation"><div class="lb">' + t('inflation') + '</div>' +
-    (inf ? '<div class="v num">' + num(inf.value) + '%</div><div class="c dim">' + inf.month + '</div>'
-         : '<div class="v num">—</div><div class="c dim">' + t('no_verified') + '</div>') + '</a>');
-  return cards.join('');
+  if(!inf) return '';
+  const v = (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi));
+  if(v == null) return '';
+  const m = (LANG === 'en' ? (inf.month_en || inf.month) : (inf.month_ar || inf.month)) || '';
+  return '<div class="infline"><a href="#/inflation">' + t('inflation') + ' ' + num(fmt(v, 1) + '%') + (m ? ' · ' + m : '') + ' ›</a></div>';
+}
+function setHomeChart(code){
+  try { localStorage.setItem(HCHART_KEY, code); } catch(e){}
+  const d = hchartData(code);
+  const nm = document.getElementById('hname'); if(nm) nm.textContent = d.label;
+  const ch = document.getElementById('hchg');
+  if(ch){ ch.textContent = (d.chg == null ? '—' : pct(d.chg)); ch.className = 'pill ' + cls(d.chg); }
+  const more = document.getElementById('hmore'); if(more) more.setAttribute('href', d.href);
+  document.querySelectorAll('[data-hc]').forEach(b => b.classList.toggle('on', b.getAttribute('data-hc') === code));
+  areaChartInto('hchart', d.path, 'hlast');
+}
+function wireHomeCards(){
+  document.querySelectorAll('[data-hc]').forEach(b => b.onclick = () => setHomeChart(b.getAttribute('data-hc')));
 }
 let TAPE_IDX = 0, TAPE_TIMER = null;
 function tapePool(){
@@ -748,7 +781,8 @@ const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/
 function newsWhen(it){
   if(!it.ts) return '';
   const d = new Date(it.ts * 1000);
-  return num(d.getDate()) + ' ' + t('month' + (d.getMonth() + 1));
+  const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+  return num(d.getDate() + ' ' + t('month' + (d.getMonth() + 1)) + ' · ' + hh + ':' + mm);
 }
 function srcName(it){ return (LANG === 'ar' && it.source_ar) ? it.source_ar : (it.source || ''); }
 function itemTitle(it){ return (LANG === 'ar' && it.title_ar) ? it.title_ar : (it.title || ''); }
@@ -927,16 +961,18 @@ function screenHome(){
     .sort((a,b) => ((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0)).slice(0,5);
   $('#view').innerHTML = '<div class="homewrap">' +
     '<div class="htop">' + tapeHtml() +
-      '<div class="chartcard"><div class="charthead"><b>EGX30</b><span class="num" id="hlast">…</span>' +
-      '<span style="margin-inline-start:auto">' + t('session') + ' · ' + (S.meta && S.meta.session ? S.meta.session : '') + '</span></div>' +
+      '<div class="chartcard"><div class="charthead"><b id="hname">' + hchartData(hchartCode()).label + '</b>' +
+      '<span class="num" id="hlast">…</span><span class="pill flat" id="hchg"></span>' +
+      '<span style="margin-inline-start:auto">' + t('session') + ' · ' + (S.meta && S.meta.session ? S.meta.session : '') + '</span>' +
+      '<a id="hmore" href="#/i/EGX30" style="font-size:18px;line-height:1;padding-inline-start:6px" title="' + t('all') + '">›</a></div>' +
       '<div id="hchart"></div></div>' +
-      '<div class="indices">' + indicesHtml() + '</div>' +
+      '<div class="indices">' + indicesHtml() + '</div>' + inflationLine() +
     '</div>' +
     '<div class="hnews">' + newsHtml() + '</div>' +
     '<div class="hrest">' + sessionLine() +
       investmentsHtml() + sectionHtml() +
     '</div></div>';
-  wireTape(); wireNews(); wireInvestments(); wireSections(); homeChart();
+  wireTape(); wireNews(); wireInvestments(); wireSections(); wireHomeCards(); setHomeChart(hchartCode());
 }
 function screenList(){
   setActive('egx');
