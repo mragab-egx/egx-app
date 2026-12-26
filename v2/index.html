@@ -952,6 +952,7 @@ window.addEventListener('hashchange', route);
 setLang(LANG);
 wireSearch();
 document.getElementById('setBtn').onclick = openSettings;
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 loadData().then(() => {
   document.querySelectorAll('a[href="#/inflation"]').forEach(a => { a.style.display = S.inflation ? '' : 'none'; });
   route();
