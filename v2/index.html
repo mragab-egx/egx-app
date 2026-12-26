@@ -1114,6 +1114,7 @@ const ANA_DEFAULT = { on:false, tf:'D', sr:true, ema:true, ema1:50, ema2:200, ma
                       macdF:12, macdS:26, macdSig:9, rsiP:14, look:120 };
 let ANA = null;
 let STK = { tk:null, cache:{}, charts:[], syncing:false };
+let GOPEN = null;   /* set while a global instrument is open, so the loader reads data/global/s */
 
 function anaGet(tk){
   let all = {};
@@ -1339,6 +1340,7 @@ function anaSheet(tk){
   };
 }
 function screenStock(tk){
+  GOPEN = null;
   setActive('stock');
   const sym = S.symbols.find(r => r.ticker === tk);
   if(!sym){ $('#view').innerHTML = '<div class="empty">' + t('not_found') + '</div>'; return; }
@@ -1402,13 +1404,14 @@ async function drawStock(tk, keepRange){
   let raw = STK.cache[ANA.tf];
   if(!raw){
     if(ANA.tf === '15' || ANA.tf === '60'){
+      if(GOPEN){ box.innerHTML = '<div class="empty">' + t('no_intraday') + '</div>'; return; }
       raw = await jget('../data/i/' + tk + (ANA.tf === '15' ? '_m15' : '_h1') + '.json');
       if(!raw || !raw.t || !raw.t.length){
         box.innerHTML = '<div class="empty">' + t('no_intraday') + '</div>';
         return;
       }
     } else {
-      raw = await jget('../data/s/' + tk + '.json');
+      raw = await jget(GOPEN ? ('../data/global/s/' + GOPEN.slug + '.json') : ('../data/s/' + tk + '.json'));
       if(!raw || !raw.t || !raw.t.length){
         box.innerHTML = '<div class="empty">' + t('no_chart') + '</div>';
         return;
@@ -1430,8 +1433,8 @@ async function drawStock(tk, keepRange){
   });
   const cs = addSeriesCompat(main, 'CandlestickSeries', { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' });
   cs.setData(bars);
-  /* in the analysis view the S/R rows own the right edge; the last price is already large at the top */
-  if(ANA.on){ try { cs.applyOptions({ lastValueVisible:false, priceLineVisible:false }); } catch(e){} }
+  /* no last-price tag on any chart: the header price is the single place the current price is shown */
+  try { cs.applyOptions({ lastValueVisible:false, priceLineVisible:false }); } catch(e){}
   const charts = [main];
 
   if(ANA.on){
@@ -1535,7 +1538,7 @@ function drawBars(bars){
     rightPriceScale:{ borderVisible:false, entireTextOnly:true }, timeScale:{ borderVisible:false, rightOffset:3 },
     height: box.clientHeight || 300, width: box.clientWidth, crosshair:{ mode:1 } });
   GBARS = ch;
-  const cs = addSeriesCompat(ch, 'CandlestickSeries', { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' });
+  const cs = addSeriesCompat(ch, 'CandlestickSeries', { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545', lastValueVisible:false, priceLineVisible:false });
   cs.setData(bars);
   /* leave room at the left so the first x label is never clipped by the chart edge */
   const lead = Math.max(3, Math.round(bars.length * 0.05));
@@ -1784,29 +1787,46 @@ async function screenGlobalDetail(sym){
   setActive('global');
   const g = (S.global || []).find(x => x.symbol === sym);
   const short = g ? (g.short || SHORT[sym] || cleanSym(sym)) : cleanSym(sym);
+  const slug = gslug(sym);
+  ANA = anaGet(sym);
+  STK = { tk:sym, cache:{}, charts:[], syncing:false };
+  GOPEN = { sym:sym, slug:slug };
+  $('#screenTitle').textContent = short;
+  const d = await jget('../data/global/s/' + slug + '.json');
+  const n = (d && d.c) ? d.c.length : 0;
+  const last = n ? d.c[n - 1] : null, prev = n > 1 ? d.c[n - 2] : null;
+  const chg = (prev && last != null) ? (last - prev) / prev * 100 : (g ? g.change_pct : null);
   const head = '<div class="stockhead"><a href="#/global" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
     '<b class="ltr">' + short + '</b><span class="dim" dir="auto">' + (g ? gName(g) : '') + '</span>' +
-    (g ? '<span class="p num">' + fmt(g.last) + '</span><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span>' : '') +
+    (last != null ? '<span class="p num">' + fmt(last) + '</span><span class="pill ' + cls(chg) + '">' + num(pct(chg)) + '</span>' : '') +
+    '</div>' + sessionLine();
+  /* global instruments have daily history only: daily, weekly and monthly are aggregated from it */
+  const tfs = '<div class="tfs">' +
+    [['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]].map(x =>
+      '<span class="tf' + (ANA.tf === x[0] ? ' on' : '') + '" data-tf="' + x[0] + '">' + x[1] + '</span>').join('') +
+    '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span></div>';
+  $('#view').innerHTML = head +
+    '<div class="chartcol">' + tfs +
+      '<div id="chart"></div>' +
+      '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
+      '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div>' +
+      '<div id="anaBox"></div>' +
     '</div>';
-  $('#screenTitle').textContent = short;
-  $('#view').innerHTML = head + '<div id="chart"></div><div class="empty" id="chartnote">' + t('chart_loading') + '</div>';
-  const d = await jget('../data/global/s/' + gslug(sym) + '.json');
-  if(!d || !d.t || !d.t.length){
-    const n = document.getElementById('chartnote');
-    if(n) n.textContent = t('chart_pending');
-    return;
-  }
-  const bars = d.t.map((t, i) => ({ time: t, open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i] }));
-  /* header reads the same series as the chart: one source, so the tag and the header can never differ */
-  const n = bars.length, lastC = bars[n - 1].close, prevC = n > 1 ? bars[n - 2].close : null;
-  const chg = (prevC != null && prevC) ? (lastC - prevC) / prevC * 100 : (g ? g.change_pct : null);
-  const headS = '<div class="stockhead"><a href="#/global" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
-    '<b class="ltr">' + short + '</b><span class="dim" dir="auto">' + (g ? gName(g) : '') + '</span>' +
-    '<span class="p num">' + fmt(lastC) + '</span><span class="pill ' + cls(chg) + '">' + num(pct(chg)) + '</span></div>';
-  $('#view').innerHTML = headS + '<div id="chart"></div>' +
-    '<div class="card"><div class="kv"><span>' + t('last_candle') + '</span><span class="num">' + new Date(d.t[d.t.length-1]*1000).toISOString().slice(0,10) + '</span></div>' +
-    '<div class="kv"><span>' + t('bars') + '</span><span class="num">' + num(d.t.length) + '</span></div></div>';
-  drawBars(bars);
+  document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
+    ANA.tf = b.getAttribute('data-tf');
+    anaSet(sym, ANA);
+    document.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('on', x === b));
+    drawStock(sym, true);
+  });
+  const ab = $('#anaBtn');
+  if(ab) ab.onclick = () => {
+    ANA.on = !ANA.on;
+    anaSet(sym, ANA);
+    ab.classList.toggle('on', ANA.on);
+    drawStock(sym, true);
+  };
+  if(d && d.t && d.t.length) STK.cache[ANA.tf] = d;
+  drawStock(sym);
 }
 
 /* ============ router ============ */
