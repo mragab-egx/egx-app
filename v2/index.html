@@ -311,8 +311,11 @@ function filtered(){
 /* ============ screens ============ */
 const IDX_LABEL = {EGX30:['EGX30','EGX30'],EGX70:['EGX70','EGX70'],EGX100:['EGX100','EGX100'],SHARIA:['الشريعة','Sharia']};
 const TAPE_SYMS = ['GC=F','SI=F','BTC-USD','^DJI','^NDX'];
-const TAPE_NAMES = {'GC=F':['الذهب','Gold'],'SI=F':['الفضة','Silver'],'BTC-USD':['بيتكوين','Bitcoin'],
-  '^DJI':['داو جونز','Dow Jones'],'^NDX':['ناسداك','Nasdaq']};
+const GNAME = {'^DJI':['داو جونز','Dow Jones'],'^NDX':['ناسداك 100','Nasdaq 100'],'^GSPC':['إس آند بي 500','S&P 500'],
+  '^N225':['نيكاي','Nikkei'],'^HSI':['هانج سنج','Hang Seng'],'000001.SS':['شنغهاي','Shanghai'],'^TNX':['عائد ١٠ سنين','US 10Y yield'],
+  '^VIX':['مؤشر الخوف','VIX'],'GC=F':['الذهب','Gold'],'SI=F':['الفضة','Silver'],'BZ=F':['برنت','Brent'],'CL=F':['غرب تكساس','WTI'],
+  'DX-Y.NYB':['مؤشر الدولار','Dollar index'],'EGP=X':['دولار/جنيه','USD/EGP'],'BTC-USD':['بيتكوين','Bitcoin'],'ETH-USD':['إيثريوم','Ethereum']};
+const TAPE_NAMES = GNAME;
 function L(x){ return x[(LANG === 'en') ? 1 : 0]; }
 function indicesHtml(){
   if(!S.indices.length) return '<div class="card idx"><div class="lb">' + t('indices') + '</div><div class="v num">—</div></div>';
@@ -498,7 +501,8 @@ function buildSearchIndex(){
   const idx = [];
   (S.symbols || []).forEach(s => idx.push({kind:'stock', key:s.ticker, ar:s.name_ar || '', en:s.name_en || '', st:s.status}));
   (S.global || []).forEach(g => idx.push({kind:'global', key:g.symbol,
-    short:g.short || SHORT[g.symbol] || cleanSym(g.symbol), ar:g.name_ar || '', en:'', g:g}));
+    short:g.short || SHORT[g.symbol] || cleanSym(g.symbol), ar:g.name_ar || '',
+    en:(GNAME[g.symbol] ? GNAME[g.symbol][1] : ''), g:g}));
   return idx;
 }
 function searchAll(q){
@@ -528,7 +532,7 @@ function resultHtml(r, i){
   }
   const g = r.g;
   return '<div class="sr" data-i="' + i + '"><span class="circ">' + r.short.slice(0, 4) + '</span>' +
-    '<span><span class="tk">' + r.short + '</span><span class="nm" dir="auto">' + r.ar + '</span></span>' +
+    '<span><span class="tk">' + r.short + '</span><span class="nm" dir="auto">' + (LANG === 'en' ? (r.en || r.ar) : r.ar) + '</span></span>' +
     '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></div>' +
     '<div class="gdet" id="gdet' + i + '" style="display:none"><div><div class="tk">' + r.short + '</div>' +
     '<div class="nm" dir="auto">' + r.ar + '</div></div><div style="text-align:end"><div class="p num">' + fmt(g.last) + '</div>' +
