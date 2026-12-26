@@ -676,8 +676,11 @@ async function drawChart(tk){
   const box = $('#chart'); if(!box) return;
   const raw = await jget('../data/s/' + tk + '.json');
   if(!raw || !raw.t || !raw.t.length){ box.innerHTML = '<div class="empty">' + t('no_chart') + '</div>'; return; }
+  drawBars(raw.t.map((d,i) => ({ time:d, open:raw.o[i], high:raw.h[i], low:raw.l[i], close:raw.c[i] })));
+}
+function drawBars(bars){
+  const box = $('#chart'); if(!box) return;
   if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
-  const bars = raw.t.map((d,i) => ({ time:d, open:raw.o[i], high:raw.h[i], low:raw.l[i], close:raw.c[i] }));
   const ch = LightweightCharts.createChart(box, { layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color },
     grid:{ vertLines:{color:'rgba(128,128,128,.12)'}, horzLines:{color:'rgba(128,128,128,.12)'} },
     rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false },
@@ -716,9 +719,9 @@ function screenGlobal(){
   if(!S.global.length){ $('#view').innerHTML = sessionLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
   $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g => {
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
-    return '<div class="row grow"><span class="circ">' + ds.slice(0,4) + '</span><span><span class="tk">' + ds + '</span>' +
+    return '<a class="row grow" href="#/g/' + encodeURIComponent(g.symbol) + '"><span class="circ">' + ds.slice(0,4) + '</span><span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + g.name_ar + '</span></span><span class="spk">' + sparkSVG(g.spark) + '</span>' +
-    '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></div>';
+    '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
   }).join('') + '</div>';
 }
 function screenInflation(){
@@ -743,15 +746,14 @@ function searchAll(q){
   if(!n) return [];
   const out = [];
   buildSearchIndex().forEach(r => {
+    const tk = norm(r.key), sh = norm(r.short || '');
     let best = 9;
-    [r.key, r.short || '', r.ar, r.en].forEach(f => {
-      const h = norm(f);
-      if(!h) return;
-      if(h === n) best = Math.min(best, 0);
-      else if(h.indexOf(n) === 0) best = Math.min(best, 1);
-      else if(h.split(/[\s|\-()]+/).some(w => w.indexOf(n) === 0)) best = Math.min(best, 2);
-      else if(h.indexOf(n) !== -1) best = Math.min(best, 3);
-    });
+    if(tk === n || (sh && sh === n)) best = 0;
+    else if(tk.indexOf(n) === 0 || (sh && sh.indexOf(n) === 0)) best = 1;
+    else {
+      const words = (norm(r.ar) + ' ' + norm(r.en)).split(/[\s|,\-()\/.]+/);
+      if(words.some(w => w && w.indexOf(n) === 0)) best = 2;
+    }
     if(best < 9){ r.score = best; out.push(r); }
   });
   out.sort((a, b) => (a.score - b.score) || (a.kind === b.kind ? 0 : (a.kind === 'stock' ? -1 : 1)));
@@ -759,9 +761,12 @@ function searchAll(q){
 }
 function resultHtml(r, i){
   if(r.kind === 'stock'){
-    return '<div class="sr" data-i="' + i + '"><span class="circ">' + r.key.slice(0, 4) + '</span>' +
+    const q = qOf(r.key);
+    const px = (q.last == null) ? '<span class="pill flat">' + t('no_data') + '</span>'
+      : '<span class="num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>';
+    return '<div class="sr" data-i="' + i + '">' + logoHtml(r.key, r.key) +
       '<span><span class="tk">' + r.key + '</span><span class="nm" dir="auto">' + (LANG === 'en' ? (r.en || r.ar) : (r.ar || r.en)) + '</span></span>' +
-      '<span class="go">' + (r.st === 'suspended' ? t('suspended') : '›') + '</span></div>';
+      '<span class="px">' + px + '</span></div>';
   }
   const g = r.g;
   return '<div class="sr" data-i="' + i + '"><span class="circ">' + r.short.slice(0, 4) + '</span>' +
@@ -800,12 +805,36 @@ function wireSearch(){
   inp.onkeydown = e => { if(e.key === 'Escape') closeSearch(); };
 }
 
+/* ============ global instrument detail ============ */
+function gslug(sym){ return String(sym).replace(/[\^=]/g, '').replace(/\./g, '_'); }
+function gName(g){ return (GNAME[g.symbol] ? L(GNAME[g.symbol]) : g.name_ar); }
+async function screenGlobalDetail(sym){
+  setActive('global');
+  const g = (S.global || []).find(x => x.symbol === sym);
+  const short = g ? (g.short || SHORT[sym] || cleanSym(sym)) : cleanSym(sym);
+  const head = '<div class="stockhead"><a href="#/global" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+    '<b class="ltr">' + short + '</b><span class="dim" dir="auto">' + (g ? gName(g) : '') + '</span>' +
+    (g ? '<span class="p num">' + fmt(g.last) + '</span><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span>' : '') +
+    '</div>';
+  $('#screenTitle').textContent = short;
+  $('#view').innerHTML = head + '<div id="chart"></div><div class="empty">' + t('no_chart') + '</div>';
+  const d = await jget('../data/global/s/' + gslug(sym) + '.json');
+  if(!d || !d.t || !d.t.length){ return; }
+  const bars = d.t.map((t, i) => ({ time: t, open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i] }));
+  $('#view').innerHTML = head + '<div id="chart"></div>' +
+    '<div class="card"><div class="kv"><span>' + t('last_candle') + '</span><span class="num">' + new Date(d.t[d.t.length-1]*1000).toISOString().slice(0,10) + '</span></div>' +
+    '<div class="kv"><span>' + t('bars') + '</span><span class="num">' + num(d.t.length) + '</span></div></div>';
+  drawBars(bars);
+}
+
 /* ============ router ============ */
 function route(){
   const h = location.hash || '#/egx';
   const m = h.match(/^#\/stock\/(.+)$/);
   if(m) return screenStock(decodeURIComponent(m[1]));
   if(h.startsWith('#/list')) return screenList();
+  const gm = h.match(/^#\/g\/(.+)$/);
+  if(gm) return screenGlobalDetail(decodeURIComponent(gm[1]));
   if(h.startsWith('#/global')) return screenGlobal();
   if(h.startsWith('#/inflation')) return screenInflation();
   return screenHome();
