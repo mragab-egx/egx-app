@@ -1,6 +1,6 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
-const CACHE_VERSION = 'ac-2026-12-26g';
+const CACHE_VERSION = 'ac-2026-12-26h';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js', '../data/meta.json', '../data/egx/symbols.json'];
 
@@ -28,9 +28,19 @@ self.addEventListener('fetch', e => {
   const isData = u.pathname.indexOf('/data/') !== -1;
 
   if (isData) {
+    // price series (data/s, data/i) are network-first so a chart is never a stale copy;
+    // everything else stays stale-while-revalidate so the app paints instantly.
+    const isSeries = u.pathname.indexOf('/data/s/') !== -1 || u.pathname.indexOf('/data/i/') !== -1;
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
       const cached = await c.match(e.request, { ignoreSearch: true });
+      if (isSeries) {
+        try {
+          const r = await fetch(e.request);
+          if (r && r.ok) { c.put(e.request, r.clone()).catch(() => {}); return r; }
+        } catch (err) {}
+        return cached || new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
       const net = fetch(e.request).then(r => { c.put(e.request, r.clone()).catch(() => {}); return r; }).catch(() => null);
       if (cached) return cached;
       const r = await net;

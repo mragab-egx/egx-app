@@ -181,6 +181,14 @@
   .susp{font-size:var(--f11);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
   .empty{padding:20px;text-align:center;color:var(--dim);font-size:var(--f12)}
   .stockhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-block-end:8px}
+  .chartcol{min-width:0}
+  #chart{height:300px;direction:ltr}
+  .pane{height:0;overflow:hidden;direction:ltr}
+  .pane.on{margin-block-start:4px}
+  .ana-sum{font-size:var(--f12);line-height:1.65;padding:0;margin:0;list-style:none}
+  .ana-sum li{padding:5px 0;border-block-end:1px solid var(--line)}
+  .ana-sum li:last-child{border-block-end:0;color:var(--dim);font-size:var(--f11)}
+  .tf.ana.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .stockhead .p{font-size:var(--f28);font-weight:700}
   .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
   .tf{font-size:var(--f12);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--text)}
@@ -274,7 +282,7 @@ const DICT = {
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
        no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
-       daily:'يومي', weekly:'أسبوعي', monthly:'شهري', quarter:'ربع ساعة', pro:'برو', simple:'بسيط',
+       daily:'يومي', weekly:'أسبوعي', monthly:'شهري', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
        levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي',
@@ -299,7 +307,7 @@ const DICT = {
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
        no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
-       daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarter:'15m', pro:'Pro', simple:'Simple',
+       daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
        levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded', chart_loading:'Loading chart…', chart_pending:'Chart series not published yet — it appears after the next data refresh',
@@ -950,62 +958,400 @@ function screenList(){
   document.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { S.chip = c.dataset.chip; screenList(); });
   document.querySelectorAll('[data-sort]').forEach(c => c.onclick = () => { S.sort = c.dataset.sort; screenList(); });
 }
+/* ============ stock screen + per-stock analysis workspace ============ */
+const ANA_KEY = 'ac-ana-v1';
+const ANA_DEFAULT = { on:false, tf:'D', sr:true, ema:true, ema1:50, ema2:200, macd:true, rsi:true, vol:true, fib:false,
+                      macdF:12, macdS:26, macdSig:9, rsiP:14, look:120 };
+let ANA = null;
+let STK = { tk:null, cache:{}, charts:[], syncing:false };
+
+function anaGet(tk){
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(ANA_KEY)) || {}; } catch(e){ all = {}; }
+  return Object.assign({}, ANA_DEFAULT, all[tk] || {});
+}
+function anaSet(tk, cfg){
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(ANA_KEY)) || {}; } catch(e){ all = {}; }
+  all[tk] = cfg;
+  try { localStorage.setItem(ANA_KEY, JSON.stringify(all)); } catch(e){}
+}
+
+/* --- indicators, computed from the stored series --- */
+function emaArr(vals, p){
+  const k = 2 / (p + 1), out = [];
+  let prev = null;
+  for(let i = 0; i < vals.length; i++){
+    if(i < p - 1){ out.push(null); continue; }
+    if(prev === null){ let sum = 0; for(let j = i - p + 1; j <= i; j++) sum += vals[j]; prev = sum / p; }
+    else prev = vals[i] * k + prev * (1 - k);
+    out.push(prev);
+  }
+  return out;
+}
+function rsiArr(vals, p){
+  const out = [null];
+  let ag = 0, al = 0;
+  for(let i = 1; i < vals.length; i++){
+    const ch = vals[i] - vals[i-1], g = Math.max(ch, 0), l = Math.max(-ch, 0);
+    if(i < p){ ag += g; al += l; out.push(null); continue; }
+    if(i === p){ ag = (ag + g) / p; al = (al + l) / p; }
+    else { ag = (ag * (p - 1) + g) / p; al = (al * (p - 1) + l) / p; }
+    out.push(100 - 100 / (1 + ag / (al || 1e-9)));
+  }
+  return out;
+}
+function macdArr(vals, f, s, sig){
+  const ef = emaArr(vals, f), es = emaArr(vals, s);
+  const line = vals.map((v, i) => (ef[i] != null && es[i] != null) ? ef[i] - es[i] : null);
+  const idx = [];
+  line.forEach((v, i) => { if(v != null) idx.push(i); });
+  const sigDense = emaArr(idx.map(i => line[i]), sig);
+  const outL = vals.map(() => null), outS = vals.map(() => null), outH = vals.map(() => null);
+  idx.forEach((i, k) => {
+    outL[i] = line[i];
+    if(sigDense[k] != null){ outS[i] = sigDense[k]; outH[i] = line[i] - sigDense[k]; }
+  });
+  return { line:outL, sig:outS, hist:outH };
+}
+function srLevels(bars, look){
+  const n = bars.length, from = Math.max(0, n - look), w = 3;
+  const highs = [], lows = [];
+  for(let i = from + w; i < n - w; i++){
+    let isH = true, isL = true;
+    for(let j = i - w; j <= i + w; j++){
+      if(j === i) continue;
+      if(bars[j].high >= bars[i].high) isH = false;
+      if(bars[j].low <= bars[i].low) isL = false;
+    }
+    if(isH) highs.push(bars[i].high);
+    if(isL) lows.push(bars[i].low);
+  }
+  const cluster = (arr) => {
+    const out = [];
+    arr.slice().sort((a, b) => a - b).forEach(v => {
+      const hit = out.find(c => Math.abs(c.p - v) / v < 0.008);
+      if(hit){ hit.p = (hit.p * hit.n + v) / (hit.n + 1); hit.n++; } else out.push({ p:v, n:1 });
+    });
+    return out.sort((a, b) => b.n - a.n).map(c => c.p);
+  };
+  const last = bars[n - 1].close;
+  return {
+    res: cluster(highs).filter(p => p > last).sort((a, b) => a - b).slice(0, 2),
+    sup: cluster(lows).filter(p => p < last).sort((a, b) => b - a).slice(0, 2)
+  };
+}
+function fibLevels(bars, look){
+  const seg = bars.slice(Math.max(0, bars.length - look));
+  let hi = -Infinity, lo = Infinity;
+  seg.forEach(b => { if(b.high > hi) hi = b.high; if(b.low < lo) lo = b.low; });
+  const d = hi - lo;
+  return [[0, hi], [0.236, hi - d * 0.236], [0.382, hi - d * 0.382], [0.5, hi - d * 0.5], [0.618, hi - d * 0.618], [1, lo]]
+    .map(x => ({ r:x[0], p:x[1] }));
+}
+function aggBars(raw, tf){
+  const bars = raw.t.map((d, i) => ({ time:d, open:raw.o[i], high:raw.h[i], low:raw.l[i], close:raw.c[i], volume:(raw.v ? raw.v[i] : 0) || 0 }));
+  if(tf === 'D' || tf === '15') return bars;
+  const keyOf = (d) => {
+    const dt = new Date(d + 'T00:00:00Z');
+    if(tf === 'W'){ const dow = (dt.getUTCDay() + 6) % 7; dt.setUTCDate(dt.getUTCDate() - dow); }
+    else dt.setUTCDate(1);
+    return dt.toISOString().slice(0, 10);
+  };
+  const out = [];
+  let cur = null, key = null;
+  bars.forEach(b => {
+    const k = keyOf(b.time);
+    if(k !== key){
+      if(cur) out.push(cur);
+      key = k;
+      cur = { time:b.time, open:b.open, high:b.high, low:b.low, close:b.close, volume:b.volume };
+    } else {
+      cur.high = Math.max(cur.high, b.high);
+      cur.low = Math.min(cur.low, b.low);
+      cur.close = b.close;
+      cur.volume += b.volume;
+    }
+  });
+  if(cur) out.push(cur);
+  return out;
+}
+function addSeriesCompat(ch, kind, opts){
+  const K = LightweightCharts[kind];
+  if(ch.addSeries && K) return ch.addSeries(K, opts);
+  if(kind === 'CandlestickSeries') return ch.addCandlestickSeries(opts);
+  if(kind === 'HistogramSeries') return ch.addHistogramSeries(opts);
+  if(kind === 'LineSeries') return ch.addLineSeries(opts);
+  return ch.addAreaSeries(opts);
+}
+function paneChart(id, h){
+  const el = document.getElementById(id);
+  if(!el) return null;
+  el.classList.add('on');
+  el.style.height = h + 'px';
+  return LightweightCharts.createChart(el, {
+    layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false, fontSize:9 },
+    grid:{ vertLines:{color:'rgba(128,128,128,.07)'}, horzLines:{color:'rgba(128,128,128,.07)'} },
+    rightPriceScale:{ borderVisible:false, scaleMargins:{ top:0.18, bottom:0.18 } },
+    timeScale:{ borderVisible:false, visible:false },
+    height: h, width: el.clientWidth, crosshair:{ mode:1 }, handleScroll:false, handleScale:false
+  });
+}
+function stkClear(){
+  STK.charts.forEach(c => { try { c.remove(); } catch(e){} });
+  STK.charts = [];
+  ['pVol','pMacd','pRsi'].forEach(id => {
+    const d = document.getElementById(id);
+    if(d){ d.innerHTML = ''; d.style.height = '0px'; d.classList.remove('on'); }
+  });
+}
+function anaSummary(bars, cfg){
+  const closes = bars.map(b => b.close);
+  const last = closes[closes.length - 1];
+  const prev = closes.length > 1 ? closes[closes.length - 2] : last;
+  const chg = prev ? (last - prev) / prev * 100 : 0;
+  const e1 = emaArr(closes, cfg.ema1), e2 = emaArr(closes, cfg.ema2);
+  const v1 = e1[e1.length - 1], v2 = e2[e2.length - 1];
+  const r = rsiArr(closes, cfg.rsiP);
+  const rv = r[r.length - 1];
+  const m = macdArr(closes, cfg.macdF, cfg.macdS, cfg.macdSig);
+  const mh = m.hist[m.hist.length - 1];
+  const sr = srLevels(bars, cfg.look);
+  const vols = bars.map(b => b.volume || 0);
+  const tail = vols.slice(-21, -1);
+  const avg = tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : 0;
+  const lv = vols[vols.length - 1];
+  const out = [];
+  out.push('الإغلاق ' + fmt(last) + '، والتغير ' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% عن الجلسة اللي قبلها.');
+  if(v1 != null && v2 != null){
+    if(last > v1 && v1 > v2) out.push('السهم فوق متوسط ' + cfg.ema1 + ' وفوق متوسط ' + cfg.ema2 + '، والاتجاه العام صاعد.');
+    else if(last < v1 && v1 < v2) out.push('السهم تحت متوسط ' + cfg.ema1 + ' وتحت متوسط ' + cfg.ema2 + '، والاتجاه العام هابط.');
+    else out.push('السهم متذبذب حوالين المتوسطات: متوسط ' + cfg.ema1 + ' عند ' + fmt(v1) + ' ومتوسط ' + cfg.ema2 + ' عند ' + fmt(v2) + '، مفيش اتجاه واضح.');
+  }
+  if(rv != null) out.push(rv >= 70 ? 'RSI عند ' + rv.toFixed(0) + ' — السهم في منطقة تشبع شراء.'
+                  : rv <= 30 ? 'RSI عند ' + rv.toFixed(0) + ' — السهم في منطقة تشبع بيع.'
+                  : 'RSI عند ' + rv.toFixed(0) + ' — في النطاق الطبيعي.');
+  if(mh != null) out.push(mh > 0 ? 'MACD فوق خط الإشارة، والزخم يميل للصعود.' : 'MACD تحت خط الإشارة، والزخم يميل للهبوط.');
+  if(sr.res.length) out.push('أقرب مقاومة عند ' + fmt(sr.res[0]) + (sr.res[1] ? ' وبعدها ' + fmt(sr.res[1]) : '') + '.');
+  if(sr.sup.length) out.push('أقرب دعم عند ' + fmt(sr.sup[0]) + (sr.sup[1] ? ' وبعده ' + fmt(sr.sup[1]) : '') + '.');
+  if(avg > 0) out.push(lv >= avg * 1.5 ? 'السيولة أعلى من متوسط آخر 20 جلسة بحوالي ' + Math.round((lv / avg - 1) * 100) + '%.'
+                  : lv <= avg * 0.6 ? 'السيولة أضعف من المتوسط، والتداول خفيف.'
+                  : 'السيولة قريبة من متوسط آخر 20 جلسة.');
+  out.push('تحليل فني مبني على البيانات المحفوظة، ومش توصية بشراء أو بيع.');
+  return out;
+}
+function anaSheet(tk){
+  const c = anaGet(tk);
+  const tog = (k, label) => '<div class="kv"><span>' + label + '</span><span>' +
+    '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (c[k] ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-tog="' + k + '">' + t(c[k] ? 'ana_on' : 'ana_off') + '</button></span></div>';
+  const num = (k, label) => '<div class="kv"><span>' + label + '</span><input id="a_' + k + '" type="number" inputmode="numeric" value="' + c[k] + '" style="width:88px;padding:7px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;text-align:end" /></div>';
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(
+    '<h3>' + t('ana_settings') + '</h3>' +
+    tog('sr', t('ana_sr')) + tog('ema', t('ana_ema')) + tog('macd', t('ana_macd')) + tog('rsi', t('ana_rsi')) +
+    tog('vol', t('ana_vol')) + tog('fib', t('ana_fib')) +
+    num('ema1', t('ana_ema1')) + num('ema2', t('ana_ema2')) +
+    num('macdF', t('ana_fast')) + num('macdS', t('ana_slow')) + num('macdSig', t('ana_sig')) +
+    num('rsiP', t('ana_rsiP')) + num('look', t('ana_look')) +
+    '<div class="row2"><button class="btn" id="anaReset">' + t('ana_reset') + '</button>' +
+    '<button class="btn primary" id="anaSave">' + t('ana_save') + '</button></div>'));
+  const draft = Object.assign({}, c);
+  document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => {
+    const k = b.getAttribute('data-tog');
+    draft[k] = !draft[k];
+    b.textContent = t(draft[k] ? 'ana_on' : 'ana_off');
+    b.style.background = draft[k] ? 'var(--accent)' : '';
+    b.style.borderColor = draft[k] ? 'var(--accent)' : '';
+    b.style.color = draft[k] ? '#fff' : '';
+  });
+  document.getElementById('anaReset').onclick = () => { anaSet(tk, Object.assign({}, ANA_DEFAULT, { on:true, tf:c.tf })); closeSheet(); ANA = anaGet(tk); drawStock(tk, true); };
+  document.getElementById('anaSave').onclick = () => {
+    ['ema1','ema2','macdF','macdS','macdSig','rsiP','look'].forEach(k => {
+      const el = document.getElementById('a_' + k);
+      const v = parseInt(el && el.value, 10);
+      if(v && v > 0 && v < 1000) draft[k] = v;
+    });
+    draft.on = true;
+    anaSet(tk, draft);
+    closeSheet();
+    ANA = anaGet(tk);
+    drawStock(tk, true);
+  };
+}
 function screenStock(tk){
   setActive('stock');
   const sym = S.symbols.find(r => r.ticker === tk);
   if(!sym){ $('#view').innerHTML = '<div class="empty">' + t('not_found') + '</div>'; return; }
   const q = S.quotes[tk] || {};
+  ANA = anaGet(tk);
+  STK = { tk:tk, cache:{}, charts:[], syncing:false };
   $('#screenTitle').textContent = tk;
   const dead = sym.status === 'suspended';
+  const onList = getList().indexOf(tk) !== -1;
   const head = '<div class="stockhead"><a href="#/list" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
     '<b class="ltr">' + tk + '</b><span class="dim" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
-    '<button class="iconbtn" id="followBtn">' + (getList().indexOf(tk) !== -1 ? '★' : '☆') + '</button>' +
+    '<button class="iconbtn" id="followBtn" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
     (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
           : '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
     '</div>' + sessionLine();
-  const tfs = '<div class="tfs"><span class="tf on">' + t('daily') + '</span><span class="tf">' + t('weekly') + '</span>' +
-    '<span class="tf">' + t('monthly') + '</span><span class="tf" disabled title="' + t('quarter') + '">' + t('quarter') + '</span>' +
-    '<span class="tf" id="proBtn">' + t('pro') + '</span></div>';
-  const tabDefs = [[0, t('summary')]];   // levels / disclosures / fundamentals stay hidden until they carry data
-  const tabs = tabDefs.length > 1 ? '<div class="tabs">' + tabDefs.map(([i, x]) =>
-      '<span class="tab ' + (i===0?'on':'') + '" data-tab="' + i + '">' + x + '</span>').join('') + '</div>' : '';
-    '<div class="card"><div class="kv"><span>' + t('last_candle') + '</span><span class="num">' + (q.last_trade || '—') + '</span></div>' +
-    '<div class="kv"><span>' + t('bars') + '</span><span class="num">' + fmt(q.bars||0,0) + '</span></div>' +
-    '<div class="kv"><span>' + t('prev_close') + '</span><span class="num">' + fmt(q.prev_close) + '</span></div>' +
-    '<div class="kv"><span>' + t('status') + '</span><span>' + (q.stale ? t('last_candle') + ' ' + (q.last_trade||'—') : t('session')) + '</span></div></div>';
-  const side = '<div class="card" style="margin-block-start:12px"><div class="dim" style="font-size:12px">' + t('levels') + ' · ' + t('discs') + '</div>' +
-    '<div class="empty">' + t('levels_soon') + '</div></div>';
-  $('#view').innerHTML = head + '<div class="stockpage"><div class="chartcol">' + tfs + '<div id="chart"></div>' + tabs + '</div><div class="side">' + side + '</div></div>';
-  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-    document.querySelectorAll('[data-tab]').forEach(x => x.classList.remove('on')); b.classList.add('on');
+  const tfs = '<div class="tfs">' +
+    [['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')], ['15', t('quarter')]].map(x =>
+      '<span class="tf' + (ANA.tf === x[0] ? ' on' : '') + '" data-tf="' + x[0] + '">' + x[1] + '</span>').join('') +
+    '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span></div>';
+  $('#view').innerHTML = head +
+    '<div class="chartcol">' + tfs +
+      '<div id="chart"></div>' +
+      '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div>' +
+      '<div id="anaBox"></div>' +
+    '</div>';
+  document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
+    ANA.tf = b.getAttribute('data-tf');
+    anaSet(tk, ANA);
+    document.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('on', x === b));
+    drawStock(tk, true);
   });
-  const pb = $('#proBtn'); if(pb) pb.onclick = () => { S.pro = !S.pro; pb.classList.toggle('on', S.pro); drawChart(tk); };
-  drawChart(tk);
+  const fb = $('#followBtn');
+  if(fb) fb.onclick = () => {
+    const list = getList();
+    const i = list.indexOf(tk);
+    if(i >= 0) list.splice(i, 1); else list.push(tk);
+    setList(list);
+    const on = list.indexOf(tk) >= 0;
+    fb.textContent = on ? '★' : '☆';
+    fb.style.color = on ? '#E0A800' : '';
+    fb.style.borderColor = on ? '#E0A800' : '';
+  };
+  const ab = $('#anaBtn');
+  if(ab) ab.onclick = () => {
+    ANA.on = !ANA.on;
+    anaSet(tk, ANA);
+    ab.classList.toggle('on', ANA.on);
+    drawStock(tk, true);
+  };
+  drawStock(tk);
 }
-async function drawChart(tk){
+async function drawStock(tk, keepRange){
   const box = $('#chart'); if(!box) return;
-  const raw = await jget('../data/s/' + tk + '.json');
-  if(!raw || !raw.t || !raw.t.length){ box.innerHTML = '<div class="empty">' + t('no_chart') + '</div>'; return; }
-  drawBars(raw.t.map((d,i) => ({ time:d, open:raw.o[i], high:raw.h[i], low:raw.l[i], close:raw.c[i] })));
+  const oldRange = (keepRange && STK.charts[0]) ? STK.charts[0].timeScale().getVisibleLogicalRange() : null;
+  stkClear();
+  const abox = document.getElementById('anaBox');
+  if(abox) abox.innerHTML = '';
+  let raw = STK.cache[ANA.tf];
+  if(!raw){
+    raw = await jget(ANA.tf === '15' ? '../data/i/' + tk + '.json' : '../data/s/' + tk + '.json');
+    if(!raw || !raw.t || !raw.t.length){
+      box.innerHTML = '<div class="empty">' + t(ANA.tf === '15' ? 'no_intraday' : 'no_chart') + '</div>';
+      return;
+    }
+    STK.cache[ANA.tf] = raw;
+  }
+  if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
+  const bars = aggBars(raw, ANA.tf);
+  const closes = bars.map(b => b.close);
+  const main = LightweightCharts.createChart(box, {
+    layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false },
+    grid:{ vertLines:{color:'rgba(128,128,128,.10)'}, horzLines:{color:'rgba(128,128,128,.10)'} },
+    rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false },
+    height: box.clientHeight || 300, width: box.clientWidth,
+    crosshair:{ mode: ANA.on ? 0 : 1 }
+  });
+  const cs = addSeriesCompat(main, 'CandlestickSeries', { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' });
+  cs.setData(bars);
+  const charts = [main];
+
+  if(ANA.on){
+    if(ANA.ema){
+      [[ANA.ema1, '#4F46E5'], [ANA.ema2, '#E0A800']].forEach(x => {
+        const arr = emaArr(closes, x[0]);
+        const ls = addSeriesCompat(main, 'LineSeries', { color:x[1], lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+        ls.setData(bars.map((b, i) => ({ time:b.time, value:arr[i] })).filter(o => o.value != null));
+      });
+    }
+    if(ANA.sr){
+      const sr = srLevels(bars, ANA.look);
+      sr.res.forEach((p, i) => cs.createPriceLine({ price:p, color:'#D64545', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) }));
+      sr.sup.forEach((p, i) => cs.createPriceLine({ price:p, color:'#12855F', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) }));
+    }
+    if(ANA.fib){
+      fibLevels(bars, ANA.look).forEach(f => cs.createPriceLine({ price:f.p, color:'#8B5CF6', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
+    }
+    if(ANA.vol){
+      const pv = paneChart('pVol', 62);
+      if(pv){
+        charts.push(pv);
+        const hs = addSeriesCompat(pv, 'HistogramSeries', { priceLineVisible:false, lastValueVisible:false, priceFormat:{ type:'volume' } });
+        hs.setData(bars.map(b => ({ time:b.time, value:b.volume || 0, color:(b.close >= b.open ? 'rgba(18,133,95,.55)' : 'rgba(214,69,69,.55)') })));
+      }
+    }
+    if(ANA.macd){
+      const pm = paneChart('pMacd', 86);
+      if(pm){
+        charts.push(pm);
+        const m = macdArr(closes, ANA.macdF, ANA.macdS, ANA.macdSig);
+        const h = addSeriesCompat(pm, 'HistogramSeries', { priceLineVisible:false, lastValueVisible:false });
+        h.setData(bars.map((b, i) => ({ time:b.time, value:m.hist[i] == null ? 0 : m.hist[i], color:(m.hist[i] >= 0 ? 'rgba(18,133,95,.5)' : 'rgba(214,69,69,.5)') })));
+        const l1 = addSeriesCompat(pm, 'LineSeries', { color:'#4F46E5', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+        l1.setData(bars.map((b, i) => ({ time:b.time, value:m.line[i] })).filter(o => o.value != null));
+        const l2 = addSeriesCompat(pm, 'LineSeries', { color:'#E0A800', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+        l2.setData(bars.map((b, i) => ({ time:b.time, value:m.sig[i] })).filter(o => o.value != null));
+      }
+    }
+    if(ANA.rsi){
+      const pr = paneChart('pRsi', 74);
+      if(pr){
+        charts.push(pr);
+        const r = rsiArr(closes, ANA.rsiP);
+        const ls = addSeriesCompat(pr, 'LineSeries', { color:'#8B5CF6', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+        ls.setData(bars.map((b, i) => ({ time:b.time, value:r[i] })).filter(o => o.value != null));
+        ls.createPriceLine({ price:70, color:'rgba(214,69,69,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'70' });
+        ls.createPriceLine({ price:30, color:'rgba(18,133,95,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'30' });
+      }
+    }
+  }
+
+  main.timeScale().fitContent();
+  if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
+  if(charts.length > 1){
+    charts.forEach(c => c.timeScale().subscribeVisibleLogicalRangeChange(r => {
+      if(!r || STK.syncing) return;
+      STK.syncing = true;
+      charts.forEach(o => { if(o !== c){ try { o.timeScale().setVisibleLogicalRange(r); } catch(e){} } });
+      STK.syncing = false;
+    }));
+  }
+  STK.charts = charts;
+  if(ANA.on && abox){
+    const lines = anaSummary(bars, ANA);
+    abox.innerHTML = '<div class="card" style="margin-block-start:10px"><div class="kv" style="border-block-end:0;padding-block-start:0"><b style="font-size:var(--f14)">' + t('ana_summary') + '</b>' +
+      '<button class="btn" id="anaCfg" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('ana_settings') + '</button></div>' +
+      '<ul class="ana-sum">' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+    const cb = document.getElementById('anaCfg');
+    if(cb) cb.onclick = () => anaSheet(tk);
+  }
 }
+let STK_RSZ = null;
+window.addEventListener('resize', () => {
+  clearTimeout(STK_RSZ);
+  STK_RSZ = setTimeout(() => {
+    const b = document.getElementById('chart');
+    if(!b || !STK.charts.length) return;
+    const tk = STK.tk;
+    if(tk) drawStock(tk, true);
+  }, 220);
+});
+let GBARS = null;
 function drawBars(bars){
   const box = $('#chart'); if(!box) return;
   if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
-  const ch = LightweightCharts.createChart(box, { layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false },
+  if(GBARS){ try { GBARS.remove(); } catch(e){} GBARS = null; }
+  const ch = LightweightCharts.createChart(box, {
+    layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false },
     grid:{ vertLines:{color:'rgba(128,128,128,.12)'}, horzLines:{color:'rgba(128,128,128,.12)'} },
     rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false },
-    height: box.clientHeight, width: box.clientWidth, crosshair:{ mode: S.pro ? 0 : 1 } });
-  const candleOpts = { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' };
-  const cs = ch.addCandlestickSeries ? ch.addCandlestickSeries(candleOpts)
-            : ch.addSeries(LightweightCharts.CandlestickSeries, candleOpts);
+    height: box.clientHeight || 300, width: box.clientWidth, crosshair:{ mode:1 } });
+  GBARS = ch;
+  const cs = addSeriesCompat(ch, 'CandlestickSeries', { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' });
   cs.setData(bars);
-  if(S.pro){
-    const lineOpts = { color:'#4F46E5', lineWidth:1, priceLineVisible:false };
-    const ls = ch.addLineSeries ? ch.addLineSeries(lineOpts) : ch.addSeries(LightweightCharts.LineSeries, lineOpts);
-    ls.setData(bars.map((b,i,arr) => { const w = arr.slice(Math.max(0,i-19), i+1); return { time:b.time, value: w.reduce((s,x)=>s+x.close,0)/w.length }; }));
-  }
   ch.timeScale().fitContent();
-  window.addEventListener('resize', () => ch.applyOptions({ width: box.clientWidth, height: box.clientHeight }));
 }
 const SHORT = {'^DJI':'DJI','^NDX':'NDX','^GSPC':'SPX','^N225':'N225','^HSI':'HSI','^TNX':'TNX','^VIX':'VIX',
   '000001.SS':'SSE','GC=F':'XAU','SI=F':'XAG','BZ=F':'BRT','CL=F':'WTI','DX-Y.NYB':'DXY','EGP=X':'USD',
