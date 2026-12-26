@@ -212,6 +212,19 @@
   .tf.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .tf[disabled]{opacity:.45;cursor:not-allowed}
   #chart{height:372px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);direction:ltr}
+  .chartwrap{position:relative}
+  .fsbtn{position:absolute;top:8px;left:8px;z-index:3;width:30px;height:30px;display:grid;place-items:center;
+    border-radius:8px;border:1px solid var(--line);background:rgba(20,20,20,.45);color:#fff;font-size:13px;
+    line-height:1;cursor:pointer;padding:0;backdrop-filter:blur(4px)}
+  body.chartfs{overflow:hidden}
+  body.chartfs .chartcol{position:fixed;inset:0;z-index:300;background:var(--bg);padding:8px;margin:0;
+    display:flex;flex-direction:column;gap:6px;overflow:hidden}
+  body.chartfs .tfs{margin:0;flex:0 0 auto}
+  body.chartfs .chartwrap{flex:1 1 auto;min-height:0}
+  body.chartfs #chart{height:100%}
+  body.chartfs .pane{flex:0 0 auto}
+  body.chartfs .axends{display:none}
+  body.chartfs #anaBox{flex:0 0 auto;max-height:42vh;overflow:auto}
   .axends{display:flex;justify-content:space-between;padding:0 6px;margin-top:-2px;font-size:10px;color:var(--dim);direction:ltr}
   .itab{width:100%;border-collapse:collapse;font-size:var(--f12);margin-block-start:6px}
   .itab td{padding:6px 0;border-block-end:1px solid var(--line)}
@@ -1110,6 +1123,7 @@ function screenList(){
 }
 /* ============ stock screen + per-stock analysis workspace ============ */
 const ANA_KEY = 'ac-ana-v1';
+const ANASESS = {};   /* analysis on/off is session state, never persisted: every open starts off */
 const ANA_DEFAULT = { on:false, tf:'D', sr:true, ema:true, ema1:50, ema2:200, macd:true, rsi:true, vol:true, fib:false,
                       macdF:12, macdS:26, macdSig:9, rsiP:14, look:120 };
 let ANA = null;
@@ -1125,12 +1139,15 @@ function priceFmtCovered(p){
 function anaGet(tk){
   let all = {};
   try { all = JSON.parse(localStorage.getItem(ANA_KEY)) || {}; } catch(e){ all = {}; }
-  return Object.assign({}, ANA_DEFAULT, all[tk] || {});
+  const cfg = Object.assign({}, ANA_DEFAULT, all[tk] || {});
+  cfg.on = (ANASESS[tk] === true);
+  return cfg;
 }
 function anaSet(tk, cfg){
   let all = {};
   try { all = JSON.parse(localStorage.getItem(ANA_KEY)) || {}; } catch(e){ all = {}; }
-  all[tk] = cfg;
+  const keep = Object.assign({}, cfg); delete keep.on;
+  all[tk] = keep;
   try { localStorage.setItem(ANA_KEY, JSON.stringify(all)); } catch(e){}
 }
 
@@ -1219,6 +1236,23 @@ function fibLevels(bars, look){
 }
 function aggBars(raw, tf){
   const bars = raw.t.map((d, i) => ({ time:d, open:raw.o[i], high:raw.h[i], low:raw.l[i], close:raw.c[i], volume:(raw.v ? raw.v[i] : 0) || 0 }));
+  if(tf === '240' && typeof raw.t[0] === 'number'){
+    /* four hourly bars per bucket, bucketed on absolute 4-hour boundaries */
+    const out = [];
+    bars.forEach(b => {
+      const k = Math.floor(b.time / 14400) * 14400;
+      const cur = out[out.length - 1];
+      if(!cur || cur.time !== k){
+        out.push({ time:k, open:b.open, high:b.high, low:b.low, close:b.close, volume:b.volume });
+      } else {
+        cur.high = Math.max(cur.high, b.high);
+        cur.low = Math.min(cur.low, b.low);
+        cur.close = b.close;
+        cur.volume += b.volume;
+      }
+    });
+    return out;
+  }
   if(tf === 'D' || tf === '15' || tf === '60' || typeof raw.t[0] === 'number') return bars;
   const keyOf = (d) => {
     const dt = new Date(d + 'T00:00:00Z');
@@ -1331,7 +1365,7 @@ function anaSheet(tk){
     b.style.borderColor = draft[k] ? 'var(--accent)' : '';
     b.style.color = draft[k] ? '#fff' : '';
   });
-  document.getElementById('anaReset').onclick = () => { anaSet(tk, Object.assign({}, ANA_DEFAULT, { on:true, tf:c.tf })); closeSheet(); ANA = anaGet(tk); drawStock(tk, true); };
+  document.getElementById('anaReset').onclick = () => { ANASESS[tk] = true; anaSet(tk, Object.assign({}, ANA_DEFAULT, { on:true, tf:c.tf })); closeSheet(); ANA = anaGet(tk); drawStock(tk, true); };
   document.getElementById('anaSave').onclick = () => {
     ['ema1','ema2','macdF','macdS','macdSig','rsiP','look'].forEach(k => {
       const el = document.getElementById('a_' + k);
@@ -1339,6 +1373,7 @@ function anaSheet(tk){
       if(v && v > 0 && v < 1000) draft[k] = v;
     });
     draft.on = true;
+    ANASESS[tk] = true;
     anaSet(tk, draft);
     closeSheet();
     ANA = anaGet(tk);
@@ -1363,12 +1398,12 @@ function screenStock(tk){
           : '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
     '</div>' + sessionLine();
   const tfs = '<div class="tfs">' +
-    [['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')], ['60', t('hourly')], ['15', t('quarter')]].map(x =>
+    [['15', t('quarter')], ['60', t('hourly')], ['240', '4h'], ['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]].map(x =>
       '<span class="tf' + (ANA.tf === x[0] ? ' on' : '') + '" data-tf="' + x[0] + '">' + x[1] + '</span>').join('') +
     '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span></div>';
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs +
-      '<div id="chart"></div>' +
+      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen">⛶</button></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div>' +
       '<div id="anaBox"></div>' +
@@ -1393,10 +1428,12 @@ function screenStock(tk){
   const ab = $('#anaBtn');
   if(ab) ab.onclick = () => {
     ANA.on = !ANA.on;
-    anaSet(tk, ANA);
+    ANASESS[tk] = ANA.on;
     ab.classList.toggle('on', ANA.on);
     drawStock(tk, true);
   };
+  const fsb = $('#fsBtn');
+  if(fsb) fsb.onclick = () => stkSetFs(!stkFsOn(), tk);
   drawStock(tk);
 }
 async function drawStock(tk, keepRange){
@@ -1409,7 +1446,7 @@ async function drawStock(tk, keepRange){
   if(abox) abox.innerHTML = '';
   let raw = STK.cache[ANA.tf];
   if(!raw){
-    if(ANA.tf === '15' || ANA.tf === '60'){
+    if(ANA.tf === '15' || ANA.tf === '60' || ANA.tf === '240'){
       if(GOPEN){ box.innerHTML = '<div class="empty">' + t('no_intraday') + '</div>'; return; }
       raw = await jget('../data/i/' + tk + (ANA.tf === '15' ? '_m15' : '_h1') + '.json');
       if(!raw || !raw.t || !raw.t.length){
@@ -1536,10 +1573,32 @@ async function drawStock(tk, keepRange){
     if(cb) cb.onclick = () => anaSheet(tk);
   }
 }
+/* ---- fullscreen chart ---- */
+function stkFsOn(){ return document.body.classList.contains('chartfs'); }
+function stkFsMark(){ const b = document.getElementById('fsBtn'); if(b) b.textContent = stkFsOn() ? '✕' : '⛶'; }
+function stkSetFs(on, tk, noPush){
+  if(on === stkFsOn()) return;
+  if(on){ document.body.classList.add('chartfs'); if(!noPush){ try { history.pushState({ chartfs:1 }, ''); } catch(e){} } }
+  else { document.body.classList.remove('chartfs'); }
+  stkFsMark();
+  const t = tk || STK.tk;
+  if(t){ requestAnimationFrame(() => { if(t === STK.tk) drawStock(t, true); }); }
+}
+let FS_ORIENT = (window.innerWidth > window.innerHeight) ? 'l' : 'p';
+function stkIsTouch(){ return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0); }
+window.addEventListener('popstate', () => { if(stkFsOn()) stkSetFs(false, STK.tk, true); });
+window.addEventListener('keydown', e => { if(e.key === 'Escape' && stkFsOn()) stkSetFs(false, STK.tk, true); });
 let STK_RSZ = null;
 window.addEventListener('resize', () => {
   clearTimeout(STK_RSZ);
   STK_RSZ = setTimeout(() => {
+    /* a phone turned sideways gets the chart full screen, turned back it returns */
+    const o = (window.innerWidth > window.innerHeight) ? 'l' : 'p';
+    if(stkIsTouch() && Math.min(window.innerWidth, window.innerHeight) <= 900 && o !== FS_ORIENT){
+      FS_ORIENT = o;
+      const onStock = /^#\/(stock|g)\//.test(location.hash || '');
+      if(onStock && STK.tk) stkSetFs(o === 'l', STK.tk, true);
+    }
     const b = document.getElementById('chart');
     if(!b || !STK.charts.length) return;
     const tk = STK.tk;
@@ -1826,7 +1885,7 @@ async function screenGlobalDetail(sym){
     '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span></div>';
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs +
-      '<div id="chart"></div>' +
+      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen">⛶</button></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div>' +
       '<div id="anaBox"></div>' +
@@ -1840,16 +1899,19 @@ async function screenGlobalDetail(sym){
   const ab = $('#anaBtn');
   if(ab) ab.onclick = () => {
     ANA.on = !ANA.on;
-    anaSet(sym, ANA);
+    ANASESS[sym] = ANA.on;
     ab.classList.toggle('on', ANA.on);
     drawStock(sym, true);
   };
+  const fsb = $('#fsBtn');
+  if(fsb) fsb.onclick = () => stkSetFs(!stkFsOn(), sym);
   if(d && d.t && d.t.length) STK.cache[ANA.tf] = d;
   drawStock(sym);
 }
 
 /* ============ router ============ */
 function route(){
+  if(stkFsOn()){ document.body.classList.remove('chartfs'); stkFsMark(); }
   if(!READY) return;   /* the boot animation owns the screen until the first data load lands */
   const h = location.hash || '#/egx';
   const m = h.match(/^#\/stock\/(.+)$/);
