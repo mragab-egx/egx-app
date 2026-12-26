@@ -1665,7 +1665,17 @@ window.addEventListener('resize', () => {
 setLang(LANG);
 wireSearch();
 document.getElementById('setBtn').onclick = openSettings;
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if('serviceWorker' in navigator){
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(swReloaded) return;
+    swReloaded = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    try { reg.update(); } catch(e){}
+  }).catch(() => {});
+}
 loadData().then(() => {
   document.querySelectorAll('a[href="#/inflation"]').forEach(a => { a.style.display = S.inflation ? '' : 'none'; });
   route();

@@ -1,6 +1,6 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
-const CACHE_VERSION = 'ac-2026-12-26k';
+const CACHE_VERSION = 'ac-2026-12-26l';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js', '../data/meta.json', '../data/egx/symbols.json'];
 
@@ -45,6 +45,21 @@ self.addEventListener('fetch', e => {
       if (cached) return cached;
       const r = await net;
       return r || new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+    })());
+    return;
+  }
+
+  // navigations go to the network first, so a new deploy shows on the very first open;
+  // the cached shell is only the offline fallback.
+  if (e.request.mode === 'navigate') {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      try {
+        const r = await fetch(e.request);
+        if (r && r.ok) { c.put('./index.html', r.clone()).catch(() => {}); return r; }
+      } catch (err) {}
+      const shell = await c.match('./index.html', { ignoreSearch: true });
+      return shell || new Response('offline', { status: 503 });
     })());
     return;
   }
