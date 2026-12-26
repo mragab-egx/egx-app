@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -220,7 +220,8 @@ const DICT = {
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
        levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded' }
 };
-let LANG = localStorage.getItem('ac-lang') || 'ar';
+let LANG = localStorage.getItem('ac-lang') ||
+  ((String(navigator.language || 'ar').toLowerCase().indexOf('ar') === 0) ? 'ar' : 'en');
 const t = (k) => (DICT[LANG] && DICT[LANG][k]) || k;
 function setLang(l){
   LANG = l; localStorage.setItem('ac-lang', l);
@@ -234,7 +235,8 @@ function setLang(l){
 /* ============ theme ============ */
 const THEME_DEFAULT = 'light';
 function applyTheme(x){ document.documentElement.setAttribute('data-theme', x); localStorage.setItem('ac-theme', x); }
-document.documentElement.setAttribute('data-theme', localStorage.getItem('ac-theme') || 'light');
+document.documentElement.setAttribute('data-theme', localStorage.getItem('ac-theme') ||
+  (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 document.getElementById('themeBtn').onclick = () =>
   applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 document.getElementById('langBtn').onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
