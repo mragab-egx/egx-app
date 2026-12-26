@@ -90,6 +90,13 @@
   .sheet .row2{display:flex;gap:8px;margin-block-start:12px}
   .btn{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .secheads{display:flex;gap:16px;margin-block:12px 6px;overflow-x:auto;scrollbar-width:none}
+  .secheads::-webkit-scrollbar{display:none}
+  .sechead{background:none;border:0;font:inherit;font-size:var(--f14);font-weight:700;color:var(--dim);
+           padding:4px 0;cursor:pointer;white-space:nowrap;border-block-end:2px solid transparent}
+  .sechead.on{color:var(--text);border-block-end-color:var(--accent)}
+  .plainrows{display:block}
+  .plainrows .row{background:transparent;border-radius:0}
   .threecol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block-start:8px}
   .threecol .col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
   .threecol h3{font-size:var(--f12);margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -540,20 +547,32 @@ function openSell(id){
 }
 
 /* ---- three column bottom row ---- */
-function threeColHtml(){
-  const top = S.symbols.filter(r => r.status !== 'suspended')
-    .sort((a,b) => ((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0)).slice(0,4);
-  const mine = getList().filter(t => S.symbols.some(r => r.ticker === t)).slice(0, 4);
-  const mini = r => '<a class="mini" href="#/stock/' + encodeURIComponent(r) + '"><span class="t">' + r + '</span>' +
-    '<span class="num ' + cls(qOf(r).change_pct) + '">' + num(pct(qOf(r).change_pct)) + '</span></a>';
-  return '<div class="threecol">' +
-    '<div class="col"><h3>' + t('egx_stocks') + '</h3>' +
-      '<div class="mini"><span class="dim">' + t('all_stocks') + '</span><b class="num">' + num(S.symbols.length) + '</b></div>' +
-      '<a class="mini" href="#/list"><span>' + t('all_stocks') + '</span><span>›</span></a></div>' +
-    '<div class="col"><h3>' + t('most_traded') + '</h3>' + top.map(r => mini(r.ticker)).join('') + '</div>' +
-    '<div class="col"><h3>' + t('my_list') + '</h3>' +
-      (mine.length ? mine.map(mini).join('') : '<div class="dim" style="font-size:var(--f11)">' + t('no_list') + '</div>') + '</div>' +
-    '</div>';
+let SEC = 'egx';
+function secRows(){
+  if(SEC === 'traded'){
+    return S.symbols.filter(r => r.status !== 'suspended')
+      .sort((a,b) => ((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0)).slice(0, 8);
+  }
+  if(SEC === 'mine'){
+    return getList().map(t => S.symbols.find(r => r.ticker === t)).filter(Boolean).slice(0, 12);
+  }
+  return S.symbols.filter(r => r.status !== 'suspended').slice(0, 8);
+}
+function sectionHtml(){
+  const heads = [['egx', t('egx_stocks')], ['traded', t('most_traded')], ['mine', t('my_list')]]
+    .map(([k, lb]) => '<button class="sechead ' + (SEC === k ? 'on' : '') + '" data-sec="' + k + '">' + lb + '</button>').join('');
+  const rows = secRows();
+  const body = rows.length ? '<div class="plainrows">' + rows.map(rowHtml).join('') + '</div>'
+                           : '<div class="empty">' + (SEC === 'mine' ? t('no_list') : t('no_results')) + '</div>';
+  const more = (SEC === 'egx' || SEC === 'mine')
+    ? '<div style="margin-block-start:10px"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a></div>' : '';
+  return '<div class="secheads">' + heads + '</div>' + body + more;
+}
+function wireSections(){
+  [...document.querySelectorAll('[data-sec]')].forEach(b => {
+    if(b.tagName !== 'BUTTON') return;
+    b.onclick = () => { SEC = b.getAttribute('data-sec'); route(); };
+  });
 }
 
 let NEWS_TAB = 'eg';
@@ -594,9 +613,9 @@ function screenHome(){
     '</div>' +
     '<div class="hnews">' + newsHtml() + '</div>' +
     '<div class="hrest">' + sessionLine() +
-      investmentsHtml() + threeColHtml() +
+      investmentsHtml() + sectionHtml() +
     '</div></div>';
-  wireTape(); wireNews(); wireInvestments();
+  wireTape(); wireNews(); wireInvestments(); wireSections();
   const hs = document.getElementById('homeSearch');
   if(hs) hs.onclick = openSearch;
 }
