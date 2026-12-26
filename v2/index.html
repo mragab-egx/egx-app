@@ -1343,6 +1343,8 @@ async function drawStock(tk, keepRange){
   });
   const cs = addSeriesCompat(main, 'CandlestickSeries', { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' });
   cs.setData(bars);
+  /* in the analysis view the S/R rows own the right edge; the last price is already large at the top */
+  if(ANA.on){ try { cs.applyOptions({ lastValueVisible:false, priceLineVisible:false }); } catch(e){} }
   const charts = [main];
 
   if(ANA.on){
