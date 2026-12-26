@@ -1565,8 +1565,13 @@ async function drawStock(tk, keepRange){
         let lo = Infinity, hi = -Infinity;
         for(let i = a; i <= b; i++){ if(bars[i].low < lo) lo = bars[i].low; if(bars[i].high > hi) hi = bars[i].high; }
         if(!isFinite(lo) || !isFinite(hi) || hi <= lo) return;
-        const hh = box.clientHeight || 300;
-        const k = (hi - lo) * (11 / hh);
+        /* measure the axis itself: a box label is about 22px tall, so half of it is ~11px of price */
+        let k = 0;
+        try {
+          const y1 = cs.priceToCoordinate(lo), y2 = cs.priceToCoordinate(hi);
+          if(y1 != null && y2 != null && Math.abs(y1 - y2) > 1) k = 12 / (Math.abs(y1 - y2) / (hi - lo));
+        } catch(e){ k = 0; }
+        if(!(k > 0)) k = (hi - lo) * (12 / ((box.clientHeight || 300) * 0.82));
         COVER = LEVELS.map(p2 => ({ p:p2, k:k }));
         main.applyOptions({ localization:{ priceFormatter: priceFmtCovered } });
       } catch(e){}
