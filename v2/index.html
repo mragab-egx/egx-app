@@ -1813,7 +1813,12 @@ function importAll(txt){
   Object.keys(o.data).forEach(k => {
     if(k.indexOf('ac-') !== 0) return;
     const cur = localStorage.getItem(k);
-    if(cur === null){ localStorage.setItem(k, o.data[k]); added++; return; }
+    if(cur === null){
+      localStorage.setItem(k, o.data[k]);
+      added++;
+      if(k === 'ac-list-v1'){ try { const a = JSON.parse(o.data[k]) || []; names += a.length; } catch(e){} }
+      return;
+    }
     if(k === 'ac-list-v1'){
       let mine = [], theirs = [];
       try { mine = JSON.parse(cur) || []; } catch(e){ mine = []; }
