@@ -221,7 +221,8 @@
     display:flex;flex-direction:column;gap:6px;overflow:hidden}
   body.chartfs .tfs{margin:0;flex:0 0 auto}
   body.chartfs .chartwrap{flex:1 1 auto;min-height:0}
-  body.chartfs #chart{height:100%}
+  body.chartfs #chart{position:absolute;inset:0;height:auto;width:auto}
+  body.chartfs #anaBox{display:none}
   body.chartfs .pane{flex:0 0 auto}
   body.chartfs .axends{display:none}
   body.chartfs #anaBox{flex:0 0 auto;max-height:42vh;overflow:auto}
@@ -1403,7 +1404,7 @@ function screenStock(tk){
     '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span></div>';
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs +
-      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen">⛶</button></div>' +
+      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div>' +
       '<div id="anaBox"></div>' +
@@ -1593,7 +1594,9 @@ async function drawStock(tk, keepRange){
 }
 /* ---- fullscreen chart ---- */
 function stkFsOn(){ return document.body.classList.contains('chartfs'); }
-function stkFsMark(){ const b = document.getElementById('fsBtn'); if(b) b.textContent = stkFsOn() ? '✕' : '⛶'; }
+const FS_ICON_OPEN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>';
+const FS_ICON_CLOSE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>';
+function stkFsMark(){ const b = document.getElementById('fsBtn'); if(b) b.innerHTML = stkFsOn() ? FS_ICON_CLOSE : FS_ICON_OPEN; }
 function stkSetFs(on, tk, noPush){
   if(on === stkFsOn()) return;
   if(on){ document.body.classList.add('chartfs'); if(!noPush){ try { history.pushState({ chartfs:1 }, ''); } catch(e){} } }
@@ -1903,7 +1906,7 @@ async function screenGlobalDetail(sym){
     '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span></div>';
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs +
-      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen">⛶</button></div>' +
+      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div>' +
       '<div id="anaBox"></div>' +
