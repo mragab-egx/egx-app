@@ -494,6 +494,7 @@ function filtered(){
   let list = S.symbols.slice();
   if(S.chip === 'active') list = list.filter(r => r.status !== 'suspended');
   if(S.chip === 'suspended') list = list.filter(r => r.status === 'suspended');
+  if(S.chip === 'mine'){ const mine = getList(); list = list.filter(r => mine.indexOf(r.ticker) !== -1); }
   if(S.q){
     const q = S.q.trim().toLowerCase();
     list = list.filter(r => (r.ticker||'').toLowerCase().includes(q) ||
@@ -793,8 +794,9 @@ function sectionHtml(){
   const rows = secRows();
   const body = rows.length ? '<div class="plainrows">' + rows.map(rowHtml).join('') + '</div>'
                            : '<div class="empty">' + (SEC === 'mine' ? t('no_list') : t('no_results')) + '</div>';
-  const more = (SEC === 'egx' || SEC === 'mine')
-    ? '<div style="margin-block-start:10px"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a></div>' : '';
+  const more = (SEC === 'mine')
+    ? '<div style="margin-block-start:10px"><a class="chip" href="#/mine">' + t('my_list') + ' ' + num(getList().length) + ' ›</a></div>'
+    : (SEC === 'egx' ? '<div style="margin-block-start:10px"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a></div>' : '');
   return '<div class="secheads">' + heads + '</div>' + body + more;
 }
 function wireSections(){
@@ -1083,13 +1085,18 @@ function screenHome(){
 }
 function screenList(){
   setActive('egx');
-  $('#view').innerHTML = sessionLine() +
-    '<div class="search"><input id="q" placeholder="' + t('search') + '" value="' + S.q.replace(/"/g,'') + '"><span class="dim" style="font-size:11px">' + num(S.symbols.length) + ' ' + t('stocks') + '</span></div>' +
-    '<div class="chips">' +
-      '<span class="chip ' + (S.chip==='all'?'on':'') + '" data-chip="all">' + t('all') + '</span>' +
+  const mineMode = (S.chip === 'mine');
+  const mineN = getList().length;
+  const chipsTop = mineMode
+    ? '<div class="chips"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a>' +
+      '<span class="chip on">' + t('my_list') + ' ' + num(mineN) + '</span></div>'
+    : '<div class="chips"><span class="chip ' + (S.chip==='all'?'on':'') + '" data-chip="all">' + t('all') + '</span>' +
+      '<a class="chip" href="#/mine">' + t('my_list') + ' ' + num(mineN) + '</a>' +
       '<span class="chip ' + (S.chip==='active'?'on':'') + '" data-chip="active">' + t('active') + '</span>' +
-      '<span class="chip ' + (S.chip==='suspended'?'on':'') + '" data-chip="suspended">' + t('suspended') + '</span>' +
-    '</div>' +
+      '<span class="chip ' + (S.chip==='suspended'?'on':'') + '" data-chip="suspended">' + t('suspended') + '</span></div>';
+  $('#view').innerHTML = sessionLine() +
+    '<div class="search"><input id="q" placeholder="' + t('search') + '" value="' + S.q.replace(/"/g,'') + '"><span class="dim" style="font-size:11px">' + num(mineMode ? mineN : S.symbols.length) + ' ' + t('stocks') + '</span></div>' +
+    chipsTop +
     '<div class="chips">' +
       '<span class="chip ' + (S.sort==='default'?'on':'') + '" data-sort="default">' + t('sort_default') + '</span>' +
       '<span class="chip ' + (S.sort==='change'?'on':'') + '" data-sort="change">' + t('sort_change') + '</span>' +
@@ -1416,7 +1423,7 @@ async function drawStock(tk, keepRange){
   const main = LightweightCharts.createChart(box, {
     layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false, fontSize:10 },
     grid:{ vertLines:{color:'rgba(128,128,128,.10)'}, horzLines:{color:'rgba(128,128,128,.10)'} },
-    rightPriceScale:{ borderVisible:false },
+    rightPriceScale:{ borderVisible:false, entireTextOnly:true },
     timeScale:{ borderVisible:false, timeVisible:intraday, secondsVisible:false, rightOffset:2, tickMarkFormatter:tickFmt },
     height: box.clientHeight || 300, width: box.clientWidth,
     crosshair:{ mode: ANA.on ? 0 : 1 }
@@ -1481,7 +1488,7 @@ async function drawStock(tk, keepRange){
   }
 
   if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
-  else { try { main.timeScale().setVisibleLogicalRange({ from:-2, to: bars.length + 1 }); } catch(e){ main.timeScale().fitContent(); } }
+  else { const lead = Math.max(3, Math.round(bars.length * 0.05)); try { main.timeScale().setVisibleLogicalRange({ from:-lead, to: bars.length + 2 }); } catch(e){ main.timeScale().fitContent(); } }
   const axL = document.getElementById('axL'), axR = document.getElementById('axR');
   const yearOf = (t) => (typeof t === 'number') ? new Date(t * 1000).getUTCFullYear() : ((t && t.year) ? t.year : String(t).slice(0, 4));
   const syncAxEnds = () => { try { const vr = main.timeScale().getVisibleRange(); if(!vr) return;
@@ -1525,12 +1532,14 @@ function drawBars(bars){
   const ch = LightweightCharts.createChart(box, {
     layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false },
     grid:{ vertLines:{color:'rgba(128,128,128,.12)'}, horzLines:{color:'rgba(128,128,128,.12)'} },
-    rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false },
+    rightPriceScale:{ borderVisible:false, entireTextOnly:true }, timeScale:{ borderVisible:false, rightOffset:3 },
     height: box.clientHeight || 300, width: box.clientWidth, crosshair:{ mode:1 } });
   GBARS = ch;
   const cs = addSeriesCompat(ch, 'CandlestickSeries', { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' });
   cs.setData(bars);
-  ch.timeScale().fitContent();
+  /* leave room at the left so the first x label is never clipped by the chart edge */
+  const lead = Math.max(3, Math.round(bars.length * 0.05));
+  try { ch.timeScale().setVisibleLogicalRange({ from: -lead, to: bars.length + 2 }); } catch(e){ ch.timeScale().fitContent(); }
 }
 const SHORT = {'^DJI':'DJI','^NDX':'NDX','^GSPC':'SPX','^N225':'N225','^HSI':'HSI','^TNX':'TNX','^VIX':'VIX',
   '000001.SS':'SSE','GC=F':'XAU','SI=F':'XAG','BZ=F':'BRT','CL=F':'WTI','DX-Y.NYB':'DXY','EGP=X':'USD',
@@ -1788,7 +1797,13 @@ async function screenGlobalDetail(sym){
     return;
   }
   const bars = d.t.map((t, i) => ({ time: t, open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i] }));
-  $('#view').innerHTML = head + '<div id="chart"></div>' +
+  /* header reads the same series as the chart: one source, so the tag and the header can never differ */
+  const n = bars.length, lastC = bars[n - 1].close, prevC = n > 1 ? bars[n - 2].close : null;
+  const chg = (prevC != null && prevC) ? (lastC - prevC) / prevC * 100 : (g ? g.change_pct : null);
+  const headS = '<div class="stockhead"><a href="#/global" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+    '<b class="ltr">' + short + '</b><span class="dim" dir="auto">' + (g ? gName(g) : '') + '</span>' +
+    '<span class="p num">' + fmt(lastC) + '</span><span class="pill ' + cls(chg) + '">' + num(pct(chg)) + '</span></div>';
+  $('#view').innerHTML = headS + '<div id="chart"></div>' +
     '<div class="card"><div class="kv"><span>' + t('last_candle') + '</span><span class="num">' + new Date(d.t[d.t.length-1]*1000).toISOString().slice(0,10) + '</span></div>' +
     '<div class="kv"><span>' + t('bars') + '</span><span class="num">' + num(d.t.length) + '</span></div></div>';
   drawBars(bars);
@@ -1800,7 +1815,8 @@ function route(){
   const h = location.hash || '#/egx';
   const m = h.match(/^#\/stock\/(.+)$/);
   if(m) return screenStock(decodeURIComponent(m[1]));
-  if(h.startsWith('#/list')) return screenList();
+  if(h.startsWith('#/list')){ if(S.chip === 'mine') S.chip = 'all'; return screenList(); }
+  if(h.startsWith('#/mine')){ S.chip = 'mine'; return screenList(); }
   const sm = h.match(/^#\/story\/(eg|global)\/(\d+)$/);
   if(sm) return screenStory(sm[1], parseInt(sm[2], 10));
   const nm = h.match(/^#\/news\/?(eg|global)?/);
