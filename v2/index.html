@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ألفاشارت</title>
+<style>
+  :root{
+    --bg:#F6F7F9; --card:#FFFFFF; --line:#E7E9EE; --text:#14161A; --dim:#667085;
+    --accent:#4F46E5; --up:#12855F; --down:#D64545;
+    --r:16px; --pad:16px; --row:64px;
+    --f11:11px; --f12:12px; --f14:14px; --f16:16px; --f20:20px; --f28:28px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0C1017; --card:#151B24; --line:#222B36; --text:#F2F4F7; --dim:#8B95A5;
+    --up:#2FBF87; --down:#F2635F; --accent:#6D67F0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:"IBM Plex Sans Arabic","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:var(--f14);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+  .up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)}
+  .app{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:56px 1fr 56px;
+       grid-template-areas:"head" "main" "nav"}
+  header{grid-area:head;display:flex;align-items:center;gap:12px;padding:0 var(--pad);
+         background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .brand{font-weight:700;font-size:var(--f16)}
+  .hspacer{flex:1}
+  .iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;
+           color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:15px}
+  .sessionline{display:flex;align-items:center;gap:8px;padding:8px var(--pad);color:var(--dim);font-size:var(--f12)}
+  .tag{font-size:var(--f11);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  main{grid-area:main;padding:var(--pad);max-width:1440px;width:100%;margin:0 auto}
+  nav.bottom{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
+             border-top:1px solid var(--line);position:sticky;bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+  nav.bottom a{display:grid;place-items:center;gap:2px;font-size:var(--f11);color:var(--dim);padding:8px 0}
+  nav.bottom a.on{color:var(--accent)}
+  nav.rail{display:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+  h2{font-size:var(--f16);margin:16px 0 8px}
+  .indices{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .indices::-webkit-scrollbar{display:none}
+  .idx{min-width:150px;flex:0 0 auto}
+  .idx .v{font-size:var(--f20);font-weight:700;margin-top:6px}
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+          border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .search input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+  .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;font-size:var(--f12);padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+        background:var(--card);color:var(--dim);cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .rowlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .row{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;min-height:var(--row);
+       padding:8px 12px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row.muted{opacity:.55}
+  .circ{width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
+        display:grid;place-items:center;font-size:var(--f11);font-weight:600;direction:ltr}
+  .tk{font-weight:600;direction:ltr;unicode-bidi:isolate;text-align:right;display:block}
+  .nm{font-size:var(--f12);color:var(--dim);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .px{text-align:left}
+  .pill{font-size:var(--f11);font-weight:700;padding:3px 8px;border-radius:999px}
+  .pill.up{background:color-mix(in srgb,var(--up) 14%,transparent)}
+  .pill.down{background:color-mix(in srgb,var(--down) 14%,transparent)}
+  .pill.flat{background:var(--bg);color:var(--dim)}
+  .susp{font-size:var(--f11);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .empty{padding:24px;text-align:center;color:var(--dim);font-size:var(--f12)}
+  /* stock page */
+  .stockhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .stockhead .p{font-size:var(--f28);font-weight:700}
+  .tfs{display:flex;gap:6px;margin:8px 0}
+  .tf{font-size:var(--f12);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--text)}
+  .tf.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tf[disabled]{opacity:.45;cursor:not-allowed}
+  #chart{height:372px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{font-size:var(--f12);padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:var(--f12)}
+  .kv:last-child{border-bottom:0}
+  @media (min-width:820px){
+    .app{grid-template-columns:72px 1fr;grid-template-rows:56px 1fr;grid-template-areas:"rail head" "rail main"}
+    nav.bottom{display:none}
+    nav.rail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);
+             border-left:1px solid var(--line);padding-top:10px}
+    nav.rail a{width:56px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:10px;color:var(--dim);text-align:center}
+    nav.rail a.on{background:var(--bg);color:var(--accent)}
+    .row{grid-template-columns:40px 1.4fr 1fr 1fr .8fr .8fr;min-height:44px}
+    .row .nm{font-size:var(--f12)}
+    .headrow{display:grid;grid-template-columns:40px 1.4fr 1fr 1fr .8fr .8fr;gap:10px;padding:8px 12px;
+             font-size:var(--f11);color:var(--dim);border-bottom:1px solid var(--line)}
+    .stockpage{display:grid;grid-template-columns:1fr 336px;gap:16px;align-items:start}
+    .stockpage .chartcol{order:1}
+    .stockpage .side{order:2}
+    #chart{height:336px}
+  }
+  @media (min-width:1100px){
+    .app{grid-template-columns:76px 1fr}
+    nav.rail a{width:60px}
+    .stockpage{grid-template-columns:1fr 336px 300px}
+  }
+  @media (max-height:480px) and (orientation:landscape){
+    .app{grid-template-rows:48px 1fr;grid-template-columns:1fr 56px;grid-template-areas:"head head" "main nav"}
+    nav.bottom{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);border-top:0;border-right:1px solid var(--line)}
+    header{height:48px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="brand">ألفاشارت</span>
+    <span class="dim" id="screenTitle" style="font-size:12px"></span>
+    <span class="hspacer"></span>
+    <button class="iconbtn" id="themeBtn" title="الوضع الليلي">◐</button>
+  </header>
+
+  <nav class="rail" id="rail">
+    <a href="#/egx" data-sec="egx"><span style="font-size:18px">📈</span>السوق</a>
+    <a href="#/global" data-sec="global"><span style="font-size:18px">🌍</span>عالمي</a>
+    <a href="#/inflation" data-sec="inflation"><span style="font-size:18px">％</span>تضخم</a>
+  </nav>
+
+  <main id="view"></main>
+
+  <nav class="bottom" id="bnav">
+    <a href="#/egx" data-sec="egx">السوق</a>
+    <a href="#/global" data-sec="global">عالمي</a>
+    <a href="#/inflation" data-sec="inflation">تضخم</a>
+  </nav>
+</div>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const fmt = (v, d=2) => (v === null || v === undefined || isNaN(v)) ? '—' : Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (v) => (v === null || v === undefined) ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+const cls = (v) => (v === null || v === undefined) ? 'flat' : (v > 0 ? 'up' : (v < 0 ? 'down' : 'flat'));
+const num = (s) => '<span class="num">' + s + '</span>';
+
+const S = { meta:null, symbols:[], quotes:{}, indices:[], global:[], q:'', chip:'all', sort:'turnover', loaded:false };
+
+/* ---------- theme (the one switch the four open decisions may flip) ---------- */
+const THEME_DEFAULT = 'light';
+function applyTheme(t){ document.documentElement.setAttribute('data-theme', t); localStorage.setItem('ac-theme', t); }
+applyTheme(localStorage.getItem('ac-theme') || THEME_DEFAULT);
+$('#themeBtn').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+/* ---------- data ---------- */
+async function jget(p){ try { const r = await fetch(p + '?v=' + Date.now()); if(!r.ok) return null; return await r.json(); } catch(e){ return null; } }
+async function loadData(){
+  const [meta, syms, quotes, idx, glob] = await Promise.all([
+    jget('../data/meta.json'), jget('../data/egx/symbols.json'), jget('../data/egx/quotes.json'),
+    jget('../data/egx/indices.json'), jget('../data/global/quotes.json')
+  ]);
+  S.meta = meta; S.symbols = syms || []; S.indices = idx || []; S.global = glob || [];
+  S.quotes = {};
+  (quotes || []).forEach(q => S.quotes[q.ticker] = q);
+  S.loaded = true;
+}
+
+/* ---------- shell bits ---------- */
+function sessionLine(){
+  if(!S.meta) return '<div class="sessionline">' + num('—') + ' <span class="tag">بيانات نهاية يوم</span></div>';
+  const d = new Date(S.meta.session_date + 'T00:00:00');
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const t = new Date(S.meta.last_update);
+  const hh = t.getHours() % 12 || 12, mm = String(t.getMinutes()).padStart(2,'0');
+  return '<div class="sessionline">إغلاق ' + num(d.getDate() + ' ' + months[d.getMonth()]) +
+    ' · آخر تحديث ' + num(hh + ':' + mm + ' ' + (t.getHours() < 12 ? 'ص' : 'م')) +
+    ' <span class="tag">بيانات نهاية يوم</span></div>';
+}
+function setActive(sec){
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
+  const t = {egx:'السوق المصري', global:'عالمي', inflation:'التضخم', stock:''}[sec] || '';
+  $('#screenTitle').textContent = t;
+}
+
+/* ---------- screens ---------- */
+function rowsHtml(list){
+  if(!list.length) return '<div class="empty">مفيش نتائج مطابقة</div>';
+  const active = list.filter(r => r.status !== 'suspended');
+  const susp = list.filter(r => r.status === 'suspended');
+  const one = (r) => {
+    const q = S.quotes[r.ticker] || {};
+    const price = (r.status === 'suspended' || q.last === null || q.last === undefined)
+      ? '<span class="susp">مفيش بيانات</span>'
+      : num(fmt(q.last));
+    const pill = (r.status === 'suspended' || q.change_pct === null || q.change_pct === undefined)
+      ? '<span class="pill flat">—</span>'
+      : '<span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>';
+    return '<a class="row' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + r.ticker + '">' +
+      '<span class="circ">' + r.ticker.slice(0,5) + '</span>' +
+      '<span><span class="tk">' + r.ticker + '</span><span class="nm">' + (r.name_ar || '') + '</span></span>' +
+      '<span class="px">' + price + ' ' + pill + '</span>' +
+      '<span class="dim" style="font-size:11px">' + (r.status === 'suspended' ? '<span class="susp">موقوف</span>' : num(fmt(q.bars || 0, 0) + ' شمعة')) + '</span>' +
+      '</a>';
+  };
+  return '<div class="rowlist">' + active.map(one).join('') + susp.map(one).join('') + '</div>';
+}
+function filtered(){
+  let list = S.symbols.slice();
+  if(S.chip === 'active') list = list.filter(r => r.status !== 'suspended');
+  if(S.chip === 'suspended') list = list.filter(r => r.status === 'suspended');
+  if(S.q){
+    const q = S.q.trim().toLowerCase();
+    list = list.filter(r => (r.ticker||'').toLowerCase().includes(q) || (r.name_ar||'').toLowerCase().includes(q) || (r.name_en||'').toLowerCase().includes(q));
+  }
+  const key = (r) => { const q = S.quotes[r.ticker] || {}; return q.change_pct === null || q.change_pct === undefined ? -1e9 : q.change_pct; };
+  if(S.sort === 'change') list.sort((a,b) => key(b) - key(a));
+  else if(S.sort === 'bars') list.sort((a,b) => ((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0));
+  else list.sort((a,b) => (a.status === 'suspended' ? 1 : 0) - (b.status === 'suspended' ? 1 : 0));
+  return list;
+}
+function screenEgx(){
+  setActive('egx');
+  const idxHtml = S.indices.length
+    ? S.indices.map(i => '<div class="card idx"><div class="dim" style="font-size:12px">' + i.code + '</div>' +
+        '<div class="v num">' + fmt(i.value) + '</div><div class="' + cls(i.change_pct) + '" style="font-size:12px">' + num(pct(i.change_pct)) + '</div></div>').join('')
+    : '<div class="card idx"><div class="dim" style="font-size:12px">المؤشرات</div><div class="v num">—</div></div>';
+  $('#view').innerHTML =
+    sessionLine() +
+    '<div class="indices">' + idxHtml + '</div>' +
+    '<div class="search"><input id="q" placeholder="ابحث بالرمز أو الاسم" value="' + S.q.replace(/"/g,'') + '"><span class="dim" style="font-size:11px">' + num(S.symbols.length) + ' سهم</span></div>' +
+    '<div class="chips">' +
+      '<span class="chip ' + (S.chip==='all'?'on':'') + '" data-chip="all">الكل</span>' +
+      '<span class="chip ' + (S.chip==='active'?'on':'') + '" data-chip="active">نشط</span>' +
+      '<span class="chip ' + (S.chip==='suspended'?'on':'') + '" data-chip="suspended">موقوف</span>' +
+    '</div>' +
+    '<div class="chips">' +
+      '<span class="chip ' + (S.sort==='turnover'?'on':'') + '" data-sort="turnover">الترتيب الافتراضي</span>' +
+      '<span class="chip ' + (S.sort==='change'?'on':'') + '" data-sort="change">التغير</span>' +
+      '<span class="chip ' + (S.sort==='bars'?'on':'') + '" data-sort="bars">عدد الشموع</span>' +
+    '</div>' +
+    rowsHtml(filtered());
+  const qi = $('#q');
+  qi.oninput = (e) => { S.q = e.target.value; const pos = e.target.selectionStart; screenEgx(); const n = $('#q'); n.focus(); n.setSelectionRange(pos,pos); };
+  document.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { S.chip = c.dataset.chip; screenEgx(); });
+  document.querySelectorAll('[data-sort]').forEach(c => c.onclick = () => { S.sort = c.dataset.sort; screenEgx(); });
+}
+function screenStock(t){
+  setActive('stock');
+  const sym = S.symbols.find(r => r.ticker === t);
+  const q = S.quotes[t] || {};
+  if(!sym){ $('#view').innerHTML = '<div class="empty">الرمز مش موجود</div>'; return; }
+  $('#screenTitle').textContent = t;
+  const head = '<div class="stockhead"><a href="#/egx" class="iconbtn">→</a><b style="direction:ltr">' + t + '</b>' +
+    '<span class="dim">' + (sym.name_ar||'') + '</span>' +
+    (sym.status === 'suspended' ? '<span class="susp">موقوف</span>' :
+      '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
+    '</div>' + sessionLine();
+  const tfs = '<div class="tfs"><span class="tf on">يومي</span><span class="tf">أسبوعي</span><span class="tf">شهري</span>' +
+    '<span class="tf" disabled title="محتاج بيانات ربع الساعة">ربع ساعة</span></div>';
+  const chart = '<div id="chart"></div>';
+  const tabs = '<div class="tabs">' + ['الخلاصة','المستويات','الإفصاحات','الأساسيات'].map((x,i) =>
+      '<span class="tab ' + (i===0?'on':'') + '" data-tab="' + i + '">' + x + '</span>').join('') + '</div>' +
+    '<div class="card" id="tabbody">' +
+      '<div class="kv"><span>آخر شمعة</span><span class="num">' + (q.last_trade || '—') + '</span></div>' +
+      '<div class="kv"><span>عدد الشموع</span><span class="num">' + fmt(q.bars||0,0) + '</span></div>' +
+      '<div class="kv"><span>الإغلاق السابق</span><span class="num">' + fmt(q.prev_close) + '</span></div>' +
+      '<div class="kv"><span>الحالة</span><span>' + (q.stale ? 'آخر تداول ' + (q.last_trade||'—') : 'آخر جلسة') + '</span></div>' +
+    '</div>';
+  const side = '<div class="card" style="margin-top:12px"><div class="dim" style="font-size:12px">المستويات والإفصاحات</div>' +
+    '<div class="empty">مفيش إفصاحات لسه — القسم جاهز للبيانات</div></div>';
+  $('#view').innerHTML = head + '<div class="stockpage"><div class="chartcol">' + tfs + chart + tabs + '</div><div class="side">' + side + '</div></div>';
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-tab]').forEach(x => x.classList.remove('on')); b.classList.add('on');
+  });
+  drawChart(t);
+}
+async function drawChart(t){
+  const box = $('#chart'); if(!box) return;
+  const raw = await jget('../data/s/' + t + '.json');
+  if(!raw || !raw.t || !raw.t.length){ box.innerHTML = '<div class="empty">مفيش بيانات شارت لهذا الرمز</div>'; return; }
+  if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">مكتبة الشارت مش متحمّلة</div>'; return; }
+  const bars = raw.t.map((d,i) => ({ time:d, open:raw.o[i], high:raw.h[i], low:raw.l[i], close:raw.c[i] }));
+  const ch = LightweightCharts.createChart(box, { layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color },
+    grid:{ vertLines:{color:'rgba(128,128,128,.12)'}, horzLines:{color:'rgba(128,128,128,.12)'} },
+    rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false }, height: box.clientHeight, width: box.clientWidth });
+  const cs = ch.addCandlestickSeries({ upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' });
+  cs.setData(bars); ch.timeScale().fitContent();
+  window.addEventListener('resize', () => ch.applyOptions({ width: box.clientWidth, height: box.clientHeight }));
+}
+function screenGlobal(){
+  setActive('global');
+  if(!S.global.length){ $('#view').innerHTML = sessionLine() + '<div class="empty">ملف الأسواق العالمية لسه ما نزلش</div>'; return; }
+  $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g =>
+    '<div class="row"><span class="circ">' + g.symbol.slice(0,4) + '</span><span><span class="tk">' + g.symbol + '</span>' +
+    '<span class="nm">' + g.name_ar + '</span></span><span class="px num">' + fmt(g.last) + '</span>' +
+    '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></div>').join('') + '</div>' +
+    '<div class="empty">الأخبار العالمية لسه ما نزلتش</div>';
+}
+function screenInflation(){
+  setActive('inflation');
+  $('#view').innerHTML = sessionLine() + '<div class="empty">ملف التضخم لسه ما نزلش</div>';
+}
+
+/* ---------- router ---------- */
+function route(){
+  const h = location.hash || '#/egx';
+  const m = h.match(/^#\/stock\/(.+)$/);
+  if(m) return screenStock(decodeURIComponent(m[1]));
+  if(h.startsWith('#/global')) return screenGlobal();
+  if(h.startsWith('#/inflation')) return screenInflation();
+  return screenEgx();
+}
+window.addEventListener('hashchange', route);
+loadData().then(() => { route(); });
+</script>
+<script src="../lwc.js"></script>
+</body>
+</html>
