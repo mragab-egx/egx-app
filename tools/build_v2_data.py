@@ -48,7 +48,7 @@ for s in STOCKS:
     stale = bool(lb and lb < sess.isoformat())
     symbols.append({
         'ticker': sid,
-        'name_ar': s.get('name') or sid,     # English fallback until Arabic names land
+        'name_ar': s.get('name_ar') or s.get('name') or sid,   # Arabic from symbols.json, English fallback
         'name_en': s.get('name') or sid,
         'sector': None,
         'disclosures_count': 0,
