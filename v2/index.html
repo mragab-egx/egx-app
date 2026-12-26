@@ -234,7 +234,7 @@ function setLang(l){
 /* ============ theme ============ */
 const THEME_DEFAULT = 'light';
 function applyTheme(x){ document.documentElement.setAttribute('data-theme', x); localStorage.setItem('ac-theme', x); }
-applyTheme(localStorage.getItem('ac-theme') || THEME_DEFAULT);
+document.documentElement.setAttribute('data-theme', localStorage.getItem('ac-theme') || 'light');
 document.getElementById('themeBtn').onclick = () =>
   applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 document.getElementById('langBtn').onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
