@@ -1,0 +1,19 @@
+{
+ "value": 14.3,
+ "month": "2026-11",
+ "month_ar": "نوفمبر 2026",
+ "month_en": "Nov 2026",
+ "prev": 12.7,
+ "prev_month": "2026-10",
+ "monthly": 1.7,
+ "annual_core": 14.3,
+ "annual_nationwide": 14.1,
+ "cpi_nationwide": 301.0,
+ "published": "2026-12-10",
+ "source": "CAPMAS / Central Bank of Egypt",
+ "source_urls": [
+  "https://www.cbe.org.eg/en/news-publications/news/2026/12/10/13/38/cpi-press-release-november-2026",
+  "https://www.capmas.gov.eg/mediaLanding/news/13581"
+ ],
+ "note": "Annual urban headline CPI inflation. CAPMAS publishes around the 10th for the previous month."
+}
