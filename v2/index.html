@@ -1356,8 +1356,10 @@ async function drawStock(tk, keepRange){
     const lookBars = Math.max(20, Math.round(ANA.look / (ANA.tf === 'W' ? 5 : ANA.tf === 'M' ? 21 : 1)));
     if(ANA.sr){
       const sr = srLevels(bars, lookBars);
-      sr.res.forEach((p, i) => cs.createPriceLine({ price:p, color:'#C0392B', axisLabelColor:'#C0392B', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) }));
-      sr.sup.forEach((p, i) => cs.createPriceLine({ price:p, color:'#1E8449', axisLabelColor:'#1E8449', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) }));
+      const lastClose = bars[bars.length - 1].close;
+      const byNear = (arr) => arr.slice().sort((a, b) => Math.abs(a - lastClose) - Math.abs(b - lastClose));
+      byNear(sr.res).forEach((p, i) => cs.createPriceLine({ price:p, color:'#C0392B', axisLabelColor:'#C0392B', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) }));
+      byNear(sr.sup).forEach((p, i) => cs.createPriceLine({ price:p, color:'#1E8449', axisLabelColor:'#1E8449', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) }));
     }
     if(ANA.fib){
       fibLevels(bars, lookBars).forEach(f => cs.createPriceLine({ price:f.p, color:'#6D28D9', axisLabelColor:'#6D28D9', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
