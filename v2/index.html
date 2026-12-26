@@ -628,9 +628,14 @@ function wireSections(){
 }
 
 let NEWS_TAB = 'eg';
-function feedList(list){
+const GSRC = {'CNBC':0, 'Investing.com':0, 'Al Jazeera':1};
+function feedList(list, byPriority){
   if(!list || !list.length) return '';
-  return list.slice(0, 14).map(it => {
+  let items = list.slice();
+  if(byPriority){
+    items.sort((a, b) => ((GSRC[a.source] == null ? 2 : GSRC[a.source]) - (GSRC[b.source] == null ? 2 : GSRC[b.source])) || ((b.ts || 0) - (a.ts || 0)));
+  }
+  return items.slice(0, 14).map(it => {
     const d = it.ts ? new Date(it.ts * 1000) : null;
     const when = d ? (num(d.getDate()) + ' ' + t('month' + (d.getMonth() + 1))) : '';
     return '<a class="newsitem" href="' + (it.url || '#') + '" target="_blank" rel="noopener">' +
@@ -649,7 +654,7 @@ function newsBody(tab){
   if(tab === 'eg'){
     return feedList(S.news && S.news.eg) || '<div class="empty">' + t('no_disclosures') + '</div>';
   }
-  return feedList(S.news && S.news.global) || globalFallback();
+  return feedList(S.news && S.news.global, true) || globalFallback();
 }
 function newsHtml(){
   return '<div class="newsblock"><div class="newstabs">' +
