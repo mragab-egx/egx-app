@@ -989,7 +989,7 @@ function areaChartSVG(d, W, H, dec){
   });
   const yFirst = new Date(tt[0] * 1000).getUTCFullYear(), yLast = new Date(tt[n - 1] * 1000).getUTCFullYear();
   xlab += '<text x="' + (padL + 1) + '" y="' + (H - 4) + '" text-anchor="start" font-size="10" style="fill:var(--dim);direction:ltr">' + yFirst + '</text>';
-  xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yLast + '</text>';
+  if(yLast !== yFirst) xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yLast + '</text>';
   const gid = 'ag' + (++AGID);
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img">' +
     '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
@@ -1043,7 +1043,7 @@ function barChartSVG(d, W, H, dec){
   });
   const yA = new Date(tt[0] * 1000).getUTCFullYear(), yB = new Date(tt[n - 1] * 1000).getUTCFullYear();
   xlab += '<text x="' + (padL + 1) + '" y="' + (H - 4) + '" text-anchor="start" font-size="10" style="fill:var(--dim);direction:ltr">' + yA + '</text>';
-  xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yB + '</text>';
+  if(yB !== yA) xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yB + '</text>';
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img">' +
     grid + '<line x1="' + padL + '" y1="' + y0.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y0.toFixed(1) + '" style="stroke:var(--dim)" stroke-width="1"/>' +
     bars + ylab + xlab + '</svg>';
@@ -1481,7 +1481,8 @@ async function drawStock(tk, keepRange){
   const axL = document.getElementById('axL'), axR = document.getElementById('axR');
   const yearOf = (t) => (typeof t === 'number') ? new Date(t * 1000).getUTCFullYear() : ((t && t.year) ? t.year : String(t).slice(0, 4));
   const syncAxEnds = () => { try { const vr = main.timeScale().getVisibleRange(); if(!vr) return;
-      if(axL) axL.textContent = yearOf(vr.from); if(axR) axR.textContent = yearOf(vr.to); } catch(e){} };
+      const a = yearOf(vr.from), b = yearOf(vr.to);
+      if(axL) axL.textContent = a; if(axR) axR.textContent = (b === a) ? '' : b; } catch(e){} };
   syncAxEnds();
   try { main.timeScale().subscribeVisibleLogicalRangeChange(syncAxEnds); } catch(e){}
   if(charts.length > 1){
