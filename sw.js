@@ -1,6 +1,6 @@
 // AlfaChart service worker — network-first, with a versioned cache so a deploy can never be hidden by a stale shell.
 // Bump CACHE_VERSION on every release that must invalidate the offline copy.
-const CACHE_VERSION = 'ac-2026-12-26a';
+const CACHE_VERSION = 'ac-2026-12-26b';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 
 self.addEventListener('install', e => self.skipWaiting());
