@@ -170,6 +170,9 @@
   .row.grow{grid-template-columns:40px minmax(0,1fr) 64px auto}
   .row.grow5{grid-template-columns:40px minmax(0,1fr) 64px auto}
   .spk{display:grid;place-items:center;direction:ltr;min-width:0}
+  /* global rows: same visual order in both languages, icon left, name, spark, badge, value */
+  .row.growltr{direction:ltr}
+  .row.growltr .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .spk svg{display:block}
   .row > .meta{display:none}
   .circ{position:relative;width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
@@ -1551,7 +1554,7 @@ function screenGlobal(){
   if(!S.global.length){ $('#view').innerHTML = sessionLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
   $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g => {
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
-    return '<a class="row grow" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
+    return '<a class="row grow growltr" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
     '<span class="px num"><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span>' + fmt(g.last) + '</span></a>';
   }).join('') + '</div>';
