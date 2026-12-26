@@ -27,7 +27,9 @@
        grid-template-areas:"head" "main" "nav";min-width:0}
   header{grid-area:head;display:flex;align-items:center;gap:8px;padding-inline:var(--pad);
          background:var(--card);border-block-end:1px solid var(--line);position:sticky;inset-block-start:0;z-index:20}
-  .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:46vw}
+  .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:34vw}
+  .inflchip{font-size:10px;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);
+            white-space:nowrap;text-decoration:none;flex:0 0 auto;line-height:1.3}
   .brand{font-weight:700;font-size:var(--f16);white-space:nowrap}
   .brandblock #screenTitle{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hspacer{flex:1}
@@ -186,6 +188,12 @@
   .susp{font-size:var(--f11);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
   .empty{padding:20px;text-align:center;color:var(--dim);font-size:var(--f12)}
   .stockhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-block-end:8px}
+  #boot{display:grid;place-items:center;padding-block-start:22vh}
+  #boot path{stroke-dasharray:420;stroke-dashoffset:420;animation:drawline 1.1s ease-out infinite}
+  #boot circle{opacity:0;animation:bootdot 1.1s ease-out infinite}
+  @keyframes drawline{0%{stroke-dashoffset:420}70%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:.25}}
+  @keyframes bootdot{0%,60%{opacity:0}75%{opacity:1}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){#boot path{animation:none;stroke-dashoffset:0}#boot circle{opacity:1;animation:none}}
   .chartcol{min-width:0}
   #chart{height:300px;direction:ltr}
   .pane{height:0;overflow:hidden;direction:ltr}
@@ -239,6 +247,7 @@
 <div class="app">
   <header>
     <div class="brandblock"><span class="brand" id="brand">ألفا شرت</span><span class="dim" id="screenTitle"></span></div>
+    <a class="inflchip" id="inflChip" href="#/inflation" style="display:none"></a>
     <span class="hspacer"></span>
     <button class="iconbtn" id="searchBtn" title="search" aria-label="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="iconbtn" id="langBtn" title="AR / EN">EN</button>
@@ -252,7 +261,13 @@
     <a href="#/inflation" data-sec="inflation"><span style="font-size:18px">%</span><span data-i18n="nav_inflation"></span></a>
   </nav>
 
-  <main id="view"></main>
+  <main id="view"><div id="boot" aria-hidden="true">
+    <svg viewBox="0 0 240 90" width="240" height="90" fill="none">
+      <path id="bootline" d="M6 76 L34 60 L58 68 L86 44 L110 54 L140 30 L164 40 L196 16 L228 6"
+            stroke="#4F46E5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="bootdot" cx="228" cy="6" r="4" fill="#4F46E5"/>
+    </svg>
+  </div></main>
 
   <div id="sov" role="dialog" aria-label="search">
     <div class="sh">
@@ -502,6 +517,15 @@ function indicesHtml(){
   out += card('GOLD', L(['الذهب','Gold']), g ? g.last : null, g ? g.change_pct : null);
   return out;
 }
+function setInflChip(){
+  const el = document.getElementById('inflChip');
+  if(!el) return;
+  let inf = S.inflation || (S.meta && S.meta.inflation) || null;
+  const v = inf ? (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi)) : null;
+  if(v == null){ el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.textContent = (LANG === 'ar' ? 'تضخم ' : 'CPI ') + fmt(v, 1) + '%';
+}
 function inflationLine(){
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
   if(!inf) return '';
@@ -517,6 +541,7 @@ function setHomeChart(code){
   const ch = document.getElementById('hchg');
   if(ch){ ch.textContent = (d.chg == null ? '—' : pct(d.chg)); ch.className = 'pill ' + cls(d.chg); }
   const more = document.getElementById('hmore'); if(more) more.setAttribute('href', d.href);
+  setInflChip();
   document.querySelectorAll('[data-hc]').forEach(b => b.classList.toggle('on', b.getAttribute('data-hc') === code));
   areaChartInto('hchart', d.path, 'hlast');
 }
@@ -967,7 +992,7 @@ function screenHome(){
       '<span style="margin-inline-start:auto">' + t('session') + ' · ' + (S.meta && S.meta.session ? S.meta.session : '') + '</span>' +
       '<a id="hmore" href="#/i/EGX30" style="font-size:18px;line-height:1;padding-inline-start:6px" title="' + t('all') + '">›</a></div>' +
       '<div id="hchart"></div></div>' +
-      '<div class="indices">' + indicesHtml() + '</div>' + inflationLine() +
+      '<div class="indices">' + indicesHtml() + '</div>' +
     '</div>' +
     '<div class="hnews">' + newsHtml() + '</div>' +
     '<div class="hrest">' + sessionLine() +
