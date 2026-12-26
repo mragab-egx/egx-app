@@ -30,6 +30,17 @@ try:
 except Exception:
     EXCL = set()
 
+def spark_of(sid, n=20):
+    try:
+        d = json.load(open('data/s/%s.json' % sid))
+        c = d.get('c') or []
+        if len(c) < 2:
+            return None
+        tail = c[-n:]
+        return [round(x, 4) for x in tail]
+    except Exception:
+        return None
+
 def last_bar(sid):
     p = 'data/s/%s.json' % sid
     try:
@@ -66,6 +77,7 @@ for s in STOCKS:
         'bars': it.get('n') or 0,
         'last_trade': lb,
         'stale': stale,
+        'spark': spark_of(sid),
     })
 
 indices = []
