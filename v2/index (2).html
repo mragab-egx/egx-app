@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ألفاشارت</title>
+<style>
+  :root{
+    --bg:#F6F7F9; --card:#FFFFFF; --line:#E7E9EE; --text:#14161A; --dim:#667085;
+    --accent:#4F46E5; --up:#12855F; --down:#D64545;
+    --r:16px; --pad:16px; --row:64px;
+    --f11:11px; --f12:12px; --f14:14px; --f16:16px; --f20:20px; --f28:28px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0C1017; --card:#151B24; --line:#222B36; --text:#F2F4F7; --dim:#8B95A5;
+    --up:#2FBF87; --down:#F2635F; --accent:#6D67F0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);overflow-x:hidden;
+    font-family:"IBM Plex Sans Arabic","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:var(--f14);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  .up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)}
+  .app{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:56px 1fr 56px;
+       grid-template-areas:"head" "main" "nav";min-width:0}
+  header{grid-area:head;display:flex;align-items:center;gap:8px;padding-inline:var(--pad);
+         background:var(--card);border-block-end:1px solid var(--line);position:sticky;inset-block-start:0;z-index:20}
+  .brand{font-weight:700;font-size:var(--f16)}
+  .hspacer{flex:1}
+  .iconbtn{min-width:36px;height:36px;padding-inline:10px;border-radius:10px;border:1px solid var(--line);
+           background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:13px}
+  .sessionline{display:flex;align-items:center;gap:8px;padding:8px var(--pad);color:var(--dim);font-size:var(--f12);flex-wrap:wrap}
+  .tag{font-size:var(--f11);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  main{grid-area:main;padding:var(--pad);max-width:1440px;width:100%;margin-inline:auto;min-width:0}
+  nav.bottom{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
+             border-block-start:1px solid var(--line);position:sticky;inset-block-end:0;padding-block-end:env(safe-area-inset-bottom)}
+  nav.bottom a{display:grid;place-items:center;gap:2px;font-size:var(--f11);color:var(--dim);padding:8px 0}
+  nav.bottom a.on{color:var(--accent)}
+  nav.rail{display:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+  h2{font-size:var(--f16);margin:16px 0 8px}
+  .indices{display:flex;gap:8px;overflow-x:auto;padding-block-end:4px;scrollbar-width:none}
+  .indices::-webkit-scrollbar{display:none}
+  .idx{min-width:150px;flex:0 0 auto}
+  .idx .v{font-size:var(--f20);font-weight:700;margin-block-start:6px}
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+          border-radius:12px;padding:10px 12px;margin-block-end:10px}
+  .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+  .chips{display:flex;gap:8px;overflow-x:auto;margin-block-end:10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;font-size:var(--f12);padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+        background:var(--card);color:var(--dim);cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .rowlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:var(--row);
+       padding:8px 12px;border-block-end:1px solid var(--line)}
+  .row:last-child{border-block-end:0}
+  .row.muted{opacity:.55}
+  .row.grow{grid-template-columns:40px minmax(0,1fr) 64px auto}
+  .spk{display:grid;place-items:center;direction:ltr;min-width:0}
+  .spk svg{display:block}
+  .row > .meta{display:none}
+  .circ{width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
+        display:grid;place-items:center;font-size:var(--f11);font-weight:600;direction:ltr;overflow:hidden}
+  .tk{font-weight:600;direction:ltr;unicode-bidi:isolate;text-align:start;display:block}
+  .nm{font-size:var(--f12);color:var(--dim);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .px{text-align:end;white-space:nowrap}
+  .pill{font-size:var(--f11);font-weight:700;padding:3px 8px;border-radius:999px;margin-inline-start:6px}
+  .pill.up{background:color-mix(in srgb,var(--up) 14%,transparent)}
+  .pill.down{background:color-mix(in srgb,var(--down) 14%,transparent)}
+  .pill.flat{background:var(--bg);color:var(--dim)}
+  .susp{font-size:var(--f11);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .empty{padding:20px;text-align:center;color:var(--dim);font-size:var(--f12)}
+  .stockhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-block-end:8px}
+  .stockhead .p{font-size:var(--f28);font-weight:700}
+  .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+  .tf{font-size:var(--f12);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--text)}
+  .tf.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tf[disabled]{opacity:.45;cursor:not-allowed}
+  #chart{height:372px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);direction:ltr}
+  .tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{font-size:var(--f12);padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .kv{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-block-end:1px solid var(--line);font-size:var(--f12)}
+  .kv:last-child{border-block-end:0}
+  @media (min-width:820px){
+    .app{grid-template-columns:72px 1fr;grid-template-rows:56px 1fr;grid-template-areas:"rail head" "rail main"}
+    nav.bottom{display:none}
+    nav.rail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);
+             border-inline-end:1px solid var(--line);padding-block-start:10px}
+    nav.rail a{width:56px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:10px;color:var(--dim);text-align:center}
+    nav.rail a.on{background:var(--bg);color:var(--accent)}
+    .row{grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 96px 88px;min-height:44px}
+    .row > .meta{display:block;font-size:var(--f11)}
+    .headrow{display:grid;grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 96px 88px;gap:10px;padding:8px 12px;
+             font-size:var(--f11);color:var(--dim);border-block-end:1px solid var(--line)}
+    .stockpage{display:grid;grid-template-columns:1fr 336px;gap:16px;align-items:start}
+    #chart{height:336px}
+  }
+  @media (min-width:1100px){
+    .app{grid-template-columns:76px 1fr}
+    nav.rail a{width:60px}
+    .stockpage{grid-template-columns:1fr 336px 300px}
+  }
+  @media (max-height:480px) and (orientation:landscape){
+    .app{grid-template-rows:48px 1fr;grid-template-columns:1fr 56px;grid-template-areas:"head head" "main nav"}
+    nav.rail{display:none}
+    nav.bottom{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);border-block-start:0;border-inline-start:1px solid var(--line)}
+    nav.bottom a{color:var(--text);font-weight:600;font-size:var(--f12)}
+    nav.bottom a.on{color:var(--accent)}
+    header{height:48px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="brand" id="brand">ألفاشارت</span>
+    <span class="dim" id="screenTitle" style="font-size:12px"></span>
+    <span class="hspacer"></span>
+    <button class="iconbtn" id="langBtn" title="AR / EN">EN</button>
+    <button class="iconbtn" id="themeBtn" title="dark / light">◐</button>
+  </header>
+
+  <nav class="rail" id="rail">
+    <a href="#/egx" data-sec="egx"><span style="font-size:18px">▦</span><span data-i18n="nav_market"></span></a>
+    <a href="#/global" data-sec="global"><span style="font-size:18px">◎</span><span data-i18n="nav_global"></span></a>
+    <a href="#/inflation" data-sec="inflation"><span style="font-size:18px">%</span><span data-i18n="nav_inflation"></span></a>
+  </nav>
+
+  <main id="view"></main>
+
+  <nav class="bottom" id="bnav">
+    <a href="#/egx" data-sec="egx"><span data-i18n="nav_market"></span></a>
+    <a href="#/global" data-sec="global"><span data-i18n="nav_global"></span></a>
+    <a href="#/inflation" data-sec="inflation"><span data-i18n="nav_inflation"></span></a>
+  </nav>
+</div>
+
+<script>
+/* ============ i18n + direction token ============ */
+const DICT = {
+  ar:{ brand:'ألفاشارت', nav_market:'السوق', nav_global:'عالمي', nav_inflation:'تضخم',
+       market:'السوق المصري', global:'الأسواق العالمية', inflation:'التضخم',
+       eod:'بيانات نهاية يوم', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
+       all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف',
+       search:'ابحث بالرمز أو الاسم', stocks:'سهم', sort_default:'الترتيب الافتراضي', sort_change:'التغير', sort_bars:'عدد الشموع',
+       indices:'المؤشرات', holdings:'مراكزي', disclosures:'أهم الإفصاحات', most_traded:'الأكثر تداولاً', all_stocks:'كل الأسهم',
+       no_holdings:'مفيش قائمة محفوظة لسه', no_disclosures:'مفيش إفصاحات لسه', no_news:'الأخبار العالمية لسه ما نزلتش',
+       no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
+       daily:'يومي', weekly:'أسبوعي', monthly:'شهري', quarter:'ربع ساعة', pro:'برو', simple:'بسيط',
+       summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
+       last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
+       levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة' },
+  en:{ brand:'AlfaChart', nav_market:'Market', nav_global:'Global', nav_inflation:'Inflation',
+       market:'Egyptian Market', global:'Global Markets', inflation:'Inflation',
+       eod:'End-of-day data', close:'Close', updated:'Updated', session:'Last session',
+       all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
+       search:'Search ticker or name', stocks:'stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
+       indices:'Indices', holdings:'My holdings', disclosures:'Top disclosures', most_traded:'Most traded', all_stocks:'All stocks',
+       no_holdings:'No saved list yet', no_disclosures:'No disclosures yet', no_news:'Global news not published yet',
+       no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
+       daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarter:'15m', pro:'Pro', simple:'Simple',
+       summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
+       last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
+       levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded' }
+};
+let LANG = localStorage.getItem('ac-lang') || 'ar';
+const t = (k) => (DICT[LANG] && DICT[LANG][k]) || k;
+function setLang(l){
+  LANG = l; localStorage.setItem('ac-lang', l);
+  document.documentElement.lang = l;
+  document.documentElement.dir = (l === 'ar') ? 'rtl' : 'ltr';   /* the one direction token */
+  document.getElementById('langBtn').textContent = (l === 'ar') ? 'EN' : 'ع';
+  document.getElementById('brand').textContent = t('brand');
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  route();
+}
+/* ============ theme ============ */
+const THEME_DEFAULT = 'light';
+function applyTheme(x){ document.documentElement.setAttribute('data-theme', x); localStorage.setItem('ac-theme', x); }
+applyTheme(localStorage.getItem('ac-theme') || THEME_DEFAULT);
+document.getElementById('themeBtn').onclick = () =>
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+document.getElementById('langBtn').onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
+
+/* ============ helpers ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const fmt = (v, d=2) => (v === null || v === undefined || isNaN(v)) ? '—' : Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (v) => (v === null || v === undefined) ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+const cls = (v) => (v === null || v === undefined) ? 'flat' : (v > 0 ? 'up' : (v < 0 ? 'down' : 'flat'));
+const num = (s) => '<span class="num">' + s + '</span>';
+
+const S = { meta:null, symbols:[], quotes:{}, indices:[], global:[], q:'', chip:'all', sort:'default', pro:false };
+
+async function jget(p){ try { const r = await fetch(p + '?v=' + Date.now()); if(!r.ok) return null; return await r.json(); } catch(e){ return null; } }
+async function loadData(){
+  const [meta, syms, quotes, idx, glob] = await Promise.all([
+    jget('../data/meta.json'), jget('../data/egx/symbols.json'), jget('../data/egx/quotes.json'),
+    jget('../data/egx/indices.json'), jget('../data/global/quotes.json')]);
+  S.meta = meta; S.symbols = syms || []; S.indices = idx || []; S.global = glob || [];
+  S.quotes = {}; (quotes || []).forEach(q => S.quotes[q.ticker] = q);
+}
+
+/* ============ shell ============ */
+function sessionLine(){
+  if(!S.meta) return '<div class="sessionline">' + num('—') + ' <span class="tag">' + t('eod') + '</span></div>';
+  const d = new Date(S.meta.session_date + 'T00:00:00');
+  const M_ar = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const M_en = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const ds = LANG === 'ar' ? d.getDate() + ' ' + M_ar[d.getMonth()] : M_en[d.getMonth()] + ' ' + d.getDate();
+  const tt = new Date(S.meta.last_update);
+  const hh = tt.getHours() % 12 || 12, mm = String(tt.getMinutes()).padStart(2,'0');
+  const ap = LANG === 'ar' ? (tt.getHours() < 12 ? 'ص' : 'م') : (tt.getHours() < 12 ? 'AM' : 'PM');
+  return '<div class="sessionline">' + t('close') + ' ' + num(ds) + ' · ' + t('updated') + ' ' + num(hh + ':' + mm + ' ' + ap) +
+    ' <span class="tag">' + t('eod') + '</span></div>';
+}
+function setActive(sec){
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
+  const map = {egx:t('market'), global:t('global'), inflation:t('inflation'), stock:''};
+  $('#screenTitle').textContent = map[sec] || '';
+}
+
+/* ============ rows ============ */
+function rowHtml(r){
+  const q = S.quotes[r.ticker] || {};
+  const dead = r.status === 'suspended' || q.last === null || q.last === undefined;
+  const price = dead ? '<span class="susp">' + t('no_data') + '</span>' : num(fmt(q.last));
+  const pill = dead ? '<span class="pill flat">—</span>'
+    : '<span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>';
+  const name = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
+  return '<a class="row' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
+    '<span class="circ">' + r.ticker.slice(0,5) + '</span>' +
+    '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
+    '<span class="px">' + price + pill + '</span>' +
+    '<span class="meta dim">' + (r.status === 'suspended' ? t('suspended_tag') : num(fmt(q.bars || 0, 0)) + ' ' + t('bars')) + '</span>' +
+    '</a>';
+}
+function filtered(){
+  let list = S.symbols.slice();
+  if(S.chip === 'active') list = list.filter(r => r.status !== 'suspended');
+  if(S.chip === 'suspended') list = list.filter(r => r.status === 'suspended');
+  if(S.q){
+    const q = S.q.trim().toLowerCase();
+    list = list.filter(r => (r.ticker||'').toLowerCase().includes(q) ||
+      (r.name_ar||'').toLowerCase().includes(q) || (r.name_en||'').toLowerCase().includes(q));
+  }
+  const ch = (r) => { const q = S.quotes[r.ticker] || {}; return q.change_pct == null ? -1e9 : q.change_pct; };
+  const bars = (r) => (S.quotes[r.ticker] || {}).bars || 0;
+  if(S.sort === 'change') list.sort((a,b) => ch(b) - ch(a));
+  else if(S.sort === 'bars') list.sort((a,b) => bars(b) - bars(a));
+  else list.sort((a,b) => (a.status === 'suspended' ? 1 : 0) - (b.status === 'suspended' ? 1 : 0));
+  return list;
+}
+
+/* ============ screens ============ */
+function indicesHtml(){
+  if(!S.indices.length) return '<div class="card idx"><div class="dim" style="font-size:12px">' + t('indices') + '</div><div class="v num">—</div></div>';
+  return S.indices.map(i => '<div class="card idx"><div class="dim" style="font-size:12px">' + i.code + '</div>' +
+    '<div class="v num">' + fmt(i.value) + '</div><div class="' + cls(i.change_pct) + '" style="font-size:12px">' + num(pct(i.change_pct)) + '</div></div>').join('');
+}
+function screenHome(){
+  setActive('egx');
+  const top = S.symbols.filter(r => r.status !== 'suspended')
+    .sort((a,b) => ((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0)).slice(0,5);
+  $('#view').innerHTML = sessionLine() +
+    '<h2>' + t('indices') + '</h2><div class="indices">' + indicesHtml() + '</div>' +
+    '<h2>' + t('holdings') + '</h2><div class="card empty">' + t('no_holdings') + '</div>' +
+    '<h2>' + t('disclosures') + '</h2><div class="card empty">' + t('no_disclosures') + '</div>' +
+    '<h2>' + t('most_traded') + '</h2><div class="rowlist">' + top.map(rowHtml).join('') + '</div>' +
+    '<div style="margin-block-start:12px"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a></div>';
+}
+function screenList(){
+  setActive('egx');
+  $('#view').innerHTML = sessionLine() +
+    '<div class="search"><input id="q" placeholder="' + t('search') + '" value="' + S.q.replace(/"/g,'') + '"><span class="dim" style="font-size:11px">' + num(S.symbols.length) + ' ' + t('stocks') + '</span></div>' +
+    '<div class="chips">' +
+      '<span class="chip ' + (S.chip==='all'?'on':'') + '" data-chip="all">' + t('all') + '</span>' +
+      '<span class="chip ' + (S.chip==='active'?'on':'') + '" data-chip="active">' + t('active') + '</span>' +
+      '<span class="chip ' + (S.chip==='suspended'?'on':'') + '" data-chip="suspended">' + t('suspended') + '</span>' +
+    '</div>' +
+    '<div class="chips">' +
+      '<span class="chip ' + (S.sort==='default'?'on':'') + '" data-sort="default">' + t('sort_default') + '</span>' +
+      '<span class="chip ' + (S.sort==='change'?'on':'') + '" data-sort="change">' + t('sort_change') + '</span>' +
+      '<span class="chip ' + (S.sort==='bars'?'on':'') + '" data-sort="bars">' + t('sort_bars') + '</span>' +
+    '</div>' +
+    (filtered().length ? '<div class="rowlist">' + filtered().map(rowHtml).join('') + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
+  const qi = $('#q');
+  qi.oninput = (e) => { S.q = e.target.value; const p = e.target.selectionStart; screenList(); const n = $('#q'); n.focus(); n.setSelectionRange(p,p); };
+  document.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { S.chip = c.dataset.chip; screenList(); });
+  document.querySelectorAll('[data-sort]').forEach(c => c.onclick = () => { S.sort = c.dataset.sort; screenList(); });
+}
+function screenStock(tk){
+  setActive('stock');
+  const sym = S.symbols.find(r => r.ticker === tk);
+  if(!sym){ $('#view').innerHTML = '<div class="empty">' + t('not_found') + '</div>'; return; }
+  const q = S.quotes[tk] || {};
+  $('#screenTitle').textContent = tk;
+  const dead = sym.status === 'suspended';
+  const head = '<div class="stockhead"><a href="#/list" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+    '<b class="ltr">' + tk + '</b><span class="dim" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
+    (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
+          : '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
+    '</div>' + sessionLine();
+  const tfs = '<div class="tfs"><span class="tf on">' + t('daily') + '</span><span class="tf">' + t('weekly') + '</span>' +
+    '<span class="tf">' + t('monthly') + '</span><span class="tf" disabled title="' + t('quarter') + '">' + t('quarter') + '</span>' +
+    '<span class="tf" id="proBtn">' + t('pro') + '</span></div>';
+  const tabs = '<div class="tabs">' + [t('summary'), t('levels'), t('discs'), t('fundamentals')].map((x,i) =>
+      '<span class="tab ' + (i===0?'on':'') + '" data-tab="' + i + '">' + x + '</span>').join('') + '</div>' +
+    '<div class="card"><div class="kv"><span>' + t('last_candle') + '</span><span class="num">' + (q.last_trade || '—') + '</span></div>' +
+    '<div class="kv"><span>' + t('bars') + '</span><span class="num">' + fmt(q.bars||0,0) + '</span></div>' +
+    '<div class="kv"><span>' + t('prev_close') + '</span><span class="num">' + fmt(q.prev_close) + '</span></div>' +
+    '<div class="kv"><span>' + t('status') + '</span><span>' + (q.stale ? t('last_candle') + ' ' + (q.last_trade||'—') : t('session')) + '</span></div></div>';
+  const side = '<div class="card" style="margin-block-start:12px"><div class="dim" style="font-size:12px">' + t('levels') + ' · ' + t('discs') + '</div>' +
+    '<div class="empty">' + t('levels_soon') + '</div></div>';
+  $('#view').innerHTML = head + '<div class="stockpage"><div class="chartcol">' + tfs + '<div id="chart"></div>' + tabs + '</div><div class="side">' + side + '</div></div>';
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-tab]').forEach(x => x.classList.remove('on')); b.classList.add('on');
+  });
+  const pb = $('#proBtn'); if(pb) pb.onclick = () => { S.pro = !S.pro; pb.classList.toggle('on', S.pro); drawChart(tk); };
+  drawChart(tk);
+}
+async function drawChart(tk){
+  const box = $('#chart'); if(!box) return;
+  const raw = await jget('../data/s/' + tk + '.json');
+  if(!raw || !raw.t || !raw.t.length){ box.innerHTML = '<div class="empty">' + t('no_chart') + '</div>'; return; }
+  if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
+  const bars = raw.t.map((d,i) => ({ time:d, open:raw.o[i], high:raw.h[i], low:raw.l[i], close:raw.c[i] }));
+  const ch = LightweightCharts.createChart(box, { layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color },
+    grid:{ vertLines:{color:'rgba(128,128,128,.12)'}, horzLines:{color:'rgba(128,128,128,.12)'} },
+    rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false },
+    height: box.clientHeight, width: box.clientWidth, crosshair:{ mode: S.pro ? 0 : 1 } });
+  const candleOpts = { upColor:'#12855F', downColor:'#D64545', borderVisible:false, wickUpColor:'#12855F', wickDownColor:'#D64545' };
+  const cs = ch.addCandlestickSeries ? ch.addCandlestickSeries(candleOpts)
+            : ch.addSeries(LightweightCharts.CandlestickSeries, candleOpts);
+  cs.setData(bars);
+  if(S.pro){
+    const lineOpts = { color:'#4F46E5', lineWidth:1, priceLineVisible:false };
+    const ls = ch.addLineSeries ? ch.addLineSeries(lineOpts) : ch.addSeries(LightweightCharts.LineSeries, lineOpts);
+    ls.setData(bars.map((b,i,arr) => { const w = arr.slice(Math.max(0,i-19), i+1); return { time:b.time, value: w.reduce((s,x)=>s+x.close,0)/w.length }; }));
+  }
+  ch.timeScale().fitContent();
+  window.addEventListener('resize', () => ch.applyOptions({ width: box.clientWidth, height: box.clientHeight }));
+}
+const SHORT = {'^DJI':'DJI','^NDX':'NDX','^GSPC':'SPX','^N225':'N225','^HSI':'HSI','^TNX':'TNX','^VIX':'VIX',
+  '000001.SS':'SSE','GC=F':'XAU','SI=F':'XAG','BZ=F':'BRT','CL=F':'WTI','DX-Y.NYB':'DXY','EGP=X':'USD',
+  'BTC-USD':'BTC','ETH-USD':'ETH'};
+function cleanSym(sym){
+  return String(sym || '').replace(/^\^/, '').replace(/=F$/, '').replace(/-USD$/, '').replace(/\.[A-Za-z]{1,3}$/, '');
+}
+function sparkSVG(arr){
+  if(!Array.isArray(arr) || arr.length < 2) return '';
+  const w = 60, h = 20;
+  const min = Math.min.apply(null, arr), max = Math.max.apply(null, arr), rng = (max - min) || 1;
+  const pts = arr.map((v, i) => [(i / (arr.length - 1)) * w, h - ((v - min) / rng) * h]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const up = arr[arr.length - 1] >= arr[0];
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true">' +
+    '<path d="' + d + '" fill="none" stroke="' + (up ? 'var(--up)' : 'var(--down)') +
+    '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function screenGlobal(){
+  setActive('global');
+  if(!S.global.length){ $('#view').innerHTML = sessionLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
+  $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g => {
+    const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
+    return '<div class="row grow"><span class="circ">' + ds.slice(0,4) + '</span><span><span class="tk">' + ds + '</span>' +
+    '<span class="nm" dir="auto">' + g.name_ar + '</span></span><span class="spk">' + sparkSVG(g.spark) + '</span>' +
+    '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></div>';
+  }).join('') + '</div>';
+}
+function screenInflation(){
+  setActive('inflation');
+  $('#view').innerHTML = sessionLine() + '<div class="empty">' + t('no_inflation') + '</div>';
+}
+
+/* ============ router ============ */
+function route(){
+  const h = location.hash || '#/egx';
+  const m = h.match(/^#\/stock\/(.+)$/);
+  if(m) return screenStock(decodeURIComponent(m[1]));
+  if(h.startsWith('#/list')) return screenList();
+  if(h.startsWith('#/global')) return screenGlobal();
+  if(h.startsWith('#/inflation')) return screenInflation();
+  return screenHome();
+}
+window.addEventListener('hashchange', route);
+setLang(LANG);
+loadData().then(() => route());
+</script>
+<script src="../lwc.js"></script>
+</body>
+</html>
