@@ -139,6 +139,8 @@
   .circ{position:relative;width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
         display:grid;place-items:center;font-size:var(--f11);font-weight:600;direction:ltr;overflow:hidden}
   .circ img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px;border-radius:50%}
+  .circ.mono{color:#fff;font-weight:700;letter-spacing:.02em;border-color:transparent}
+  .circ.mark{background:transparent;border-color:var(--line)}
   .tk{font-weight:600;direction:ltr;unicode-bidi:isolate;text-align:start;display:block}
   .nm{font-size:var(--f12);color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
       overflow:hidden;white-space:normal;line-height:1.25}
@@ -326,9 +328,41 @@ function setActive(sec){
 }
 
 /* ============ rows ============ */
+function hueOf(tk){
+  let h = 0;
+  for(let i = 0; i < String(tk).length; i++) h = (h * 31 + String(tk).charCodeAt(i)) % 360;
+  return h;
+}
 function logoHtml(tk, txt){
   const ini = (txt || tk || '').slice(0, 4);
-  return '<span class="circ">' + ini + '<img src="assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" /></span>';
+  const h = hueOf(tk);
+  return '<span class="circ mono" style="background:hsl(' + h + ' 42% 42%)">' + ini +
+    '<img src="assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" /></span>';
+}
+const GMARK = {
+  'GC=F':['drop','#C9A227'], 'SI=F':['drop','#93A1AE'], 'BZ=F':['drop','#3B6E8F'], 'CL=F':['drop','#555B63'],
+  'BTC-USD':['btc','#F7931A'], 'ETH-USD':['eth','#627EEA'],
+  'DX-Y.NYB':['usd','#2E7D32'], 'EGP=X':['usd','#8C6239'],
+  '^TNX':['pct','#6B7280'], '^VIX':['wave','#B91C1C'],
+  '^DJI':['line','#1D4ED8'], '^NDX':['line','#0EA5E9'], '^GSPC':['line','#0F766E'],
+  '^N225':['line','#DC2626'], '^HSI':['line','#7C3AED'], '000001.SS':['line','#B45309'],
+  '^TASI.SR':['line','#047857']
+};
+function gmark(sym){
+  const m = GMARK[sym] || ['line', '#4F46E5'];
+  const kind = m[0], col = m[1];
+  const P = {
+    drop:'<path d="M12 3c3.2 4.2 5 6.9 5 9.2A5 5 0 0 1 7 12.2C7 9.9 8.8 7.2 12 3z" fill="COL"/>',
+    btc:'<circle cx="12" cy="12" r="9" fill="COL"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">B</text>',
+    eth:'<path d="M12 2l6.5 9.6L12 15.5 5.5 11.6 12 2z" fill="COL"/><path d="M12 17.2l6.5-3.9L12 21l-6.5-7.7 6.5 3.9z" fill="COL" opacity=".55"/>',
+    usd:'<circle cx="12" cy="12" r="9" fill="COL"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">$</text>',
+    pct:'<circle cx="12" cy="12" r="9" fill="COL"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">%</text>',
+    wave:'<path d="M3 14.5l4-6.5 3 4 3-7 4 9 4-5" fill="none" stroke="COL" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    line:'<path d="M3 17l5-6 4 3 5-8 4 4" fill="none" stroke="COL" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  const svg = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">' +
+    (P[kind] || P.line).replace(/COL/g, col) + '</svg>';
+  return '<span class="circ mark">' + svg + '</span>';
 }
 function rowHtml(r){
   const q = S.quotes[r.ticker] || {};
@@ -724,7 +758,7 @@ function screenGlobal(){
   if(!S.global.length){ $('#view').innerHTML = sessionLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
   $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g => {
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
-    return '<a class="row grow" href="#/g/' + encodeURIComponent(g.symbol) + '"><span class="circ">' + ds.slice(0,4) + '</span><span><span class="tk">' + ds + '</span>' +
+    return '<a class="row grow" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
     '<span class="px num"><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span>' + fmt(g.last) + '</span></a>';
   }).join('') + '</div>';
@@ -774,7 +808,7 @@ function resultHtml(r, i){
       '<span class="px">' + px + '</span></div>';
   }
   const g = r.g;
-  return '<div class="sr" data-i="' + i + '"><span class="circ">' + r.short.slice(0, 4) + '</span>' +
+  return '<div class="sr" data-i="' + i + '">' + gmark(r.key) +
     '<span><span class="tk">' + r.short + '</span><span class="nm" dir="auto">' + (LANG === 'en' ? (r.en || r.ar) : r.ar) + '</span></span>' +
     '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></div>' +
     '<div class="gdet" id="gdet' + i + '" style="display:none"><div><div class="tk">' + r.short + '</div>' +
