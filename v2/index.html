@@ -1131,10 +1131,17 @@ let ANA = null;
 let STK = { tk:null, cache:{}, charts:[], syncing:false };
 let GOPEN = null;   /* set while a global instrument is open, so the loader reads data/global/s */
 let COVER = [];     /* price ranges covered by our own axis boxes (S/R, fib): their tick labels are suppressed */
-function priceFmtCovered(p){
+function priceCovered(p){
   for(let i = 0; i < COVER.length; i++){ const c = COVER[i];
-    if(Math.abs(p - c.p) < c.k && Math.abs(p - c.p) > 1e-9) return ''; }
-  return fmt(p, 2);
+    if(Math.abs(p - c.p) < c.k && Math.abs(p - c.p) > 1e-9) return true; }
+  return false;
+}
+/* only the axis tick marks are filtered; a price line keeps its own label */
+function tickFmtCovered(arr){
+  return arr.map(s => {
+    const p = parseFloat(String(s).replace(/[^0-9.\-]/g, ''));
+    return (isFinite(p) && priceCovered(p)) ? '' : s;
+  });
 }
 
 function anaGet(tk){
@@ -1483,7 +1490,7 @@ async function drawStock(tk, keepRange){
   COVER = LEVELS.map(p2 => ({ p:p2, k:kInit }));
   const main = LightweightCharts.createChart(box, {
     layout:{ background:{color:'transparent'}, textColor:getComputedStyle(document.body).color, attributionLogo:false, fontSize:10 },
-    localization:{ priceFormatter: priceFmtCovered },
+    localization:{ tickmarksPriceFormatter: tickFmtCovered },
     grid:{ vertLines:{color:'rgba(128,128,128,.10)'}, horzLines:{color:'rgba(128,128,128,.10)'} },
     rightPriceScale:{ borderVisible:false, entireTextOnly:true },
     timeScale:{ borderVisible:false, timeVisible:intraday, secondsVisible:false, rightOffset:2, tickMarkFormatter:tickFmt },
@@ -1573,7 +1580,7 @@ async function drawStock(tk, keepRange){
         } catch(e){ k = 0; }
         if(!(k > 0)) k = (hi - lo) * (12 / ((box.clientHeight || 300) * 0.82));
         COVER = LEVELS.map(p2 => ({ p:p2, k:k }));
-        main.applyOptions({ localization:{ priceFormatter: priceFmtCovered } });
+        main.applyOptions({ localization:{ tickmarksPriceFormatter: tickFmtCovered } });
       } catch(e){}
     };
     try { main.timeScale().subscribeVisibleLogicalRangeChange(recov); } catch(e){}
