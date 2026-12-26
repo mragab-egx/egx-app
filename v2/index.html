@@ -630,12 +630,35 @@ function wireSections(){
 
 let NEWS_TAB = 'eg';
 const GSRC = {'CNBC':0, 'Investing.com':0, 'Al Jazeera':1};
+function interleave(list, cap, prio){
+  const by = {};
+  list.forEach(it => { (by[it.source] = by[it.source] || []).push(it); });
+  Object.keys(by).forEach(k => by[k].sort((a, b) => (b.ts || 0) - (a.ts || 0)));
+  const rank = k => (prio && prio[k] != null) ? prio[k] : 2;
+  const out = [];
+  let last = null, run = 0, total = list.length;
+  while(out.length < total){
+    let pick = null;
+    Object.keys(by).forEach(k => {
+      if(!by[k].length) return;
+      if(k === last && run >= cap) return;
+      if(!pick) { pick = k; return; }
+      const a = rank(k), b = rank(pick);
+      if(a < b || (a === b && (by[k][0].ts || 0) > (by[pick][0].ts || 0))) pick = k;
+    });
+    if(!pick){
+      pick = Object.keys(by).find(k => by[k].length);
+      if(!pick) break;
+    }
+    out.push(by[pick].shift());
+    run = (pick === last) ? run + 1 : 1;
+    last = pick;
+  }
+  return out;
+}
 function feedList(list, byPriority){
   if(!list || !list.length) return '';
-  let items = list.slice();
-  if(byPriority){
-    items.sort((a, b) => ((GSRC[a.source] == null ? 2 : GSRC[a.source]) - (GSRC[b.source] == null ? 2 : GSRC[b.source])) || ((b.ts || 0) - (a.ts || 0)));
-  }
+  let items = interleave(list.slice(), 2, byPriority ? GSRC : null);
   return items.slice(0, 14).map(it => {
     const d = it.ts ? new Date(it.ts * 1000) : null;
     const when = d ? (num(d.getDate()) + ' ' + t('month' + (d.getMonth() + 1))) : '';
