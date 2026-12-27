@@ -31,6 +31,7 @@
          padding-block-start:var(--sat);min-height:56px;box-sizing:border-box;
          background:var(--card);border-block-end:1px solid var(--line);position:fixed;inset-inline:0;inset-block-start:0;z-index:60;width:100%}
   .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:34vw}
+  .inflchip:empty{display:none}
   .inflchip{font-size:10px;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);
             white-space:nowrap;text-decoration:none;flex:0 0 auto;line-height:1.3}
   .brand{font-weight:700;font-size:var(--f16);white-space:nowrap}
@@ -390,7 +391,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '6 · أيقونات أنواع الشموع وشريط الأدوات';
+window.__PREVIEW_ROUND__ = '7 · شاشة المؤشر بقت شاشة السهم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -951,9 +952,11 @@ function setInflChip(){
   if(!el) return;
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
   const v = inf ? (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi)) : null;
-  if(v == null){ el.style.display = 'none'; return; }
+  if(v == null){ el.style.display = 'none'; el.textContent = ''; return; }
+  const txt = (LANG === 'ar' ? 'تضخم ' : 'CPI ') + fmt(v, 1) + '%';
+  if(!/[0-9]/.test(txt)){ el.style.display = 'none'; el.textContent = ''; return; }
   el.style.display = '';
-  el.textContent = (LANG === 'ar' ? 'تضخم ' : 'CPI ') + fmt(v, 1) + '%';
+  el.textContent = txt;
 }
 function inflationLine(){
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
@@ -1849,7 +1852,7 @@ function screenStock(tk){
   $('#screenTitle').textContent = tk;
   const dead = sym.status === 'suspended';
   const onList = getList().indexOf(tk) !== -1;
-  const head = '<div class="stockhead nw"><a href="' + (idxRec ? '#/i/' + tk : '#/list') + '" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+  const head = '<div class="stockhead nw"><a href="' + (idxRec ? '#/egx' : '#/list') + '" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
     '<b class="ltr">' + tk + '</b>' +
     '<button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
     (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
@@ -1863,7 +1866,7 @@ function screenStock(tk){
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
-    '</div>';
+    '</div>' + (idxRec ? membersHtml(tk) : '');
   wireTfBar(tk);
   setTimeout(() => { try { renderDraw(); } catch(e){} }, 60);
   document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
@@ -3137,7 +3140,7 @@ function route(){
   const nm = h.match(/^#\/news\/?(eg|global)?/);
   if(nm) return screenNews(nm[1] || NEWS_TAB);
   const im = h.match(/^#\/i\/([A-Za-z0-9]+)$/);
-  if(im) return screenIndex(decodeURIComponent(im[1]));
+  if(im) return screenStock(decodeURIComponent(im[1]));
   const gm = h.match(/^#\/g\/(.+)$/);
   if(gm) return screenGlobalDetail(decodeURIComponent(gm[1]));
   if(h.startsWith('#/global')) return screenGlobal();
