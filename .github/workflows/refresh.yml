@@ -2,6 +2,9 @@ name: refresh-data
 on:
   workflow_dispatch:
   schedule:
+    # every 30 min inside the EGX session (10:15-14:45 Cairo = 08:15-12:45 UTC), Sun-Thu
+    - cron: '15,45 8-12 * * 0-4'
+    # once after the close (15:25 Cairo), keeps the end-of-day bar
     - cron: '25 13 * * 0-4'
 permissions:
   contents: write
