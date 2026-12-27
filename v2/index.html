@@ -61,6 +61,13 @@
   .tape .tt{font-size:var(--f11);color:var(--dim);font-weight:600;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
   .tape .num{flex:0 0 auto}
   @media (prefers-reduced-motion:reduce){.tape .slot{transition:none}}
+  .tape{overflow:hidden}
+  .tape .tapewrap{overflow:hidden;direction:ltr;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+  .tape .track{display:flex;gap:26px;width:max-content;will-change:transform;animation-name:tapeRun;animation-timing-function:linear;animation-iteration-count:infinite}
+  .tape .track.hold{animation-play-state:paused}
+  .tape .track .it{flex:0 0 auto}
+  @keyframes tapeRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.tape .track{animation:none}}
   .homewrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
   .chartcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 4px;margin-block-end:10px}
   .charthead{display:flex;align-items:baseline;gap:8px;font-size:var(--f12);color:var(--dim);padding-block-end:4px}
@@ -716,6 +723,7 @@ function wireHomeCards(){
   document.querySelectorAll('[data-hc]').forEach(b => b.onclick = () => setHomeChart(b.getAttribute('data-hc')));
 }
 let TAPE_IDX = 0, TAPE_TIMER = null;
+let TAPE_RESUME = null;
 function tapePool(){
   return TAPE_SYMS.map(sy => S.global.find(x => x.symbol === sy)).filter(Boolean).map(x => ({
     label: L(TAPE_NAMES[x.symbol] || [cleanSym(x.symbol), cleanSym(x.symbol)]),
@@ -730,7 +738,7 @@ function tapeSlotHtml(it){
 }
 function tapeHtml(){
   if(!tapePool().length) return '';
-  return '<div class="tape" id="tape"><div class="slots" id="tapeSlots"></div></div>';
+  return '<div class="tape" id="tape"><div class="tapewrap"><div class="track" id="tapeTrack"></div></div></div>';
 }
 function tapeSlotCount(){
   const tp = document.getElementById('tape');
@@ -738,34 +746,38 @@ function tapeSlotCount(){
   return Math.max(2, Math.min(6, Math.floor(w / 172)));
 }
 function renderTapePage(){
-  const box = document.getElementById('tapeSlots'); if(!box) return;
+  const tr = document.getElementById('tapeTrack'); if(!tr) return;
   const pool = tapePool(); if(!pool.length) return;
-  const n = tapeSlotCount();
-  box.style.gridTemplateColumns = 'repeat(' + n + ',minmax(0,1fr))';
-  let html = '';
-  for(let i = 0; i < n; i++) html += '<div class="slot">' + tapeSlotHtml(pool[(TAPE_IDX + i) % pool.length]) + '</div>';
-  box.innerHTML = html;
+  /* one item set wide enough to fill the strip, repeated twice so the loop has no seam */
+  let once = '';
+  pool.forEach(it => { once += '<div class="it"><span class="tt">' + it.label + '</span>' +
+    '<span class="num">' + it.price + '</span>' +
+    '<span class="num ' + it.cls + '">' + it.pct + '</span></div>'; });
+  tr.innerHTML = once + once;
+  const half = tr.scrollWidth / 2;
+  tr.style.animationDuration = Math.max(14, Math.round(half / 38)) + 's';
+}
+function tapeHold(on){
+  const tr = document.getElementById('tapeTrack'); if(!tr) return;
+  if(on){ clearTimeout(TAPE_RESUME); tr.classList.add('hold'); }
+  else { clearTimeout(TAPE_RESUME); TAPE_RESUME = setTimeout(() => tr.classList.remove('hold'), 900); }
 }
 function wireTape(){
-  if(!document.getElementById('tape')) return;
+  const tp = document.getElementById('tape');
+  if(!tp) return;
   renderTapePage();
-  if(TAPE_TIMER) clearInterval(TAPE_TIMER);
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce) return;
-  TAPE_TIMER = setInterval(() => {
-    const slots = [].slice.call(document.querySelectorAll('#tapeSlots .slot'));
-    if(!slots.length) return;
-    slots.forEach((el, i) => setTimeout(() => el.classList.add('out'), i * 70));
-    setTimeout(() => {
-      const pool = tapePool();
-      if(!pool.length) return;
-      TAPE_IDX = (TAPE_IDX + 1) % pool.length;
-      slots.forEach((el, i) => {
-        el.innerHTML = tapeSlotHtml(pool[(TAPE_IDX + i) % pool.length]);
-        el.classList.remove('out');
-      });
-    }, slots.length * 70 + 200);
-  }, 4200);
+  if(!tp.__wired){
+    tp.__wired = true;
+    ['touchstart','pointerdown'].forEach(ev => tp.addEventListener(ev, () => tapeHold(true), { passive:true }));
+    ['touchend','touchcancel','pointerup','pointercancel','pointerleave'].forEach(ev => tp.addEventListener(ev, () => tapeHold(false), { passive:true }));
+  }
+  if(!document.__tapeVis){
+    document.__tapeVis = true;
+    document.addEventListener('visibilitychange', () => {
+      const tr = document.getElementById('tapeTrack'); if(!tr) return;
+      if(document.hidden) tr.classList.add('hold'); else tr.classList.remove('hold');
+    });
+  }
 }
 
 /* ============ my investments (localStorage) ============ */
