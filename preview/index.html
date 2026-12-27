@@ -257,6 +257,8 @@
   .th-id{display:flex;direction:ltr;flex-direction:column;align-items:flex-end;margin-inline-start:auto;min-width:0;text-align:right}
   .th-id .th-tk{font-weight:700;font-size:var(--f14);letter-spacing:.02em}
   .th-id .th-nm{font-size:var(--f12);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}
+  .th-nmb{flex:1 1 auto;min-width:0;align-self:center;padding-inline-end:10px}
+  .th-nmb .th-nm2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--f12);font-weight:600;line-height:1.3;color:var(--text);text-align:left}
   .th-prow{display:flex;direction:ltr;align-items:flex-end;gap:10px;margin-block-start:8px}
   .th-logo{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex:0 0 auto;letter-spacing:.02em}
   .th-pb{direction:ltr;margin-inline-start:auto;text-align:right}
@@ -298,7 +300,8 @@
   #legend .lgtop{display:flex;align-items:center;gap:4px}
   #legend .lgi{pointer-events:auto;cursor:pointer}
   #legend .lgfoot{margin-block-start:3px;display:flex}
-  #legend .legtog{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:12px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  #legend .legtog::after{content:'';position:absolute;left:-8px;right:-8px;top:-10px;bottom:-10px}
   #legend.collapsed #legRows{display:none}
   #legend{position:absolute;top:44px;left:8px;z-index:3;font-size:10px;line-height:1.5;pointer-events:none;
           color:var(--text);text-shadow:0 0 3px var(--card),0 0 5px var(--card),0 0 8px var(--card)}
@@ -362,6 +365,10 @@
   .favrow .star{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;
                 color:var(--dim);font-size:15px;line-height:1;cursor:pointer;padding:0}
   .favrow .star.on{color:#E0A800;border-color:#E0A800}
+  .indcfg{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:0 0 10px;margin-block-start:-2px}
+  .indcfg .indcol{width:38px;height:28px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+  .indcfg .indw{min-width:30px;height:28px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+  .indcfg .indw.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .favhead{font-size:11px;font-weight:700;color:var(--dim);margin:12px 0 2px}
   #drawSvg{position:absolute;top:0;left:0;z-index:2;pointer-events:none}
   .dtbar{position:absolute;top:6px;right:6px;z-index:4;display:flex;gap:3px;background:rgba(12,16,23,.62);
@@ -372,6 +379,8 @@
   body.chartfs .dtbar{top:44px}
   #chart{height:372px;background:transparent;border:0;border-radius:0;direction:ltr}
   .chartwrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .chartwrap .mktchip{position:absolute;top:9px;left:44px;z-index:3;pointer-events:none}
+  .chartwrap .mktchip .sl{font-size:10px;padding:2px 8px;background:var(--card)}
   .fsbtn{position:absolute;top:8px;left:8px;z-index:3;width:30px;height:30px;display:grid;place-items:center;
     border-radius:8px;border:1px solid var(--line);background:rgba(20,20,20,.45);color:#fff;font-size:13px;
     line-height:1;cursor:pointer;padding:0;backdrop-filter:blur(4px)}
@@ -443,7 +452,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '42 · زر المؤشرات بقى زر مكتوب عليه واضح';
+window.__PREVIEW_ROUND__ = '43 · الاسم شمال · شيب السوق جوه الشارت · لكل مؤشر لونه وسُمكه';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -533,13 +542,13 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', draw_text:'النص', draw_title:'أدوات الرسم', draw_hint:'دوس على الأداة تستخدمها، والنجمة تحطها في الشريط السريع', ctype_candles:'شموع', ctype_line:'خط', ct_title:'شكل الشارت', g_minutes:'دقائق', g_hours:'ساعات', g_days:'أيام', g_candles:'شموع', g_lines:'خطوط', g_area:'مساحة', ct_candles:'شموع', ct_line:'خط', ct_bars:'أعمدة', ct_hollow:'شموع مفرغة', ct_volcandles:'شموع الحجم', ct_linemark:'خط بعلامات', ct_stepline:'خط متدرج', ct_area:'مساحة', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_color:'لون الخط', ind_width:'سُمك الخط', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', draw_text:'النص', draw_title:'أدوات الرسم', draw_hint:'دوس على الأداة تستخدمها، والنجمة تحطها في الشريط السريع', ctype_candles:'شموع', ctype_line:'خط', ct_title:'شكل الشارت', g_minutes:'دقائق', g_hours:'ساعات', g_days:'أيام', g_candles:'شموع', g_lines:'خطوط', g_area:'مساحة', ct_candles:'شموع', ct_line:'خط', ct_bars:'أعمدة', ct_hollow:'شموع مفرغة', ct_volcandles:'شموع الحجم', ct_linemark:'خط بعلامات', ct_stepline:'خط متدرج', ct_area:'مساحة', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
        levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي',
        news:'الأخبار', news_all:'كل الأخبار ›', index:'مؤشر', composition:'التركيب', weights_asof:'الأوزان المعلنة',
-       alerts:'التنبيهات', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ana_on:'شغال', ana_off:'مقفول', analysis:'التحليل', ana_summary:'ملخص التحليل', ana_vol:'السيولة', ind_vwap:'VWAP', ind_atr:'ATR', story_unreadable:'الخبر ده مش بيتقرا جوه التطبيق — موقع المصدر مش بيسمح بسحب نصه. افتحه على موقع المصدر من الزرار تحت.', open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
+       alerts:'التنبيهات', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_color:'لون الخط', ind_width:'سُمك الخط', ana_on:'شغال', ana_off:'مقفول', analysis:'التحليل', ana_summary:'ملخص التحليل', ana_vol:'السيولة', ind_vwap:'VWAP', ind_atr:'ATR', story_unreadable:'الخبر ده مش بيتقرا جوه التطبيق — موقع المصدر مش بيسمح بسحب نصه. افتحه على موقع المصدر من الزرار تحت.', open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
        story_summary_note:'ده الملخص اللي المصدر نشرُه مع الخبر. النص الكامل على موقع المصدر.',
        story_unreadable:'المقال ده مش متاح للقراءة جوه التطبيق — المصدر مش بيسمح بقراءة نصه. افتحه على موقع المصدر من الزرار تحت.',
        news_loaded:'ظاهر', news_of:'من', news_updated:'آخر تحديث', news_src_fail:'مصادر ما اتحدثتش',
@@ -565,7 +574,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', tf_title:'Timeframe', draw_text:'Text', draw_title:'Drawing tools', draw_hint:'Tap a tool to use it, star it to keep it in the quick bar', ctype_candles:'Candles', ctype_line:'Line', ct_title:'Chart type', g_minutes:'Minutes', g_hours:'Hours', g_days:'Days', g_candles:'Candles', g_lines:'Lines', g_area:'Area', ct_candles:'Candles', ct_line:'Line', ct_bars:'Bars', ct_hollow:'Hollow candles', ct_volcandles:'Volume candles', ct_linemark:'Line with markers', ct_stepline:'Stepped line', ct_area:'Area', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_color:'Line colour', ind_width:'Line width', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', tf_title:'Timeframe', draw_text:'Text', draw_title:'Drawing tools', draw_hint:'Tap a tool to use it, star it to keep it in the quick bar', ctype_candles:'Candles', ctype_line:'Line', ct_title:'Chart type', g_minutes:'Minutes', g_hours:'Hours', g_days:'Days', g_candles:'Candles', g_lines:'Lines', g_area:'Area', ct_candles:'Candles', ct_line:'Line', ct_bars:'Bars', ct_hollow:'Hollow candles', ct_volcandles:'Volume candles', ct_linemark:'Line with markers', ct_stepline:'Stepped line', ct_area:'Area', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', hourly:'1h', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
@@ -2086,10 +2095,10 @@ function screenStock(tk){
         '<a href="' + (idxRec ? '#/egx' : '#/list') + '" class="iconbtn" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
         '<button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
         '<button class="iconbtn" id="alertBtn" aria-label="' + t('alerts') + '" style="position:relative"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' + alertCountBadge(tk) + '</button>' +
-        '<div class="th-id"><span class="th-tk ltr">' + tk + '</span>' +
-          '<span class="th-nm" dir="auto">' + nm + '</span></div>' +
+        '<div class="th-id"><span class="th-tk ltr">' + tk + '</span></div>' +
       '</div>' +
       '<div class="th-prow">' +
+        '<div class="th-nmb"><span class="th-nm2" dir="auto">' + nm + '</span></div>' +
         '<div class="th-pb">' +
           '<div class="th-lbl">سعر آخر تداول</div>' +
           (dead ? '<div class="th-price"><span class="num" style="font-size:var(--f16)">' + t('suspended_tag') + '</span></div>'
@@ -2098,12 +2107,10 @@ function screenStock(tk){
         '</div>' +
       '</div>' +
       '<div class="th-tabs">' + tabsHtml + '</div>' +
-      '<div class="th-mktrow">' + sessionLight('egx') + '</div>' +
       '<div class="th-ageline">' + sessionLine('egx', true) + '</div>' +
       alertNoticeHtml(tk) +
     '</div>';
-  const detailsBlock = '<div id="thDetails"><div class="chartcol">' +'<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
-      '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
+  const detailsBlock = '<div id="thDetails"><div class="chartcol">' +'<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button>' + '<div class="mktchip">' + sessionLight('egx') + '</div>' + '<svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
           '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
@@ -2314,20 +2321,23 @@ async function drawStock(tk, keepRange){
 
   /* overlays: on the price pane, driven by the Settings indicator list */
   const LEG = [];
-  [[IND.ema50, IND.ema1, C().ema50, 'EMA ' + IND.ema1], [IND.ema200, IND.ema2, C().ema200, 'EMA ' + IND.ema2]].forEach(x => {
+  const IST = indStyleGet();
+  [[IND.ema50, IND.ema1, 'ema50', 'EMA ' + IND.ema1], [IND.ema200, IND.ema2, 'ema200', 'EMA ' + IND.ema2]].forEach(x => {
     if(!x[0]) return;
+    const stl = IST[x[2]] || { c:C().ema50, w:1 };
     const arr = emaArr(fullCloses, x[1]);
-    const ls = addSeriesCompat(main, 'LineSeries', { color:x[2], lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+    const ls = addSeriesCompat(main, 'LineSeries', { color:stl.c, lineWidth:stl.w, priceLineVisible:false, lastValueVisible:false });
     ls.setData(bars.map(b => ({ time:b.time, value:(b.lastI != null ? arr[b.lastI] : null) })).filter(o => o.value != null));
-    LEG.push({ label:x[3], color:x[2], val:arr[arr.length - 1] });
+    LEG.push({ label:x[3], color:stl.c, val:arr[arr.length - 1] });
   });
   const vn = document.getElementById('vwapNote');
   if(vn) vn.style.display = 'none';
   if(IND.vwap){
     const va = vwapArr(bars);
-    const ls = addSeriesCompat(main, 'LineSeries', { color:'#2563EB', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+    const stv = IST.vwap;
+    const ls = addSeriesCompat(main, 'LineSeries', { color:stv.c, lineWidth:stv.w, priceLineVisible:false, lastValueVisible:false });
     ls.setData(bars.map((b, i) => ({ time:b.time, value:va[i] })).filter(o => o.value != null));
-    LEG.push({ label:'VWAP', color:'#2563EB', val:va[va.length - 1] });
+    LEG.push({ label:'VWAP', color:stv.c, val:va[va.length - 1] });
     if(vn && !intraday){ vn.textContent = t('ind_vwap_daily'); vn.style.display = 'block'; }
   }
   if(ANA.on){
@@ -2361,12 +2371,13 @@ async function drawStock(tk, keepRange){
         const m = { hist:pick(mF.hist), line:pick(mF.line), sig:pick(mF.sig) };
         const h = addSeriesCompat(pm, 'HistogramSeries', { priceLineVisible:false, lastValueVisible:false });
         h.setData(bars.map((b, i) => ({ time:b.time, value:m.hist[i] == null ? 0 : m.hist[i], color:(m.hist[i] >= 0 ? hexA(C().up,.5) : hexA(C().down,.5)) })));
-        const l1 = addSeriesCompat(pm, 'LineSeries', { color:'#4F46E5', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+        const stm = IST.macd;
+        const l1 = addSeriesCompat(pm, 'LineSeries', { color:stm.c, lineWidth:stm.w, priceLineVisible:false, lastValueVisible:false });
         l1.setData(bars.map((b, i) => ({ time:b.time, value:m.line[i] })).filter(o => o.value != null));
-        const l2 = addSeriesCompat(pm, 'LineSeries', { color:'#E0A800', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+        const l2 = addSeriesCompat(pm, 'LineSeries', { color:'#E0A800', lineWidth:stm.w, priceLineVisible:false, lastValueVisible:false });
         l2.setData(bars.map((b, i) => ({ time:b.time, value:m.sig[i] })).filter(o => o.value != null));
-        paneLabel('pMacd', 'MACD ' + IND.macdF + ' ' + IND.macdS + ' ' + IND.macdSig, m.line[m.line.length - 1], '#4F46E5');
-        LEG.push({ label:'MACD ' + IND.macdF + ' ' + IND.macdS + ' ' + IND.macdSig, color:'#4F46E5', val:m.line[m.line.length - 1] });
+        paneLabel('pMacd', 'MACD ' + IND.macdF + ' ' + IND.macdS + ' ' + IND.macdSig, m.line[m.line.length - 1], stm.c);
+        LEG.push({ label:'MACD ' + IND.macdF + ' ' + IND.macdS + ' ' + IND.macdSig, color:stm.c, val:m.line[m.line.length - 1] });
       }
     }
   if(IND.rsi){
@@ -2375,12 +2386,13 @@ async function drawStock(tk, keepRange){
         charts.push(pr);
         const rF = rsiArr(fullCloses, IND.rsiP);
         const r = bars.map(b => (b.lastI != null ? rF[b.lastI] : null));
-        const ls = addSeriesCompat(pr, 'LineSeries', { color:'#8B5CF6', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+        const str = IST.rsi;
+        const ls = addSeriesCompat(pr, 'LineSeries', { color:str.c, lineWidth:str.w, priceLineVisible:false, lastValueVisible:false });
         ls.setData(bars.map((b, i) => ({ time:b.time, value:r[i] })).filter(o => o.value != null));
         ls.createPriceLine({ price:70, color:'rgba(214,69,69,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'70' });
         ls.createPriceLine({ price:30, color:'rgba(18,133,95,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'30' });
-        paneLabel('pRsi', 'RSI ' + IND.rsiP, r[r.length - 1], '#8B5CF6');
-        LEG.push({ label:'RSI ' + IND.rsiP, color:'#8B5CF6', val:r[r.length - 1] });
+        paneLabel('pRsi', 'RSI ' + IND.rsiP, r[r.length - 1], str.c);
+        LEG.push({ label:'RSI ' + IND.rsiP, color:str.c, val:r[r.length - 1] });
       }
   }
   if(IND.atr){
@@ -2389,10 +2401,11 @@ async function drawStock(tk, keepRange){
         charts.push(pa);
         const aF = atrArr(dailyBars, IND.atrP);
         const a = bars.map(b => (b.lastI != null ? aF[b.lastI] : null));
-        const ls = addSeriesCompat(pa, 'LineSeries', { color:'#0EA5E9', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
+        const sta = IST.atr;
+        const ls = addSeriesCompat(pa, 'LineSeries', { color:sta.c, lineWidth:sta.w, priceLineVisible:false, lastValueVisible:false });
         ls.setData(bars.map((b, i) => ({ time:b.time, value:a[i] })).filter(o => o.value != null));
-        paneLabel('pAtr', 'ATR ' + IND.atrP, a[a.length - 1], '#0EA5E9');
-        LEG.push({ label:'ATR ' + IND.atrP, color:'#0EA5E9', val:a[a.length - 1] });
+        paneLabel('pAtr', 'ATR ' + IND.atrP, a[a.length - 1], sta.c);
+        LEG.push({ label:'ATR ' + IND.atrP, color:sta.c, val:a[a.length - 1] });
       }
   }
 
@@ -2410,7 +2423,7 @@ async function drawStock(tk, keepRange){
     LEG.forEach(x => { if(x.val == null || !isFinite(x.val)) return;
       lh += '<div class="lgi' + (hid.indexOf(x.label) >= 0 ? ' hid' : '') + '" data-lg="' + x.label + '" style="color:' + x.color + '">' +
         '<span>' + x.label + ' <b>' + fmt(x.val) + '</b></span><span class="lgt" data-lgt="' + x.label + '">\u25be</span></div>'; });
-    lh += '</div><div class="lgfoot"><button class="legtog" id="legTog" aria-label="indicators">' + (col2 ? '\u25b8 ' : '\u25be ') + (LANG === 'ar' ? '\u0627\u0644\u0645\u0624\u0634\u0631\u0627\u062a' : 'Indicators') + '</button></div>';
+    lh += '</div></div><div class="lgfoot"><button class="legtog" id="legTog" aria-label="indicators">' + (col2 ? '\u25b8' : '\u25be') + '</button></div>';
     lgel.innerHTML = lh;
     lgel.classList.toggle('collapsed', col2);
     [].slice.call(lgel.querySelectorAll('.lgi')).forEach(row => {
@@ -2422,11 +2435,11 @@ async function drawStock(tk, keepRange){
       const now = !lgel.classList.contains('collapsed');
       lgel.classList.toggle('collapsed', now);
       try { localStorage.setItem('ac-leg-col', now ? '1' : '0'); } catch(e){}
-      lt.textContent = (now ? '\u25b8 ' : '\u25be ') + (LANG === 'ar' ? '\u0627\u0644\u0645\u0624\u0634\u0631\u0627\u062a' : 'Indicators');
+      lt.textContent = (now ? '\u25b8' : '\u25be');
     };
   }
   if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
-  else { const lead = Math.max(3, Math.round(bars.length * 0.05)); try { main.timeScale().setVisibleLogicalRange({ from:-lead, to: bars.length + 2 }); } catch(e){ main.timeScale().fitContent(); } }
+  else { try { main.timeScale().setVisibleLogicalRange({ from:-0.5, to: bars.length - 0.5 }); } catch(e){ main.timeScale().fitContent(); } }
   const axL = document.getElementById('axL'), axR = document.getElementById('axR');
   const yearOf = (t) => (typeof t === 'number') ? new Date(t * 1000).getUTCFullYear() : ((t && t.year) ? t.year : String(t).slice(0, 4));
   const syncAxEnds = () => { try { const vr = main.timeScale().getVisibleRange(); if(!vr) return;
@@ -2528,9 +2541,8 @@ function drawBars(bars){
   GBARS = ch;
   const cs = addSeriesCompat(ch, 'CandlestickSeries', { upColor:C().up, downColor:C().down, borderVisible:false, wickUpColor:C().upW, wickDownColor:C().downW, lastValueVisible:false, priceLineVisible:false });
   cs.setData(bars);
-  /* leave room at the left so the first x label is never clipped by the chart edge */
-  const lead = Math.max(3, Math.round(bars.length * 0.05));
-  try { ch.timeScale().setVisibleLogicalRange({ from: -lead, to: bars.length + 2 }); } catch(e){ ch.timeScale().fitContent(); }
+  /* the drawn series starts at the first bar, flush with the left edge */
+  try { ch.timeScale().setVisibleLogicalRange({ from: -0.5, to: bars.length - 0.5 }); } catch(e){ ch.timeScale().fitContent(); }
 }
 const SHORT = {'^DJI':'DJI','^NDX':'NDX','^GSPC':'SPX','^N225':'N225','^HSI':'HSI','^TNX':'TNX','^VIX':'VIX',
   '000001.SS':'SSE','GC=F':'XAU','SI=F':'XAG','BZ=F':'BRT','CL=F':'WTI','DX-Y.NYB':'DXY','EGP=X':'USD',
@@ -2730,6 +2742,42 @@ function indGet(){
   return Object.assign({}, IND_DEFAULT, o);
 }
 function indSet(v){ try { localStorage.setItem(IND_KEY, JSON.stringify(v)); } catch(e){} }
+/* ---- per-indicator line colour and width ---- */
+const IND_STYLE_KEY = 'ac-ind-style-v1';
+const IND_STYLE_DEFAULT = { ema50:{ c:'#F08C00', w:1 }, ema200:{ c:'#E0A800', w:1 }, vwap:{ c:'#2563EB', w:1 },
+                            rsi:{ c:'#8B5CF6', w:1 }, macd:{ c:'#4F46E5', w:1 }, atr:{ c:'#0EA5E9', w:1 } };
+function indStyleGet(){
+  let o = {}; try { o = JSON.parse(localStorage.getItem(IND_STYLE_KEY)) || {}; } catch(e){ o = {}; }
+  const r = {};
+  Object.keys(IND_STYLE_DEFAULT).forEach(k => { r[k] = Object.assign({}, IND_STYLE_DEFAULT[k], o[k] || {}); });
+  return r;
+}
+function indStyleSet(k, patch){
+  if(!IND_STYLE_DEFAULT[k]) return;
+  let o = {}; try { o = JSON.parse(localStorage.getItem(IND_STYLE_KEY)) || {}; } catch(e){ o = {}; }
+  o[k] = Object.assign({}, IND_STYLE_DEFAULT[k], o[k] || {}, patch);
+  try { localStorage.setItem(IND_STYLE_KEY, JSON.stringify(o)); } catch(e){}
+}
+function indCfgHtml(k){
+  if(!IND_STYLE_DEFAULT[k]) return '';
+  const st = indStyleGet()[k];
+  return '<div class="indcfg">' +
+    '<input type="color" class="indcol" data-ic="' + k + '" value="' + st.c + '" aria-label="' + t('ind_color') + '">' +
+    '<span class="dim" style="font-size:11px">' + t('ind_width') + '</span>' +
+    [1, 2, 3].map(w => '<button type="button" class="indw' + (st.w === w ? ' on' : '') + '" data-iw="' + k + ':' + w + '">' + w + '</button>').join('') +
+  '</div>';
+}
+function wireIndCfg(root, redraw){
+  root.querySelectorAll('[data-ic]').forEach(inp => { const k = inp.getAttribute('data-ic');
+    inp.oninput = () => { indStyleSet(k, { c:inp.value }); redraw(); }; });
+  root.querySelectorAll('[data-iw]').forEach(b => b.onclick = () => {
+    const parts = String(b.getAttribute('data-iw')).split(':');
+    const k = parts[0], w = parseInt(parts[1], 10);
+    indStyleSet(k, { w:w });
+    root.querySelectorAll('[data-iw^="' + k + ':"]').forEach(x => x.classList.toggle('on', x === b));
+    redraw();
+  });
+}
 /* ---- drawings ---- */
 const DRAW_KEY = 'ac-draw-v1';
 const DRAW_TOOLS = [['h','━'],['tl','╱'],['rect','▭'],['fib','𝔽'],['txt','T']];
@@ -3235,7 +3283,8 @@ function openIndSheet(sym){
       const pfield = pk ? '<input class="numin" data-par="' + pk + '" type="number" inputmode="numeric" min="2" max="400" value="' + (v[pk] != null ? v[pk] : '') + '" style="width:58px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12px;text-align:center">' : '';
       h += '<div class="favrow"><span class="lbl" data-togind="' + x[0] + '" style="cursor:pointer">' + x[1] + '</span>' + pfield +
         '<button class="btn" data-togbtn="' + x[0] + '" style="padding:4px 12px;' + (on ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '">' + t(on ? 'ana_on' : 'ana_off') + '</button>' +
-        '<button class="star' + (fav ? ' on' : '') + '" data-favind="' + x[0] + '">' + (fav ? '★' : '☆') + '</button></div>';
+        '<button class="star' + (fav ? ' on' : '') + '" data-favind="' + x[0] + '">' + (fav ? '★' : '☆') + '</button></div>' +
+        (on ? indCfgHtml(x[0]) : '');
     });
     return h;
   };
@@ -3265,6 +3314,7 @@ function openIndSheet(sym){
       drawStock(sym, true);
       sh.querySelector('#indRows').innerHTML = rowsHtml(); wire(); refreshBar();
     });
+    wireIndCfg(sh, () => drawStock(sym, true));
   };
   wire();
 }
@@ -3516,7 +3566,6 @@ async function screenGlobalDetail(sym){
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs + favBarHtml() +
       '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
-      '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
     '</div>';
