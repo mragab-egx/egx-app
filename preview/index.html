@@ -249,26 +249,26 @@
   .stockhead .nmblock .hrow2 .p.num{flex:0 0 auto;margin-inline-end:0}
   /* Thndr-order screen head */
   .th{margin-block-end:6px}
-  .th-top{display:flex;align-items:center;gap:6px;min-width:0}
+  .th-top{display:flex;direction:ltr;align-items:center;gap:6px;min-width:0}
   .th-top .iconbtn{min-width:32px;height:32px;flex:0 0 auto}
-  .th-id{display:flex;flex-direction:column;align-items:flex-end;margin-inline-start:auto;min-width:0;text-align:end}
+  .th-id{display:flex;direction:ltr;flex-direction:column;align-items:flex-end;margin-inline-start:auto;min-width:0;text-align:right}
   .th-id .th-tk{font-weight:700;font-size:var(--f14);letter-spacing:.02em}
   .th-id .th-nm{font-size:var(--f12);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}
-  .th-prow{display:flex;align-items:flex-end;gap:10px;margin-block-start:8px}
+  .th-prow{display:flex;direction:ltr;align-items:flex-end;gap:10px;margin-block-start:8px}
   .th-logo{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex:0 0 auto;letter-spacing:.02em}
-  .th-pb{margin-inline-start:auto;text-align:end}
+  .th-pb{direction:ltr;margin-inline-start:auto;text-align:right}
   .th-lbl{font-size:var(--f11);color:var(--dim)}
   .th-price{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;margin-block-start:2px}
   .th-price .num{font-size:clamp(24px,8.4vw,34px);font-weight:700;line-height:1.1}
   .th-price .cur{font-size:var(--f12);color:var(--dim)}
   .th-chg{font-size:var(--f12);margin-block-start:2px}
-  .th-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:14px}
+  .th-tabs{display:flex;direction:ltr;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:14px}
   .th-tabs::-webkit-scrollbar{display:none}
   .thtab{flex:0 0 auto;font:inherit;font-size:var(--f12);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
   .thtab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .th-mktrow{display:flex;justify-content:flex-end;margin-block-start:12px}
+  .th-mktrow{display:flex;direction:ltr;justify-content:flex-end;margin-block-start:12px}
   .th-ageline{margin-block-start:4px}
-  .th-ageline .sessionline{justify-content:flex-end}
+  .th-ageline .sessionline{direction:ltr;justify-content:flex-end}
   .rngbar{display:flex;direction:rtl;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center}
   .rngbar::-webkit-scrollbar{display:none}
   .rngbar .tf{flex:0 0 auto;font-size:11px;padding:6px 10px}
@@ -429,7 +429,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '19 · شاشة ثاندر: خط بدل الشموع كافتراض في الشاشة البسيطة';
+window.__PREVIEW_ROUND__ = '20 · تثبيت الشاشة على الشكل المطلوب في العربي كمان';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
