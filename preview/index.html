@@ -755,9 +755,13 @@ function sessionOpen(){ return mktOpen('egx'); }
 function dataAgeDays(){
   if(!S.meta || !S.meta.session_date) return null;
   try {
-    const a = new Date(S.meta.session_date + 'T00:00:00');
-    const b = new Date(); b.setHours(12,0,0,0);
-    const dd = Math.round((b - a) / 86400000);
+    const ymd = String(S.meta.session_date).slice(0,10).split('-');
+    const a = Date.UTC(+ymd[0], (+ymd[1]) - 1, +ymd[2]);
+    const n = tzNow('Africa/Cairo');
+    const b = new Date();
+    const bd = new Date(b.getTime() + (2 * 3600000));   /* Cairo is UTC+2 */
+    const b2 = Date.UTC(bd.getUTCFullYear(), bd.getUTCMonth(), bd.getUTCDate());
+    const dd = Math.round((b2 - a) / 86400000);
     return dd < 0 ? 0 : dd;
   } catch(e){ return null; }
 }
