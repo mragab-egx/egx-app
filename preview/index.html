@@ -392,7 +392,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '8 · قائمة الـ70 في شاشة المؤشر';
+window.__PREVIEW_ROUND__ = '9 · EGX30 30 شركة · EGX70 70';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2337,11 +2337,13 @@ function membersHtml(code){
         (m.source ? ' · ' + esc(m.source) : '') + '</div>' +
       m.members.map(x => {
         const q = qOf(x.t);
+        const q2 = x.t2 ? qOf(x.t2) : null;
         const hasW = (x.w != null);
-        const nm = (symName(x.t) && symName(x.t) !== x.t) ? symName(x.t) : (x.n || x.t);
+        const nm = x.t2 ? (x.n || x.t) : ((symName(x.t) && symName(x.t) !== x.t) ? symName(x.t) : (x.n || x.t));
         return '<a class="member" href="#/stock/' + encodeURIComponent(x.t) + '">' +
-          '<span class="ltr" style="font-size:var(--f11);font-weight:600">' + x.t + '</span>' +
+          '<span class="ltr" style="font-size:var(--f11);font-weight:600">' + x.t + (x.t2 ? ' · ' + x.t2 : '') + '</span>' +
           '<span style="min-width:0"><span class="nm" dir="auto" style="font-size:var(--f11);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nm) + '</span>' +
+          (x.t2 ? '<span class="dim ltr" style="font-size:10px;display:block;white-space:nowrap">' + x.t2 + (q2 && q2.last != null ? ' ' + fmt(q2.last) : '') + '</span>' : '') +
           (hasW ? '<span class="bar" style="width:' + Math.max(4, Math.min(100, x.w * 3.2)).toFixed(0) + '%"></span>' : '') + '</span>' +
           '<span class="num" style="font-size:var(--f11);white-space:nowrap">' + (hasW ? '<span class="dim">' + num(x.w.toFixed(2) + '%') + '</span> ' : '') +
           (q.last != null ? '<span>' + fmt(q.last) + '</span> ' : '') +
