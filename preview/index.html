@@ -166,7 +166,9 @@
   .sumline b{color:var(--text);font-weight:700}
   .modal{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
   .modal.on{display:flex}
-  .sheet{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px;max-height:88vh;overflow:auto}
+  .sheet{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:0;max-height:88vh;
+    display:flex;flex-direction:column;overflow:hidden}
+  .sheetbody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(18px + var(--sab))}
   .sheet h3{margin:0 0 8px;font-size:var(--f16)}
   .sheet label{font-size:var(--f11);color:var(--dim);display:block;margin-block-start:8px}
   .sheet input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit}
@@ -346,7 +348,8 @@
   .backbtn:active{background:var(--line)}
   .th-back{width:40px;height:40px;margin-inline-start:-10px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--text);line-height:1;cursor:pointer;border-radius:10px;flex:0 0 auto;padding:0}
   .th-back:hover{background:var(--card)}
-  .sheethead{display:flex;align-items:center;min-height:40px;margin:-6px 0 2px}
+  .sheethead{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:44px;padding:8px 10px 2px;background:var(--card);
+    border-block-end:1px solid var(--line);position:relative;z-index:2}
   .suspcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
     min-height:180px;padding:18px 16px;border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}
   .susp-t{font-size:15px;font-weight:700;color:var(--text)}
@@ -784,7 +787,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '70 · الأخبار العالمية: مفيش سياسة ولا تصريحات';
+window.__PREVIEW_ROUND__ = '71 · كل الشيتات: هيدر ثابت وسكرول جوه الجسم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1570,7 +1573,8 @@ function sheetHtml(inner){
   /* a sheet is a step down from the screen behind it, so it carries its own way back */
   setTimeout(() => { try { history.pushState({ sheet:1 }, ''); } catch(e){} }, 0);
   return '<div class="modal on" id="sheetModal"><div class="sheet">' +
-    '<div class="sheethead"><button class="backbtn" id="sheetBack" aria-label="' + t('back') + '">' + backChevSvg() + '</button></div>' + inner + '</div></div>';
+    '<div class="sheethead"><button class="backbtn" id="sheetBack" aria-label="' + t('back') + '">' + backChevSvg() + '</button></div>' +
+    '<div class="sheetbody">' + inner + '</div></div></div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sheetBack'); if(b) closeSheet(); });
 /* ---- price alerts: local only, checked against the quotes already on the device ---- */
