@@ -322,7 +322,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '1';
+window.__PREVIEW_ROUND__ = '2';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -350,7 +350,7 @@ document.title = '[معاينة] ' + document.title;
     d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;bottom:10px;background:#E0A800;color:#111;' +
       'font:700 11px/1.35 system-ui,-apple-system,sans-serif;padding:5px 10px;border-radius:999px;' +
       'box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none';
-    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:18';
+    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:22';
     document.body.appendChild(d);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
@@ -703,7 +703,7 @@ function rowHtml(r){
     logoHtml(r.ticker, r.ticker) +
     '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
     '<span class="spk">' + sparkSVG(q.spark, q.change_pct == null ? null : q.change_pct >= 0) + '</span>' +
-    '<span class="px">' + pill + price + '</span>' +
+    '<span class="px">' + price + pill + '</span>' +
     '</a>';
 }
 function filtered(){
@@ -752,7 +752,7 @@ function indicesHtml(){
     return '<button class="card idx' + (on ? ' on' : '') + '" data-hc="' + code + '">' +
       '<div class="lb">' + label + '</div>' +
       '<div class="v num">' + (value == null ? '—' : fmt(value)) + '</div>' +
-      '<div class="c ' + cls(chg) + '">' + (chg == null ? '—' : num(pct(chg))) + '</div></button>';
+      '<div class="c">' + (chg == null ? '<span class="pill flat">—</span>' : '<span class="pill ' + cls(chg) + '">' + num(pct(chg)) + '</span>') + '</div></button>';
   };
   let out = IDX_ORDER.map(code => {
     const i = S.indices.find(x => x.code === code);
@@ -806,7 +806,7 @@ function tapeSlotHtml(it){
   if(!it) return '';
   return '<div class="it"><span class="tt">' + it.label + '</span>' +
     '<span class="num">' + it.price + '</span>' +
-    '<span class="num ' + it.cls + '">' + it.pct + '</span></div>';
+    '<span class="pill ' + it.cls + '">' + it.pct + '</span></div>';
 }
 function tapeHtml(){
   if(!tapePool().length) return '';
@@ -824,7 +824,7 @@ function renderTapePage(){
   let once = '';
   pool.forEach(it => { once += '<div class="it"><span class="tt">' + it.label + '</span>' +
     '<span class="num">' + it.price + '</span>' +
-    '<span class="num ' + it.cls + '">' + it.pct + '</span></div>'; });
+    '<span class="pill ' + it.cls + '">' + it.pct + '</span></div>'; });
   tr.innerHTML = once + once;
   const half = tr.scrollWidth / 2;
   tr.style.animationDuration = Math.max(14, Math.round(half / 38)) + 's';
@@ -1868,7 +1868,7 @@ async function drawStock(tk, keepRange){
     const lb = bars[bars.length - 1], pb = (bars.length > 1) ? bars[bars.length - 2] : null;
     const ch = (pb && pb.close) ? (lb.close - pb.close) / pb.close * 100 : 0;
     const col = (ch >= 0 ? C().up : C().down);
-    let lh = '<div class="lgp" style="color:' + col + '">' + fmt(lb.close) + ' <span style="font-size:10px">' + num(pct(ch)) + '</span></div>';
+    let lh = '<div class="lgp" style="color:' + col + '">' + fmt(lb.close) + ' <span class="pill ' + cls(ch) + '" style="font-size:9px;padding:1px 6px;vertical-align:1px">' + num(pct(ch)) + '</span></div>';
     LEG.forEach(x => { if(x.val == null || !isFinite(x.val)) return;
       lh += '<div class="lgi" style="color:' + x.color + '">' + x.label + ' <b>' + fmt(x.val) + '</b></div>'; });
     lgel.innerHTML = lh;
@@ -2004,7 +2004,7 @@ function screenGlobal(){
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
     return '<a class="row grow growltr" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
-    '<span class="px num"><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span>' + fmt(g.last) + '</span></a>';
+    '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
   }).join('') + '</div>';
 }
 function screenInflation(){
@@ -2727,7 +2727,7 @@ function resultHtml(r, i){
     '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></div>' +
     '<div class="gdet" id="gdet' + i + '" style="display:none"><div><div class="tk">' + r.short + '</div>' +
     '<div class="nm" dir="auto">' + r.ar + '</div></div><div style="text-align:end"><div class="p num">' + fmt(g.last) + '</div>' +
-    '<div class="' + cls(g.change_pct) + '" style="font-size:var(--f12)">' + num(pct(g.change_pct)) + '</div></div></div>';
+    '<div><span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></div></div></div>';
 }
 let SRES = [];
 function renderSearch(q){
