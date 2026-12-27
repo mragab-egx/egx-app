@@ -191,7 +191,9 @@
   .pill.flat{background:var(--bg);color:var(--dim)}
   .susp{font-size:var(--f11);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
   .empty{padding:20px;text-align:center;color:var(--dim);font-size:var(--f12)}
-  .stockhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-block-end:8px}
+  .stockhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block-end:8px}
+  .stockhead.nw{flex-wrap:nowrap}
+  .stockhead .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50}
   #boot svg{width:min(220px,58vw);height:auto;display:block}
   #boot #bootline{stroke-dasharray:380;stroke-dashoffset:380;animation:bootdraw 1.7s cubic-bezier(.35,0,.2,1) infinite}
@@ -1518,11 +1520,12 @@ function screenStock(tk){
   $('#screenTitle').textContent = tk;
   const dead = sym.status === 'suspended';
   const onList = getList().indexOf(tk) !== -1;
-  const head = '<div class="stockhead"><a href="#/list" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
-    '<b class="ltr">' + tk + '</b><span class="dim" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
-    '<button class="iconbtn" id="followBtn" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
+  const head = '<div class="stockhead nw"><a href="#/list" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+    '<b class="ltr">' + tk + '</b>' +
+    '<button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
     (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
           : '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
+    '<span class="dim nm" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
     '</div>' + sessionLine();
   const tfs = '<div class="tfs">' +
     [['15', t('quarter')], ['60', t('hourly')], ['240', '4h'], ['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]].map(x =>
