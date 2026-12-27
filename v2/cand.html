@@ -1650,7 +1650,7 @@ function paneLabel(id, title, value, color){
   if(title){ const d = document.createElement('div'); d.className = 'ptitle'; d.textContent = title; el.appendChild(d); }
   if(value != null && isFinite(value)){
     const b = document.createElement('div'); b.className = 'pbadge'; b.style.background = color;
-    b.textContent = (Math.abs(value) >= 1000 ? fmt(value) : (Math.round(value * 100) / 100).toString());
+    b.textContent = (Math.abs(value) >= 1000 ? Math.round(value).toLocaleString('en-US') : (Math.round(value * 100) / 100).toString());
     el.appendChild(b);
   }
 }
@@ -1786,7 +1786,7 @@ async function drawStock(tk, keepRange){
         charts.push(pv);
         const hs = addSeriesCompat(pv, 'HistogramSeries', { priceLineVisible:false, lastValueVisible:false, priceFormat:{ type:'volume' } });
         hs.setData(bars.map(b => ({ time:b.time, value:b.volume || 0, color:(b.close >= b.open ? C().vol : hexA(C().vol,.45)) })));
-        paneLabel('pVol', t('ind_vol'), bars[bars.length - 1].volume || 0, C().vol);
+        paneLabel('pVol', t('ana_vol'), bars[bars.length - 1].volume || 0, C().vol);
       }
     }
   if(IND.macd){
