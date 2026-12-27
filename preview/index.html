@@ -784,7 +784,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '66 · الأسماء الموقوفة بتقول موقوف — مفيش تداول';
+window.__PREVIEW_ROUND__ = '67 · الأخبار العالمية اقتصادية بس';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1817,9 +1817,21 @@ function newsWhen(it){
 }
 function srcName(it){ return (LANG === 'ar' && it.source_ar) ? it.source_ar : (it.source || ''); }
 function itemTitle(it){ return (LANG === 'ar' && it.title_ar) ? it.title_ar : (it.title || ''); }
+/* the global tab is economics only: an economic source, or an economic story.
+   General bulletins (Al Jazeera's general feed) drop out unless the story is actually economic. */
+const GL_ECON_SRC = /cnbc|bloomberg|reuters|financial times|\bft\b|wall street|marketwatch|economist|yahoo finance|investing\.com|seeking alpha|fortune|business|econom|barron|forbes|nikkei|arab news|zawya|enterprise/i;
+const GL_ECON_WORDS = /(market|markets|stock|stocks|share|shares|equit|econom|inflation|interest rate|rate cut|rate hike|fed\b|central bank|oil|brent|crude|gold|silver|copper|dollar|euro|yen|sterling|trade|tariff|gdp|bond|yield|earnings|profit|revenue|investor|ipo|merger|acquisition|bank|banking|currency|commodit|recession|growth|debt|deficit|budget|crypto|bitcoin|ethereum|nasdaq|dow|s&p|index|indices|unemploy|export|import|supply chain|opec|treasury|valuation|dividend|fund|capital|بورصة|الأسواق|السوق|اقتصاد|اقتصادي|تضخم|فائدة|الذهب|النفط|الدولار|اليورو|الين|التجارة|الرسوم|النمو|الديون|الميزانية|البنك|البنوك|الاستثمار|الأرباح|الإيرادات|الأسهم|السندات|العملات|الرقمية|بيتكوين)/i;
+const GL_GENERAL_SRC = /al ?jazeera|الجزيرة|bbc|cnn|sky news|france 24|dw\b/i;
+function isEconNews(it){
+  const src = String(it.source || it.source_ar || '');
+  const txt = String((it.title || '') + ' ' + (it.title_ar || '') + ' ' + (it.summary || '') + ' ' + (it.summary_ar || ''));
+  const econ = GL_ECON_SRC.test(src) || GL_ECON_WORDS.test(txt);
+  if(GL_GENERAL_SRC.test(src)) return GL_ECON_WORDS.test(txt);   /* general outlets: only if the story is economic */
+  return econ;
+}
 function newsItems(tab){
   const arr = (S.news && S.news[tab]) || [];
-  const list = (tab === 'global') ? interleave(arr.slice(), 2, GSRC) : arr.slice();
+  const list = (tab === 'global') ? interleave(arr.filter(isEconNews), 2, GSRC) : arr.slice();
   if(LANG !== 'ar' || tab === 'eg') return list;
   return list.filter(it => it.title_ar);   /* Arabic tab stays Arabic — never a half-translated mix */
 }
