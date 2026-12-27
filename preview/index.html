@@ -784,7 +784,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '69 · الأخبار العالمية: الاقتصاد موضوع أساسي مش كلمة عابرة';
+window.__PREVIEW_ROUND__ = '70 · الأخبار العالمية: مفيش سياسة ولا تصريحات';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1825,7 +1825,7 @@ const GL_GENERAL_SRC = /al ?jazeera|الجزيرة|bbc|cnn|sky news|france 24|dw
 /* a general outlet has to clear a higher bar than an economic one */
 const GL_ECON_LEGACY = /(stock market|stock exchange|equit(y|ies)|econom(y|ic|ist)|inflation|interest rate|central bank|\bfed\b|monetary policy|gdp|recession|unemploy|tariff|trade war|oil price|crude|brent|opec|gold price|bullion|currency|exchange rate|bond yield|treasury|deficit|fiscal|budget|earnings|ipo|merger|acquisition|bitcoin|crypto|nasdaq|dow jones|s&p 500|wall street|بورصة|اقتصاد|تضخم|فائدة|البنك المركزي|سندات|الأسهم|الذهب|النفط|الدولار|اليورو|الديون|الميزانية|عجز|الاستثمار|الأرباح|الرسوم الجمركية|البطالة)/i;
 /* topics that are never the global section, whatever words they happen to contain */
-const GL_OFFTOPIC = /(children|child\b|kids?\b|game|games|gaming|football|match\b|sport|olympic|protest|missile|drone|military|troops|nuclear weapon|war crime|election|court|murder|arrest|weather|earthquake|flood|celebrity|film|music|fashion|recipe|travel|refugee|hospital|children|أطفال|طفل|لعبة|ألعاب|مباراة|كرة القدم|رياضة|احتجاج|صاروخ|طائرة مسيرة|عسكري|قوات|سلاح نووي|انتخابات|محكمة|جريمة|طقس|زلزال|فيضان|فنان|فيلم|موسيقى|موضة|لاجئ|مستشفى)/i;
+const GL_OFFTOPIC = /(children|child\b|kids?\b|game|games|gaming|football|match\b|sport|olympic|protest|missile|drone|military|troops|nuclear weapon|war crime|election|court|murder|arrest|weather|earthquake|flood|celebrity|film|music|fashion|recipe|travel|refugee|hospital|children|أطفال|طفل|لعبة|ألعاب|مباراة|كرة القدم|رياضة|احتجاج|صاروخ|طائرة مسيرة|عسكري|قوات|سلاح نووي|انتخابات|محكمة|جريمة|طقس|زلزال|فيضان|فنان|فيلم|موسيقى|موضة|لاجئ|مستشفى|بوتين|وزير الخارجية|رئيس الوزراء|تصريح|putin|kremlin|foreign minister|prime minister|spokesman|statement)/i;
 function isEconNews(it){
   const txt = String((it.title || '') + ' ' + (it.title_ar || '') + ' ' + (it.summary || '') + ' ' + (it.summary_ar || ''));
   if(GL_OFFTOPIC.test(txt)) return false;        /* topic veto first: a war or a football match is not a market story */
