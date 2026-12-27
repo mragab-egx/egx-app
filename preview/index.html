@@ -36,7 +36,7 @@
   .inflchip .inflv{font-weight:700;font-size:10.5px;direction:ltr;unicode-bidi:isolate}
   .inflchip .inflL{font-size:8.5px;color:var(--dim);letter-spacing:.02em}
   .brand{font-weight:700;font-size:clamp(13.5px,3.9vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-  @media (max-width:420px){ .inflchip .inflL{display:none} header{gap:4px} .brand{font-size:14px} }
+  @media (max-width:420px){ .inflchip .inflL{display:none} header{gap:4px} .brand{font-size:13px} .brandblock #screenTitle{font-size:9.5px} }
   .brandblock #screenTitle{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hspacer{flex:1}
   .iconbtn{min-width:34px;height:36px;padding-inline:8px;border-radius:10px;border:1px solid var(--line);
@@ -443,7 +443,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '38 · بلوك بيانات الشركة: ال\u0645ؤشر وأعلى/أدنى سنة حقيقيين، وا\u0644\u0628\u0627\u0642\u064a \u0634\u0631\u0637\u0629';
+window.__PREVIEW_ROUND__ = '39 · الشارت الصغير والكبير بيقولوا نفس التغير والاسم بيدخل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2399,10 +2399,13 @@ async function drawStock(tk, keepRange){
   const lgel = document.getElementById('legend');
   if(lgel){
     const lb = bars[bars.length - 1], pb = (bars.length > 1) ? bars[bars.length - 2] : null;
-    const ch = (pb && pb.close) ? (lb.close - pb.close) / pb.close * 100 : 0;
+    /* the badge is today's change, never the change of the selected period: it must match the home card */
+    const qq = STK.isIdx ? ((S.indices || []).find(x => x.code === tk) || {}) : (S.quotes[tk] || {});
+    const ch = (qq.change_pct != null) ? qq.change_pct : ((pb && pb.close) ? (lb.close - pb.close) / pb.close * 100 : 0);
+    const lastShow = (qq.last != null) ? qq.last : lb.close;
     const col = (ch >= 0 ? C().up : C().down);
     const col2 = (function(){ try { return localStorage.getItem('ac-leg-col') === '1'; } catch(e){ return false; } })();
-    let lh = '<div class="lgtop"><span class="lgp" style="color:' + col + '">' + fmt(lb.close) + ' <span class="pill ' + cls(ch) + '" style="font-size:9px;padding:1px 6px;vertical-align:1px">' + num(pct(ch)) + '</span></span></div><div id="legRows">';
+    let lh = '<div class="lgtop"><span class="lgp" style="color:' + col + '">' + fmt(lastShow) + ' <span class="pill ' + cls(ch) + '" style="font-size:9px;padding:1px 6px;vertical-align:1px">' + num(pct(ch)) + '</span></span></div><div id="legRows">';
     const hid = lgHidden();
     LEG.forEach(x => { if(x.val == null || !isFinite(x.val)) return;
       lh += '<div class="lgi' + (hid.indexOf(x.label) >= 0 ? ' hid' : '') + '" data-lg="' + x.label + '" style="color:' + x.color + '">' +
