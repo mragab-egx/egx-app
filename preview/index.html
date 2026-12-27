@@ -429,7 +429,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '21 · فترات حقيقية: يومي وأسبوعي وشهري، واسم المؤشر، وشريط واحد';
+window.__PREVIEW_ROUND__ = '22 · الأسبوعي والشهري مجمعين فعلاً والعام من أول السنة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2177,6 +2177,7 @@ async function drawStock(tk, keepRange){
   }
   if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
   let bars = aggBars(raw, srcKey);
+  if(typeof bars[0].time === 'number' && (srcKey === 'W' || srcKey === 'M')) bars = aggNumeric(bars, srcKey);
   bars = sliceRange(bars, rng);
   if(!bars.length) bars = aggBars(raw, srcKey);
   const closes = bars.map(b => b.close);
@@ -2896,19 +2897,29 @@ const RNG_AR = { '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ أش�
 const RNG_EN = { '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
 const RNG_ORDER = ['1D','1W','1M','6M','YTD','1Y','5Y'];
 function rngLabel(k){ return (LANG === 'ar' ? RNG_AR[k] : RNG_EN[k]) || k; }
+function msOf(t){ return (typeof t === 'number') ? t * 1000 : Date.parse(t + 'T00:00:00Z'); }
 function sliceRange(bars, r){
   if(!bars || !bars.length) return bars || [];
-  if(!r.ytd && !r.months && (r.days == null)) return bars;
-  const lastT = bars[bars.length - 1].time;
-  if(typeof lastT === 'number'){
-    const cut = lastT - (r.days || 1) * 86400;
-    return bars.filter(b => b.time >= cut);
-  }
-  const end = new Date(lastT + 'T00:00:00Z');
-  if(r.ytd){ const y = end.getUTCFullYear(); return bars.filter(b => b.time >= y + '-01-01'); }
-  if(r.months){ const st = new Date(end); st.setUTCMonth(st.getUTCMonth() - r.months); return bars.filter(b => b.time >= st.toISOString().slice(0,10)); }
-  const st2 = new Date(end); st2.setUTCDate(st2.getUTCDate() - (r.days || 365));
-  return bars.filter(b => b.time >= st2.toISOString().slice(0,10));
+  const endMs = msOf(bars[bars.length - 1].time);
+  if(r.ytd){ const y = new Date(endMs).getUTCFullYear(); const startMs = Date.UTC(y, 0, 1); return bars.filter(b => msOf(b.time) >= startMs); }
+  if(r.days == null && !r.months) return bars;
+  let startMs;
+  if(r.months){ const d2 = new Date(endMs); d2.setUTCMonth(d2.getUTCMonth() - r.months); startMs = d2.getTime(); }
+  else { startMs = endMs - (r.days || 365) * 86400000; }
+  return bars.filter(b => msOf(b.time) >= startMs);
+}
+function aggNumeric(bars, agg){
+  const out = [];
+  let key = null, cur = null;
+  bars.forEach(b => {
+    const d = new Date(msOf(b.time));
+    let k;
+    if(agg === 'M') k = d.getUTCFullYear() * 100 + d.getUTCMonth();
+    else { const dow = (d.getUTCDay() + 1) % 7; k = Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - dow * 86400000) / 86400000); }
+    if(k !== key){ key = k; cur = { time:b.time, open:b.open, high:b.high, low:b.low, close:b.close, volume:b.volume || 0 }; out.push(cur); }
+    else { cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low); cur.close = b.close; cur.volume += (b.volume || 0); }
+  });
+  return out;
 }
 function rngBarHtml(){
   const ct0 = (STK && STK.ct) ? STK.ct : ctype();
