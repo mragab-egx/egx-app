@@ -338,9 +338,13 @@
   #fstop .dv{width:1px;height:22px;background:rgba(255,255,255,.22);flex:0 0 auto;margin:0 3px}
   body.chartfs #fsrail{display:flex;position:fixed;inset-inline:0;inset-block-start:calc(var(--sat) + 46px);height:44px;
     width:auto;flex-direction:row;align-items:center;gap:2px;z-index:316;padding:0 6px;background:rgba(8,10,14,.94);
-    border-block-end:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+    border-block-end:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+  html[dir="rtl"] body.chartfs #fsrail{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
   body.chartfs #fsrail::-webkit-scrollbar{display:none}
-  #fsrail button{flex:0 0 auto;width:34px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:#fff;font-size:14px;display:grid;place-items:center;cursor:pointer;padding:0}
+  #fsrail button{flex:0 0 auto;scroll-snap-align:center;width:34px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:#fff;font-size:14px;display:grid;place-items:center;cursor:pointer;padding:0}
   #fsrail button.on{background:var(--accent);border-color:var(--accent)}
   #fsrail .sep{width:1px;height:22px;background:rgba(255,255,255,.16);margin:0 4px;flex:0 0 auto}
   #fsrail .grow{flex:1 1 auto}
@@ -348,7 +352,7 @@
   #fsrail button.on{color:#fff}
   body.chartfs #fsrail{overflow:visible}
   body.chartfs #fsrail .grow{display:none}
-  #fsrail .chev{position:static;transform:none;width:30px;height:32px;border-radius:8px;order:-1;
+  #fsrail .chev{position:sticky;inset-inline-start:0;transform:none;width:30px;height:32px;border-radius:8px;order:-1;
     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);z-index:2;padding:0}
   body.fs-tools-off #fsrail > *:not(.chev){display:none}
   body.fs-tools-off #fsrail{height:36px}
@@ -468,7 +472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '54 · شريط علوي بلا قطع + تواريخ محور واضحة';
+window.__PREVIEW_ROUND__ = '55 · شريط الأدوات بيلف بانسيابية وبسهم ثابت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
