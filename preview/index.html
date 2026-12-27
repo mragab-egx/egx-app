@@ -2329,8 +2329,8 @@ function screenIndex(code){
     (i ? '<span class="p num">' + fmt(i.value) + '</span><span class="pill ' + cls(i.change_pct) + '">' + num(pct(i.change_pct)) + '</span>'
        : '<span class="pill flat">' + t('no_data') + '</span>') + '</div>' +
     sessionLine() +
-    '<div class="chartcard"><div class="idxbar"><span class="tf" id="itfBtn">' + idxTfLabel(idxtfGet(code)) + ' <span style="opacity:.55;font-size:10px">\u25be</span></span>' +
-      '<button class="iconbtn" id="ifsBtn" aria-label="fullscreen" style="min-width:32px;height:30px">\u26f6</button></div>' +
+    '<div class="chartcard"><div class="idxbar" style="justify-content:space-between"><button class="iconbtn" id="ifsBtn" aria-label="fullscreen" style="min-width:32px;height:30px">\u26f6</button>' +
+      '<span class="tf" id="itfBtn">' + idxTfLabel(idxtfGet(code)) + ' <span style="opacity:.55;font-size:10px">\u25be</span></span></div>' +
       '<div id="ichart" style="height:210px;direction:ltr"></div></div>' +
     membersHtml(code);
   renderIdxChart(code);
