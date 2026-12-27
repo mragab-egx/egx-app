@@ -235,7 +235,9 @@
   .ana-sum li{padding:5px 0;border-block-end:1px solid var(--line)}
   .ana-sum li:last-child{border-block-end:0;color:var(--dim);font-size:var(--f11)}
   .tf.ana.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .stockhead .p{font-size:var(--f28);font-weight:700}
+  .stockhead .p{font-size:var(--f28);font-weight:700;margin-inline-end:8px}
+  .headright{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-inline-start:auto;flex:0 0 auto}
+  .headright .hrow{display:flex;align-items:center;gap:6px}
   .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .tfs::-webkit-scrollbar{display:none}
   .ctchip{gap:2px}
@@ -393,7 +395,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '12 · لافتة الجلسة بقت صادقة';
+window.__PREVIEW_ROUND__ = '14 · صف السعر + سيولة حقيقية + محور كامل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1932,9 +1934,9 @@ function screenStock(tk){
   const onList = getList().indexOf(tk) !== -1;
   const head = '<div class="stockhead nw"><a href="' + (idxRec ? '#/egx' : '#/list') + '" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
     '<b class="ltr">' + tk + '</b>' +
-    '<button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
     (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
-          : '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
+          : '<span class="p num">' + fmt(q.last) + '</span><span class="headright"><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>' +
+            '<span class="hrow"><button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="min-width:30px;height:30px;' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button></span></span>') +
     '<span class="dim nm" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
     '</div>' + sessionLine();
   const tfs = tfBarHtml();
@@ -2440,7 +2442,7 @@ function screenIndex(code){
   $('#screenTitle').textContent = lb;
   $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
     '<b class="ltr">' + code + '</b><span class="dim" dir="auto">' + t('index') + '</span>' +
-    (i ? '<span class="p num">' + fmt(i.value) + '</span><span class="pill ' + cls(i.change_pct) + '">' + num(pct(i.change_pct)) + '</span>'
+    (i ? '<span class="p num">' + fmt(i.value) + '</span><span class="headright"><span class="pill ' + cls(i.change_pct) + '">' + num(pct(i.change_pct)) + '</span></span>'
        : '<span class="pill flat">' + t('no_data') + '</span>') + '</div>' +
     sessionLine() +
     '<div class="chartcard"><div class="idxbar" style="justify-content:space-between"><button class="iconbtn" id="ifsBtn" aria-label="fullscreen" style="min-width:32px;height:30px">\u26f6</button>' +
