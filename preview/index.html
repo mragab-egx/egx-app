@@ -432,7 +432,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '26 · المؤشرات بتحسب من أول السلسلة، والسيولة بلون الشمعة';
+window.__PREVIEW_ROUND__ = '27 · بادج المعاينة سطر واحد';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -445,7 +445,7 @@ document.title = '[معاينة] ' + document.title;
     new MutationObserver(function(ms){ ms.forEach(function(m){ (m.addedNodes || []).forEach(function(n){ if(!n || n.nodeType !== 1) return; if(n.tagName === 'IMG') rewrite(n); else scan(n); }); }); }).observe(document.body, { childList:true, subtree:true });
     var d = document.createElement('div');
     d.id = 'pvBadge'; d.setAttribute('dir', 'rtl');
-    d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;bottom:10px;background:#E0A800;color:#111;font:700 11px/1.35 system-ui,-apple-system,sans-serif;padding:5px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none';
+    d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;inset-inline-end:8px;bottom:8px;background:#E0A800;color:#111;font:700 10px/1.25 system-ui,-apple-system,sans-serif;padding:5px 9px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center';
     d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 2026-12-27';
     document.body.appendChild(d);
     document.body.style.paddingBlockEnd = '38px';
