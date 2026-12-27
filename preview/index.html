@@ -784,7 +784,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '68 · فلتر الأخبار العالمية بقى أدق';
+window.__PREVIEW_ROUND__ = '69 · الأخبار العالمية: الاقتصاد موضوع أساسي مش كلمة عابرة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1820,16 +1820,16 @@ function itemTitle(it){ return (LANG === 'ar' && it.title_ar) ? it.title_ar : (i
 /* the global tab is economics only: an economic source, or an economic story.
    General bulletins (Al Jazeera's general feed) drop out unless the story is actually economic. */
 const GL_ECON_SRC = /cnbc|bloomberg|reuters|financial times|\bft\b|wall street|marketwatch|economist|yahoo finance|investing\.com|seeking alpha|fortune|business|econom|barron|forbes|nikkei|arab news|zawya|enterprise/i;
-const GL_ECON_WORDS = /(market|markets|stock|stocks|share|shares|equit|econom|inflation|interest rate|rate cut|rate hike|fed\b|central bank|oil|brent|crude|gold|silver|copper|dollar|euro|yen|sterling|trade|tariff|gdp|bond|yield|earnings|profit|revenue|investor|ipo|merger|acquisition|bank|banking|currency|commodit|recession|growth|debt|deficit|budget|crypto|bitcoin|ethereum|nasdaq|dow|s&p|index|indices|unemploy|export|import|supply chain|opec|treasury|valuation|dividend|fund|capital|بورصة|الأسواق|السوق|اقتصاد|اقتصادي|تضخم|فائدة|الذهب|النفط|الدولار|اليورو|الين|التجارة|الرسوم|النمو|الديون|الميزانية|البنك|البنوك|الاستثمار|الأرباح|الإيرادات|الأسهم|السندات|العملات|الرقمية|بيتكوين)/i;
+const GL_ECON_CORE = /(market|markets|stock|stocks|share|shares|equit|econom|inflation|interest rate|rate cut|rate hike|fed\b|central bank|oil|brent|crude|gold|silver|copper|dollar|euro|yen|sterling|trade|tariff|gdp|bond|yield|earnings|profit|revenue|investor|ipo|merger|acquisition|bank|banking|currency|commodit|recession|growth|debt|deficit|budget|crypto|bitcoin|ethereum|nasdaq|dow|s&p|index|indices|unemploy|export|import|supply chain|opec|treasury|valuation|dividend|fund|capital|بورصة|الأسواق|السوق|اقتصاد|اقتصادي|تضخم|فائدة|الذهب|النفط|الدولار|اليورو|الين|التجارة|الرسوم|النمو|الديون|الميزانية|البنك|البنوك|الاستثمار|الأرباح|الإيرادات|الأسهم|السندات|العملات|الرقمية|بيتكوين)/i;
 const GL_GENERAL_SRC = /al ?jazeera|الجزيرة|bbc|cnn|sky news|france 24|dw\b/i;
 /* a general outlet has to clear a higher bar than an economic one */
-const GL_ECON_STRICT = /(stock market|stock exchange|equit(y|ies)|econom(y|ic|ist)|inflation|interest rate|central bank|\bfed\b|monetary policy|gdp|recession|unemploy|tariff|trade war|oil price|crude|brent|opec|gold price|bullion|currency|exchange rate|bond yield|treasury|deficit|fiscal|budget|earnings|ipo|merger|acquisition|bitcoin|crypto|nasdaq|dow jones|s&p 500|wall street|بورصة|اقتصاد|تضخم|فائدة|البنك المركزي|سندات|الأسهم|الذهب|النفط|الدولار|اليورو|الديون|الميزانية|عجز|الاستثمار|الأرباح|الرسوم الجمركية|البطالة)/i;
+const GL_ECON_LEGACY = /(stock market|stock exchange|equit(y|ies)|econom(y|ic|ist)|inflation|interest rate|central bank|\bfed\b|monetary policy|gdp|recession|unemploy|tariff|trade war|oil price|crude|brent|opec|gold price|bullion|currency|exchange rate|bond yield|treasury|deficit|fiscal|budget|earnings|ipo|merger|acquisition|bitcoin|crypto|nasdaq|dow jones|s&p 500|wall street|بورصة|اقتصاد|تضخم|فائدة|البنك المركزي|سندات|الأسهم|الذهب|النفط|الدولار|اليورو|الديون|الميزانية|عجز|الاستثمار|الأرباح|الرسوم الجمركية|البطالة)/i;
+/* topics that are never the global section, whatever words they happen to contain */
+const GL_OFFTOPIC = /(children|child\b|kids?\b|game|games|gaming|football|match\b|sport|olympic|protest|missile|drone|military|troops|nuclear weapon|war crime|election|court|murder|arrest|weather|earthquake|flood|celebrity|film|music|fashion|recipe|travel|refugee|hospital|children|أطفال|طفل|لعبة|ألعاب|مباراة|كرة القدم|رياضة|احتجاج|صاروخ|طائرة مسيرة|عسكري|قوات|سلاح نووي|انتخابات|محكمة|جريمة|طقس|زلزال|فيضان|فنان|فيلم|موسيقى|موضة|لاجئ|مستشفى)/i;
 function isEconNews(it){
-  const src = String(it.source || it.source_ar || '');
   const txt = String((it.title || '') + ' ' + (it.title_ar || '') + ' ' + (it.summary || '') + ' ' + (it.summary_ar || ''));
-  const econ = GL_ECON_SRC.test(src) || GL_ECON_WORDS.test(txt);
-  if(GL_GENERAL_SRC.test(src)) return GL_ECON_STRICT.test(txt);   /* general outlets: only a clearly economic story */
-  return econ;
+  if(GL_OFFTOPIC.test(txt)) return false;        /* topic veto first: a war or a football match is not a market story */
+  return GL_ECON_CORE.test(txt);                 /* and the story itself has to be about markets or the economy */
 }
 function newsItems(tab){
   const arr = (S.news && S.news[tab]) || [];
@@ -1953,8 +1953,8 @@ function screenNews(tab){
     ? '<div id="newslist" style="padding-inline:12px"></div><div id="newsSentinel" style="height:1px"></div>' +
       '<div id="newsEnd" class="dim" style="display:none;text-align:center;font-size:var(--f11);padding:14px 0">' + t('news_end') + '</div>'
     : '<div class="empty">' + (tab === 'eg' ? t('no_disclosures') : t('no_news_ar')) + '</div>';
-  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '\u2192' : '\u2190') + '</a>' +
-    '<b>' + t('news') + '</b></div>' + sessionLine() + '<div class="newsblock">' + tabs + meta + list + '</div>';
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+    '<b>' + t('news') + '</b></div><div class="newsblock">' + tabs + meta + list + '</div>';
   [].slice.call(document.querySelectorAll('[data-nav]')).forEach(b => b.onclick = () => { location.hash = '#/news/' + b.getAttribute('data-nav'); });
   if(!items.length) return;
   const box = document.getElementById('newslist');
