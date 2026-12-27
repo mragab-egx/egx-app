@@ -54,6 +54,11 @@
   nav.bottom a.on{color:var(--accent)}
   nav.rail{display:none}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+  .idxbar{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-block-end:6px}
+  body.idxfs{overflow:hidden}
+  body.idxfs .chartcard{position:fixed;inset:0;z-index:300;margin:0;border-radius:0;padding:8px;
+    background:var(--bg);display:flex;flex-direction:column;padding-block-start:calc(8px + var(--sat));padding-block-end:calc(8px + var(--sab))}
+  body.idxfs .chartcard #ichart{flex:1 1 auto;height:auto !important;min-height:0}
   h2{font-size:var(--f16);margin:16px 0 8px}
   .indices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block-end:2px}
   .idx{min-width:0;padding:8px clamp(6px,1.4vw,12px);border-radius:12px;container-type:inline-size}
@@ -331,7 +336,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '3 · الجلسة';
+window.__PREVIEW_ROUND__ = '3 · الجلسة والفريم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -359,7 +364,7 @@ document.title = '[معاينة] ' + document.title;
     d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;bottom:10px;background:#E0A800;color:#111;' +
       'font:700 11px/1.35 system-ui,-apple-system,sans-serif;padding:5px 10px;border-radius:999px;' +
       'box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none';
-    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:28';
+    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:31';
     document.body.appendChild(d);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
@@ -1332,6 +1337,41 @@ function barChartSVG(d, W, H, dec){
     grid + '<line x1="' + padL + '" y1="' + y0.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y0.toFixed(1) + '" style="stroke:var(--dim)" stroke-width="1"/>' +
     bars + ylab + xlab + '</svg>';
 }
+const IDXTF_KEY = 'ac-idxtf';
+const IDX_TF_LIST = [['D', 'daily'], ['W', 'weekly'], ['M', 'monthly']];
+function idxtfGet(code){ try { const o = JSON.parse(localStorage.getItem(IDXTF_KEY) || '{}'); return o[code] || 'D'; } catch(e){ return 'D'; } }
+function idxtfSet(code, v){ try { const o = JSON.parse(localStorage.getItem(IDXTF_KEY) || '{}'); o[code] = v; localStorage.setItem(IDXTF_KEY, JSON.stringify(o)); } catch(e){} }
+function idxTfLabel(k){ const x = IDX_TF_LIST.find(y => y[0] === k); return t(x ? x[1] : 'daily'); }
+function renderIdxChart(code){
+  const box = document.getElementById('ichart'); if(!box) return;
+  jget('../data/s/' + code + '.json').then(raw => {
+    const b2 = document.getElementById('ichart');
+    if(!b2 || !b2.isConnected) return;
+    if(!raw || !raw.t || !raw.t.length){ b2.innerHTML = '<div class="empty">' + t('chart_pending') + '</div>'; return; }
+    let bars;
+    try { bars = aggBars(raw, idxtfGet(code)); } catch(e){ bars = raw.t.map((x, i) => ({ time:x, close:raw.c[i] })); }
+    b2.innerHTML = areaChartSVG({ t:bars.map(b => b.time), c:bars.map(b => b.close) }, b2.clientWidth || 320, b2.clientHeight || 168);
+  });
+}
+function openIdxTfSheet(code){
+  const rows = IDX_TF_LIST.map(x => {
+    const cur = idxtfGet(code) === x[0];
+    return '<div class="favrow"><span class="lbl" data-pickitf="' + x[0] + '" style="cursor:pointer' + (cur ? ';color:var(--accent)' : '') + '">' + t(x[1]) + '</span></div>';
+  }).join('');
+  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + t('tf_title') + '</h3><div id="itfRows">' + rows + '</div>'));
+  const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
+  sh.querySelectorAll('[data-pickitf]').forEach(el => el.onclick = () => {
+    idxtfSet(code, el.getAttribute('data-pickitf'));
+    const b = document.getElementById('itfBtn'); if(b) b.innerHTML = idxTfLabel(idxtfGet(code)) + ' <span style="opacity:.55;font-size:10px">\u25be</span>';
+    closeSheet(); renderIdxChart(code);
+  });
+}
+function idxFsToggle(code){
+  document.body.classList.toggle('idxfs');
+  const b = document.getElementById('ifsBtn');
+  if(b) b.textContent = document.body.classList.contains('idxfs') ? '\u2715' : '\u26f6';
+  setTimeout(() => renderIdxChart(code), 40);
+}
 function areaChartInto(id, path, labelId){
   const box = document.getElementById(id); if(!box) return;
   jget(path).then(d => {
@@ -2164,9 +2204,13 @@ function screenIndex(code){
     (i ? '<span class="p num">' + fmt(i.value) + '</span><span class="pill ' + cls(i.change_pct) + '">' + num(pct(i.change_pct)) + '</span>'
        : '<span class="pill flat">' + t('no_data') + '</span>') + '</div>' +
     sessionLine() +
-    '<div class="chartcard"><div id="ichart" style="height:210px;direction:ltr"></div></div>' +
+    '<div class="chartcard"><div class="idxbar"><span class="tf" id="itfBtn">' + idxTfLabel(idxtfGet(code)) + ' <span style="opacity:.55;font-size:10px">\u25be</span></span>' +
+      '<button class="iconbtn" id="ifsBtn" aria-label="fullscreen" style="min-width:32px;height:30px">\u26f6</button></div>' +
+      '<div id="ichart" style="height:210px;direction:ltr"></div></div>' +
     membersHtml(code);
-  areaChartInto('ichart', '../data/s/' + code + '.json');
+  renderIdxChart(code);
+  { const tb = document.getElementById('itfBtn'); if(tb) tb.onclick = () => openIdxTfSheet(code);
+    const fb = document.getElementById('ifsBtn'); if(fb) fb.onclick = () => idxFsToggle(code); }
 }
 
 /* ============ indicators: device-wide, chosen in Settings ============ */
