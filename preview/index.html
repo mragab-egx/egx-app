@@ -429,7 +429,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '22 · الأسبوعي والشهري مجمعين فعلاً والعام من أول السنة';
+window.__PREVIEW_ROUND__ = '23 · اليومي 3 شهور والنص سنة 6 شهور';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2892,7 +2892,7 @@ function favToggle(kind, key){
 function tfList(){ return [['15', t('quarter')], ['60', t('hourly')], ['240', '4h'], ['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]]; }
 function tfLabel(k){ const x = tfList().find(y => y[0] === k); return x ? x[1] : k; }
 /* ---- chart ranges, in his order: day, week, month, 6m, year, 5y ---- */
-const RANGES = { '1D':{agg:'D',days:190}, '1W':{agg:'W',days:null}, '1M':{agg:'M',days:null}, '6M':{agg:'D',days:190}, 'YTD':{agg:'D',ytd:true}, '1Y':{agg:'D',days:365}, '5Y':{agg:'W',days:1826} };
+const RANGES = { '1D':{agg:'D',days:90}, '1W':{agg:'W',days:null}, '1M':{agg:'M',days:null}, '6M':{agg:'D',days:190}, 'YTD':{agg:'D',ytd:true}, '1Y':{agg:'D',days:365}, '5Y':{agg:'W',days:1826} };
 const RNG_AR = { '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ أشهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنين' };
 const RNG_EN = { '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
 const RNG_ORDER = ['1D','1W','1M','6M','YTD','1Y','5Y'];
