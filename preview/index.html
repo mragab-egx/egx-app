@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0C1017" />
 <title>AlfaChart</title>
 <style>
   :root{
+    --sat:env(safe-area-inset-top, 0px); --sab:env(safe-area-inset-bottom, 0px);
     --bg:#F6F7F9; --card:#FFFFFF; --line:#E7E9EE; --text:#14161A; --dim:#667085;
     --accent:#4F46E5; --up:#12855F; --down:#D64545;
     --r:16px; --pad:16px; --row:64px;
@@ -26,7 +28,7 @@
   .app{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr 56px;
        grid-template-areas:"head" "main" "nav";min-width:0}
   header{grid-area:head;display:flex;align-items:center;gap:8px;padding-inline:var(--pad);
-         padding-block-start:env(safe-area-inset-top);min-height:56px;box-sizing:border-box;
+         padding-block-start:var(--sat);min-height:56px;box-sizing:border-box;
          background:var(--card);border-block-end:1px solid var(--line);position:sticky;inset-block-start:0;z-index:20}
   .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:34vw}
   .inflchip{font-size:10px;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);
@@ -40,7 +42,7 @@
   .tag{font-size:var(--f11);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
   main{grid-area:main;padding:8px var(--pad) var(--pad);max-width:1440px;width:100%;margin-inline:auto;min-width:0}
   nav.bottom{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
-             border-block-start:1px solid var(--line);position:sticky;inset-block-end:0;padding-block-end:env(safe-area-inset-bottom)}
+             border-block-start:1px solid var(--line);position:sticky;inset-block-end:0;padding-block-end:var(--sab)}
   nav.bottom a{display:grid;place-items:center;gap:2px;font-size:var(--f11);color:var(--dim);padding:8px 0}
   nav.bottom a.on{color:var(--accent)}
   nav.rail{display:none}
@@ -255,7 +257,7 @@
     border-radius:8px;border:1px solid var(--line);background:rgba(20,20,20,.45);color:#fff;font-size:13px;
     line-height:1;cursor:pointer;padding:0;backdrop-filter:blur(4px)}
   body.chartfs{overflow:hidden}
-  body.chartfs .chartcol{position:fixed;inset:0;z-index:300;background:var(--bg);padding:8px;margin:0;
+  body.chartfs .chartcol{position:fixed;inset:0;z-index:300;background:var(--bg);padding:calc(8px + var(--sat)) 8px calc(8px + var(--sab));margin:0;
     display:flex;flex-direction:column;gap:6px;overflow:hidden}
   body.chartfs .tfs{margin:0;flex:0 0 auto}
   body.chartfs .chartwrap{flex:1 1 auto;min-height:0}
@@ -350,7 +352,7 @@ document.title = '[معاينة] ' + document.title;
     d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;bottom:10px;background:#E0A800;color:#111;' +
       'font:700 11px/1.35 system-ui,-apple-system,sans-serif;padding:5px 10px;border-radius:999px;' +
       'box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none';
-    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:22';
+    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:23';
     document.body.appendChild(d);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
@@ -481,7 +483,17 @@ const THEME_DEFAULT = 'light';
 function nativeTheme(x){ try { if(window.AlfaNative && window.AlfaNative.setTheme) window.AlfaNative.setTheme(x); } catch(e){} }
 function sysTheme(){ return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
 function themeChoice(){ try { return localStorage.getItem('ac-theme') || ''; } catch(e){ return ''; } }
-function applyTheme(x, remember){ document.documentElement.setAttribute('data-theme', x); try{ applyColors(); }catch(e){} if(remember !== false){ try { localStorage.setItem('ac-theme', x); } catch(e){} } nativeTheme(x); }
+function applyTheme(x, remember){ document.documentElement.setAttribute('data-theme', x); try{ applyColors(); }catch(e){} if(remember !== false){ try { localStorage.setItem('ac-theme', x); } catch(e){} }
+  try { const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', x === 'dark' ? '#0C1017' : '#F6F7F9'); } catch(e){}
+  nativeTheme(x); }
+/* the installed shell reports the real status-bar / gesture-bar heights, so the header can never sit under them */
+window.AlfaInsets = function(top, bottom){
+  try {
+    const d = document.documentElement.style;
+    d.setProperty('--sat', (Math.max(0, Math.round(top || 0))) + 'px');
+    d.setProperty('--sab', (Math.max(0, Math.round(bottom || 0))) + 'px');
+  } catch(e){}
+};
 function useSystemTheme(){ try { localStorage.removeItem('ac-theme'); } catch(e){} applyTheme(sysTheme(), false); }
 /* ---- colours ---- */
 const CT_KEY = 'ac-ctype';
