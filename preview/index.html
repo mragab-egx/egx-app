@@ -269,9 +269,9 @@
   .th-mktrow{display:flex;direction:ltr;justify-content:flex-end;margin-block-start:12px}
   .th-ageline{margin-block-start:4px}
   .th-ageline .sessionline{direction:ltr;justify-content:flex-end}
-  .rngbar{display:flex;direction:ltr;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center}
+  .rngbar{display:flex;direction:ltr;gap:5px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center;padding-inline:0}
   .rngbar::-webkit-scrollbar{display:none}
-  .rngbar .tf{flex:0 0 auto;font-size:11px;padding:6px 10px}
+  .rngbar .tf{flex:0 0 auto;font-size:11px;padding:6px 8px}
   .qrbox{margin-block-start:10px;font-size:var(--f12);line-height:1.6;color:var(--text)}
   .qrbox div{padding:2px 0}
   .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -432,7 +432,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '24 · الشارت البسيط نضيف، وقراءة سريعة تحته';
+window.__PREVIEW_ROUND__ = '25 · قراءة سريعة صحيحة، وشريط يدخل الشاشة، وبادج المعاينة مش قاطع';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -448,6 +448,7 @@ document.title = '[معاينة] ' + document.title;
     d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;bottom:10px;background:#E0A800;color:#111;font:700 11px/1.35 system-ui,-apple-system,sans-serif;padding:5px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none';
     d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 2026-12-27';
     document.body.appendChild(d);
+    document.body.style.paddingBlockEnd = '38px';
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
@@ -2188,7 +2189,9 @@ async function drawStock(tk, keepRange){
     if(qr){
       const cfg = Object.assign({ ema1:50, ema2:200, rsiP:14, macdF:12, macdS:26, macdSig:9, look:ANA.look || 120 }, ANA);
       const L2 = anaSummary(bars, cfg) || [];
-      const trend = L2[1] || '', res = L2[4] || '', sup = L2[5] || '';
+      const find = (kw) => L2.filter(x => x.indexOf(kw) !== -1)[0] || '';
+      const trend = find('الاتجاه') || find('متوسط');
+      const res = find('مقاومة'), sup = find('دعم');
       const pick = [trend, res, sup].filter(Boolean);
       qr.innerHTML = pick.length ? pick.map(x => '<div>' + x + '</div>').join('') : '';
     }
@@ -2940,7 +2943,6 @@ function rngBarHtml(){
   RNG_ORDER.forEach(k => {
     h += '<button class="tf' + (ANA.tf === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) + '</button>';
   });
-  h += '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn" style="margin-inline-start:auto">' + t('analysis') + '</span>';
   return h;
 }
 function wireRng(tk){
