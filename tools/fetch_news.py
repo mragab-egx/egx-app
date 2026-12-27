@@ -14,7 +14,16 @@ EG = [
 GL = [
     ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),
     ("CNBC", "https://www.cnbc.com/id/100727362/device/rss/rss.html"),
+    ("CNBC", "https://www.cnbc.com/id/20910258/device/rss/rss.html"),
+    ("CNBC", "https://www.cnbc.com/id/10000664/device/rss/rss.html"),
+    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
+    ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss"),
+    ("Bloomberg", "https://feeds.bloomberg.com/economics/news.rss"),
     ("Investing.com", "https://www.investing.com/rss/news_11.rss"),
+    ("Investing.com", "https://www.investing.com/rss/news_1.rss"),
+    ("Investing.com", "https://www.investing.com/rss/news_25.rss"),
+    ("OilPrice", "https://oilprice.com/rss/main"),
+    ("Federal Reserve", "https://www.federalreserve.gov/feeds/press_all.xml"),
     ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
 ]
 
@@ -91,7 +100,8 @@ def parse(xml, source):
             link = m.group(1) if m else ""
         date = strip(tag_raw("pubDate") or tag_raw("published") or tag_raw("updated"))
         ts = None
-        for fmt in ("%a, %d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S %Z", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%SZ"):
+        for fmt in ("%a, %d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S %Z", "%Y-%m-%dT%H:%M:%S%z",
+                    "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
             try:
                 ts = dt.datetime.strptime(date.strip(), fmt)
                 if ts.tzinfo is None:
@@ -188,7 +198,12 @@ def extract_article(url):
     return paras, images[:3], meta_desc
 
 
-def build(feeds, cap=40):
+STATS = []                       # per-feed counts for this run
+SRC_LOG = "data/news_sources.json"
+SRC_STATE = "data/news_sources_state.json"
+
+
+def build(feeds, cap=40, tab="eg"):
     seen, items = set(), []
     for source, url in feeds:
         if "mubasher.info/api/" in url:
@@ -196,16 +211,20 @@ def build(feeds, cap=40):
         try:
             got = parse(fetch(url), source)
             print(source, len(got))
+            for g in got:
+                g["_feed"] = url
             items.extend(got)
+            STATS.append({"tab": tab, "source": source, "url": url, "fetched": len(got), "error": ""})
         except Exception as e:
             print("fail", source, str(e)[:60])
+            STATS.append({"tab": tab, "source": source, "url": url, "fetched": 0, "error": str(e)[:90]})
     # Prefer rich feeds over stub-only Google News when sorting/capping
     out, per = [], {}
     for it in sorted(items, key=lambda x: ((0 if x.get("source") == "Google News" else 1), x.get("ts") or 0), reverse=True):
         key = re.sub(r"[^\w\u0600-\u06FF]+", " ", it["title"].lower()).strip()[:80]
         if key in seen:
             continue
-        lim = 6 if it["source"] == "Google News" else 15
+        lim = 6 if it["source"] == "Google News" else 10
         if per.get(it["source"], 0) >= lim:
             continue
         seen.add(key)
@@ -214,11 +233,57 @@ def build(feeds, cap=40):
         if len(out) >= cap:
             break
     out.sort(key=lambda x: x.get("ts") or 0, reverse=True)
+    kept = {}
+    for it in out:
+        k = (it["source"], it.get("_feed") or "")
+        kept[k] = kept.get(k, 0) + 1
+    for st in STATS:
+        if st["tab"] == tab:
+            st["kept"] = kept.get((st["source"], st["url"]), 0)
+    for it in out:
+        it.pop("_feed", None)
     return out
+
+
+def write_source_log():
+    """Per-source log: fetched vs kept, and a feed that returns zero for a full day is
+    flagged as useless. Nothing is removed from the feed list automatically."""
+    now = dt.datetime.now(dt.timezone.utc)
+    try:
+        state = json.load(open(SRC_STATE, encoding="utf-8"))
+    except Exception:
+        state = {}
+    rows = []
+    for st in STATS:
+        key = st["source"] + "|" + st["url"]
+        s0 = state.get(key) or {}
+        if st["fetched"] > 0:
+            s0["first_zero_at"] = None
+        elif not s0.get("first_zero_at"):
+            s0["first_zero_at"] = now.isoformat(timespec="seconds")
+        zero_h = 0.0
+        if s0.get("first_zero_at"):
+            try:
+                zero_h = round((now - dt.datetime.fromisoformat(s0["first_zero_at"])).total_seconds() / 3600, 1)
+            except Exception:
+                zero_h = 0.0
+        status = "ok" if st["fetched"] else ("مصدر مش مفيد" if zero_h >= 24 else "صفر مؤقت")
+        s0.update({"last_run": now.isoformat(timespec="seconds"), "last_fetched": st["fetched"],
+                   "kept": st.get("kept", 0), "zero_hours": zero_h, "status": status})
+        state[key] = s0
+        rows.append({"tab": st["tab"], "source": st["source"], "url": st["url"],
+                     "fetched": st["fetched"], "kept": st.get("kept", 0),
+                     "error": st.get("error", ""), "zero_hours": zero_h, "status": status})
+    json.dump(state, open(SRC_STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump({"updated": int(now.timestamp()), "sources": rows},
+              open(SRC_LOG, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("SOURCE LOG", json.dumps([[r["source"], r["fetched"], r["kept"], r["status"]] for r in rows], ensure_ascii=False))
 
 
 SRC_AR = {
     "CNBC": "سي إن بي سي", "Investing.com": "إنفستنج.كوم", "Al Jazeera": "الجزيرة",
+    "MarketWatch": "ماركت ووتش", "Bloomberg": "بلومبرج", "OilPrice": "أويل برايس",
+    "Federal Reserve": "الاحتياطي الفيدرالي", "Reuters": "رويترز",
     "Google News": "جوجل نيوز", "amwalalghad.com": "أموال الغد", "hapijournal.com": "حابي",
     "alborsaanews.com": "البورصة", "enterpriseam.com": "إنتربرايز",
 }
@@ -318,9 +383,10 @@ if __name__ == "__main__":
     enrich_articles(eg, max_n=36)
     eg = arabise(eg, False)
 
-    gl = build(GL, cap=30)
+    gl = build(GL, cap=75, tab="global")   # 3x the 25-item cap, the app view filters down to 25
     enrich_articles(gl, max_n=28)
     gl = arabise(gl, True)
+    write_source_log()
 
     if len(cache) > 2500:
         cache = dict(list(cache.items())[-2500:])
