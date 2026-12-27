@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>ألفا شرت</title>
+<title>AlfaChart</title>
 <style>
   :root{
     --bg:#F6F7F9; --card:#FFFFFF; --line:#E7E9EE; --text:#14161A; --dim:#667085;
@@ -273,7 +273,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <div class="app">
   <header>
-    <div class="brandblock"><span class="brand" id="brand">ألفا شرت</span><span class="dim" id="screenTitle"></span></div>
+    <div class="brandblock"><span class="brand" id="brand">AlfaChart</span><span class="dim" id="screenTitle"></span></div>
     <a class="inflchip" id="inflChip" href="#/inflation" style="display:none"></a>
     <span class="hspacer"></span>
     <button class="iconbtn" id="searchBtn" title="search" aria-label="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -386,7 +386,7 @@ function setLang(l){
   document.documentElement.lang = l;
   document.documentElement.dir = (l === 'ar') ? 'rtl' : 'ltr';   /* the one direction token */
   document.getElementById('langBtn').textContent = (l === 'ar') ? 'EN' : 'ع';
-  document.getElementById('brand').textContent = t('brand');
+  document.getElementById('brand').textContent = 'AlfaChart';
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   route();
 }
