@@ -369,6 +369,7 @@
   body.chartfs .dtbar{display:none}
   body.chartfs .tfs, body.chartfs #qbar{display:none}
   body.chartfs #legend{top:36px;inset-inline-start:8px;cursor:move;pointer-events:auto}
+  body.chartfs #legend .lgfoot{display:none}
   #legend.dragging{opacity:.9}
   #legend .lgt{cursor:pointer;pointer-events:auto;opacity:.55;margin-inline-start:4px}
   #legend .lgi.hid span{opacity:0}
@@ -467,7 +468,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '53 · الأسطورة تحت شيب السوق في وضع التحليل';
+window.__PREVIEW_ROUND__ = '54 · شريط علوي بلا قطع + تواريخ محور واضحة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1856,8 +1857,8 @@ function tickFmt(time, type){
   else if(time && time.year) d = new Date(Date.UTC(time.year, (time.month || 1) - 1, time.day || 1));
   else d = new Date(String(time) + 'T00:00:00Z');
   if(type === 0) return String(d.getUTCFullYear());
-  if(type === 1) return M[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear()).slice(2);
-  if(type === 2) return M[d.getUTCMonth()] + ' ' + d.getUTCDate();
+  if(type === 1) return M[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear());
+  if(type === 2) return d.getUTCDate() + ' ' + M[d.getUTCMonth()];
   return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
 }
 /* --- indicators, computed from the stored series --- */
@@ -3901,10 +3902,7 @@ function fsTopBuild(tk){
   const cts = ['candles', 'line'].concat((favGet().ct || []).filter(k => k !== 'candles' && k !== 'line')).slice(0, 2);
   cts.forEach(k => { mid += '<button class="fc' + (ctype() === k ? ' on' : '') + '" data-fsct="' + k + '" title="' + ctLabel(k) + '">' + ctGlyph(k, 14) + '</button>'; });
   mid += '<button class="fc" data-fsopen="ct">▾</button>';
-  const end = '<button class="fc" data-fsopen="ind" title="' + t('ind_title') + '">ƒx</button>' +
-    '<button class="fc" data-fsshot="1" title="screenshot">⤓</button>' +
-    '<button class="fc" data-fsundo="1" title="undo">↺</button>' +
-    '<button class="fc" data-fsopen="set" title="' + t('settings') + '">⚙</button>';
+  const end = '<button class="fc" data-fsmore="1" title="' + t('more') + '">⋯</button>';
   bar.innerHTML = '<div class="mid">' + mid + '</div><div class="end">' + end + '</div>';
   bar.querySelectorAll('[data-fstf]').forEach(b => b.onclick = () => { ANA.tf = b.getAttribute('data-fstf'); anaSet(tk, ANA); drawStock(tk, true); fsTopBuild(tk); });
   bar.querySelectorAll('[data-fsct]').forEach(b => b.onclick = () => { ctypeSet(b.getAttribute('data-fsct')); drawStock(tk, true); fsTopBuild(tk); });
@@ -3915,10 +3913,21 @@ function fsTopBuild(tk){
     if(w === 'ind') openIndSheet(tk);
     if(w === 'set') openColors();
   });
-  const sh = bar.querySelector('[data-fsshot]');
-  if(sh) sh.onclick = () => fsShot(tk);
-  const un = bar.querySelector('[data-fsundo]');
-  if(un) un.onclick = () => { const u = document.querySelector('[data-dundo]'); if(u) u.click(); };
+  const more = bar.querySelector('[data-fsmore]');
+  if(more) more.onclick = ev => {
+    ev.stopPropagation();
+    fsFly(more, [
+      ['ind', 'ƒx', t('ind_title')],
+      ['shot', '⤓', (LANG === 'ar' ? 'صورة للشارت' : 'Screenshot')],
+      ['undo', '↺', (LANG === 'ar' ? 'تراجع' : 'Undo')],
+      ['set', '⚙', t('settings')]
+    ], q => {
+      if(q === 'ind') openIndSheet(tk);
+      if(q === 'shot') fsShot(tk);
+      if(q === 'undo'){ const u = document.querySelector('[data-dundo]'); if(u) u.click(); }
+      if(q === 'set') openColors();
+    });
+  };
 }
 function fsShot(tk){
   try {
