@@ -701,6 +701,7 @@ async function loadData(){
  S.inflHist = ih || null;
   S.quotes = {}; (quotes || []).forEach(q => S.quotes[q.ticker] = q);
   S.members = await jget('../data/egx/members.json') || null;
+  try { setInflChip(); } catch(e){}
   await fillMissingIndices();
 }
 /* index cards fall back to the stored series when the quote feed omits an index (EGX100 today) */
@@ -953,6 +954,7 @@ function setInflChip(){
   if(!el) return;
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
   const v = inf ? (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi)) : null;
+  if(v == null && !el.__retry){ el.__retry = 1; setTimeout(() => { el.__retry = 0; try { setInflChip(); } catch(e){} }, 1200); }
   const val = (v == null) ? 'CPI —' : ('CPI ' + fmt(v, 1) + '%');
   el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">Egyptian Inflation</span>';
   el.style.display = 'inline-flex';
@@ -3130,6 +3132,7 @@ function route(){
   if(stkFsOn()){ document.body.classList.remove('chartfs'); stkFsMark(); }
   if(!READY) return;   /* the boot animation owns the screen until the first data load lands */
   const h = location.hash || '#/egx';
+  try { setInflChip(); } catch(e){}
   const m = h.match(/^#\/stock\/(.+)$/);
   if(m) return screenStock(decodeURIComponent(m[1]));
   if(h.startsWith('#/list')){ if(S.chip === 'mine') S.chip = 'all'; return screenList(); }
