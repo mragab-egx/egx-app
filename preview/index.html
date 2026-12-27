@@ -269,9 +269,9 @@
   .th-mktrow{display:flex;direction:ltr;justify-content:flex-end;margin-block-start:12px}
   .th-ageline{margin-block-start:4px}
   .th-ageline .sessionline{direction:ltr;justify-content:flex-end}
-  .rngbar{display:flex;direction:ltr;gap:5px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center;padding-inline:0}
+  .rngbar{display:flex;direction:ltr;gap:3px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center;padding-inline:0}
   .rngbar::-webkit-scrollbar{display:none}
-  .rngbar .tf{flex:0 0 auto;font-size:11px;padding:6px 8px}
+  .rngbar .tf{flex:0 0 auto;font-size:10px;padding:6px 6px}
   .qrbox{margin-block-start:10px;font-size:var(--f12);line-height:1.6;color:var(--text)}
   .qrbox div{padding:2px 0}
   .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -436,7 +436,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '30 · زرار خط/شموع وقائمة، وصف المؤشر بيفتح الإعدادات، وبادج مش بياخد لمسة';
+window.__PREVIEW_ROUND__ = '31 · عدد المتوسطات من الإعدادات والشريط بيدخل الشاشة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3186,7 +3186,10 @@ function openIndSheet(sym){
     let h = '';
     rows.forEach(x => {
       const on = !!v[x[0]], fav = f.ind.indexOf(x[0]) >= 0;
-      h += '<div class="favrow"><span class="lbl" data-togind="' + x[0] + '" style="cursor:pointer">' + x[1] + '</span>' +
+      const PAR_OF = { ema50:'ema1', ema200:'ema2', rsi:'rsiP', atr:'atrP' };
+      const pk = PAR_OF[x[0]];
+      const pfield = pk ? '<input class="numin" data-par="' + pk + '" type="number" inputmode="numeric" min="2" max="400" value="' + (v[pk] != null ? v[pk] : '') + '" style="width:58px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12px;text-align:center">' : '';
+      h += '<div class="favrow"><span class="lbl" data-togind="' + x[0] + '" style="cursor:pointer">' + x[1] + '</span>' + pfield +
         '<button class="btn" data-togbtn="' + x[0] + '" style="padding:4px 12px;' + (on ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '">' + t(on ? 'ana_on' : 'ana_off') + '</button>' +
         '<button class="star' + (fav ? ' on' : '') + '" data-favind="' + x[0] + '">' + (fav ? '★' : '☆') + '</button></div>';
     });
@@ -3209,6 +3212,13 @@ function openIndSheet(sym){
     sh.querySelectorAll('[data-togbtn]').forEach(b => b.onclick = () => flip(b.getAttribute('data-togbtn')));
     sh.querySelectorAll('[data-favind]').forEach(b => b.onclick = () => {
       favToggle('ind', b.getAttribute('data-favind'));
+      sh.querySelector('#indRows').innerHTML = rowsHtml(); wire(); refreshBar();
+    });
+    sh.querySelectorAll('[data-par]').forEach(inp => inp.onchange = () => {
+      const k = inp.getAttribute('data-par'), val = parseInt(inp.value, 10);
+      if(!(val >= 2 && val <= 400)) return;
+      const cur = indGet(); cur[k] = val; indSet(cur);
+      drawStock(sym, true);
       sh.querySelector('#indRows').innerHTML = rowsHtml(); wire(); refreshBar();
     });
   };
