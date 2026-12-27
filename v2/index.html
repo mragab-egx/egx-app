@@ -2155,6 +2155,152 @@ function openIndSheet(sym){
   wire();
 }
 
+function vwapArr(bars){
+  let pv = 0, vv = 0;
+  return bars.map(b => { const tp = (b.high + b.low + b.close) / 3, v = b.volume || 0; pv += tp * v; vv += v; return vv ? pv / vv : null; });
+}
+function atrArr(bars, p){
+  const out = []; let prev = null;
+  for(let i = 0; i < bars.length; i++){
+    const tr = (i === 0) ? (bars[i].high - bars[i].low)
+      : Math.max(bars[i].high - bars[i].low, Math.abs(bars[i].high - bars[i-1].close), Math.abs(bars[i].low - bars[i-1].close));
+    prev = (i === 0) ? tr : ((prev * (Math.min(i, p) - 1) + tr) / Math.min(i, p));
+    out.push(prev);
+  }
+  return out;
+}
+/* ============ move my data between the browser app and the installed app ============ */
+function exportAll(){
+  const data = {};
+  try { Object.keys(localStorage).forEach(k => { if(k.indexOf('ac-') === 0) data[k] = localStorage.getItem(k); }); } catch(e){}
+  return JSON.stringify({ app:'alfachart', v:1, at:new Date().toISOString(), data:data });
+}
+function listCount(){
+  try { const a = JSON.parse(localStorage.getItem('ac-list-v1') || 'null'); return a ? a.length : 0; } catch(e){ return 0; }
+}
+function importAll(txt){
+  let o = null;
+  try { o = JSON.parse(txt); } catch(e){ return { ok:false, msg:t('imp_bad') }; }
+  if(!o || o.app !== 'alfachart' || !o.data) return { ok:false, msg:t('imp_bad') };
+  let added = 0, kept = 0, names = 0;
+  Object.keys(o.data).forEach(k => {
+    if(k.indexOf('ac-') !== 0) return;
+    const cur = localStorage.getItem(k);
+    if(cur === null){
+      localStorage.setItem(k, o.data[k]);
+      added++;
+      if(k === 'ac-list-v1'){ try { const a = JSON.parse(o.data[k]) || []; names += a.length; } catch(e){} }
+      return;
+    }
+    if(k === 'ac-list-v1'){
+      let mine = [], theirs = [];
+      try { mine = JSON.parse(cur) || []; } catch(e){ mine = []; }
+      try { theirs = JSON.parse(o.data[k]) || []; } catch(e){ theirs = []; }
+      const merged = mine.slice();
+      theirs.forEach(tk => { if(merged.indexOf(tk) === -1){ merged.push(tk); names++; } });
+      localStorage.setItem('ac-list-v1', JSON.stringify(merged));
+      added++;
+    } else kept++;
+  });
+  return { ok:true, added:added, kept:kept, names:names, total:listCount() };
+}
+/* ============ settings ============ */
+function openSettings(){
+  const row = (label, a, b, cur) => '<div class="kv"><span>' + label + '</span><span>' +
+    '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (cur === a ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-set="' + a + '">' + a + '</button> ' +
+    '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (cur === b ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-set="' + b + '">' + b + '</button></span></div>';
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(
+    '<h3>' + t('settings') + '</h3>' +
+    '<div class="kv"><span>' + t('language') + '</span><span>' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (LANG === 'ar' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-lang="ar">العربية</button> ' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (LANG === 'en' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-lang="en">English</button></span></div>' +
+    '<div class="kv"><span>' + t('theme') + '</span><span style="display:flex;gap:6px">' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (!themeChoice() ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="system">' + t('theme_sys') + '</button>' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (themeChoice() === 'light' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="light">' + t('light') + '</button> ' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (themeChoice() === 'dark' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="dark">' + t('dark') + '</button></span></div>' +
+    '<div class="kv"><span>' + t('data_move') + '</span><span style="display:flex;gap:6px">' +
+      '<button class="btn" id="expBtn" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('copy_data') + '</button>' +
+      '<button class="btn" id="impBtn" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('import_data') + '</button></span></div>' +
+    '<div id="impBox" style="display:none;margin-block-start:6px"><textarea id="impText" rows="4" dir="ltr" style="width:100%;font-size:11px;border-radius:8px;padding:6px;background:var(--card);color:inherit;border:1px solid var(--line)"></textarea>' +
+      '<button class="btn primary" id="impGo" style="margin-block-start:6px">' + t('import_go') + '</button></div>' +
+    '<div id="impRes" class="dim" style="font-size:11px;margin-block-start:6px"></div>' +
+    (function(){ const d = indGet();
+      return '<div style="margin-block-start:14px">' +
+        '<button class="btn" id="indToggle" aria-expanded="false" style="width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px">' +
+          '<span style="font-weight:600">' + t('ind_title') + '</span>' +
+          '<span id="indSum" class="dim" style="flex:1;text-align:end;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + indSummary(d) + '</span>' +
+          '<span id="indCaret" style="font-size:11px">▾</span>' +
+        '</button>' +
+        '<div id="indBody" style="display:none;margin-block-start:8px">' + indBodyHtml(d) + '</div>' +
+      '</div>';
+    })() +
+    '<div class="kv"><span>' + t('chart_credits') + '</span><span class="dim" style="font-size:11px;text-align:end">' +
+      '<a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="text-decoration:underline">' + t('chart_by') + '</a></span></div>' +
+    '<div class="row2"><button class="btn primary" id="setClose">' + t('close') + '</button></div>'));
+  document.getElementById('setClose').onclick = closeSheet;
+  const eb = document.getElementById('expBtn');
+  if(eb) eb.onclick = async () => {
+    const txt = exportAll(); const r = document.getElementById('impRes');
+    let done = false;
+    try { await navigator.clipboard.writeText(txt); done = true; } catch(e){ done = false; }
+    if(!done){
+      const box = document.getElementById('impBox'); if(box) box.style.display = 'block';
+      const ta = document.getElementById('impText'); if(ta){ ta.value = txt; ta.select(); }
+    }
+    if(r) r.textContent = (done ? t('copied') : t('copied_manual')) + ' · ' + listCount() + ' ' + t('names');
+  };
+  const indT = document.getElementById('indToggle');
+  if(indT) indT.onclick = () => {
+    const body = document.getElementById('indBody'), caret = document.getElementById('indCaret');
+    const open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : 'block';
+    indT.setAttribute('aria-expanded', open ? 'false' : 'true');
+    if(caret) caret.textContent = open ? '▾' : '▴';
+  };
+  document.querySelectorAll('[data-ind]').forEach(b => b.onclick = () => {
+    const d = indGet(); const k = b.getAttribute('data-ind');
+    d[k] = !d[k]; indSet(d);
+    b.textContent = d[k] ? t('ana_on') : t('ana_off');
+    b.style.background = d[k] ? 'var(--accent)' : ''; b.style.borderColor = d[k] ? 'var(--accent)' : ''; b.style.color = d[k] ? '#fff' : '';
+    const sum = document.getElementById('indSum'); if(sum) sum.textContent = indSummary(indGet());
+    if(STK.tk && document.getElementById('chart')) drawStock(STK.tk, true);
+  });
+  document.querySelectorAll('[data-indp]').forEach(inp => inp.onchange = () => {
+    const d = indGet(); const k = inp.getAttribute('data-indp');
+    const v = parseInt(inp.value, 10); if(!isFinite(v) || v <= 0) return;
+    d[k] = v; indSet(d);
+    if(STK.tk && document.getElementById('chart')) drawStock(STK.tk, true);
+  });
+  const ib = document.getElementById('impBtn');
+  if(ib) ib.onclick = () => { const box = document.getElementById('impBox'); if(box) box.style.display = (box.style.display === 'none' ? 'block' : 'none'); };
+  const ig = document.getElementById('impGo');
+  if(ig) ig.onclick = () => {
+    const ta = document.getElementById('impText'), r = document.getElementById('impRes');
+    const res = importAll(ta ? ta.value : '');
+    if(!r) return;
+    r.textContent = res.ok ? (t('import_ok') + ' · ' + res.names + ' ' + t('names') + ' · ' + res.total + ' ' + t('total')) : res.msg;
+    if(res.ok) setTimeout(() => { closeSheet(); route(); }, 1400);
+  };
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
+    const sheet = document.querySelector('#sheetModal .sheet');
+    const sc = sheet ? sheet.scrollTop : 0;
+    closeSheet();
+    setLang(b.getAttribute('data-lang'));
+    route();
+    openSettings();
+    const s2 = document.querySelector('#sheetModal .sheet');
+    if(s2) s2.scrollTop = sc;
+  });
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => {
+    const v = b.getAttribute('data-theme-set');
+    if(v === 'system') useSystemTheme(); else applyTheme(v);
+    document.querySelectorAll('[data-theme-set]').forEach(x => { x.style.background = ''; x.style.borderColor = ''; x.style.color = ''; });
+    b.style.background = 'var(--accent)'; b.style.borderColor = 'var(--accent)'; b.style.color = '#fff';
+    /* the sheet stays where it is; only the chart behind it needs repainting */
+    if(STK.tk && document.getElementById('chart')) drawStock(STK.tk, true);
+  });
+}
+
 /* ============ global search: one index over both data files ============ */
 function norm(s){
   return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/\s+/g, ' ').trim();
