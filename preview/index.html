@@ -395,7 +395,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '14 · صف السعر + سيولة حقيقية + محور كامل';
+window.__PREVIEW_ROUND__ = '15 · صف السعر بالجرس + تنبيهات محلية';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -486,7 +486,7 @@ const DICT = {
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
        levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي',
        news:'الأخبار', news_all:'كل الأخبار ›', index:'مؤشر', composition:'التركيب', weights_asof:'الأوزان المعلنة',
-       open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
+       alerts:'التنبيهات', open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
        story_summary_note:'ده الملخص اللي المصدر نشرُه مع الخبر. النص الكامل على موقع المصدر.',
        story_unreadable:'المقال ده مش متاح للقراءة جوه التطبيق — المصدر مش بيسمح بقراءة نصه. افتحه على موقع المصدر من الزرار تحت.',
        news_loaded:'ظاهر', news_of:'من', news_updated:'آخر تحديث', news_src_fail:'مصادر ما اتحدثتش',
@@ -518,7 +518,7 @@ const DICT = {
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
        levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded', chart_loading:'Loading chart…', chart_pending:'Chart series not published yet — it appears after the next data refresh',
        news:'News', news_all:'All news ›', index:'Index', composition:'Composition', weights_asof:'Weights published',
-       open_original:'Open on the publisher site', source:'Source', change:'Change', prev_month:'Previous month',
+       alerts:'Alerts', open_original:'Open on the publisher site', source:'Source', change:'Change', prev_month:'Previous month',
        story_summary_note:'This is the summary the publisher sent with the story. The full text is on the publisher site.',
        story_unreadable:'This article cannot be read inside the app - the publisher does not allow its text to be fetched. Open it on the publisher site below.',
        news_loaded:'Showing', news_of:'of', news_updated:'Updated', news_src_fail:'Sources not refreshed',
@@ -1146,6 +1146,70 @@ function sheetHtml(inner){
     '<div class="sheethead"><button class="iconbtn" id="sheetBack" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</button></div>' + inner + '</div></div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sheetBack'); if(b) closeSheet(); });
+/* ---- price alerts: local only, checked against the quotes already on the device ---- */
+const AL_KEY = 'ac-alerts';
+function alertsAll(){ try { return JSON.parse(localStorage.getItem(AL_KEY) || '[]'); } catch(e){ return []; } }
+function alertsSave(a){ try { localStorage.setItem(AL_KEY, JSON.stringify(a.slice(0, 200))); } catch(e){} }
+function alertsOf(tk){ return alertsAll().filter(x => x.t === tk); }
+function alertHit(a){
+  const q = S.quotes[a.t] || {};
+  if(q.last == null) return false;
+  return a.dir === 'above' ? q.last >= a.p : q.last <= a.p;
+}
+function alertCountBadge(tk){
+  const n = alertsOf(tk).length;
+  if(!n) return '';
+  return '<span style="position:absolute;inset-inline-end:-4px;top:-4px;background:var(--accent);color:#fff;font-size:9px;line-height:1;padding:2px 4px;border-radius:999px">' + n + '</span>';
+}
+function alertNoticeHtml(tk){
+  const hit = alertsOf(tk).filter(alertHit);
+  if(!hit.length) return '';
+  return '<div dir="auto" style="margin:6px 0 2px;border:1px solid #E0A800;border-radius:10px;padding:7px 10px;font-size:var(--f11);color:#E0A800">' +
+    (LANG === 'ar' ? 'تنبيه وصل: ' : 'Alert hit: ') + hit.map(a => (a.dir === 'ar' ? '' : '') + (a.dir === 'above' ? '≥ ' : '≤ ') + fmt(a.p)).join(' · ') + '</div>';
+}
+function alertSheet(tk){
+  const q = S.quotes[tk] || {};
+  const cur = q.last != null ? q.last : '';
+  const rows = alertsOf(tk).map((a, i) =>
+    '<div class="kv" style="border-block-end:1px solid var(--line)"><span>' + (a.dir === 'above' ? (LANG === 'ar' ? 'فوق ' : 'above ') : (LANG === 'ar' ? 'تحت ' : 'below ')) + fmt(a.p) + '</span>' +
+    '<button class="btn" data-delalert="' + i + '" style="padding:4px 10px">' + (LANG === 'ar' ? 'امسح' : 'Delete') + '</button></div>').join('');
+  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + t('alerts') + ' · ' + tk + '</h3>' +
+    '<div class="dim" style="font-size:var(--f11);margin-block-end:8px">' + (LANG === 'ar' ? 'آخر سعر ' : 'Last price ') + (cur === '' ? '—' : fmt(cur)) + '</div>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-block-end:10px">' +
+      '<button class="btn" data-adir="above" style="flex:0 0 auto">' + (LANG === 'ar' ? 'فوق' : 'Above') + '</button>' +
+      '<button class="btn" data-adir="below" style="flex:0 0 auto">' + (LANG === 'ar' ? 'تحت' : 'Below') + '</button>' +
+      '<input id="alertPrice" class="numin" type="number" step="0.01" value="' + cur + '" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit">' +
+    '</div>' +
+    '<button class="btn primary" id="alertSave" style="width:100%">' + (LANG === 'ar' ? 'احفظ التنبيه' : 'Save alert') + '</button>' +
+    (rows ? '<div style="margin-block-start:12px">' + rows + '</div>' : '<div class="dim" style="font-size:var(--f11);margin-block-start:10px">' + (LANG === 'ar' ? 'مفيش تنبيهات على السهم ده' : 'No alerts on this ticker yet') + '</div>'));
+  const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
+  let dir = 'above';
+  sh.querySelectorAll('[data-adir]').forEach(b => b.onclick = () => {
+    dir = b.getAttribute('data-adir');
+    sh.querySelectorAll('[data-adir]').forEach(x => x.style.opacity = x === b ? '1' : '.55');
+  });
+  sh.querySelectorAll('[data-adir]')[0].style.opacity = '1';
+  sh.querySelectorAll('[data-adir]')[1].style.opacity = '.55';
+  const save = sh.querySelector('#alertSave');
+  if(save) save.onclick = () => {
+    const p = parseFloat((sh.querySelector('#alertPrice') || {}).value);
+    if(!(p > 0)) return;
+    const a = alertsAll(); a.push({ t:tk, dir:dir, p:p, at:Date.now() });
+    alertsSave(a); closeSheet();
+    if(location.hash.indexOf('#/stock/') === 0) route();
+  };
+  sh.querySelectorAll('[data-delalert]').forEach(b => b.onclick = () => {
+    const i = parseInt(b.getAttribute('data-delalert'), 10);
+    const mine = alertsOf(tk); const target = mine[i];
+    const rest = alertsAll().filter(x => !(x.t === target.t && x.p === target.p && x.dir === target.dir && x.at === target.at));
+    alertsSave(rest); closeSheet(); alertSheet(tk);
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#alertBtn');
+  if(b){ const m = (location.hash || '').match(/^#\/stock\/(.+)$/); if(m) alertSheet(decodeURIComponent(m[1])); }
+});
+
 function closeSheet(){ const ms = document.querySelectorAll('#sheetModal'); if(ms.length) ms[ms.length-1].remove(); }
 let PICK = null;
 function openAddPos(){
@@ -1936,9 +2000,12 @@ function screenStock(tk){
     '<b class="ltr">' + tk + '</b>' +
     (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
           : '<span class="p num">' + fmt(q.last) + '</span><span class="headright"><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>' +
-            '<span class="hrow"><button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="min-width:30px;height:30px;' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button></span></span>') +
+            '<span class="hrow"><button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="min-width:30px;height:30px;' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
+              '<button class="iconbtn" id="alertBtn" aria-label="' + t('alerts') + '" style="min-width:30px;height:30px;position:relative">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' +
+                alertCountBadge(tk) + '</button></span></span>') +
     '<span class="dim nm" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
-    '</div>' + sessionLine();
+    '</div>' + alertNoticeHtml(tk) + sessionLine();
   const tfs = tfBarHtml();
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs + favBarHtml() +
