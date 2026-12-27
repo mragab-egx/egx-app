@@ -91,7 +91,9 @@
   @media (prefers-reduced-motion:reduce){.tape .track{animation:none}}
   .homewrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
   .chartcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 4px;margin-block-end:10px}
-  .charthead{display:flex;align-items:baseline;gap:8px;font-size:var(--f12);color:var(--dim);padding-block-end:4px}
+  .charthead{display:flex;align-items:baseline;gap:8px;font-size:var(--f12);color:var(--dim);padding-block-end:4px;min-width:0}
+  .charthead b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .charthead .sess{flex:0 0 auto;white-space:nowrap}
   .charthead b{font-size:var(--f14);color:var(--text)}
   .idx{background:var(--card);border:1px solid var(--line);cursor:pointer;font:inherit;color:inherit;text-align:start}
   .idx.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
@@ -463,7 +465,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '48 · تاريخ الخبر: اليوم قبل الشهر';
+window.__PREVIEW_ROUND__ = '49 · صف الجلسة في سطر واحد في اللغتين';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -573,7 +575,7 @@ const DICT = {
        chart_by:'TradingView Lightweight Charts — رخصة Apache 2.0' },
   en:{ brand:'AlfaChart', nav_market:'Market', nav_global:'Global', nav_inflation:'Inflation',
        market:'Egypt', global:'Global Markets', inflation:'Inflation',
-       eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Last session',
+       eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Session',
        all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
        search:'Search ticker or name', stocks:'stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
        indices:'Indices', holdings:'My investments', disclosures:'Top disclosures', most_traded:'Most traded', all_stocks:'All stocks',
@@ -1773,7 +1775,7 @@ function screenHome(){
     '<div class="htop">' + tapeHtml() +
       '<div class="chartcard"><div class="charthead"><b id="hname">' + hchartData(hchartCode()).label + '</b>' +
       '<span class="num" id="hlast">…</span><span class="pill flat" id="hchg"></span>' +
-      '<span style="margin-inline-start:auto">' + sessLabel() + '</span>' +
+      '<span class="sess" style="margin-inline-start:auto">' + sessLabel() + '</span>' +
       '<a id="hmore" href="#/i/EGX30" style="font-size:18px;line-height:1;padding-inline-start:6px" title="' + t('all') + '">›</a></div>' +
       '<div id="hchart"></div></div>' +
       '<div class="indices">' + indicesHtml() + '</div>' +
