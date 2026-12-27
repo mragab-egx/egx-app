@@ -436,7 +436,7 @@ function applyColors(){
   const st = document.documentElement.style, o = colGet();
   const map = { bg:'--bg', card:'--card', text:'--text', accent:'--accent', up:'--up', down:'--down', data:'--data' };
   for(const k in map){ if(o[k]) st.setProperty(map[k], o[k]); else st.removeProperty(map[k]); }
-  if(STK && STK.tk && document.getElementById('stkBox')) { try { drawStock(STK.tk, true); } catch(e){} }
+  if(STK && STK.tk && (document.getElementById('chart') || document.getElementById('stkBox'))) { try { drawStock(STK.tk, true); } catch(e){} }
 }
 function colSet(k, v){
   const o = colGet(); o[k] = v;
@@ -2312,7 +2312,7 @@ document.getElementById('setBtn').onclick = openSettings;
     const row = document.createElement('div');
     row.className = 'kv';
     row.innerHTML = '<span>' + t('colors') + '</span><button class="btn" id="colBtn" style="padding:6px 12px">' + t('colors_open') + '</button>';
-    const rows = [...sh.querySelectorAll(':scope > div.row')];
+    const rows = [...sh.querySelectorAll('.row')];
     const closeRow = rows.length ? rows[rows.length-1] : null;
     if(closeRow) sh.insertBefore(row, closeRow); else sh.appendChild(row);
     const b = row.querySelector('#colBtn'); if(b) b.onclick = openColors;
