@@ -247,6 +247,31 @@
   .stockhead .nmblock .hrow2 .nm{flex:1 1 auto;min-width:0;font-size:var(--f12);color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;-webkit-box-orient:unset}
   .stockhead .nmblock .hrow2 .pill.pct{flex:0 0 auto}
   .stockhead .nmblock .hrow2 .p.num{flex:0 0 auto;margin-inline-end:0}
+  /* Thndr-order screen head */
+  .th{margin-block-end:6px}
+  .th-top{display:flex;align-items:center;gap:6px;min-width:0}
+  .th-top .iconbtn{min-width:32px;height:32px;flex:0 0 auto}
+  .th-id{display:flex;flex-direction:column;align-items:flex-end;margin-inline-start:auto;min-width:0;text-align:end}
+  .th-id .th-tk{font-weight:700;font-size:var(--f14);letter-spacing:.02em}
+  .th-id .th-nm{font-size:var(--f12);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}
+  .th-prow{display:flex;align-items:flex-end;gap:10px;margin-block-start:8px}
+  .th-logo{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex:0 0 auto;letter-spacing:.02em}
+  .th-pb{margin-inline-start:auto;text-align:end}
+  .th-lbl{font-size:var(--f11);color:var(--dim)}
+  .th-price{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;margin-block-start:2px}
+  .th-price .num{font-size:clamp(24px,8.4vw,34px);font-weight:700;line-height:1.1}
+  .th-price .cur{font-size:var(--f12);color:var(--dim)}
+  .th-chg{font-size:var(--f12);margin-block-start:2px}
+  .th-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:14px}
+  .th-tabs::-webkit-scrollbar{display:none}
+  .thtab{flex:0 0 auto;font:inherit;font-size:var(--f12);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+  .thtab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .th-mktrow{display:flex;justify-content:flex-end;margin-block-start:12px}
+  .th-ageline{margin-block-start:4px}
+  .th-ageline .sessionline{justify-content:flex-end}
+  .rngbar{display:flex;direction:rtl;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center}
+  .rngbar::-webkit-scrollbar{display:none}
+  .rngbar .tf{flex:0 0 auto;font-size:11px;padding:6px 10px}
   .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .tfs::-webkit-scrollbar{display:none}
   .ctchip{gap:2px}
@@ -404,7 +429,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '16 · الهيدر سطرين: السهم والجرس والنجمة فوق، والاسم والنسبة والسعر تحت';
+window.__PREVIEW_ROUND__ = '17 · شاشة السهم بترتيب ثاندر: لوجو وسعر وتبويبات وشريط فترات';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -839,9 +864,9 @@ function sessionTick(){
   });
 }
 try { setInterval(sessionTick, 30000); } catch(e){}
-function sessionLine(mk){
+function sessionLine(mk, noLight){
   const key = mk || 'egx';
-  if(!S.meta) return '<div class="sessionline">' + sessionLight(key) + ' <span class="tag" dir="ltr">End-of-day data</span></div>';
+  if(!S.meta) return '<div class="sessionline">' + (noLight ? '' : sessionLight(key)) + ' <span class="tag" dir="ltr">End-of-day data</span></div>';
   const d = new Date(S.meta.session_date + 'T00:00:00');
   const WD_ar = ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
   const WD_en = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -857,7 +882,7 @@ function sessionLine(mk){
   const line = LANG === 'ar'
     ? 'إغلاق يومي · آخر إغلاق ' + wd + ' ' + md + (ageTxt ? ' · ' + ageTxt : '')
     : 'End-of-day · last close ' + wd + ' ' + md + (ageTxt ? ' · ' + ageTxt : '');
-  return '<div class="sessionline">' + sessionLight(key) + ' <span>' + num(line) + '</span></div>';
+  return '<div class="sessionline">' + (noLight ? '' : sessionLight(key)) + ' <span>' + num(line) + '</span></div>';
 }
 function setActive(sec){
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
@@ -2022,30 +2047,57 @@ function screenStock(tk){
   }
   const q = idxRec ? { last: idxRec.value, change_pct: idxRec.change_pct } : (S.quotes[tk] || {});
   ANA = anaGet(tk);
-  STK = { tk:tk, cache:{}, charts:[], syncing:false };
+  if(!RANGES[ANA.tf]) ANA.tf = idxRec ? '1M' : '1D';
+  else if(idxRec && ANA.tf === '1D') ANA.tf = '1M';
+  STK = { tk:tk, cache:{}, charts:[], syncing:false, isIdx:!!idxRec, noIntra:false };
   $('#screenTitle').textContent = tk;
   const dead = sym.status === 'suspended';
   const onList = getList().indexOf(tk) !== -1;
-  const head = '<div class="stockhead nw"><div class="nmblock">' +
-    '<div class="hrow1"><a href="' + (idxRec ? '#/egx' : '#/list') + '" class="iconbtn" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
-      '<button class="iconbtn" id="alertBtn" aria-label="' + t('alerts') + '" style="position:relative"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' +
-        alertCountBadge(tk) + '</button>' +
-      '<button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
-    '</div>' +
-    '<div class="hrow2"><span class="dim nm" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
-      (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
-            : '<span class="pill pct ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>' +
-              '<span class="p num">' + fmt(q.last) + '</span>') +
-    '</div>' +
-    '</div></div>' + alertNoticeHtml(tk) + sessionLine();
-  const tfs = tfBarHtml();
-  $('#view').innerHTML = head +
-    '<div class="chartcol">' + tfs + favBarHtml() +
-      '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
+  const nm = LANG === 'ar' ? sym.name_ar : sym.name_en;
+  const prevClose = (q.last != null && q.change_pct != null) ? q.last / (1 + q.change_pct / 100) : null;
+  const diff = prevClose != null ? (q.last - prevClose) : null;
+  const chgCls = cls(q.change_pct);
+  const chgArrow = (q.change_pct > 0 ? '↗' : (q.change_pct < 0 ? '↘' : '→'));
+  const tabDefs = [['details', LANG === 'ar' ? 'التفاصيل' : 'Details'], ['news', LANG === 'ar' ? 'الأخبار' : 'News']];
+  if(idxRec) tabDefs.push(['comp', LANG === 'ar' ? 'المكونات' : 'Composition']);
+  const tabsHtml = tabDefs.map((x, i) => '<button class="thtab' + (i === 0 ? ' on' : '') + '" data-thtab="' + x[0] + '">' + x[1] + '</button>').join('');
+  const curTxt = idxRec ? '' : '<span class="cur">' + (LANG === 'ar' ? 'ج.م' : 'EGP') + '</span>';
+  const curTail = idxRec ? '' : (LANG === 'ar' ? ' ج.م' : ' EGP');
+  const logoHtml = '<div class="th-logo" style="background:hsl(' + hueOf(tk) + ',52%,42%)">' + esc(String(tk).slice(0, 2)) + '</div>';
+  const head = '<div class="th">' +
+      '<div class="th-top">' +
+        '<a href="' + (idxRec ? '#/egx' : '#/list') + '" class="iconbtn" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+        '<button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
+        '<button class="iconbtn" id="alertBtn" aria-label="' + t('alerts') + '" style="position:relative"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' + alertCountBadge(tk) + '</button>' +
+        '<div class="th-id"><span class="th-tk ltr">' + tk + '</span>' +
+          '<span class="th-nm" dir="auto">' + nm + '</span></div>' +
+      '</div>' +
+      '<div class="th-prow">' + logoHtml +
+        '<div class="th-pb">' +
+          '<div class="th-lbl">' + (LANG === 'ar' ? 'سعر آخر تداول' : 'Last traded price') + '</div>' +
+          (dead ? '<div class="th-price"><span class="num" style="font-size:var(--f16)">' + t('suspended_tag') + '</span></div>'
+                : '<div class="th-price">' + curTxt + '<span class="num">' + fmt(q.last) + '</span></div>' +
+                  '<div class="th-chg ' + chgCls + '">' + chgArrow + ' ' + (diff != null ? fmt(Math.abs(diff)) : '—') + ' (' + num(pct(q.change_pct)) + ')' + curTail + '</div>') +
+        '</div>' +
+      '</div>' +
+      '<div class="th-tabs">' + tabsHtml + '</div>' +
+      '<div class="th-mktrow">' + sessionLight('egx') + '</div>' +
+      '<div class="th-ageline">' + sessionLine('egx', true) + '</div>' +
+      alertNoticeHtml(tk) +
+    '</div>';
+  const detailsBlock = '<div id="thDetails"><div class="chartcol">' +'<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
-    '</div>' + (idxRec ? membersHtml(tk) : '');
+          '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
+      tfBarHtml() + favBarHtml() +
+    '</div></div>';
+  $('#view').innerHTML = head + detailsBlock +
+    '<div id="thNews" style="display:none">' + thNewsHtml() + '</div>' +
+    (idxRec ? '<div id="thComp" style="display:none">' + membersHtml(tk) + '</div>' : '');
+  wireTfBar(tk);
+  wireRng(tk);
+  wireThTabs(tk);
   wireTfBar(tk);
   setTimeout(() => { try { renderDraw(); } catch(e){} }, 60);
   document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
@@ -2115,31 +2167,39 @@ async function drawStock(tk, keepRange){
   stkClear();
   const abox = document.getElementById('anaBox');
   if(abox) abox.innerHTML = '';
+  const rng = RANGES[ANA.tf] || null;
+  let srcKey = rng ? rng.src : ANA.tf;
+  const daily = () => jget(GOPEN ? ('../data/global/s/' + GOPEN.slug + '.json') : ('../data/s/' + tk + '.json'));
   let raw = STK.cache[ANA.tf];
   if(!raw){
-    if(ANA.tf === '15' || ANA.tf === '60' || ANA.tf === '240'){
-      if(GOPEN){ box.innerHTML = '<div class="empty">' + t('no_intraday') + '</div>'; return; }
-      raw = await jget('../data/i/' + tk + (ANA.tf === '15' ? '_m15' : '_h1') + '.json');
-      if(!raw || !raw.t || !raw.t.length){
-        box.innerHTML = '<div class="empty">' + t('no_intraday') + '</div>';
-        return;
-      }
+    if(srcKey === '15' || srcKey === '60' || srcKey === '240'){
+      let it = null;
+      if(!GOPEN){ try { it = await jget('../data/i/' + tk + (srcKey === '15' ? '_m15' : '_h1') + '.json'); } catch(e){ it = null; } }
+      if(it && it.t && it.t.length) raw = it;
+      else { raw = await daily(); srcKey = 'D'; }
     } else {
-      raw = await jget(GOPEN ? ('../data/global/s/' + GOPEN.slug + '.json') : ('../data/s/' + tk + '.json'));
-      if(!raw || !raw.t || !raw.t.length){
-        box.innerHTML = '<div class="empty">' + t('no_chart') + '</div>';
-        return;
-      }
+      raw = await daily();
     }
-    STK.cache[ANA.tf] = raw;
+    if(!raw || !raw.t || !raw.t.length){
+      box.innerHTML = '<div class="empty">' + (srcKey === 'D' ? t('no_chart') : t('no_intraday')) + '</div>';
+      return;
+    }
+    STK.cache[ANA.tf] = { raw:raw, srcKey:srcKey };
+  } else {
+    raw = STK.cache[ANA.tf].raw; srcKey = STK.cache[ANA.tf].srcKey;
   }
   if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
-  const bars = aggBars(raw, ANA.tf);
+  let bars = aggBars(raw, srcKey);
+  if(rng) bars = sliceRange(bars, rng);
+  if(rng && rng.src === '240' && srcKey === 'D' && !STK.noIntra){
+    STK.noIntra = true;
+    if(ANA.tf === '1D'){ ANA.tf = '1W'; const rb0 = document.getElementById('rngBar'); if(rb0){ rb0.innerHTML = rngBarHtml(); wireRng(tk); } return drawStock(tk, false); }
+  }
   const closes = bars.map(b => b.close);
   const intraday = (typeof raw.t[0] === 'number');
   const IND = indGet();
   /* our own axis boxes are computed first, so the price scale's first label pass already skips them */
-  const lookBars = Math.max(20, Math.round(ANA.look / (ANA.tf === 'W' ? 5 : ANA.tf === 'M' ? 21 : 1)));
+  const lookBars = Math.max(20, Math.round(ANA.look / (srcKey === 'W' ? 5 : srcKey === 'M' ? 21 : 1)));
   const SR = (ANA.on && ANA.sr) ? srLevels(bars, lookBars) : null;
   const FIB = (ANA.on && ANA.fib) ? fibLevels(bars, lookBars) : null;
   const LEVELS = [];
@@ -2846,13 +2906,76 @@ function favToggle(kind, key){
 }
 function tfList(){ return [['15', t('quarter')], ['60', t('hourly')], ['240', '4h'], ['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]]; }
 function tfLabel(k){ const x = tfList().find(y => y[0] === k); return x ? x[1] : k; }
+/* ---- chart ranges, in his order: day, week, month, 6m, year, 5y ---- */
+const RANGES = { '1D':{src:'240',days:1}, '1W':{src:'D',days:7}, '1M':{src:'D',days:31}, '6M':{src:'D',days:183}, 'YTD':{src:'D',ytd:true}, '1Y':{src:'D',days:365}, '5Y':{src:'M',months:60} };
+const RNG_AR = { '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ أشهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنين' };
+const RNG_EN = { '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
+const RNG_ORDER = ['1D','1W','1M','6M','YTD','1Y','5Y'];
+function rngLabel(k){ return (LANG === 'ar' ? RNG_AR[k] : RNG_EN[k]) || k; }
+function sliceRange(bars, r){
+  if(!bars || !bars.length) return bars || [];
+  const lastT = bars[bars.length - 1].time;
+  if(typeof lastT === 'number'){
+    const cut = lastT - (r.days || 1) * 86400;
+    return bars.filter(b => b.time >= cut);
+  }
+  const end = new Date(lastT + 'T00:00:00Z');
+  if(r.ytd){ const y = end.getUTCFullYear(); return bars.filter(b => b.time >= y + '-01-01'); }
+  if(r.months){ const st = new Date(end); st.setUTCMonth(st.getUTCMonth() - r.months); return bars.filter(b => b.time >= st.toISOString().slice(0,10)); }
+  const st2 = new Date(end); st2.setUTCDate(st2.getUTCDate() - (r.days || 365));
+  return bars.filter(b => b.time >= st2.toISOString().slice(0,10));
+}
+function rngBarHtml(){
+  const noIntra = !!(STK && (STK.noIntra || STK.isIdx));
+  let h = '';
+  RNG_ORDER.forEach(k => {
+    const dis = (k === '1D' && noIntra);
+    h += '<button class="tf' + (ANA.tf === k ? ' on' : '') + '"' + (dis ? ' disabled' : '') + ' data-rng="' + k + '">' + rngLabel(k) + '</button>';
+  });
+  h += '<span class="tf ctchip" id="ctypeBtn" aria-label="' + ctLabel(ctype()) + '">' + ctGlyph(ctype(), 15) + '</span>';
+  return h;
+}
+function wireRng(tk){
+  document.querySelectorAll('[data-rng]').forEach(b => b.onclick = () => {
+    ANA.tf = b.getAttribute('data-rng'); anaSet(tk, ANA);
+    document.querySelectorAll('[data-rng]').forEach(x => x.classList.toggle('on', x === b));
+    drawStock(tk, false);
+  });
+  const cb = document.getElementById('ctypeBtn');
+  if(cb) cb.onclick = () => {
+    ctypeSet(ctype() === 'line' ? 'candles' : 'line');
+    cb.innerHTML = ctGlyph(ctype(), 15);
+    cb.setAttribute('aria-label', ctLabel(ctype()));
+    drawStock(tk, true);
+  };
+}
+function thNewsHtml(){
+  const items = newsItems('eg') || [];
+  const hd = '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' + (LANG === 'ar' ? 'أخبار السوق - مش خاصة بالسهم' : 'Market news - not ticker-specific') + '</div>';
+  if(!items.length) return '<div class="card">' + hd + '<div class="empty">' + t('no_news_ar') + '</div></div>';
+  return '<div class="card">' + hd + items.slice(0, 12).map((it, i) =>
+    '<a class="newsitem" href="' + storyHref('eg', i) + '"><span class="t" dir="auto">' + esc(itemTitle(it)) + '</span><span class="src">' + esc(srcName(it)) + '</span></a>').join('') + '</div>';
+}
+function wireThTabs(tk){
+  const btns = [].slice.call(document.querySelectorAll('[data-thtab]'));
+  btns.forEach(x => {
+    x.onclick = () => {
+      const k = x.getAttribute('data-thtab');
+      btns.forEach(y => y.classList.toggle('on', y === x));
+      [['details','thDetails'],['news','thNews'],['comp','thComp']].forEach(p2 => {
+        const el = document.getElementById(p2[1]);
+        if(el) el.style.display = (p2[0] === k ? '' : 'none');
+      });
+      if(k === 'details') setTimeout(() => { try { drawStock(tk, true); } catch(e){} }, 40);
+    };
+  });
+}
 function indLabel(k){ const x = IND_LIST.find(y => y[0] === k); return x ? x[1] : k; }
 function tfBarHtml(){
   return '<div class="tfs">' +
     '<span class="tf ico" id="indBtn" aria-label="' + t('ind_title') + '">ƒx</span>' +
     '<span class="tf ico" id="drawBtn" aria-label="' + t('draw_title') + '">✎ <span style="opacity:.55;font-size:9px">▾</span></span>' +
     '<span class="tf on" id="tfBtn">' + tfLabel(ANA.tf) + ' <span style="opacity:.55;font-size:10px">▾</span></span>' +
-    '<span class="tf ctchip" id="ctypeBtn" aria-label="' + ctLabel(ctype()) + '">' + ctGlyph(ctype(), 15) + ' <span style="opacity:.55;font-size:10px">▾</span></span>' +
     '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn" style="margin-inline-start:auto">' + t('analysis') + '</span></div>';
 }
 function favBarHtml(){
