@@ -2412,10 +2412,10 @@ function indSet(v){ try { localStorage.setItem(IND_KEY, JSON.stringify(v)); } ca
 /* ---- drawings ---- */
 const DRAW_KEY = 'ac-draw-v1';
 const DRAW_TOOLS = [['h','━'],['tl','╱'],['rect','▭'],['fib','𝔽'],['txt','T']];
-const DRAW_LIST = [['h','━','خط أفقي','Horizontal line'],['tl','╱','خط اتجاه','Trendline'],['ray','↗','شعاع','Ray'],['rect','▭','مستطيل','Rectangle'],['fib','𝔽','فيبوناتشي','Fibonacci'],['txt','T','نص','Text'],['measure','⇔','قياس','Measure']];
+const DRAW_LIST = [['h','━','خط أفقي','Horizontal line'],['tl','╱','خط اتجاه','Trendline'],['ray','↗','شعاع','Ray'],['rect','▭','مستطيل','Rectangle'],['fib','𝔽','فيبوناتشي','Fibonacci'],['txt','T','نص','Text'],['measure','⇔','قياس','Measure'],['brush','🖌','رسم حر','Brush']];
 function drawLabel(k){ const x = DRAW_LIST.find(y => y[0] === k); return x ? (LANG === 'ar' ? x[2] : x[3]) : k; }
 function drawGlyph(k){ const x = DRAW_LIST.find(y => y[0] === k); return x ? x[1] : '?'; }
-let DRAW_TOOL = null, DRAW_PEND = null, DSEL = -1, DDRAG = null;
+let DRAW_TOOL = null, DRAW_PEND = null, DSEL = -1, DDRAG = null, BRUSH = null;
 function distSeg(px, py, x1, y1, x2, y2){
   const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
   let t = L ? ((px - x1) * dx + (py - y1) * dy) / L : 0;
@@ -2477,6 +2477,10 @@ function renderDraw(){
   items.forEach(it => {
     const col = it.c || '#FFFFFF';
     if(it.t === 'h'){ const yy = Y(it.p); if(yy != null) out += '<line x1="0" y1="' + yy + '" x2="' + r.width + '" y2="' + yy + '" stroke="' + col + '" stroke-width="1.3"/>'; }
+    else if(it.t === 'brush'){
+      const d2 = (it.pts || []).map(q => { const xx = X(q.t), yy = Y(q.p); return (xx == null || yy == null) ? null : [xx, yy]; }).filter(Boolean);
+      if(d2.length > 1) out += '<path d="' + d2.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
     else if(it.t === 'ray'){
       const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
       if([x1, y1, x2, y2].some(v => v == null)) return;
@@ -2499,6 +2503,9 @@ function renderDraw(){
     }
     else if(it.t === 'txt'){ const x1 = X(it.t1), y1 = Y(it.p1); if(x1 != null && y1 != null) out += '<text x="' + x1 + '" y="' + y1 + '" fill="' + col + '" font-size="12">' + (it.s || '') + '</text>'; }
   });
+  if(BRUSH && BRUSH.xy.length > 1){
+    out += '<path d="' + BRUSH.xy.map((q, i) => (i ? 'L' : 'M') + q.x + ' ' + q.y).join(' ') + '" fill="none" stroke="' + drawColor() + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
   if(MEAS && MEAS.t1 != null && MEAS.t2 != null){
     const x1 = X(MEAS.t1), y1 = Y(MEAS.p1), x2 = X(MEAS.t2), y2 = Y(MEAS.p2);
     if([x1, y1, x2, y2].every(v => v != null)){
@@ -2537,6 +2544,13 @@ function wireDraw(tk){
   if(!box || box.__dwire) return;
   box.__dwire = true;
   box.addEventListener('pointerdown', ev => {
+    if(DRAW_TOOL === 'brush' && STK.main && STK.cs){
+      const rb = box.getBoundingClientRect();
+      const t0 = STK.main.timeScale().coordinateToTime(ev.clientX - rb.left);
+      const p0 = STK.cs.coordinateToPrice(ev.clientY - rb.top);
+      if(t0 != null && p0 != null){ BRUSH = { pts:[{ t:t0, p:p0 }], xy:[{ x:ev.clientX - rb.left, y:ev.clientY - rb.top }] }; renderDraw(); }
+      return;
+    }
     if(DRAW_TOOL || !STK.main || !STK.cs) return;
     const r = box.getBoundingClientRect();
     const i = drawHit(ev.clientX - r.left, ev.clientY - r.top);
@@ -2545,6 +2559,18 @@ function wireDraw(tk){
     renderDraw();
   });
   box.addEventListener('pointermove', ev => {
+    if(BRUSH && STK.main && STK.cs){
+      const rb = box.getBoundingClientRect();
+      const x = ev.clientX - rb.left, y = ev.clientY - rb.top;
+      const last = BRUSH.xy[BRUSH.xy.length - 1];
+      if(last && Math.hypot(x - last.x, y - last.y) < 2) return;
+      const tt = STK.main.timeScale().coordinateToTime(ev.clientX - rb.left);
+      const pp = STK.cs.coordinateToPrice(ev.clientY - rb.top);
+      if(tt == null || pp == null) return;
+      BRUSH.pts.push({ t:tt, p:pp }); BRUSH.xy.push({ x:x, y:y });
+      renderDraw();
+      return;
+    }
     if(!DDRAG || !STK.main || !STK.cs) return;
     const ts = STK.main.timeScale(), cs = STK.cs;
     const t0 = ts.coordinateToTime(DDRAG.x - box.getBoundingClientRect().left);
@@ -2560,7 +2586,19 @@ function wireDraw(tk){
     else { it.t1 = src.t1 + dt; it.p1 = src.p1 + dp; it.t2 = src.t2 + dt; it.p2 = src.p2 + dp; }
     drawSave(STK.tk, items); renderDraw();
   });
-  ['pointerup','pointercancel'].forEach(evn => box.addEventListener(evn, () => { DDRAG = null; }));
+  ['pointerup','pointercancel'].forEach(evn => box.addEventListener(evn, () => {
+    DDRAG = null;
+    if(BRUSH){
+      const st = BRUSH; BRUSH = null;
+      if(st.pts.length > 1){
+        const items = drawItems(STK.tk);
+        items.push({ t:'brush', pts:st.pts, c:drawColor() });
+        drawSave(STK.tk, items);
+        if(!fstGet().dmode){ DRAW_TOOL = ''; try { fsRailBuild(STK.tk); } catch(e){} }
+      }
+      renderDraw();
+    }
+  }));
   const delBtn = document.getElementById('drawDel');
   if(delBtn && !delBtn.__w){
     delBtn.__w = true;
@@ -3215,15 +3253,15 @@ function fsFly(anchor, items, onPick){
   });
 }
 const FSICON = {
-  sel:'<circle cx="9" cy="9" r="4.2"/><path d="M9 1.5v3M9 13.5v3M1.5 9h3M13.5 9h3"/>',
+  sel:'<path d="M9 2v14M2 9h14" stroke-dasharray="2.6 2.6"/><circle cx="9" cy="9" r="1.7" fill="currentColor" stroke="none"/>',
   tl:'<path d="M3.5 14.5 14.5 3.5"/><circle cx="3.5" cy="14.5" r="1.4"/><circle cx="14.5" cy="3.5" r="1.4"/>',
   lines:'<path d="M3 5h12M3 9h12M3 13h12"/><circle cx="3" cy="5" r="1.1"/><circle cx="3" cy="9" r="1.1"/><circle cx="3" cy="13" r="1.1"/>',
   pat:'<path d="M4 4.6 14 13.4M14 4.6 4 13.4"/><circle cx="4" cy="4.6" r="1.2"/><circle cx="14" cy="4.6" r="1.2"/><circle cx="4" cy="13.4" r="1.2"/><circle cx="14" cy="13.4" r="1.2"/>',
-  fib:'<path d="M2 4h14M2 7.4h14M2 10.8h14M2 14h14"/><circle cx="2" cy="4" r="1"/><circle cx="2" cy="7.4" r="1"/><circle cx="2" cy="10.8" r="1"/>',
+  fib:'<path d="M4 3.4h11M4 7h11M4 10.6h11M4 14.2h11"/><circle cx="4" cy="3.4" r="1.1"/><circle cx="4" cy="7" r="1.1"/><circle cx="4" cy="10.6" r="1.1"/><circle cx="4" cy="14.2" r="1.1"/>',
   brush:'<path d="M3 15c2.6 0 2.2-3 3.6-4.4L13 4.2a1.6 1.6 0 0 0-2.3-2.3L4.3 8.4C2.9 9.8 3 13.4 3 15Z"/><path d="M11 3l3 3"/>',
   txt:'<path d="M3.5 3.5h11M9 3.5v11"/><path d="M6.5 14.5h5"/>',
   emoji:'<circle cx="9" cy="9" r="6.6"/><circle cx="6.8" cy="7.6" r=".9" fill="currentColor" stroke="none"/><circle cx="11.2" cy="7.6" r=".9" fill="currentColor" stroke="none"/><path d="M6.2 11.2a3.4 3.4 0 0 0 5.6 0"/>',
-  meas:'<path d="M3 9h12M3 6v6M15 6v6"/><path d="M7 9h4"/>',
+  meas:'<path d="M3.4 14.2 14.2 3.4l.8.8L4.2 15z"/><path d="M6 10.2l1.6 1.6M8.2 8l1.6 1.6M10.4 5.8l1.6 1.6"/>',
   zoom:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v5M5.5 8h5"/><path d="M12.2 12.2 15.5 15.5"/>',
   mag:'<path d="M5 14V8a4 4 0 0 1 8 0v6"/><path d="M5 14h3M10 14h3"/><path d="M5 11h3M10 11h3"/>',
   dmod:'<path d="M4 12.6 10.8 5.8a1.3 1.3 0 0 0-1.8-1.8L2.2 10.8 2 13z"/><rect x="9.6" y="10.6" width="6" height="4.8" rx="1"/><path d="M11 10.6v-1a1.3 1.3 0 0 1 2.6 0v1"/>',
@@ -3244,6 +3282,7 @@ function fsRailBuild(tk){
   h += fly('lines', 'lines', (LANG === 'ar' ? 'خطوط' : 'Lines'));
   h += fly('pat', 'pat', (LANG === 'ar' ? 'أنماط' : 'Patterns'));
   h += pick('fib', 'fib', drawLabel('fib'));
+  h += pick('brush', 'brush', (LANG === 'ar' ? 'رسم حر' : 'Brush'));
   h += pick('txt', 'txt', drawLabel('txt'));
   h += pick('emoji', 'emoji', (LANG === 'ar' ? 'ملصق' : 'Sticker'));
   h += '<div class="sep"></div>';
