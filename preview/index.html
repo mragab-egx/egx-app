@@ -392,7 +392,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '7 · شاشة المؤشر بقت شاشة السهم';
+window.__PREVIEW_ROUND__ = '8 · قائمة الـ70 في شاشة المؤشر';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2334,11 +2334,13 @@ function membersHtml(code){
       '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' + t('weights_asof') + ' ' + esc(m.as_of) + '</div>' +
       m.members.map(x => {
         const q = qOf(x.t);
+        const hasW = (x.w != null);
+        const nm = (symName(x.t) && symName(x.t) !== x.t) ? symName(x.t) : (x.n || x.t);
         return '<a class="member" href="#/stock/' + encodeURIComponent(x.t) + '">' +
           '<span class="ltr" style="font-size:var(--f11);font-weight:600">' + x.t + '</span>' +
-          '<span style="min-width:0"><span class="nm" dir="auto" style="font-size:var(--f11);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + symName(x.t) + '</span>' +
-          '<span class="bar" style="width:' + Math.max(4, Math.min(100, x.w * 3.2)).toFixed(0) + '%"></span></span>' +
-          '<span class="num" style="font-size:var(--f11)"><span class="dim">' + num(x.w.toFixed(2) + '%') + '</span> ' +
+          '<span style="min-width:0"><span class="nm" dir="auto" style="font-size:var(--f11);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nm) + '</span>' +
+          (hasW ? '<span class="bar" style="width:' + Math.max(4, Math.min(100, x.w * 3.2)).toFixed(0) + '%"></span>' : '') + '</span>' +
+          '<span class="num" style="font-size:var(--f11)">' + (hasW ? '<span class="dim">' + num(x.w.toFixed(2) + '%') + '</span> ' : '') +
           '<span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span></span></a>';
       }).join('') +
       '<div class="dim" style="font-size:10px;margin-block-start:8px;line-height:1.4">' + esc(LANG === 'ar' ? (m.note_ar || '') : (m.note_en || '')) + '</div></div>';
