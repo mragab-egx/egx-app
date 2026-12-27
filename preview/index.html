@@ -1165,15 +1165,21 @@ function alertNoticeHtml(tk){
   const hit = alertsOf(tk).filter(alertHit);
   if(!hit.length) return '';
   return '<div dir="auto" style="margin:6px 0 2px;border:1px solid #E0A800;border-radius:10px;padding:7px 10px;font-size:var(--f11);color:#E0A800">' +
-    (LANG === 'ar' ? 'تنبيه وصل: ' : 'Alert hit: ') + hit.map(a => (a.dir === 'ar' ? '' : '') + (a.dir === 'above' ? '≥ ' : '≤ ') + fmt(a.p)).join(' · ') + '</div>';
+    (LANG === 'ar' ? 'تنبيه وصل: ' : 'Alert hit: ') + hit.map(a => (a.dir === 'above' ? '≥ ' : '≤ ') + fmt(a.p)).join(' · ') + '</div>';
 }
 function alertSheet(tk){
   const q = S.quotes[tk] || {};
-  const cur = q.last != null ? q.last : '';
-  const rows = alertsOf(tk).map((a, i) =>
-    '<div class="kv" style="border-block-end:1px solid var(--line)"><span>' + (a.dir === 'above' ? (LANG === 'ar' ? 'فوق ' : 'above ') : (LANG === 'ar' ? 'تحت ' : 'below ')) + fmt(a.p) + '</span>' +
-    '<button class="btn" data-delalert="' + i + '" style="padding:4px 10px">' + (LANG === 'ar' ? 'امسح' : 'Delete') + '</button></div>').join('');
-  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + t('alerts') + ' · ' + tk + '</h3>' +
+  const cur = (q.last != null) ? q.last : '';
+  const mine = alertsOf(tk);
+  let rows = '';
+  for(let i = 0; i < mine.length; i++){
+    const a = mine[i];
+    const lab = (a.dir === 'above' ? (LANG === 'ar' ? 'فوق ' : 'above ') : (LANG === 'ar' ? 'تحت ' : 'below ')) + fmt(a.p);
+    rows += '<div class="kv" style="border-block-end:1px solid var(--line)"><span>' + lab + '</span>' +
+      '<button class="btn" data-delalert="' + i + '" style="padding:4px 10px">' + (LANG === 'ar' ? 'امسح' : 'Delete') + '</button></div>';
+  }
+  const body =
+    '<h3>' + t('alerts') + ' · ' + tk + '</h3>' +
     '<div class="dim" style="font-size:var(--f11);margin-block-end:8px">' + (LANG === 'ar' ? 'آخر سعر ' : 'Last price ') + (cur === '' ? '—' : fmt(cur)) + '</div>' +
     '<div style="display:flex;gap:8px;align-items:center;margin-block-end:10px">' +
       '<button class="btn" data-adir="above" style="flex:0 0 auto">' + (LANG === 'ar' ? 'فوق' : 'Above') + '</button>' +
@@ -1181,29 +1187,38 @@ function alertSheet(tk){
       '<input id="alertPrice" class="numin" type="number" step="0.01" value="' + cur + '" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit">' +
     '</div>' +
     '<button class="btn primary" id="alertSave" style="width:100%">' + (LANG === 'ar' ? 'احفظ التنبيه' : 'Save alert') + '</button>' +
-    (rows ? '<div style="margin-block-start:12px">' + rows + '</div>' : '<div class="dim" style="font-size:var(--f11);margin-block-start:10px">' + (LANG === 'ar' ? 'مفيش تنبيهات على السهم ده' : 'No alerts on this ticker yet') + '</div>'));
-  const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
+    (rows ? '<div style="margin-block-start:12px">' + rows + '</div>'
+          : '<div class="dim" style="font-size:var(--f11);margin-block-start:10px">' + (LANG === 'ar' ? 'مفيش تنبيهات على السهم ده' : 'No alerts on this ticker yet') + '</div>');
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
+  if(!sh) return;
   let dir = 'above';
-  sh.querySelectorAll('[data-adir]').forEach(b => b.onclick = () => {
-    dir = b.getAttribute('data-adir');
-    sh.querySelectorAll('[data-adir]').forEach(x => x.style.opacity = x === b ? '1' : '.55');
-  });
-  sh.querySelectorAll('[data-adir]')[0].style.opacity = '1';
-  sh.querySelectorAll('[data-adir]')[1].style.opacity = '.55';
-  const save = sh.querySelector('#alertSave');
-  if(save) save.onclick = () => {
-    const p = parseFloat((sh.querySelector('#alertPrice') || {}).value);
+  const dirBtns = sh.querySelectorAll('[data-adir]');
+  function paint(){ for(let k = 0; k < dirBtns.length; k++){ dirBtns[k].style.opacity = (dirBtns[k].getAttribute('data-adir') === dir) ? '1' : '.5'; } }
+  for(let k = 0; k < dirBtns.length; k++){ dirBtns[k].onclick = function(){ dir = this.getAttribute('data-adir'); paint(); }; }
+  paint();
+  const saveBtn = sh.querySelector('#alertSave');
+  if(saveBtn) saveBtn.onclick = function(){
+    const el = sh.querySelector('#alertPrice');
+    const p = el ? parseFloat(el.value) : NaN;
     if(!(p > 0)) return;
-    const a = alertsAll(); a.push({ t:tk, dir:dir, p:p, at:Date.now() });
-    alertsSave(a); closeSheet();
-    if(location.hash.indexOf('#/stock/') === 0) route();
+    const all = alertsAll();
+    all.push({ t:tk, dir:dir, p:p, at:Date.now() });
+    alertsSave(all);
+    closeSheet();
+    route();
   };
-  sh.querySelectorAll('[data-delalert]').forEach(b => b.onclick = () => {
-    const i = parseInt(b.getAttribute('data-delalert'), 10);
-    const mine = alertsOf(tk); const target = mine[i];
-    const rest = alertsAll().filter(x => !(x.t === target.t && x.p === target.p && x.dir === target.dir && x.at === target.at));
-    alertsSave(rest); closeSheet(); alertSheet(tk);
-  });
+  const delBtns = sh.querySelectorAll('[data-delalert]');
+  for(let k = 0; k < delBtns.length; k++){
+    delBtns[k].onclick = function(){
+      const idx = parseInt(this.getAttribute('data-delalert'), 10);
+      const target = alertsOf(tk)[idx];
+      if(!target) return;
+      alertsSave(alertsAll().filter(function(x){ return !(x.t === target.t && x.p === target.p && x.dir === target.dir && x.at === target.at); }));
+      closeSheet();
+      alertSheet(tk);
+    };
+  }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#alertBtn');
