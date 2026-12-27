@@ -298,7 +298,7 @@
   #legend .lgtop{display:flex;align-items:center;gap:4px}
   #legend .lgi{pointer-events:auto;cursor:pointer}
   #legend .lgfoot{margin-block-start:3px;display:flex}
-  #legend .legtog{pointer-events:auto;display:grid;place-items:center;min-width:34px;min-height:26px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  #legend .legtog{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:12px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   #legend.collapsed #legRows{display:none}
   #legend{position:absolute;top:44px;left:8px;z-index:3;font-size:10px;line-height:1.5;pointer-events:none;
           color:var(--text);text-shadow:0 0 3px var(--card),0 0 5px var(--card),0 0 8px var(--card)}
@@ -443,7 +443,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '41 · زر طي المؤشرات بقى كبير وملموس';
+window.__PREVIEW_ROUND__ = '42 · زر المؤشرات بقى زر مكتوب عليه واضح';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2410,7 +2410,7 @@ async function drawStock(tk, keepRange){
     LEG.forEach(x => { if(x.val == null || !isFinite(x.val)) return;
       lh += '<div class="lgi' + (hid.indexOf(x.label) >= 0 ? ' hid' : '') + '" data-lg="' + x.label + '" style="color:' + x.color + '">' +
         '<span>' + x.label + ' <b>' + fmt(x.val) + '</b></span><span class="lgt" data-lgt="' + x.label + '">\u25be</span></div>'; });
-    lh += '</div><div class="lgfoot"><button class="legtog" id="legTog" aria-label="indicators">' + (col2 ? '\u25b8' : '\u25be') + '</button></div>';
+    lh += '</div><div class="lgfoot"><button class="legtog" id="legTog" aria-label="indicators">' + (col2 ? '\u25b8 ' : '\u25be ') + (LANG === 'ar' ? '\u0627\u0644\u0645\u0624\u0634\u0631\u0627\u062a' : 'Indicators') + '</button></div>';
     lgel.innerHTML = lh;
     lgel.classList.toggle('collapsed', col2);
     [].slice.call(lgel.querySelectorAll('.lgi')).forEach(row => {
@@ -2422,7 +2422,7 @@ async function drawStock(tk, keepRange){
       const now = !lgel.classList.contains('collapsed');
       lgel.classList.toggle('collapsed', now);
       try { localStorage.setItem('ac-leg-col', now ? '1' : '0'); } catch(e){}
-      lt.textContent = now ? '\u25b8' : '\u25be';
+      lt.textContent = (now ? '\u25b8 ' : '\u25be ') + (LANG === 'ar' ? '\u0627\u0644\u0645\u0624\u0634\u0631\u0627\u062a' : 'Indicators');
     };
   }
   if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
