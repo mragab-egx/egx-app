@@ -443,7 +443,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '37 · هيدر الرئيسية بيدخل، وشريط الأسعار بيتسحب';
+window.__PREVIEW_ROUND__ = '38 · بلوك بيانات الشركة: ال\u0645ؤشر وأعلى/أدنى سنة حقيقيين، وا\u0644\u0628\u0627\u0642\u064a \u0634\u0631\u0637\u0629';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2108,6 +2108,7 @@ function screenStock(tk){
       '<div id="anaBox"></div>' +
           '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
       '<div id="quickRead" class="qrbox"></div>' +
+      '<div id="coBlock"></div>' +
     '</div></div>';
   $('#view').innerHTML = head + detailsBlock +
     '<div id="thNews" style="display:none">' + thNewsHtml() + '</div>' +
@@ -2200,6 +2201,38 @@ async function drawStock(tk, keepRange){
   let bars = sliceRange(fullBars, rng);
   if(!bars.length) bars = fullBars.slice();
   const fullCloses = dailyBars.map(b => b.close);
+  try {
+    const cb2 = document.getElementById('coBlock');
+    if(cb2 && !STK.isIdx){
+      const D = '\u2014';
+      const idxIn = [];
+      Object.keys(S.members || {}).forEach(code => {
+        const m = S.members[code];
+        if(m && m.members && m.members.some(x => x.t === tk)) idxIn.push(IDX_LABEL[code] ? L(IDX_LABEL[code]) : code);
+      });
+      const tail = dailyBars.slice(-252);
+      let hi = null, lo = null;
+      tail.forEach(b => { if(hi == null || b.high > hi) hi = b.high; if(lo == null || b.low < lo) lo = b.low; });
+      const row = (k, v) => '<div class="kv" style="border-block-end:1px solid var(--line)"><span>' + k + '</span><span class="num" style="font-size:var(--f12)">' + v + '</span></div>';
+      const ar = LANG === 'ar';
+      cb2.innerHTML = '<div class="card" style="margin-block-start:12px">' +
+        '<div class="kv" style="border-block-end:0"><span>' + (ar ? '\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0634\u0631\u0643\u0629' : 'Company') + '</span></div>' +
+        row(ar ? '\u0627\u0644\u0642\u0637\u0627\u0639' : 'Sector', D) +
+        row(ar ? '\u0646\u0628\u0630\u0629' : 'About', D) +
+        row(ar ? '\u0627\u0644\u0631\u0626\u064a\u0633 \u0627\u0644\u062a\u0646\u0641\u064a\u0630\u064a' : 'CEO', D) +
+        row(ar ? '\u0627\u0644\u0645\u0624\u0634\u0631' : 'Index', idxIn.length ? idxIn.join(' \u00b7 ') : D) +
+        row(ar ? '\u0623\u0639\u0644\u0649 \u0633\u0639\u0631 \u0641\u064a \u0627\u0644\u0633\u0646\u0629' : 'Year high', hi != null ? fmt(hi) : D) +
+        row(ar ? '\u0623\u062f\u0646\u0649 \u0633\u0639\u0631 \u0641\u064a \u0627\u0644\u0633\u0646\u0629' : 'Year low', lo != null ? fmt(lo) : D) +
+        row(ar ? '\u0627\u0644\u0642\u064a\u0645\u0629 \u0627\u0644\u0633\u0648\u0642\u064a\u0629' : 'Market cap', D) +
+        row(ar ? '\u0645\u0643\u0631\u0631 \u0627\u0644\u0631\u0628\u062d\u064a\u0629' : 'P/E', D) +
+        row(ar ? '\u0631\u0628\u062d / \u062e\u0633\u0627\u0631\u0629 \u0627\u0644\u0633\u0646\u0629' : 'Year P/L', D) +
+        row(ar ? '\u0627\u0644\u0645\u062f\u064a\u0648\u0646\u064a\u0629' : 'Debt', D) +
+        row(ar ? '\u0627\u0644\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u0645\u0627\u0644\u064a\u0629' : 'Financials', D) +
+        '<div class="dim" style="font-size:10px;margin-block-start:6px;line-height:1.5">' +
+          (ar ? '\u0627\u0644\u062d\u0642\u0648\u0644 \u0627\u0644\u0644\u064a \u0639\u0644\u064a\u0647\u0627 \u0634\u0631\u0637\u0629 \u0645\u062d\u062a\u0627\u062c\u0629 \u0645\u0635\u062f\u0631 \u0628\u064a\u0627\u0646\u0627\u062a\u060c \u0648\u0645\u0634 \u0645\u0643\u062a\u0648\u0628\u0629 \u062a\u0642\u062f\u064a\u0631\u0627\u064b' : 'Dashed fields have no data source yet; nothing here is estimated') +
+        '</div></div>';
+    }
+  } catch(e){}
   try {
     const qr = document.getElementById('quickRead');
     if(qr){
