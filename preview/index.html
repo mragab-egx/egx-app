@@ -463,7 +463,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '45 · أرقام المؤشرات في مكانها + العربية هي الأساس';
+window.__PREVIEW_ROUND__ = '45b · محور التواريخ عربي على كل الشارتات';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1980,7 +1980,7 @@ function paneChart(id, h){
     grid:{ vertLines:{color:CG()}, horzLines:{color:CG()} },
     crosshair:{ vertLine:{color:C().crosshair,labelBackgroundColor:C().crosshair}, horzLine:{color:C().crosshair,labelBackgroundColor:C().crosshair} },
     rightPriceScale:{ borderVisible:false, entireTextOnly:true, scaleMargins:{ top:0.3, bottom:0.18 } },
-    timeScale:{ borderVisible:false, visible:false },
+    timeScale:{ borderVisible:false, visible:false, tickMarkFormatter:tickFmt },
     autoSize:true, crosshair:{ mode:1 }, handleScroll:false, handleScale:false
   });
   el.__ch = _ch;
@@ -1989,7 +1989,7 @@ function paneChart(id, h){
     if(STK.main) STK.main.applyOptions({ timeScale:{ visible:false } });
     ['pVol','pMacd','pRsi','pAtr'].forEach(pid => {
       const e2 = document.getElementById(pid);
-      if(e2 && e2.__ch) e2.__ch.applyOptions({ timeScale:{ visible: e2 === el, borderVisible:false } });
+      if(e2 && e2.__ch) e2.__ch.applyOptions({ timeScale:{ visible: e2 === el, borderVisible:false, tickMarkFormatter:tickFmt } });
     });
   } catch(e){}
   return _ch;
