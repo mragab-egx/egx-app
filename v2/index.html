@@ -227,6 +227,14 @@
          background:var(--card);color:var(--text);cursor:pointer;white-space:nowrap}
   .qchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .qchip .st{opacity:.55;margin-inline-start:4px}
+  #legend{position:absolute;top:44px;left:8px;z-index:3;font-size:10px;line-height:1.5;pointer-events:none;
+          color:var(--text);text-shadow:0 0 3px var(--card),0 0 5px var(--card),0 0 8px var(--card)}
+  #legend .lgp{font-size:12px;font-weight:700}
+  #legend .lgi{opacity:.9}
+  .pane{position:relative}
+  .ptitle{position:absolute;top:2px;left:6px;z-index:2;font-size:9px;opacity:.7;pointer-events:none;color:var(--text)}
+  .pbadge{position:absolute;top:1px;right:1px;z-index:2;font-size:9px;padding:1px 4px;border-radius:3px;color:#fff;pointer-events:none}
+  .tf.ico{padding:6px 9px;font-weight:700}
   .favrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-block-end:1px solid var(--line)}
   .favrow:last-child{border-block-end:0}
   .favrow .lbl{flex:1;font-size:13px;font-weight:600}
@@ -376,7 +384,7 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', draw_text:'النص', draw_title:'أدوات الرسم', draw_hint:'دوس على الأداة تستخدمها، والنجمة تحطها في الشريط السريع', ctype_candles:'شموع', ctype_line:'خط', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', draw_text:'النص', draw_title:'أدوات الرسم', draw_hint:'دوس على الأداة تستخدمها، والنجمة تحطها في الشريط السريع', ctype_candles:'شموع', ctype_line:'خط', ct_title:'شكل الشارت', g_minutes:'دقائق', g_hours:'ساعات', g_days:'أيام', g_candles:'شموع', g_lines:'خطوط', g_area:'مساحة', ct_candles:'شموع', ct_line:'خط', ct_bars:'أعمدة', ct_hollow:'شموع مفرغة', ct_volcandles:'شموع الحجم', ct_linemark:'خط بعلامات', ct_stepline:'خط متدرج', ct_area:'مساحة', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
@@ -404,7 +412,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', tf_title:'Timeframe', draw_text:'Text', draw_title:'Drawing tools', draw_hint:'Tap a tool to use it, star it to keep it in the quick bar', ctype_candles:'Candles', ctype_line:'Line', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', tf_title:'Timeframe', draw_text:'Text', draw_title:'Drawing tools', draw_hint:'Tap a tool to use it, star it to keep it in the quick bar', ctype_candles:'Candles', ctype_line:'Line', ct_title:'Chart type', g_minutes:'Minutes', g_hours:'Hours', g_days:'Days', g_candles:'Candles', g_lines:'Lines', g_area:'Area', ct_candles:'Candles', ct_line:'Line', ct_bars:'Bars', ct_hollow:'Hollow candles', ct_volcandles:'Volume candles', ct_linemark:'Line with markers', ct_stepline:'Stepped line', ct_area:'Area', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', hourly:'1h', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
@@ -440,8 +448,12 @@ function applyTheme(x, remember){ document.documentElement.setAttribute('data-th
 function useSystemTheme(){ try { localStorage.removeItem('ac-theme'); } catch(e){} applyTheme(sysTheme(), false); }
 /* ---- colours ---- */
 const CT_KEY = 'ac-ctype';
-function ctype(){ try { return localStorage.getItem(CT_KEY) === 'line' ? 'line' : 'candles'; } catch(e){ return 'candles'; } }
+const CT_LIST = [['candles','ct_candles','g_candles'],['bars','ct_bars','g_candles'],['hollow','ct_hollow','g_candles'],['volcandles','ct_volcandles','g_candles'],
+                 ['line','ct_line','g_lines'],['linemark','ct_linemark','g_lines'],['stepline','ct_stepline','g_lines'],
+                 ['area','ct_area','g_area']];
+function ctype(){ try { const v = localStorage.getItem(CT_KEY); return (v && CT_LIST.some(x => x[0] === v)) ? v : 'candles'; } catch(e){ return 'candles'; } }
 function ctypeSet(v){ try { localStorage.setItem(CT_KEY, v); } catch(e){} }
+function ctLabel(k){ const x = CT_LIST.find(y => y[0] === k); return x ? t(x[1]) : k; }
 const COL_KEY = 'ac-colors-v1';
 const COL_DEF = {
   light:{ bg:'#F6F7F9', card:'#FFFFFF', text:'#14161A', accent:'#4F46E5', chartBg:'transparent', grid:'rgba(128,128,128,.10)', axis:'#14161A', crosshair:'#94A3B8', up:'#12855F', upW:'#12855F', down:'#D64545', downW:'#D64545', vol:'#12855F', ema50:'#F08C00', ema200:'#E0A800', data:'#14161A', drawline:'#FFFFFF' },
@@ -1584,13 +1596,11 @@ function screenStock(tk){
   const tfs = tfBarHtml();
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs + favBarHtml() +
-      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
+      '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
     '</div>';
-  const ctb = $('#ctypeBtn');
-  if(ctb) ctb.onclick = () => { ctypeSet(ctype() === 'line' ? 'candles' : 'line'); ctb.textContent = ctype() === 'line' ? t('ctype_line') : t('ctype_candles'); drawStock(tk, true); };
   wireTfBar(tk);
   setTimeout(() => { try { renderDraw(); } catch(e){} }, 60);
   document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
@@ -1621,6 +1631,30 @@ function screenStock(tk){
   if(fsb) fsb.onclick = () => stkSetFs(!stkFsOn(), tk);
   drawStock(tk);
 }
+function markPivots(cs, bars){
+  const mk = [];
+  for(let i = 2; i < bars.length - 2; i++){
+    const h = bars[i].high, l = bars[i].low;
+    if(h >= bars[i-1].high && h >= bars[i-2].high && h >= bars[i+1].high && h >= bars[i+2].high) mk.push({ time:bars[i].time, position:'aboveBar', color:C().down, shape:'circle', text:'' });
+    else if(l <= bars[i-1].low && l <= bars[i-2].low && l <= bars[i+1].low && l <= bars[i+2].low) mk.push({ time:bars[i].time, position:'belowBar', color:C().up, shape:'circle', text:'' });
+  }
+  const tail = mk.slice(-60);
+  try {
+    if(window.LightweightCharts && LightweightCharts.createSeriesMarkers) LightweightCharts.createSeriesMarkers(cs, tail);
+    else if(cs.setMarkers) cs.setMarkers(tail);
+  } catch(e){}
+}
+function paneLabel(id, title, value, color){
+  const el = document.getElementById(id); if(!el) return;
+  el.querySelectorAll('.ptitle,.pbadge').forEach(x => x.remove());
+  if(title){ const d = document.createElement('div'); d.className = 'ptitle'; d.textContent = title; el.appendChild(d); }
+  if(value != null && isFinite(value)){
+    const b = document.createElement('div'); b.className = 'pbadge'; b.style.background = color;
+    b.textContent = (Math.abs(value) >= 1000 ? Math.round(value).toLocaleString('en-US') : (Math.round(value * 100) / 100).toString());
+    el.appendChild(b);
+  }
+}
+function numOr0(x){ return (x == null || !isFinite(x)) ? null : x; }
 async function drawStock(tk, keepRange){
   const box = $('#chart'); if(!box) return;
   const sameTf = (STK.lastTf === ANA.tf);
@@ -1676,10 +1710,40 @@ async function drawStock(tk, keepRange){
     autoSize:true,
     crosshair:{ mode: ANA.on ? 0 : 1 }
   });
-  const LINE = (ctype() === 'line');
-  const cs = LINE ? addSeriesCompat(main, 'LineSeries', { color:C().up, lineWidth:2, priceLineVisible:false, lastValueVisible:false })
-                  : addSeriesCompat(main, 'CandlestickSeries', { upColor:C().up, downColor:C().down, borderVisible:false, wickUpColor:C().upW, wickDownColor:C().downW });
-  cs.setData(LINE ? bars.map(b => ({ time:b.time, value:b.close })) : bars);
+  const CT = ctype();
+  const LINE = (CT === 'line' || CT === 'linemark' || CT === 'stepline');
+  const lineData = () => bars.map(b => ({ time:b.time, value:b.close }));
+  let cs;
+  if(LINE){
+    const stepType = (CT === 'stepline' && LightweightCharts.LineType && LightweightCharts.LineType.WithSteps != null) ? LightweightCharts.LineType.WithSteps : undefined;
+    cs = addSeriesCompat(main, 'LineSeries', { color:C().up, lineWidth:2, priceLineVisible:false, lastValueVisible:false, lineType:stepType });
+    cs.setData(lineData());
+    if(CT === 'linemark'){ try { markPivots(cs, bars); } catch(e){} }
+  } else if(CT === 'area'){
+    cs = addSeriesCompat(main, 'AreaSeries', { lineColor:C().up, topColor:hexA(C().up, .34), bottomColor:hexA(C().up, .02), lineWidth:2, priceLineVisible:false, lastValueVisible:false });
+    cs.setData(lineData());
+  } else if(CT === 'bars'){
+    cs = addSeriesCompat(main, 'BarSeries', { upColor:C().up, downColor:C().down, priceLineVisible:false, lastValueVisible:false });
+    cs.setData(bars);
+  } else if(CT === 'hollow'){
+    cs = addSeriesCompat(main, 'CandlestickSeries', { upColor:'rgba(0,0,0,0)', borderVisible:true, borderUpColor:C().up, borderDownColor:C().down, wickUpColor:C().up, wickDownColor:C().down, priceLineVisible:false, lastValueVisible:false });
+    cs.setData(bars);
+  } else if(CT === 'volcandles'){
+    cs = addSeriesCompat(main, 'CandlestickSeries', { upColor:C().up, downColor:C().down, borderVisible:false, wickUpColor:C().up, wickDownColor:C().down, priceLineVisible:false, lastValueVisible:false });
+    const vols = bars.map(b => b.volume || 0).slice().sort((a, b) => a - b);
+    const q1 = vols[Math.floor(vols.length * 0.33)] || 0, q2 = vols[Math.floor(vols.length * 0.66)] || 0;
+    const parts = [[], [], []];
+    bars.forEach(b => { const v = b.volume || 0; parts[v <= q1 ? 0 : (v <= q2 ? 1 : 2)].push(b); });
+    cs.setData(parts[2]);
+    [0, 1].forEach(i => {
+      const al = (i === 0) ? 0.42 : 0.7;
+      const s2 = addSeriesCompat(main, 'CandlestickSeries', { upColor:hexA(C().up, al), downColor:hexA(C().down, al), borderVisible:false, wickUpColor:hexA(C().up, al), wickDownColor:hexA(C().down, al), priceLineVisible:false, lastValueVisible:false });
+      s2.setData(parts[i]);
+    });
+  } else {
+    cs = addSeriesCompat(main, 'CandlestickSeries', { upColor:C().up, downColor:C().down, borderVisible:false, wickUpColor:C().upW, wickDownColor:C().downW });
+    cs.setData(bars);
+  }
   /* no last-price tag on any chart: the header price is the single place the current price is shown */
   try { cs.applyOptions({ lastValueVisible:false, priceLineVisible:false }); } catch(e){}
   STK.main = main; STK.cs = cs;
@@ -1687,11 +1751,13 @@ async function drawStock(tk, keepRange){
   try { wireDraw(tk); main.timeScale().subscribeVisibleTimeRangeChange(() => renderDraw()); } catch(e){}
 
   /* overlays: on the price pane, driven by the Settings indicator list */
-  [[IND.ema50, IND.ema1, C().ema50], [IND.ema200, IND.ema2, C().ema200]].forEach(x => {
+  const LEG = [];
+  [[IND.ema50, IND.ema1, C().ema50, 'EMA ' + IND.ema1], [IND.ema200, IND.ema2, C().ema200, 'EMA ' + IND.ema2]].forEach(x => {
     if(!x[0]) return;
     const arr = emaArr(closes, x[1]);
     const ls = addSeriesCompat(main, 'LineSeries', { color:x[2], lineWidth:1, priceLineVisible:false, lastValueVisible:false });
     ls.setData(bars.map((b, i) => ({ time:b.time, value:arr[i] })).filter(o => o.value != null));
+    LEG.push({ label:x[3], color:x[2], val:arr[arr.length - 1] });
   });
   const vn = document.getElementById('vwapNote');
   if(vn) vn.style.display = 'none';
@@ -1699,6 +1765,7 @@ async function drawStock(tk, keepRange){
     const va = vwapArr(bars);
     const ls = addSeriesCompat(main, 'LineSeries', { color:'#2563EB', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
     ls.setData(bars.map((b, i) => ({ time:b.time, value:va[i] })).filter(o => o.value != null));
+    LEG.push({ label:'VWAP', color:'#2563EB', val:va[va.length - 1] });
     if(vn && !intraday){ vn.textContent = t('ind_vwap_daily'); vn.style.display = 'block'; }
   }
   if(ANA.on){
@@ -1719,6 +1786,7 @@ async function drawStock(tk, keepRange){
         charts.push(pv);
         const hs = addSeriesCompat(pv, 'HistogramSeries', { priceLineVisible:false, lastValueVisible:false, priceFormat:{ type:'volume' } });
         hs.setData(bars.map(b => ({ time:b.time, value:b.volume || 0, color:(b.close >= b.open ? C().vol : hexA(C().vol,.45)) })));
+        paneLabel('pVol', t('ana_vol'), bars[bars.length - 1].volume || 0, C().vol);
       }
     }
   if(IND.macd){
@@ -1732,6 +1800,7 @@ async function drawStock(tk, keepRange){
         l1.setData(bars.map((b, i) => ({ time:b.time, value:m.line[i] })).filter(o => o.value != null));
         const l2 = addSeriesCompat(pm, 'LineSeries', { color:'#E0A800', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
         l2.setData(bars.map((b, i) => ({ time:b.time, value:m.sig[i] })).filter(o => o.value != null));
+        paneLabel('pMacd', 'MACD ' + IND.macdF + ' ' + IND.macdS + ' ' + IND.macdSig, m.line[m.line.length - 1], '#4F46E5');
       }
     }
   if(IND.rsi){
@@ -1743,6 +1812,7 @@ async function drawStock(tk, keepRange){
         ls.setData(bars.map((b, i) => ({ time:b.time, value:r[i] })).filter(o => o.value != null));
         ls.createPriceLine({ price:70, color:'rgba(214,69,69,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'70' });
         ls.createPriceLine({ price:30, color:'rgba(18,133,95,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'30' });
+        paneLabel('pRsi', 'RSI ' + IND.rsiP, r[r.length - 1], '#8B5CF6');
       }
   }
   if(IND.atr){
@@ -1752,9 +1822,20 @@ async function drawStock(tk, keepRange){
         const a = atrArr(bars, IND.atrP);
         const ls = addSeriesCompat(pa, 'LineSeries', { color:'#0EA5E9', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
         ls.setData(bars.map((b, i) => ({ time:b.time, value:a[i] })).filter(o => o.value != null));
+        paneLabel('pAtr', 'ATR ' + IND.atrP, a[a.length - 1], '#0EA5E9');
       }
   }
 
+  const lgel = document.getElementById('legend');
+  if(lgel){
+    const lb = bars[bars.length - 1], pb = (bars.length > 1) ? bars[bars.length - 2] : null;
+    const ch = (pb && pb.close) ? (lb.close - pb.close) / pb.close * 100 : 0;
+    const col = (ch >= 0 ? C().up : C().down);
+    let lh = '<div class="lgp" style="color:' + col + '">' + fmt(lb.close) + ' <span style="font-size:10px">' + num(pct(ch)) + '</span></div>';
+    LEG.forEach(x => { if(x.val == null || !isFinite(x.val)) return;
+      lh += '<div class="lgi" style="color:' + x.color + '">' + x.label + ' <b>' + fmt(x.val) + '</b></div>'; });
+    lgel.innerHTML = lh;
+  }
   if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
   else { const lead = Math.max(3, Math.round(bars.length * 0.05)); try { main.timeScale().setVisibleLogicalRange({ from:-lead, to: bars.length + 2 }); } catch(e){ main.timeScale().fitContent(); } }
   const axL = document.getElementById('axL'), axR = document.getElementById('axR');
@@ -2213,7 +2294,7 @@ const IND_LIST = [['ema50','EMA 50'],['ema200','EMA 200'],['vwap','VWAP'],['vol'
 function favGet(){
   let v = {};
   try { v = JSON.parse(localStorage.getItem(FAV_KEY)) || {}; } catch(e){ v = {}; }
-  return { tf: v.tf || [], ind: v.ind || [], draw: v.draw || [] };
+  return { tf: v.tf || [], ind: v.ind || [], draw: v.draw || [], ct: v.ct || [] };
 }
 function favSet(v){ try { localStorage.setItem(FAV_KEY, JSON.stringify(v)); } catch(e){} }
 function favHas(kind, key){ return favGet()[kind].indexOf(key) >= 0; }
@@ -2227,11 +2308,11 @@ function tfLabel(k){ const x = tfList().find(y => y[0] === k); return x ? x[1] :
 function indLabel(k){ const x = IND_LIST.find(y => y[0] === k); return x ? x[1] : k; }
 function tfBarHtml(){
   return '<div class="tfs">' +
+    '<span class="tf ico" id="indBtn" aria-label="' + t('ind_title') + '">ƒx</span>' +
+    '<span class="tf ico" id="drawBtn" aria-label="' + t('draw_title') + '">✎ <span style="opacity:.55;font-size:9px">▾</span></span>' +
     '<span class="tf on" id="tfBtn">' + tfLabel(ANA.tf) + ' <span style="opacity:.55;font-size:10px">▾</span></span>' +
-    '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span>' +
-    '<span class="tf" id="indBtn">' + t('ind_title') + '</span>' +
-    '<span class="tf" id="drawBtn" aria-label="draw">✎</span>' +
-    '<span class="tf" id="ctypeBtn" style="margin-inline-start:auto">' + (ctype() === 'line' ? t('ctype_line') : t('ctype_candles')) + '</span></div>';
+    '<span class="tf" id="ctypeBtn">' + ctLabel(ctype()) + ' <span style="opacity:.55;font-size:10px">▾</span></span>' +
+    '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn" style="margin-inline-start:auto">' + t('analysis') + '</span></div>';
 }
 function favBarHtml(){
   const f = favGet();
@@ -2242,6 +2323,7 @@ function favBarHtml(){
     chips += '<button class="qchip' + (on ? ' on' : '') + '" data-qfav-ind="' + k + '">' + indLabel(k) + '</button>';
   });
   (f.draw || []).forEach(k => { chips += '<button class="qchip" data-qfav-draw="' + k + '">' + drawGlyph(k) + '</button>'; });
+  (f.ct || []).forEach(k => { chips += '<button class="qchip' + (ctype() === k ? ' on' : '') + '" data-qfav-ct="' + k + '">' + ctLabel(k) + '</button>'; });
   return chips ? '<div class="qbar" id="qbar">' + chips + '</div>' : '<div class="qbar" id="qbar" style="display:none"></div>';
 }
 function wireFavBar(sym){
@@ -2254,6 +2336,12 @@ function wireFavBar(sym){
     DRAW_TOOL = (DRAW_TOOL === k) ? null : k; DRAW_PEND = null;
     const bar = document.getElementById('dtbar');
     if(bar) bar.querySelectorAll('[data-dtool]').forEach(x => x.classList.toggle('on', x.getAttribute('data-dtool') === DRAW_TOOL));
+  });
+  document.querySelectorAll('[data-qfav-ct]').forEach(b => b.onclick = () => {
+    ctypeSet(b.getAttribute('data-qfav-ct'));
+    const cb2 = document.getElementById('ctypeBtn'); if(cb2) cb2.innerHTML = ctLabel(ctype()) + ' <span style="opacity:.55;font-size:10px">▾</span>';
+    drawStock(sym, true);
+    const bar = document.getElementById('qbar'); if(bar){ bar.outerHTML = favBarHtml(); wireFavBar(sym); }
   });
   document.querySelectorAll('[data-qfav-ind]').forEach(b => b.onclick = () => {
     const k = b.getAttribute('data-qfav-ind'), v = indGet();
@@ -2270,17 +2358,25 @@ function wireTfBar(sym){
   if(ib) ib.onclick = () => openIndSheet(sym);
   const db = document.getElementById('drawBtn');
   if(db) db.onclick = () => openDrawSheet(sym);
+  const cb = document.getElementById('ctypeBtn');
+  if(cb) cb.onclick = () => openCtSheet(sym);
   wireFavBar(sym);
 }
+const TF_GROUPS = [['g_minutes', ['15']], ['g_hours', ['60', '240']], ['g_days', ['D', 'W', 'M']]];
 function openTfSheet(apply){
   const rowsHtml = () => {
     const f = favGet();
-    const rows = tfList().slice().sort((a, b) => (f.tf.indexOf(b[0]) >= 0) - (f.tf.indexOf(a[0]) >= 0));
     let h = '';
-    rows.forEach(x => {
-      const on = favHas('tf', x[0]);
-      h += '<div class="favrow"><span class="lbl" data-picktf="' + x[0] + '" style="cursor:pointer' + (ANA.tf === x[0] ? ';color:var(--accent)' : '') + '">' + x[1] + '</span>' +
-        '<button class="star' + (on ? ' on' : '') + '" data-favtf="' + x[0] + '">' + (on ? '★' : '☆') + '</button></div>';
+    TF_GROUPS.forEach(g => {
+      const keys = tfList().map(x => x[0]).filter(k => g[1].indexOf(k) >= 0);
+      if(!keys.length) return;
+      h += '<div class="favhead">' + t(g[0]) + '</div>';
+      keys.sort((a, b) => (f.tf.indexOf(b) >= 0) - (f.tf.indexOf(a) >= 0));
+      keys.forEach(k => {
+        const on = f.tf.indexOf(k) >= 0, cur = (ANA.tf === k);
+        h += '<div class="favrow"><span class="lbl" data-picktf="' + k + '" style="cursor:pointer' + (cur ? ';color:var(--accent)' : '') + '">' + tfLabel(k) + '</span>' +
+          '<button class="star' + (on ? ' on' : '') + '" data-favtf="' + k + '">' + (on ? '★' : '☆') + '</button></div>';
+      });
     });
     return h;
   };
@@ -2295,6 +2391,43 @@ function openTfSheet(apply){
     sh.querySelectorAll('[data-favtf]').forEach(b => b.onclick = () => {
       favToggle('tf', b.getAttribute('data-favtf'));
       sh.querySelector('#tfRows').innerHTML = rowsHtml(); wire(); refreshBar();
+    });
+  };
+  wire();
+}
+function openCtSheet(sym){
+  const GROUPS = ['g_candles', 'g_lines', 'g_area'];
+  const rowsHtml = () => {
+    const f = favGet();
+    let h = '';
+    GROUPS.forEach(g => {
+      const rows = CT_LIST.filter(x => x[2] === g);
+      if(!rows.length) return;
+      h += '<div class="favhead">' + t(g) + '</div>';
+      rows.sort((a, b) => (f.ct.indexOf(b[0]) >= 0) - (f.ct.indexOf(a[0]) >= 0));
+      rows.forEach(x => {
+        const on = f.ct.indexOf(x[0]) >= 0, cur = (ctype() === x[0]);
+        h += '<div class="favrow"><span class="lbl" data-pickct="' + x[0] + '" style="cursor:pointer' + (cur ? ';color:var(--accent)' : '') + '">' + t(x[1]) + '</span>' +
+          '<button class="star' + (on ? ' on' : '') + '" data-favct="' + x[0] + '">' + (on ? '★' : '☆') + '</button></div>';
+      });
+    });
+    return h;
+  };
+  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + t('ct_title') + '</h3><div id="ctRows">' + rowsHtml() + '</div>'));
+  const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
+  const refreshBar = () => {
+    const bar = document.getElementById('qbar');
+    if(bar){ bar.outerHTML = favBarHtml(); wireFavBar(sym); }
+  };
+  const wire = () => {
+    sh.querySelectorAll('[data-pickct]').forEach(el => el.onclick = () => {
+      ctypeSet(el.getAttribute('data-pickct'));
+      const b = document.getElementById('ctypeBtn'); if(b) b.innerHTML = ctLabel(ctype()) + ' <span style="opacity:.55;font-size:10px">\u25be</span>';
+      closeSheet(); drawStock(sym, true);
+    });
+    sh.querySelectorAll('[data-favct]').forEach(b => b.onclick = () => {
+      favToggle('ct', b.getAttribute('data-favct'));
+      sh.querySelector('#ctRows').innerHTML = rowsHtml(); wire(); refreshBar();
     });
   };
   wire();
@@ -2612,7 +2745,7 @@ async function screenGlobalDetail(sym){
   const tfs = tfBarHtml();
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs + favBarHtml() +
-      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
+      '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
