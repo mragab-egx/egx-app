@@ -429,7 +429,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '17 · شاشة السهم بترتيب ثاندر: لوجو وسعر وتبويبات وشريط فترات';
+window.__PREVIEW_ROUND__ = '18 · شاشة ثاندر: خط بدل الشموع كافتراض، والتبديل من الأيقونة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -599,7 +599,7 @@ const CT_KEY = 'ac-ctype';
 const CT_LIST = [['candles','ct_candles','g_candles'],['bars','ct_bars','g_candles'],['hollow','ct_hollow','g_candles'],['volcandles','ct_volcandles','g_candles'],
                  ['line','ct_line','g_lines'],['linemark','ct_linemark','g_lines'],['stepline','ct_stepline','g_lines'],
                  ['area','ct_area','g_area']];
-function ctype(){ try { const v = localStorage.getItem(CT_KEY); return (v && CT_LIST.some(x => x[0] === v)) ? v : 'candles'; } catch(e){ return 'candles'; } }
+function ctype(){ try { const v = localStorage.getItem(CT_KEY); return (v && CT_LIST.some(x => x[0] === v)) ? v : 'line'; } catch(e){ return 'line'; } }
 function ctypeSet(v){ try { localStorage.setItem(CT_KEY, v); } catch(e){} }
 function ctLabel(k){ const x = CT_LIST.find(y => y[0] === k); return x ? t(x[1]) : k; }
 const CT_P = {
