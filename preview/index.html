@@ -294,6 +294,7 @@
   .qchip .st{opacity:.55;margin-inline-start:4px}
   #legend .lgtop{display:flex;align-items:center;gap:4px}
   #legend .lgi{pointer-events:auto;cursor:pointer}
+  #legend .lgfoot{margin-block-start:3px;display:flex}
   #legend .legtog{pointer-events:auto;background:transparent;border:0;color:inherit;opacity:.7;font:inherit;font-size:12px;line-height:1;padding:1px 3px;cursor:pointer}
   #legend.collapsed #legRows{display:none}
   #legend{position:absolute;top:44px;left:8px;z-index:3;font-size:10px;line-height:1.5;pointer-events:none;
@@ -439,7 +440,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '34 · بادج نقطة والاسم كامل';
+window.__PREVIEW_ROUND__ = '35 · سهم طي المؤشرات تحت القائمة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2367,13 +2368,12 @@ async function drawStock(tk, keepRange){
     const ch = (pb && pb.close) ? (lb.close - pb.close) / pb.close * 100 : 0;
     const col = (ch >= 0 ? C().up : C().down);
     const col2 = (function(){ try { return localStorage.getItem('ac-leg-col') === '1'; } catch(e){ return false; } })();
-    let lh = '<div class="lgtop"><span class="lgp" style="color:' + col + '">' + fmt(lb.close) + ' <span class="pill ' + cls(ch) + '" style="font-size:9px;padding:1px 6px;vertical-align:1px">' + num(pct(ch)) + '</span></span>' +
-      '<button class="legtog" id="legTog" aria-label="indicators">' + (col2 ? '\u25b8' : '\u25be') + '</button></div><div id="legRows">';
+    let lh = '<div class="lgtop"><span class="lgp" style="color:' + col + '">' + fmt(lb.close) + ' <span class="pill ' + cls(ch) + '" style="font-size:9px;padding:1px 6px;vertical-align:1px">' + num(pct(ch)) + '</span></span></div><div id="legRows">';
     const hid = lgHidden();
     LEG.forEach(x => { if(x.val == null || !isFinite(x.val)) return;
       lh += '<div class="lgi' + (hid.indexOf(x.label) >= 0 ? ' hid' : '') + '" data-lg="' + x.label + '" style="color:' + x.color + '">' +
         '<span>' + x.label + ' <b>' + fmt(x.val) + '</b></span><span class="lgt" data-lgt="' + x.label + '">\u25be</span></div>'; });
-    lh += '</div>';
+    lh += '</div><div class="lgfoot"><button class="legtog" id="legTog" aria-label="indicators">' + (col2 ? '\u25b8' : '\u25be') + '</button></div>';
     lgel.innerHTML = lh;
     lgel.classList.toggle('collapsed', col2);
     [].slice.call(lgel.querySelectorAll('.lgi')).forEach(row => {
