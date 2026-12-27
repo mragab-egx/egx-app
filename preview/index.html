@@ -47,7 +47,7 @@
       border:1px solid var(--line)}
   .sl .dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent)}
   .sl.on{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent)}
-  .sl.off{color:var(--dim)}
+  .sl.off{color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,transparent)}
   .sl.stale{color:#E0A800;border-color:color-mix(in srgb,#E0A800 45%,transparent)}
   .sl.stale .dot{animation:none}
   .sl.on .dot{animation:slpulse 2s ease-in-out infinite}
@@ -269,9 +269,9 @@
   .th-tabs::-webkit-scrollbar{display:none}
   .thtab{flex:0 0 auto;font:inherit;font-size:var(--f12);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
   .thtab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .th-mktrow{display:flex;direction:ltr;justify-content:flex-end;margin-block-start:12px}
+  .th-mktrow{display:flex;direction:ltr;justify-content:flex-start;margin-block-start:12px}
   .th-ageline{margin-block-start:4px}
-  .th-ageline .sessionline{direction:ltr;justify-content:flex-end}
+  .th-ageline .sessionline{direction:ltr;justify-content:flex-start}
   .rngbar{display:flex;flex-direction:column;gap:6px;margin-block-start:8px;overflow:visible}
   .rngbar .ctrow{display:flex;direction:ltr;gap:6px;align-items:center}
   .rngbar .rngchips{display:flex;direction:ltr;gap:5px;overflow-x:auto;scrollbar-width:none;align-items:center}
@@ -443,7 +443,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '39 · الشارت الصغير والكبير بيقولوا نفس التغير والاسم بيدخل';
+window.__PREVIEW_ROUND__ = '40 · حالة السوق على الشمال، والنقطة حمرا لما يقفل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
