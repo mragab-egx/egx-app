@@ -432,7 +432,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '25 · قراءة سريعة صحيحة، وشريط يدخل الشاشة، وبادج المعاينة مش قاطع';
+window.__PREVIEW_ROUND__ = '26 · المؤشرات بتحسب من أول السلسلة، والسيولة بلون الشمعة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2180,15 +2180,17 @@ async function drawStock(tk, keepRange){
     STK.cache['daily'] = raw;
   }
   if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
-  let bars = aggBars(raw, srcKey);
-  if(typeof bars[0].time === 'number' && (srcKey === 'W' || srcKey === 'M')) bars = aggNumeric(bars, srcKey);
-  bars = sliceRange(bars, rng);
-  if(!bars.length) bars = aggBars(raw, srcKey);
+  let fullBars = aggBars(raw, srcKey);
+  if(typeof fullBars[0].time === 'number' && (srcKey === 'W' || srcKey === 'M')) fullBars = aggNumeric(fullBars, srcKey);
+  let bars = sliceRange(fullBars, rng);
+  if(!bars.length) bars = fullBars.slice();
+  const warm = fullBars.length - bars.length;
+  const fullCloses = fullBars.map(b => b.close);
   try {
     const qr = document.getElementById('quickRead');
     if(qr){
       const cfg = Object.assign({ ema1:50, ema2:200, rsiP:14, macdF:12, macdS:26, macdSig:9, look:ANA.look || 120 }, ANA);
-      const L2 = anaSummary(bars, cfg) || [];
+      const L2 = anaSummary(fullBars, cfg) || [];
       const find = (kw) => L2.filter(x => x.indexOf(kw) !== -1)[0] || '';
       const trend = find('الاتجاه') || find('متوسط');
       const res = find('مقاومة'), sup = find('دعم');
@@ -2267,7 +2269,7 @@ async function drawStock(tk, keepRange){
   const LEG = [];
   [[IND.ema50, IND.ema1, C().ema50, 'EMA ' + IND.ema1], [IND.ema200, IND.ema2, C().ema200, 'EMA ' + IND.ema2]].forEach(x => {
     if(!x[0]) return;
-    const arr = emaArr(closes, x[1]);
+    const arr = emaArr(fullCloses, x[1]).slice(warm);
     const ls = addSeriesCompat(main, 'LineSeries', { color:x[2], lineWidth:1, priceLineVisible:false, lastValueVisible:false });
     ls.setData(bars.map((b, i) => ({ time:b.time, value:arr[i] })).filter(o => o.value != null));
     LEG.push({ label:x[3], color:x[2], val:arr[arr.length - 1] });
@@ -2298,7 +2300,7 @@ async function drawStock(tk, keepRange){
       if(pv){
         charts.push(pv);
         const hs = addSeriesCompat(pv, 'HistogramSeries', { priceLineVisible:false, lastValueVisible:false, priceFormat:{ type:'volume' } });
-        hs.setData(bars.map(b => ({ time:b.time, value:b.volume || 0, color:(b.close >= b.open ? C().vol : hexA(C().vol,.45)) })));
+        hs.setData(bars.map(b => ({ time:b.time, value:b.volume || 0, color:(b.close >= b.open ? C().up : C().down) })));
         paneLabel('pVol', t('ana_vol'), bars[bars.length - 1].volume || 0, C().vol);
         LEG.push({ label:t('ana_vol'), color:C().vol, val:bars[bars.length - 1].volume || 0 });
       }
@@ -2307,7 +2309,8 @@ async function drawStock(tk, keepRange){
       const pm = paneChart('pMacd', 86);
       if(pm){
         charts.push(pm);
-        const m = macdArr(closes, IND.macdF, IND.macdS, IND.macdSig);
+        const mF = macdArr(fullCloses, IND.macdF, IND.macdS, IND.macdSig);
+        const m = { hist:mF.hist.slice(warm), line:mF.line.slice(warm), sig:mF.sig.slice(warm) };
         const h = addSeriesCompat(pm, 'HistogramSeries', { priceLineVisible:false, lastValueVisible:false });
         h.setData(bars.map((b, i) => ({ time:b.time, value:m.hist[i] == null ? 0 : m.hist[i], color:(m.hist[i] >= 0 ? hexA(C().up,.5) : hexA(C().down,.5)) })));
         const l1 = addSeriesCompat(pm, 'LineSeries', { color:'#4F46E5', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
@@ -2322,7 +2325,7 @@ async function drawStock(tk, keepRange){
       const pr = paneChart('pRsi', 74);
       if(pr){
         charts.push(pr);
-        const r = rsiArr(closes, IND.rsiP);
+        const r = rsiArr(fullCloses, IND.rsiP).slice(warm);
         const ls = addSeriesCompat(pr, 'LineSeries', { color:'#8B5CF6', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
         ls.setData(bars.map((b, i) => ({ time:b.time, value:r[i] })).filter(o => o.value != null));
         ls.createPriceLine({ price:70, color:'rgba(214,69,69,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'70' });
@@ -2335,7 +2338,7 @@ async function drawStock(tk, keepRange){
       const pa = paneChart('pAtr', 64);
       if(pa){
         charts.push(pa);
-        const a = atrArr(bars, IND.atrP);
+        const a = atrArr(fullBars, IND.atrP).slice(warm);
         const ls = addSeriesCompat(pa, 'LineSeries', { color:'#0EA5E9', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
         ls.setData(bars.map((b, i) => ({ time:b.time, value:a[i] })).filter(o => o.value != null));
         paneLabel('pAtr', 'ATR ' + IND.atrP, a[a.length - 1], '#0EA5E9');
