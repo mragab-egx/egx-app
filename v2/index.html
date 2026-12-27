@@ -476,7 +476,7 @@ function openColors(){
   h += '<div class="row" style="margin-top:16px"><button class="btn" id="colReset">' + L('رجّع الأصلي','Reset to default') + '</button>' +
        '<button class="btn primary" id="colDone">' + L('تم','Done') + '</button></div>';
   document.body.insertAdjacentHTML('beforeend', sheetHtml(h));
-  const sh = document.querySelector('#sheetModal');
+  const sh = [...document.querySelectorAll('#sheetModal')].pop();
   if(!sh) return;
   const paint = (k, v) => {
     colSet(k, v);
@@ -851,7 +851,7 @@ function sheetHtml(inner){
     '<span class="dim" style="font-size:11px">' + t('back') + '</span></div>' + inner + '</div></div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sheetBack'); if(b) closeSheet(); });
-function closeSheet(){ const m = document.getElementById('sheetModal'); if(m) m.remove(); }
+function closeSheet(){ const ms = document.querySelectorAll('#sheetModal'); if(ms.length) ms[ms.length-1].remove(); }
 let PICK = null;
 function openAddPos(){
   PICK = null;
