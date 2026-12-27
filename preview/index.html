@@ -233,7 +233,12 @@
   .ana-sum li:last-child{border-block-end:0;color:var(--dim);font-size:var(--f11)}
   .tf.ana.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .stockhead .p{font-size:var(--f28);font-weight:700}
-  .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+  .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tfs::-webkit-scrollbar{display:none}
+  .ctchip{gap:2px}
+  .ctchip svg{display:block}
+  #qbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #qbar::-webkit-scrollbar{display:none}
   .tf{font-size:var(--f12);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--text)}
   .tf.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .tf[disabled]{opacity:.45;cursor:not-allowed}
@@ -385,7 +390,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '5 · لمبة الجلسة وسطر عمر البيانات';
+window.__PREVIEW_ROUND__ = '6 · أيقونات أنواع الشموع وشريط الأدوات';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -550,6 +555,20 @@ const CT_LIST = [['candles','ct_candles','g_candles'],['bars','ct_bars','g_candl
 function ctype(){ try { const v = localStorage.getItem(CT_KEY); return (v && CT_LIST.some(x => x[0] === v)) ? v : 'candles'; } catch(e){ return 'candles'; } }
 function ctypeSet(v){ try { localStorage.setItem(CT_KEY, v); } catch(e){} }
 function ctLabel(k){ const x = CT_LIST.find(y => y[0] === k); return x ? t(x[1]) : k; }
+const CT_P = {
+  candles:'<path d="M4 2.5v9"/><rect x="2.6" y="4.4" width="2.8" height="4.6" rx=".5"/><path d="M10 4v6"/><rect x="8.6" y="5.6" width="2.8" height="3.2" rx=".5"/>',
+  bars:'<path d="M4 2.5v9M2.4 5h3.2M2.4 9h3.2"/><path d="M10 3.5v7M8.4 5.6h3.2M8.4 8.4h3.2"/>',
+  hollow:'<rect x="2.6" y="4.4" width="2.8" height="4.6" rx=".5"/><path d="M4 2.5v1.9M4 9v2.5"/><rect x="8.6" y="5.6" width="2.8" height="3.2" rx=".5"/><path d="M10 4v1.6M10 8.8V10"/>',
+  volcandles:'<rect x="2.6" y="3.2" width="2.6" height="4.4" rx=".5"/><path d="M3.9 1.6v1.6M3.9 7.6v1.6"/><rect x="2.4" y="10.4" width="3" height="1.8" fill="currentColor" stroke="none"/><rect x="8.8" y="4.6" width="2.6" height="3.2" rx=".5"/><path d="M10.1 3v1.6M10.1 7.8v1.4"/><rect x="8.6" y="10.4" width="3" height="1.8" fill="currentColor" stroke="none"/>',
+  line:'<path d="M2 10.4 5.4 6.6 8.2 8.6 12 3.4"/>',
+  linemark:'<path d="M2 10.4 5.4 6.6 8.2 8.6 12 3.4"/><circle cx="5.4" cy="6.6" r="1"/><circle cx="8.2" cy="8.6" r="1"/>',
+  stepline:'<path d="M2 10.4h2.6V7.2h3V4.6H12"/>',
+  area:'<path d="M2 10.4 5.4 6.6 8.2 8.6 12 3.4"/><path d="M2 10.4 5.4 6.6 8.2 8.6 12 3.4v3H2z" fill="currentColor" stroke="none" opacity=".35"/>'
+};
+function ctGlyph(k, sz){
+  const w = sz || 14;
+  return '<svg class="ctg" viewBox="0 0 14 14" width="' + w + '" height="' + w + '" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (CT_P[k] || CT_P.candles) + '</svg>';
+}
 const COL_KEY = 'ac-colors-v1';
 const COL_DEF = {
   light:{ bg:'#F6F7F9', card:'#FFFFFF', text:'#14161A', accent:'#4F46E5', chartBg:'transparent', fsbg:'#000000', grid:'rgba(128,128,128,.10)', axis:'#14161A', crosshair:'#94A3B8', up:'#12855F', upW:'#12855F', down:'#D64545', downW:'#D64545', vol:'#12855F', ema50:'#F08C00', ema200:'#E0A800', data:'#14161A', drawline:'#FFFFFF' },
@@ -2565,6 +2584,11 @@ function wireDraw(tk){
       if(s2){ items.push({ t:'txt', t1:t, p1:p, s:s2, c:drawColor() }); drawSave(tk2, items); }
       renderDraw(); return;
     }
+    if(DRAW_TOOL === 'emoji'){
+      const em = prompt((LANG === 'ar' ? 'اكتب الإيموجي أو الرمز' : 'Emoji or symbol'), '🙂');
+      if(em){ items.push({ t:'txt', t1:t, p1:p, s:em, c:drawColor() }); drawSave(tk2, items); }
+      renderDraw(); return;
+    }
     if(DRAW_TOOL === 'measure'){
       if(!MEAS){ MEAS = { t1:t, p1:p, t2:null, p2:null }; renderDraw(); return; }
       MEAS.t2 = t; MEAS.p2 = p; renderDraw();
@@ -2574,6 +2598,7 @@ function wireDraw(tk){
     if(!DRAW_PEND){ DRAW_PEND = { t1:t, p1:p }; renderDraw(); return; }
     items.push({ t:DRAW_TOOL, t1:DRAW_PEND.t1, p1:DRAW_PEND.p1, t2:t, p2:p, c:drawColor() });
     DRAW_PEND = null; drawSave(tk2, items); renderDraw();
+    if(!fstGet().dmode){ DRAW_TOOL = ''; try { fsRailBuild(STK.tk); } catch(e){} }
   });
 }
 /* ---- favourites: timeframes, indicators, drawing tools ---- */
@@ -2599,7 +2624,7 @@ function tfBarHtml(){
     '<span class="tf ico" id="indBtn" aria-label="' + t('ind_title') + '">ƒx</span>' +
     '<span class="tf ico" id="drawBtn" aria-label="' + t('draw_title') + '">✎ <span style="opacity:.55;font-size:9px">▾</span></span>' +
     '<span class="tf on" id="tfBtn">' + tfLabel(ANA.tf) + ' <span style="opacity:.55;font-size:10px">▾</span></span>' +
-    '<span class="tf" id="ctypeBtn">' + ctLabel(ctype()) + ' <span style="opacity:.55;font-size:10px">▾</span></span>' +
+    '<span class="tf ctchip" id="ctypeBtn" aria-label="' + ctLabel(ctype()) + '">' + ctGlyph(ctype(), 15) + ' <span style="opacity:.55;font-size:10px">▾</span></span>' +
     '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn" style="margin-inline-start:auto">' + t('analysis') + '</span></div>';
 }
 function favBarHtml(){
@@ -2611,7 +2636,7 @@ function favBarHtml(){
     chips += '<button class="qchip' + (on ? ' on' : '') + '" data-qfav-ind="' + k + '">' + indLabel(k) + '</button>';
   });
   (f.draw || []).forEach(k => { chips += '<button class="qchip" data-qfav-draw="' + k + '">' + drawGlyph(k) + '</button>'; });
-  (f.ct || []).forEach(k => { chips += '<button class="qchip' + (ctype() === k ? ' on' : '') + '" data-qfav-ct="' + k + '">' + ctLabel(k) + '</button>'; });
+  (f.ct || []).forEach(k => { chips += '<button class="qchip ctchip" title="' + ctLabel(k) + '"' + (ctype() === k ? ' on' : '') + '" data-qfav-ct="' + k + '">' + ctGlyph(k, 14) + '</button>'; });
   return chips ? '<div class="qbar" id="qbar">' + chips + '</div>' : '<div class="qbar" id="qbar" style="display:none"></div>';
 }
 function wireFavBar(sym){
@@ -2627,7 +2652,7 @@ function wireFavBar(sym){
   });
   document.querySelectorAll('[data-qfav-ct]').forEach(b => b.onclick = () => {
     ctypeSet(b.getAttribute('data-qfav-ct'));
-    const cb2 = document.getElementById('ctypeBtn'); if(cb2) cb2.innerHTML = ctLabel(ctype()) + ' <span style="opacity:.55;font-size:10px">▾</span>';
+    const cb2 = document.getElementById('ctypeBtn'); if(cb2){ cb2.innerHTML = ctGlyph(ctype(), 15) + ' <span style="opacity:.55;font-size:10px">▾</span>'; cb2.setAttribute('aria-label', ctLabel(ctype())); }
     drawStock(sym, true);
     const bar = document.getElementById('qbar'); if(bar){ bar.outerHTML = favBarHtml(); wireFavBar(sym); }
   });
@@ -2695,7 +2720,7 @@ function openCtSheet(sym){
       rows.sort((a, b) => (f.ct.indexOf(b[0]) >= 0) - (f.ct.indexOf(a[0]) >= 0));
       rows.forEach(x => {
         const on = f.ct.indexOf(x[0]) >= 0, cur = (ctype() === x[0]);
-        h += '<div class="favrow"><span class="lbl" data-pickct="' + x[0] + '" style="cursor:pointer' + (cur ? ';color:var(--accent)' : '') + '">' + t(x[1]) + '</span>' +
+        h += '<div class="favrow"><span class="lbl" data-pickct="' + x[0] + '" style="cursor:pointer;display:flex;align-items:center;gap:8px' + (cur ? ';color:var(--accent)' : '') + '">' + ctGlyph(x[0], 16) + t(x[1]) + '</span>' +
           '<button class="star' + (on ? ' on' : '') + '" data-favct="' + x[0] + '">' + (on ? '★' : '☆') + '</button></div>';
       });
     });
@@ -2710,7 +2735,7 @@ function openCtSheet(sym){
   const wire = () => {
     sh.querySelectorAll('[data-pickct]').forEach(el => el.onclick = () => {
       ctypeSet(el.getAttribute('data-pickct'));
-      const b = document.getElementById('ctypeBtn'); if(b) b.innerHTML = ctLabel(ctype()) + ' <span style="opacity:.55;font-size:10px">\u25be</span>';
+      const b = document.getElementById('ctypeBtn'); if(b){ b.innerHTML = ctGlyph(ctype(), 15) + ' <span style="opacity:.55;font-size:10px">\u25be</span>'; b.setAttribute('aria-label', ctLabel(ctype())); }
       closeSheet(); drawStock(sym, true);
     });
     sh.querySelectorAll('[data-favct]').forEach(b => b.onclick = () => {
@@ -3146,7 +3171,7 @@ document.addEventListener('click', e => {
 });
 const FST_KEY = 'ac-fs-tools';
 let MEAS = null;
-function fstGet(){ try { const o = JSON.parse(localStorage.getItem(FST_KEY) || '{}'); return { magnet:!!o.magnet, lock:!!o.lock, hide:!!o.hide }; } catch(e){ return { magnet:false, lock:false, hide:false }; } }
+function fstGet(){ try { const o = JSON.parse(localStorage.getItem(FST_KEY) || '{}'); return { magnet:!!o.magnet, lock:!!o.lock, hide:!!o.hide, dmode:!!o.dmode }; } catch(e){ return { magnet:false, lock:false, hide:false, dmode:false }; } }
 function fstSet(o){ try { localStorage.setItem(FST_KEY, JSON.stringify(o)); } catch(e){} }
 function fstToggle(k){ const o = fstGet(); o[k] = !o[k]; fstSet(o); return o; }
 function fsZoom(dir){
@@ -3192,43 +3217,45 @@ function fsFly(anchor, items, onPick){
 const FSICON = {
   sel:'<circle cx="9" cy="9" r="4.2"/><path d="M9 1.5v3M9 13.5v3M1.5 9h3M13.5 9h3"/>',
   tl:'<path d="M3.5 14.5 14.5 3.5"/><circle cx="3.5" cy="14.5" r="1.4"/><circle cx="14.5" cy="3.5" r="1.4"/>',
-  h:'<path d="M2 9h14"/><circle cx="4" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/>',
-  ray:'<path d="M3 15 15 3"/><path d="M15 3h-4M15 3v4"/>',
-  fib:'<path d="M2 4h14M2 9h14M2 14h14"/><circle cx="9" cy="9" r="1.6"/>',
-  rect:'<rect x="3" y="4.5" width="12" height="9" rx="1"/>',
+  lines:'<path d="M3 5h12M3 9h12M3 13h12"/><circle cx="3" cy="5" r="1.1"/><circle cx="3" cy="9" r="1.1"/><circle cx="3" cy="13" r="1.1"/>',
+  pat:'<path d="M4 4.6 14 13.4M14 4.6 4 13.4"/><circle cx="4" cy="4.6" r="1.2"/><circle cx="14" cy="4.6" r="1.2"/><circle cx="4" cy="13.4" r="1.2"/><circle cx="14" cy="13.4" r="1.2"/>',
+  fib:'<path d="M2 4h14M2 7.4h14M2 10.8h14M2 14h14"/><circle cx="2" cy="4" r="1"/><circle cx="2" cy="7.4" r="1"/><circle cx="2" cy="10.8" r="1"/>',
+  brush:'<path d="M3 15c2.6 0 2.2-3 3.6-4.4L13 4.2a1.6 1.6 0 0 0-2.3-2.3L4.3 8.4C2.9 9.8 3 13.4 3 15Z"/><path d="M11 3l3 3"/>',
   txt:'<path d="M3.5 3.5h11M9 3.5v11"/><path d="M6.5 14.5h5"/>',
+  emoji:'<circle cx="9" cy="9" r="6.6"/><circle cx="6.8" cy="7.6" r=".9" fill="currentColor" stroke="none"/><circle cx="11.2" cy="7.6" r=".9" fill="currentColor" stroke="none"/><path d="M6.2 11.2a3.4 3.4 0 0 0 5.6 0"/>',
   meas:'<path d="M3 9h12M3 6v6M15 6v6"/><path d="M7 9h4"/>',
-  zin:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v5M5.5 8h5"/><path d="M12.2 12.2 15.5 15.5"/>',
-  zout:'<circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/><path d="M12.2 12.2 15.5 15.5"/>',
+  zoom:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v5M5.5 8h5"/><path d="M12.2 12.2 15.5 15.5"/>',
   mag:'<path d="M5 14V8a4 4 0 0 1 8 0v6"/><path d="M5 14h3M10 14h3"/><path d="M5 11h3M10 11h3"/>',
+  dmod:'<path d="M4 12.6 10.8 5.8a1.3 1.3 0 0 0-1.8-1.8L2.2 10.8 2 13z"/><rect x="9.6" y="10.6" width="6" height="4.8" rx="1"/><path d="M11 10.6v-1a1.3 1.3 0 0 1 2.6 0v1"/>',
   lock:'<rect x="4.5" y="8" width="9" height="7" rx="1.4"/><path d="M6.8 8V6.2a2.2 2.2 0 0 1 4.4 0V8"/>',
   eye:'<path d="M1.8 9S4.4 4.8 9 4.8 16.2 9 16.2 9 13.6 13.2 9 13.2 1.8 9 1.8 9Z"/><circle cx="9" cy="9" r="2.1"/>',
   trash:'<path d="M3.5 5.5h11"/><path d="M5.5 5.5 6.2 15h5.6l.7-9.5"/><path d="M7.2 5.5V3.6h3.6v1.9"/>',
   chev:'<path d="M11 4 6 9l5 5"/>'
 };
-function fsvg(k){ return '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + (FSICON[k] || '') + '</svg>'; }
+function fsvg(k, sz){ const w = sz || 20; return '<svg viewBox="0 0 18 18" width="' + w + '" height="' + w + '" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">' + (FSICON[k] || '') + '</svg>'; }
 function fsRailBuild(tk){
   const rail = document.getElementById('fsrail'); if(!rail) return;
   const st = fstGet(), favs = favGet().draw || [];
   const pick = (k, ic, lbl) => '<button data-fstool="' + k + '" class="' + (DRAW_TOOL === k ? 'on' : '') + '" title="' + lbl + '">' + fsvg(ic) + '<span class="lbl">' + lbl + '</span></button>';
+  const fly = (id, ic, lbl) => '<button data-fsfly="' + id + '" title="' + lbl + '">' + fsvg(ic) + '<span class="lbl">' + lbl + '</span></button>';
   let h = '';
   h += pick('sel', 'sel', (LANG === 'ar' ? 'تحديد' : 'Select'));
   h += pick('tl', 'tl', drawLabel('tl'));
-  h += pick('h', 'h', drawLabel('h'));
-  h += pick('ray', 'ray', drawLabel('ray'));
+  h += fly('lines', 'lines', (LANG === 'ar' ? 'خطوط' : 'Lines'));
+  h += fly('pat', 'pat', (LANG === 'ar' ? 'أنماط' : 'Patterns'));
   h += pick('fib', 'fib', drawLabel('fib'));
-  h += '<button data-fsfly="shapes" title="' + (LANG === 'ar' ? 'أشكال ونص' : 'Shapes & text') + '">' + fsvg('rect') + '</button>';
+  h += pick('txt', 'txt', drawLabel('txt'));
+  h += pick('emoji', 'emoji', (LANG === 'ar' ? 'ملصق' : 'Sticker'));
   h += '<div class="sep"></div>';
   h += pick('measure', 'meas', drawLabel('measure'));
-  h += '<button data-fszoom="1" title="Zoom in">' + fsvg('zin') + '</button>';
-  h += '<button data-fszoom="-1" title="Zoom out">' + fsvg('zout') + '</button>';
-  h += '<div class="sep"></div>';
-  h += '<button data-fstog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="Magnet">' + fsvg('mag') + '</button>';
-  h += '<button data-fstog="lock" class="' + (st.lock ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'قفل الرسم' : 'Lock drawings') + '">' + fsvg('lock') + '</button>';
-  h += '<button data-fstog="hide" class="' + (st.hide ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'إخفاء الرسومات' : 'Hide drawings') + '">' + fsvg('eye') + '</button>';
-  h += '<button data-fsdel="1" title="' + (LANG === 'ar' ? 'حذف الرسومات' : 'Delete drawings') + '">' + fsvg('trash') + '</button>';
-  if(favs.length){ h += '<div class="sep"></div>'; favs.forEach(k => { h += '<button data-fsfav="' + k + '" class="' + (DRAW_TOOL === k ? 'on' : '') + '" title="' + drawLabel(k) + '">' + (FSICON[k] ? fsvg(k) : drawGlyph(k)) + '</button>'; }); }
-  h += '<button data-fswide="1" class="chev" title="' + (LANG === 'ar' ? 'توسيع الشريط' : 'Wider toolbar') + '">' + fsvg('chev') + '</button>';
+  h += fly('zoom', 'zoom', (LANG === 'ar' ? 'تكبير' : 'Zoom'));
+  h += '<button data-fstog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="Magnet">' + fsvg('mag') + '<span class="lbl">Magnet</span></button>';
+  h += '<button data-fstog="dmode" class="' + (st.dmode ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'قفل أداة الرسم' : 'Stay in drawing mode') + '">' + fsvg('dmod') + '<span class="lbl">' + (LANG === 'ar' ? 'قفل الأداة' : 'Stay in mode') + '</span></button>';
+  h += '<button data-fstog="lock" class="' + (st.lock ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'قفل الرسم' : 'Lock drawings') + '">' + fsvg('lock') + '<span class="lbl">' + (LANG === 'ar' ? 'قفل' : 'Lock') + '</span></button>';
+  h += '<button data-fstog="hide" class="' + (st.hide ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'إخفاء الرسومات' : 'Hide drawings') + '">' + fsvg('eye') + '<span class="lbl">' + (LANG === 'ar' ? 'إخفاء' : 'Hide') + '</span></button>';
+  h += '<button data-fsdel="1" title="' + (LANG === 'ar' ? 'حذف الرسومات' : 'Delete drawings') + '">' + fsvg('trash') + '<span class="lbl">' + (LANG === 'ar' ? 'حذف' : 'Delete') + '</span></button>';
+  if(favs.length){ h += '<div class="sep"></div>'; favs.forEach(k => { h += '<button data-fsfav="' + k + '" class="' + (DRAW_TOOL === k ? 'on' : '') + '" title="' + drawLabel(k) + '">' + (FSICON[k] ? fsvg(k) : drawGlyph(k)) + '<span class="lbl">' + drawLabel(k) + '</span></button>'; }); }
+  h += '<button data-fswide="1" class="chev" title="' + (LANG === 'ar' ? 'توسيع الشريط' : 'Wider toolbar') + '">' + fsvg('chev', 12) + '</button>';
   rail.innerHTML = h;
 
   rail.querySelectorAll('[data-fstool]').forEach(b => b.onclick = ev => {
@@ -3238,26 +3265,22 @@ function fsRailBuild(tk){
     DRAW_PEND = null; if(k !== 'measure') MEAS = null;
     fsRailBuild(tk);
   });
-  rail.querySelectorAll('[data-fszoom]').forEach(b => b.onclick = ev => { ev.stopPropagation(); fsZoom(+b.getAttribute('data-fszoom')); });
+  rail.querySelectorAll('[data-fsfly]').forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    const id = b.getAttribute('data-fsfly');
+    if(id === 'lines') fsFly(b, [['h', drawGlyph('h'), drawLabel('h')], ['tl', drawGlyph('tl'), drawLabel('tl')], ['ray', drawGlyph('ray'), drawLabel('ray')]],
+      q => { DRAW_TOOL = q; DRAW_PEND = null; fsRailBuild(tk); });
+    else if(id === 'pat') fsFly(b, [['fib', drawGlyph('fib'), drawLabel('fib')], ['rect', drawGlyph('rect'), drawLabel('rect')]],
+      q => { DRAW_TOOL = q; DRAW_PEND = null; fsRailBuild(tk); });
+    else if(id === 'zoom') fsFly(b, [['1', '＋', LANG === 'ar' ? 'تكبير' : 'Zoom in'], ['-1', '－', LANG === 'ar' ? 'تصغير' : 'Zoom out']],
+      q => fsZoom(+q));
+  });
   const wideBtn = rail.querySelector('[data-fswide]');
   if(wideBtn) wideBtn.onclick = ev => { ev.stopPropagation(); document.body.classList.toggle('fsrail-wide'); try{ localStorage.setItem('ac-fs-wide', document.body.classList.contains('fsrail-wide')?'1':'0'); }catch(e){} setTimeout(function(){ try{ STK.main.resize(); }catch(e){} }, 260); };
   rail.querySelectorAll('[data-fstog]').forEach(b => b.onclick = ev => {
     ev.stopPropagation();
-    const k = b.getAttribute('data-fstog');
-    if(k === '1'){
-      fsFly(b, DRAW_GROUPS.map(g => [g[0], g[1], (LANG === 'ar' ? g[2] : g[3])]), key => {
-        const g = DRAW_GROUPS.find(x => x[0] === key);
-        if(g) fsFly(b, g[4].map(q => [q, drawGlyph(q), drawLabel(q)]), q => { DRAW_TOOL = q; fsRailBuild(tk); });
-      });
-      return;
-    }
-    fstToggle(k); fsRailBuild(tk); renderDraw();
+    fstToggle(b.getAttribute('data-fstog')); fsRailBuild(tk); renderDraw();
   });
-  const flyBtn = rail.querySelector('[data-fsfly]');
-  if(flyBtn) flyBtn.onclick = ev => {
-    ev.stopPropagation();
-    fsFly(flyBtn, [['rect', drawGlyph('rect'), drawLabel('rect')], ['txt', drawGlyph('txt'), drawLabel('txt')]], q => { DRAW_TOOL = q; fsRailBuild(tk); });
-  };
   const delBtn = rail.querySelector('[data-fsdel]');
   if(delBtn) delBtn.onclick = ev => {
     ev.stopPropagation();
@@ -3281,6 +3304,7 @@ function fsRailBuild(tk){
       });
   });
 }
+
 function fsTopBuild(tk){
   const bar = document.getElementById('fstop'); if(!bar) return;
   const favs = (favGet().tf || []);
@@ -3292,7 +3316,7 @@ function fsTopBuild(tk){
   chips.slice(0, 2).forEach(k => { mid += '<button class="fc' + (ANA.tf === k ? ' on' : '') + '" data-fstf="' + k + '">' + tfLabel(k) + '</button>'; });
   mid += '<button class="fc" data-fsopen="tf">▾</button><span class="dv"></span>';
   const cts = ['candles', 'line'].concat((favGet().ct || []).filter(k => k !== 'candles' && k !== 'line')).slice(0, 2);
-  cts.forEach(k => { mid += '<button class="fc' + (ctype() === k ? ' on' : '') + '" data-fsct="' + k + '">' + ctLabel(k) + '</button>'; });
+  cts.forEach(k => { mid += '<button class="fc' + (ctype() === k ? ' on' : '') + '" data-fsct="' + k + '" title="' + ctLabel(k) + '">' + ctGlyph(k, 14) + '</button>'; });
   mid += '<button class="fc" data-fsopen="ct">▾</button>';
   const end = '<button class="fc" data-fsopen="ind" title="' + t('ind_title') + '">ƒx</button>' +
     '<button class="fc" data-fsshot="1" title="screenshot">⤓</button>' +
