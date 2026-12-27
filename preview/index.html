@@ -405,10 +405,8 @@
   body.chartfs .chartwrap{flex:1 1 auto;min-height:0}
   body.chartfs .chartwrap{display:flex;flex-direction:column;min-height:0}
   body.chartfs #chart{flex:1 1 auto;height:auto;min-height:0;position:relative;inset:auto}
-  body.chartfs #anaBox{display:none}
+  body.chartfs #anaBox, body.chartfs #quickRead, body.chartfs #coBlock, body.chartfs .rngbar, body.chartfs .axends, body.chartfs #vwapNote{display:none}
   body.chartfs .pane{flex:0 0 auto}
-  body.chartfs .axends{display:none}
-  body.chartfs #anaBox{flex:0 0 auto;max-height:42vh;overflow:auto}
   .axends{display:flex;justify-content:space-between;padding:0 6px;margin-top:-2px;font-size:10px;color:var(--dim);direction:ltr}
   @media (orientation:landscape) and (max-height:560px){
     .stockhead{margin-block-end:4px;gap:8px}
@@ -466,7 +464,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '50 · صف الجلسة على نفس حرف الكروت';
+window.__PREVIEW_ROUND__ = '51 · الشارت يرجع في وضع التحليل الموسّع';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
