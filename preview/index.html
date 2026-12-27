@@ -105,7 +105,7 @@
              border-radius:12px;padding:10px 12px;margin-block:10px;cursor:pointer;color:var(--dim);font-size:var(--f12)}
   .newsblock{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-block-end:8px}
   .newstabs{display:flex;gap:6px;margin-block-end:10px}
-  .newstabs button{flex:1;font:inherit;font-size:var(--f12);padding:8px 10px;border-radius:10px;border:1px solid var(--line);
+  .newstabs button{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:var(--f12);padding:8px 10px;border-radius:10px;border:1px solid var(--line);
                    background:transparent;color:var(--dim);cursor:pointer}
   .newstabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .newsitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-block-end:1px solid var(--line)}
@@ -463,7 +463,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '45b · محور التواريخ عربي على كل الشارتات';
+window.__PREVIEW_ROUND__ = '46 · صف الجلسة، تبويبات الأخبار، ومحور الذهب';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -572,7 +572,7 @@ const DICT = {
        no_news_ar:'الأخبار العالمية مش متاحة بالعربي دلوقتي', chart_credits:'الرسوم البيانية',
        chart_by:'TradingView Lightweight Charts — رخصة Apache 2.0' },
   en:{ brand:'AlfaChart', nav_market:'Market', nav_global:'Global', nav_inflation:'Inflation',
-       market:'Egyptian Market', global:'Global Markets', inflation:'Inflation',
+       market:'Egypt', global:'Global Markets', inflation:'Inflation',
        eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Last session',
        all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
        search:'Search ticker or name', stocks:'stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
@@ -1758,7 +1758,7 @@ function screenHome(){
     '<div class="htop">' + tapeHtml() +
       '<div class="chartcard"><div class="charthead"><b id="hname">' + hchartData(hchartCode()).label + '</b>' +
       '<span class="num" id="hlast">…</span><span class="pill flat" id="hchg"></span>' +
-      '<span style="margin-inline-start:auto">' + t('session') + ' · ' + (S.meta && S.meta.session ? S.meta.session : '') + '</span>' +
+      '<span style="margin-inline-start:auto">' + (S.meta && S.meta.session ? t('session') + ' · ' + S.meta.session : t('session')) + '</span>' +
       '<a id="hmore" href="#/i/EGX30" style="font-size:18px;line-height:1;padding-inline-start:6px" title="' + t('all') + '">›</a></div>' +
       '<div id="hchart"></div></div>' +
       '<div class="indices">' + indicesHtml() + '</div>' +
@@ -2550,7 +2550,7 @@ function drawBars(bars){
     layout:{ background:{color:C().chartBg}, textColor:C().axis, attributionLogo:false },
     grid:{ vertLines:{color:CG()}, horzLines:{color:CG()} },
     crosshair:{ vertLine:{color:C().crosshair,labelBackgroundColor:C().crosshair}, horzLine:{color:C().crosshair,labelBackgroundColor:C().crosshair} },
-    rightPriceScale:{ borderVisible:false, entireTextOnly:true }, timeScale:{ borderVisible:false, rightOffset:3 },
+    rightPriceScale:{ borderVisible:false, entireTextOnly:true }, timeScale:{ borderVisible:false, rightOffset:3, tickMarkFormatter:tickFmt },
     height: box.clientHeight || 300, width: box.clientWidth, crosshair:{ mode:1 } });
   GBARS = ch;
   const cs = addSeriesCompat(ch, 'CandlestickSeries', { upColor:C().up, downColor:C().down, borderVisible:false, wickUpColor:C().upW, wickDownColor:C().downW, lastValueVisible:false, priceLineVisible:false });
