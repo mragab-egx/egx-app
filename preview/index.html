@@ -772,7 +772,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '63 · تنبيهات الجلسة في شيت الإشعارات';
+window.__PREVIEW_ROUND__ = '64 · التحليل بيقول مصدره + المايك بيفهم أسماء الأسهم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2706,6 +2706,17 @@ function thAnaControlsHtml(){
     '<button class="th-anacfg" id="thAnaCfg" type="button" title="' + (ar ? 'إعدادات التحليل' : 'Analyze Settings') + '" aria-label="Analyze Settings">&#9881;</button>' +
   '</div>';
 }
+function anaProvenance(){
+  const ar = (LANG === 'ar');
+  const P = anaPresetGet();
+  let school = '';
+  if(P.mode === 'ai'){
+    const row = (typeof AI_SCHOOLS !== 'undefined') ? AI_SCHOOLS.find(x => x[0] === P.school) : null;
+    school = row ? (ar ? row[1] : row[2]) : '';
+  }
+  const base = ar ? 'حساب محلي على الشموع' : 'Computed locally from the candles';
+  return school ? base + ' · ' + school : base;
+}
 function runAnalyzeNow(tk, forceOn){
   ANA.on = (forceOn === undefined) ? !ANA.on : !!forceOn;
   ANASESS[tk] = ANA.on;
@@ -2945,6 +2956,13 @@ const VOICE_ALIASES = {
   'ايثريوم':'ETH-USD','إيثريوم':'ETH-USD','eth':'ETH-USD','اس اند بي':'^GSPC','sp500':'^GSPC',
   'البترول':'BZ=F','النفط':'BZ=F','برنت':'BZ=F','oil':'BZ=F','brent':'BZ=F',
   'المؤشر الرئيسي':'EGX30','الثلاثيني':'EGX30','التلاتيني':'EGX30','egx30':'EGX30',
+  'كومي':'COMI','البنك التجاري':'COMI','التجاري الدولي':'COMI','cib':'COMI',
+  'اموك':'AMOC','أموك':'AMOC','الاسكندرية للزيوت':'AMOC',
+  'فوري':'FWRY','هيرميس':'HRHO','طلعت':'TMGH','السويدي':'SWDY','بالم هيلز':'PHDC',
+  'جهينة':'JUFO','ايديتا':'EFID','إيديتا':'EFID','عبور':'OBRI','القلعة':'CCAP',
+  'مدينة نصر':'MNHD','راية':'RAYA','سوديك':'OCDI','طلعت مصطفى':'TMGH','حديد عز':'ESRS',
+  'ابو قير':'ABUK','أبو قير':'ABUK','اسمنت':'SCEM','السويس للاسمنت':'SUGR',
+  'اعمار':'EMFD','إعمار':'EMFD','مصر الجديدة':'HELI','الصعيد':'SPMD',
   'السبعيني':'EGX70','egx70':'EGX70','egx100':'EGX100'
 };
 function findVoiceTarget(raw){
@@ -3031,6 +3049,11 @@ function execVoiceCommand(text){
   if(/(محول|محوّل|تحويل العملات|converter)/.test(q)){ closeSheet(); openCurrencyConverter(); return { ok:true, msg: ar ? 'فتح محوّل العملات' : 'Opening Currency Converter' }; }
   if(/(تنبيه|اشعار|إشعار|alerts|notif)/.test(q)){ closeSheet(); openNotifSheet(); return { ok:true, msg: ar ? 'فتح التنبيهات' : 'Opening Alerts' }; }
   if(/(رئيسية|رئيسيه|home)/.test(q)){ closeSheet(); location.hash = '#/egx'; return { ok:true, msg: ar ? 'العودة للرئيسية' : 'Going Home' }; }
+  /* he named something we could not resolve: ask, do not analyse whatever chart happens to be open */
+  if(isAnalyze && !target){
+    const words = q.split(/[\s،,]+/).filter(w => w.length >= 3 && !/^(حلل|تحليل|شارت|سهم|افتح|analyze|open|chart)$/.test(w));
+    if(words.length) return { ok:false, msg: (ar ? 'مش لاقي الرمز «' : 'Could not find "') + text.trim().slice(0, 24) + (ar ? '» — قول اسم السهم أو رمزه' : '" — say the ticker or the company name') };
+  }
   if(isAnalyze && STK && STK.tk){
     const p = anaPresetGet();
     if(reqSchool){ p.mode = 'ai'; p.school = reqSchool; anaPresetSet(p); }
@@ -4310,6 +4333,7 @@ async function drawStock(tk, keepRange){
     const lines = anaSummary(bars, ANA);
     abox.innerHTML = '<div class="card" style="margin-block-start:10px"><div class="kv" style="border-block-end:0;padding-block-start:0"><b style="font-size:var(--f14)">' + t('ana_summary') + '</b>' +
       '<button class="btn" id="anaCfg" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('ana_settings') + '</button></div>' +
+      '<div class="dim" style="font-size:10px;margin:-2px 0 6px">' + anaProvenance() + '</div>' +
       '<ul class="ana-sum">' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
     const cb = document.getElementById('anaCfg');
     if(cb) cb.onclick = () => anaSheet(tk);
