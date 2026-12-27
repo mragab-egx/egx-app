@@ -111,17 +111,122 @@ for i in IDX.get('items', []):
     glob.append({'symbol': i['id'], 'name_ar': g[0], 'group': g[1],
                  'last': i.get('last'), 'change_pct': chg, 'date': i.get('date')})
 
+mkt_vol = 0
+mkt_val = 0.0
+mkt_up = 0
+mkt_dn = 0
+mkt_flat = 0
+mkt_active = 0
+mkt_date = None
+# 7-bucket distribution matching EGX Market Overview:
+# [>15%, (5%,15%], (0%,5%], 0%, [-5%,0%), [-15%,-5%), <-15%]
+mkt_buckets = [0, 0, 0, 0, 0, 0, 0]
+stock_ids = [s['id'] for s in STOCKS if s['id'] not in ALIAS and s['id'] not in EXCL]
+for sid in stock_ids:
+    lb = last_bar(sid)
+    if lb and (mkt_date is None or lb > mkt_date):
+        mkt_date = lb
+for sid in stock_ids:
+    try:
+        d = json.load(open('data/s/%s.json' % sid))
+        t = d.get('t') or []
+        c = d.get('c') or []
+        v = d.get('v') or []
+        if not t or not c or str(t[-1]) != str(mkt_date):
+            continue
+        mkt_active += 1
+        lv = (v[-1] if v else 0) or 0
+        lc = c[-1] or 0
+        mkt_vol += int(lv)
+        mkt_val += float(lv) * float(lc)
+        if len(c) >= 2 and c[-2]:
+            p = (lc - c[-2]) / c[-2] * 100.0
+            if p > 15.0:
+                mkt_buckets[0] += 1; mkt_up += 1
+            elif p > 5.0:
+                mkt_buckets[1] += 1; mkt_up += 1
+            elif p > 0.0:
+                mkt_buckets[2] += 1; mkt_up += 1
+            elif p == 0.0:
+                mkt_buckets[3] += 1; mkt_flat += 1
+            elif p >= -5.0:
+                mkt_buckets[4] += 1; mkt_dn += 1
+            elif p >= -15.0:
+                mkt_buckets[5] += 1; mkt_dn += 1
+            else:
+                mkt_buckets[6] += 1; mkt_dn += 1
+        else:
+            mkt_buckets[3] += 1; mkt_flat += 1
+    except Exception:
+        pass
+
 os.makedirs('data/egx', exist_ok=True)
 os.makedirs('data/global', exist_ok=True)
+
+# Preserve official EGX fields (trades, investors) if already fetched for the same session
+prev_ov = {}
+ov_path = 'data/egx/overview.json'
+if os.path.exists(ov_path):
+    try:
+        prev_ov = json.load(open(ov_path))
+    except Exception:
+        prev_ov = {}
+ov_date = mkt_date or sess.isoformat()
+same_ov = (prev_ov.get('date') == ov_date)
+trades_val = prev_ov.get('trades') if same_ov else None
+investors_val = prev_ov.get('investors') if same_ov else None
+
+overview = {
+    'date': ov_date,
+    'turnover_egp': round(mkt_val, 2),
+    'volume': mkt_vol,
+    'trades': trades_val,
+    'active': mkt_active,
+    'gainers': mkt_up,
+    'unchanged': mkt_flat,
+    'losers': mkt_dn,
+    'buckets': mkt_buckets,
+    'bucket_labels': ['15.0% >', '10.0%', '5.0%', '0', '-5.0%', '-10.0%', '< -15.0%'],
+    'investors': investors_val,
+    'source': prev_ov.get('source') if (same_ov and prev_ov.get('investors')) else 'EGX daily bars',
+}
+
 json.dump({'session_date': sess.isoformat(),
            'session_state': 'closed' if now.hour >= 15 or now.weekday() in (4, 5) else 'open',
            'last_update': now.isoformat(timespec='seconds'),
            'source': 'TradingView + Yahoo Finance',
-           'session_close': '14:30'},
+           'session_close': '14:30',
+           'market_liquidity': {
+               'date': ov_date,
+               'turnover_egp': round(mkt_val, 2),
+               'volume': mkt_vol,
+               'trades': trades_val,
+               'active': mkt_active,
+               'up': mkt_up,
+               'down': mkt_dn,
+               'flat': mkt_flat,
+           }},
           open('data/meta.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(overview, open(ov_path, 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(symbols, open('data/egx/symbols.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(quotes, open('data/egx/quotes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(indices, open('data/egx/indices.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-json.dump(glob, open('data/global/quotes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+
+# Do not clobber data/global/quotes.json when fetch_global.py already populated the full global list
+gq_path = 'data/global/quotes.json'
+existing_glob = []
+if os.path.exists(gq_path):
+    try:
+        existing_glob = json.load(open(gq_path))
+    except Exception:
+        existing_glob = []
+if len(glob) >= len(existing_glob):
+    json.dump(glob, open(gq_path, 'w'), ensure_ascii=False, separators=(',', ':'))
+    glob_count = len(glob)
+else:
+    glob_count = len(existing_glob)
+
 print('symbols', len(symbols), 'active', sum(1 for x in symbols if x['status'] == 'active'),
-      'quotes', len(quotes), 'indices', len(indices), 'global', len(glob), 'session', sess)
+      'quotes', len(quotes), 'indices', len(indices), 'global', glob_count, 'session', sess,
+      'liquidity', round(mkt_val / 1e9, 3), 'B EGP', round(mkt_vol / 1e9, 3), 'B sh', 'buckets', mkt_buckets)
+

@@ -1,0 +1,4 @@
+
+android/build/
+android/*.keystore
+tools/__pycache__/

@@ -1,37 +1,48 @@
 {
-"updated_at": "2026-12-27T19:41:47Z",
-"session": "2026-12-27",
+"updated_at": "2026-12-24T19:48:16Z",
+"session": "2026-12-24",
 "fib_scope": "watchlist",
 "basis": "daily close",
-"asof": "2026-12-27T14:04:56+00:00",
+"asof": "2026-12-24T14:19:36+00:00",
 "checked": {
-"symbols": 259,
+"symbols": 265,
 "levels": 4,
 "fib": 581
 },
-"count": 8,
+"count": 6,
 "alerts": [
 {
-"symbol": "BONY",
+"symbol": "ATQA",
+"src": "fib",
+"kind": "fib",
+"label": "فيبو 0.236",
+"price": 9.54,
+"side": "down",
+"prev_close": 9.6,
+"last_close": 9.52,
+"date": "2026-12-24"
+},
+{
+"symbol": "CIRA",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.382",
-"price": 4.09,
+"price": 36.57,
 "side": "up",
-"prev_close": 3.93,
-"last_close": 4.15,
-"date": "2026-12-27"
+"prev_close": 36.3,
+"last_close": 36.76,
+"date": "2026-12-24"
 },
 {
-"symbol": "COSG",
+"symbol": "EFID",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0.618",
-"price": 1.66,
+"label": "فيبو 0.786",
+"price": 21.73,
 "side": "up",
-"prev_close": 1.62,
-"last_close": 1.76,
-"date": "2026-12-27"
+"prev_close": 21.69,
+"last_close": 22.14,
+"date": "2026-12-24"
 },
 {
 "symbol": "INEG",
@@ -39,32 +50,21 @@
 "kind": "fib",
 "label": "فيبو 0.382",
 "price": 0.33,
-"side": "down",
-"prev_close": 0.33,
-"last_close": 0.32,
-"date": "2026-12-27"
-},
-{
-"symbol": "ORAS",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 732.43,
 "side": "up",
-"prev_close": 729.32,
-"last_close": 738.0,
-"date": "2026-12-27"
+"prev_close": 0.31,
+"last_close": 0.33,
+"date": "2026-12-24"
 },
 {
-"symbol": "SCEM",
+"symbol": "KABO",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.618",
-"price": 81.04,
-"side": "down",
-"prev_close": 81.6,
-"last_close": 80.87,
-"date": "2026-12-27"
+"price": 8.42,
+"side": "up",
+"prev_close": 8.33,
+"last_close": 8.58,
+"date": "2026-12-24"
 },
 {
 "symbol": "SUGR",
@@ -72,32 +72,10 @@
 "kind": "fib",
 "label": "فيبو 0.382",
 "price": 57.58,
-"side": "down",
-"prev_close": 58.5,
-"last_close": 57.07,
-"date": "2026-12-27"
-},
-{
-"symbol": "SVCE",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 8.52,
 "side": "up",
-"prev_close": 8.48,
-"last_close": 8.77,
-"date": "2026-12-27"
-},
-{
-"symbol": "UEFM",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0",
-"price": 407.57,
-"side": "down",
-"prev_close": 413.05,
-"last_close": 407.26,
-"date": "2026-12-27"
+"prev_close": 56.5,
+"last_close": 58.5,
+"date": "2026-12-24"
 }
 ]
 }
