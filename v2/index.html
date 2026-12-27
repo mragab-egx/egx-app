@@ -203,8 +203,8 @@
   @media (prefers-reduced-motion:reduce){#boot #bootline{animation:none;stroke-dashoffset:0}#boot #boothead{opacity:1;animation:none}}
   .chartcol{min-width:0}
   #chart{height:300px;direction:ltr}
-  .pane{height:0;overflow:hidden;direction:ltr}
-  .pane.on{margin-block-start:4px}
+  .pane{height:0;overflow:hidden;direction:ltr;border-block-start:1px solid transparent}
+  .pane.on{margin-block-start:0;border-block-start:1px solid var(--line)}
   .ana-sum{font-size:var(--f12);line-height:1.65;padding:0;margin:0;list-style:none}
   .ana-sum li{padding:5px 0;border-block-end:1px solid var(--line)}
   .ana-sum li:last-child{border-block-end:0;color:var(--dim);font-size:var(--f11)}
@@ -214,8 +214,8 @@
   .tf{font-size:var(--f12);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--text)}
   .tf.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .tf[disabled]{opacity:.45;cursor:not-allowed}
-  #chart{height:372px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);direction:ltr}
-  .chartwrap{position:relative}
+  #chart{height:372px;background:transparent;border:0;border-radius:0;direction:ltr}
+  .chartwrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
   .fsbtn{position:absolute;top:8px;left:8px;z-index:3;width:30px;height:30px;display:grid;place-items:center;
     border-radius:8px;border:1px solid var(--line);background:rgba(20,20,20,.45);color:#fff;font-size:13px;
     line-height:1;cursor:pointer;padding:0;backdrop-filter:blur(4px)}
@@ -224,12 +224,21 @@
     display:flex;flex-direction:column;gap:6px;overflow:hidden}
   body.chartfs .tfs{margin:0;flex:0 0 auto}
   body.chartfs .chartwrap{flex:1 1 auto;min-height:0}
-  body.chartfs #chart{position:absolute;inset:0;height:auto;width:auto}
+  body.chartfs .chartwrap{display:flex;flex-direction:column;min-height:0}
+  body.chartfs #chart{flex:1 1 auto;height:auto;min-height:0;position:relative;inset:auto}
   body.chartfs #anaBox{display:none}
   body.chartfs .pane{flex:0 0 auto}
   body.chartfs .axends{display:none}
   body.chartfs #anaBox{flex:0 0 auto;max-height:42vh;overflow:auto}
   .axends{display:flex;justify-content:space-between;padding:0 6px;margin-top:-2px;font-size:10px;color:var(--dim);direction:ltr}
+  @media (orientation:landscape) and (max-height:560px){
+    .stockhead{margin-block-end:4px;gap:8px}
+    .stockhead .p{font-size:20px}
+    .tfs{margin:4px 0;gap:4px}
+    .tf{padding:4px 9px;font-size:11px}
+    #chart{height:calc(100vh - 250px);min-height:140px}
+    body.chartfs #chart{height:auto}
+  }
   .itab{width:100%;border-collapse:collapse;font-size:var(--f12);margin-block-start:6px}
   .itab td{padding:6px 0;border-block-end:1px solid var(--line)}
   .itab tr:last-child td{border-block-end:0}
@@ -1421,15 +1430,26 @@ function paneChart(id, h){
   const el = document.getElementById(id);
   if(!el) return null;
   el.classList.add('on');
-  el.style.height = h + 'px';
-  return LightweightCharts.createChart(el, {
+  const hs = (window.innerHeight < 560 && window.innerWidth > window.innerHeight) ? 0.68 : 1;
+  el.style.height = Math.round(h * hs) + 'px';
+  const _ch = LightweightCharts.createChart(el, {
     layout:{ background:{color:C().chartBg}, textColor:C().axis, attributionLogo:false, fontSize:9 },
     grid:{ vertLines:{color:CG()}, horzLines:{color:CG()} },
     crosshair:{ vertLine:{color:C().crosshair,labelBackgroundColor:C().crosshair}, horzLine:{color:C().crosshair,labelBackgroundColor:C().crosshair} },
     rightPriceScale:{ borderVisible:false, scaleMargins:{ top:0.18, bottom:0.18 } },
     timeScale:{ borderVisible:false, visible:false },
-    height: h, width: el.clientWidth, crosshair:{ mode:1 }, handleScroll:false, handleScale:false
+    autoSize:true, crosshair:{ mode:1 }, handleScroll:false, handleScale:false
   });
+  el.__ch = _ch;
+  /* the date axis belongs under the last pane, never in the middle of the card */
+  try {
+    if(STK.main) STK.main.applyOptions({ timeScale:{ visible:false } });
+    ['pVol','pMacd','pRsi','pAtr'].forEach(pid => {
+      const e2 = document.getElementById(pid);
+      if(e2 && e2.__ch) e2.__ch.applyOptions({ timeScale:{ visible: e2 === el, borderVisible:false } });
+    });
+  } catch(e){}
+  return _ch;
 }
 function stkClear(){
   STK.charts.forEach(c => { try { c.remove(); } catch(e){} });
@@ -1534,9 +1554,8 @@ function screenStock(tk){
     '<span class="tf" id="ctypeBtn" style="margin-inline-start:auto">' + (ctype() === 'line' ? t('ctype_line') : t('ctype_candles')) + '</span></div>';
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs +
-      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button></div>' +
+      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
-      '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
     '</div>';
@@ -1622,7 +1641,7 @@ async function drawStock(tk, keepRange){
     crosshair:{ vertLine:{color:C().crosshair,labelBackgroundColor:C().crosshair}, horzLine:{color:C().crosshair,labelBackgroundColor:C().crosshair} },
     rightPriceScale:{ borderVisible:false, entireTextOnly:true },
     timeScale:{ borderVisible:false, timeVisible:intraday, secondsVisible:false, rightOffset:2, tickMarkFormatter:tickFmt },
-    height: box.clientHeight || 300, width: box.clientWidth,
+    autoSize:true,
     crosshair:{ mode: ANA.on ? 0 : 1 }
   });
   const LINE = (ctype() === 'line');
@@ -1631,6 +1650,7 @@ async function drawStock(tk, keepRange){
   cs.setData(LINE ? bars.map(b => ({ time:b.time, value:b.close })) : bars);
   /* no last-price tag on any chart: the header price is the single place the current price is shown */
   try { cs.applyOptions({ lastValueVisible:false, priceLineVisible:false }); } catch(e){}
+  STK.main = main;
   const charts = [main];
 
   /* overlays: on the price pane, driven by the Settings indicator list */
@@ -2243,9 +2263,8 @@ async function screenGlobalDetail(sym){
     '<span class="tf" id="ctypeBtn" style="margin-inline-start:auto">' + (ctype() === 'line' ? t('ctype_line') : t('ctype_candles')) + '</span></div>';
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs +
-      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button></div>' +
+      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
-      '<div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
     '</div>';
