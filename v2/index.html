@@ -221,6 +221,19 @@
   .tf{font-size:var(--f12);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--text)}
   .tf.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .tf[disabled]{opacity:.45;cursor:not-allowed}
+  .qbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;align-items:center}
+  .qbar::-webkit-scrollbar{display:none}
+  .qchip{flex:0 0 auto;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+         background:var(--card);color:var(--text);cursor:pointer;white-space:nowrap}
+  .qchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .qchip .st{opacity:.55;margin-inline-start:4px}
+  .favrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-block-end:1px solid var(--line)}
+  .favrow:last-child{border-block-end:0}
+  .favrow .lbl{flex:1;font-size:13px;font-weight:600}
+  .favrow .star{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;
+                color:var(--dim);font-size:15px;line-height:1;cursor:pointer;padding:0}
+  .favrow .star.on{color:#E0A800;border-color:#E0A800}
+  .favhead{font-size:11px;font-weight:700;color:var(--dim);margin:12px 0 2px}
   #chart{height:372px;background:transparent;border:0;border-radius:0;direction:ltr}
   .chartwrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
   .fsbtn{position:absolute;top:8px;left:8px;z-index:3;width:30px;height:30px;display:grid;place-items:center;
@@ -356,7 +369,7 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', ctype_candles:'شموع', ctype_line:'خط', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', ctype_candles:'شموع', ctype_line:'خط', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
@@ -384,7 +397,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', ctype_candles:'Candles', ctype_line:'Line', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', tf_title:'Timeframe', ctype_candles:'Candles', ctype_line:'Line', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', hourly:'1h', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
@@ -1562,13 +1575,9 @@ function screenStock(tk){
           : '<span class="p num">' + fmt(q.last) + '</span><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>') +
     '<span class="dim nm" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
     '</div>' + sessionLine();
-  const tfs = '<div class="tfs">' +
-    [['15', t('quarter')], ['60', t('hourly')], ['240', '4h'], ['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]].map(x =>
-      '<span class="tf' + (ANA.tf === x[0] ? ' on' : '') + '" data-tf="' + x[0] + '">' + x[1] + '</span>').join('') +
-    '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span>' +
-    '<span class="tf" id="ctypeBtn" style="margin-inline-start:auto">' + (ctype() === 'line' ? t('ctype_line') : t('ctype_candles')) + '</span></div>';
+  const tfs = tfBarHtml();
   $('#view').innerHTML = head +
-    '<div class="chartcol">' + tfs +
+    '<div class="chartcol">' + tfs + favBarHtml() +
       '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
@@ -1576,6 +1585,7 @@ function screenStock(tk){
     '</div>';
   const ctb = $('#ctypeBtn');
   if(ctb) ctb.onclick = () => { ctypeSet(ctype() === 'line' ? 'candles' : 'line'); ctb.textContent = ctype() === 'line' ? t('ctype_line') : t('ctype_candles'); drawStock(tk, true); };
+  wireTfBar(tk);
   document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
     ANA.tf = b.getAttribute('data-tf');
     anaSet(tk, ANA);
@@ -2028,6 +2038,110 @@ function indGet(){
   return Object.assign({}, IND_DEFAULT, o);
 }
 function indSet(v){ try { localStorage.setItem(IND_KEY, JSON.stringify(v)); } catch(e){} }
+/* ---- favourites: timeframes, indicators, drawing tools ---- */
+const FAV_KEY = 'ac-fav-v1';
+const IND_LIST = [['ema50','EMA 50'],['ema200','EMA 200'],['vwap','VWAP'],['vol','Liquidity'],['rsi','RSI'],['macd','MACD'],['atr','ATR']];
+function favGet(){
+  let v = {};
+  try { v = JSON.parse(localStorage.getItem(FAV_KEY)) || {}; } catch(e){ v = {}; }
+  return { tf: v.tf || [], ind: v.ind || [], draw: v.draw || [] };
+}
+function favSet(v){ try { localStorage.setItem(FAV_KEY, JSON.stringify(v)); } catch(e){} }
+function favHas(kind, key){ return favGet()[kind].indexOf(key) >= 0; }
+function favToggle(kind, key){
+  const v = favGet(), a = v[kind], i = a.indexOf(key);
+  if(i >= 0) a.splice(i, 1); else a.push(key);
+  favSet(v); return i < 0;
+}
+function tfList(){ return [['15', t('quarter')], ['60', t('hourly')], ['240', '4h'], ['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]]; }
+function tfLabel(k){ const x = tfList().find(y => y[0] === k); return x ? x[1] : k; }
+function indLabel(k){ const x = IND_LIST.find(y => y[0] === k); return x ? x[1] : k; }
+function tfBarHtml(){
+  return '<div class="tfs">' +
+    '<span class="tf on" id="tfBtn">' + tfLabel(ANA.tf) + ' <span style="opacity:.55;font-size:10px">▾</span></span>' +
+    '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span>' +
+    '<span class="tf" id="indBtn">' + t('ind_title') + '</span>' +
+    '<span class="tf" id="ctypeBtn" style="margin-inline-start:auto">' + (ctype() === 'line' ? t('ctype_line') : t('ctype_candles')) + '</span></div>';
+}
+function favBarHtml(){
+  const f = favGet();
+  let chips = '';
+  f.tf.forEach(k => { chips += '<button class="qchip" data-qfav-tf="' + k + '">' + tfLabel(k) + '</button>'; });
+  f.ind.forEach(k => {
+    const on = indGet()[k];
+    chips += '<button class="qchip' + (on ? ' on' : '') + '" data-qfav-ind="' + k + '">' + indLabel(k) + '</button>';
+  });
+  return chips ? '<div class="qbar" id="qbar">' + chips + '</div>' : '<div class="qbar" id="qbar" style="display:none"></div>';
+}
+function wireFavBar(sym){
+  document.querySelectorAll('[data-qfav-tf]').forEach(b => b.onclick = () => {
+    ANA.tf = b.getAttribute('data-qfav-tf'); anaSet(sym, ANA); drawStock(sym, true);
+    const tf = document.getElementById('tfBtn'); if(tf) tf.innerHTML = tfLabel(ANA.tf) + ' <span style="opacity:.55;font-size:10px">▾</span>';
+  });
+  document.querySelectorAll('[data-qfav-ind]').forEach(b => b.onclick = () => {
+    const k = b.getAttribute('data-qfav-ind'), v = indGet();
+    v[k] = !v[k]; indSet(v); b.classList.toggle('on', !!v[k]); drawStock(sym, true);
+  });
+}
+function wireTfBar(sym){
+  const tf = document.getElementById('tfBtn');
+  if(tf) tf.onclick = () => openTfSheet(k => {
+    ANA.tf = k; anaSet(sym, ANA); drawStock(sym, true);
+    tf.innerHTML = tfLabel(k) + ' <span style="opacity:.55;font-size:10px">▾</span>';
+  });
+  const ib = document.getElementById('indBtn');
+  if(ib) ib.onclick = () => openIndSheet(sym);
+  wireFavBar(sym);
+}
+function openTfSheet(apply){
+  let h = '<h3>' + t('tf_title') + '</h3>';
+  const f = favGet();
+  const rows = tfList().slice().sort((a, b) => (f.tf.indexOf(b[0]) >= 0) - (f.tf.indexOf(a[0]) >= 0));
+  rows.forEach(x => {
+    const on = favHas('tf', x[0]);
+    h += '<div class="favrow"><span class="lbl" data-picktf="' + x[0] + '" style="cursor:pointer' + (ANA.tf === x[0] ? ';color:var(--accent)' : '') + '">' + x[1] + '</span>' +
+      '<button class="star' + (on ? ' on' : '') + '" data-favtf="' + x[0] + '">' + (on ? '★' : '☆') + '</button></div>';
+  });
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(h));
+  const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
+  sh.querySelectorAll('[data-picktf]').forEach(el => el.onclick = () => { apply(el.getAttribute('data-picktf')); closeSheet(); });
+  sh.querySelectorAll('[data-favtf]').forEach(b => b.onclick = () => {
+    const k = b.getAttribute('data-favtf'), now = favToggle('tf', k);
+    b.classList.toggle('on', now); b.textContent = now ? '★' : '☆';
+    const bar = document.getElementById('qbar');
+    if(bar){ bar.outerHTML = favBarHtml(); wireFavBar(STK.tk || (S.symbols[0] && S.symbols[0].ticker)); }
+  });
+}
+function openIndSheet(sym){
+  const v = indGet(), f = favGet();
+  const rows = IND_LIST.slice().sort((a, b) => (f.ind.indexOf(b[0]) >= 0) - (f.ind.indexOf(a[0]) >= 0));
+  let h = '<h3>' + t('ind_title') + '</h3><div class="dim" style="font-size:12px;margin:-4px 0 6px">' + t('ind_hint') + '</div>';
+  rows.forEach(x => {
+    const on = !!v[x[0]], fav = f.ind.indexOf(x[0]) >= 0;
+    h += '<div class="favrow"><span class="lbl" data-togind="' + x[0] + '" style="cursor:pointer">' + x[1] + '</span>' +
+      '<button class="btn" data-togbtn="' + x[0] + '" style="padding:4px 12px;' + (on ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '">' + t(on ? 'ana_on' : 'ana_off') + '</button>' +
+      '<button class="star' + (fav ? ' on' : '') + '" data-favind="' + x[0] + '">' + (fav ? '★' : '☆') + '</button></div>';
+  });
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(h));
+  const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
+  const flip = (k) => {
+    const cur = indGet(); cur[k] = !cur[k]; indSet(cur);
+    const b = sh.querySelector('[data-togbtn="' + k + '"]');
+    if(b){ b.textContent = t(cur[k] ? 'ana_on' : 'ana_off'); b.style.background = cur[k] ? 'var(--accent)' : ''; b.style.borderColor = cur[k] ? 'var(--accent)' : ''; b.style.color = cur[k] ? '#fff' : ''; }
+    drawStock(sym, true);
+    const bar = document.getElementById('qbar');
+    if(bar){ bar.outerHTML = favBarHtml(); wireFavBar(sym); }
+  };
+  sh.querySelectorAll('[data-togind]').forEach(el => el.onclick = () => flip(el.getAttribute('data-togind')));
+  sh.querySelectorAll('[data-togbtn]').forEach(b => b.onclick = () => flip(b.getAttribute('data-togbtn')));
+  sh.querySelectorAll('[data-favind]').forEach(b => b.onclick = () => {
+    const k = b.getAttribute('data-favind'), now = favToggle('ind', k);
+    b.classList.toggle('on', now); b.textContent = now ? '★' : '☆';
+    const bar = document.getElementById('qbar');
+    if(bar){ bar.outerHTML = favBarHtml(); wireFavBar(sym); }
+  });
+}
+
 function vwapArr(bars){
   let pv = 0, vv = 0;
   return bars.map(b => { const tp = (b.high + b.low + b.close) / 3, v = b.volume || 0; pv += tp * v; vv += v; return vv ? pv / vv : null; });
@@ -2271,18 +2385,15 @@ async function screenGlobalDetail(sym){
     (last != null ? '<span class="p num">' + fmt(last) + '</span><span class="pill ' + cls(chg) + '">' + num(pct(chg)) + '</span>' : '') +
     '</div>' + sessionLine();
   /* global instruments have daily history only: daily, weekly and monthly are aggregated from it */
-  const tfs = '<div class="tfs">' +
-    [['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]].map(x =>
-      '<span class="tf' + (ANA.tf === x[0] ? ' on' : '') + '" data-tf="' + x[0] + '">' + x[1] + '</span>').join('') +
-    '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn">' + t('analysis') + '</span>' +
-    '<span class="tf" id="ctypeBtn" style="margin-inline-start:auto">' + (ctype() === 'line' ? t('ctype_line') : t('ctype_candles')) + '</span></div>';
+  const tfs = tfBarHtml();
   $('#view').innerHTML = head +
-    '<div class="chartcol">' + tfs +
+    '<div class="chartcol">' + tfs + favBarHtml() +
       '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
     '</div>';
+  wireTfBar(sym);
   document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
     ANA.tf = b.getAttribute('data-tf');
     anaSet(sym, ANA);
