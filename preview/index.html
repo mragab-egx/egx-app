@@ -40,6 +40,13 @@
            background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:13px}
   .sessionline{display:flex;align-items:center;gap:8px;padding:8px var(--pad);color:var(--dim);font-size:var(--f12);flex-wrap:wrap}
   .tag{font-size:var(--f11);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  .sl{display:inline-flex;align-items:center;gap:5px;font-size:var(--f11);font-weight:700;padding:2px 9px;border-radius:999px;
+      border:1px solid var(--line)}
+  .sl .dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent)}
+  .sl.on{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent)}
+  .sl.off{color:var(--dim)}
+  .sl.on .dot{animation:slpulse 2s ease-in-out infinite}
+  @keyframes slpulse{0%,100%{opacity:1}50%{opacity:.45}}
   main{grid-area:main;padding:8px var(--pad) var(--pad);max-width:1440px;width:100%;margin-inline:auto;min-width:0}
   nav.bottom{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
              border-block-start:1px solid var(--line);position:sticky;inset-block-end:0;padding-block-end:var(--sab)}
@@ -324,7 +331,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '2';
+window.__PREVIEW_ROUND__ = '3 · الجلسة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -352,7 +359,7 @@ document.title = '[معاينة] ' + document.title;
     d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;bottom:10px;background:#E0A800;color:#111;' +
       'font:700 11px/1.35 system-ui,-apple-system,sans-serif;padding:5px 10px;border-radius:999px;' +
       'box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none';
-    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:23';
+    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:28';
     document.body.appendChild(d);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
@@ -411,7 +418,7 @@ document.title = '[معاينة] ' + document.title;
 const DICT = {
   ar:{ brand:'ألفا شرت', nav_market:'السوق', nav_global:'عالمي', nav_inflation:'تضخم',
        market:'السوق المصري', global:'الأسواق العالمية', inflation:'التضخم',
-       eod:'بيانات نهاية يوم', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
+       eod:'بيانات نهاية يوم', live_now:'الجلسة شغالة', mkt_closed:'الجلسة مقفولة', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
        all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف',
        search:'ابحث بالرمز أو الاسم', stocks:'سهم', sort_default:'الترتيب الافتراضي', sort_change:'التغير', sort_bars:'عدد الشموع',
        indices:'المؤشرات', holdings:'استثماراتي', disclosures:'أهم الإفصاحات', most_traded:'الأكثر تداولاً', all_stocks:'كل الأسهم',
@@ -439,7 +446,7 @@ const DICT = {
        chart_by:'TradingView Lightweight Charts — رخصة Apache 2.0' },
   en:{ brand:'AlfaChart', nav_market:'Market', nav_global:'Global', nav_inflation:'Inflation',
        market:'Egyptian Market', global:'Global Markets', inflation:'Inflation',
-       eod:'End-of-day data', close:'Close', updated:'Updated', session:'Last session',
+       eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Last session',
        all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
        search:'Search ticker or name', stocks:'stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
        indices:'Indices', holdings:'My investments', disclosures:'Top disclosures', most_traded:'Most traded', all_stocks:'All stocks',
@@ -648,8 +655,39 @@ async function fillMissingIndices(){
 }
 
 /* ============ shell ============ */
+/* Cairo session clock: Sunday-Thursday, 10:00-14:30 local. Drives the live light. */
+function cairoNow(){
+  try {
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone:'Africa/Cairo', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false });
+    const parts = f.formatToParts(new Date());
+    const get = k => (parts.find(x => x.type === k) || {}).value;
+    return { wd:get('weekday'), h:parseInt(get('hour'), 10) || 0, m:parseInt(get('minute'), 10) || 0 };
+  } catch(e){ const d = new Date(); return { wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()], h:d.getHours(), m:d.getMinutes() }; }
+}
+function sessionOpen(){
+  const c = cairoNow();
+  if(['Sun','Mon','Tue','Wed','Thu'].indexOf(c.wd) < 0) return false;
+  const mins = c.h * 60 + c.m;
+  return mins >= 600 && mins <= 870;
+}
+function sessionLight(){
+  const on = sessionOpen();
+  return '<span class="sl ' + (on ? 'on' : 'off') + '" data-sl="' + (on ? '1' : '0') + '"><span class="dot"></span>' +
+    (on ? t('live_now') : t('mkt_closed')) + '</span>';
+}
+function sessionTick(){
+  const on = sessionOpen();
+  document.querySelectorAll('[data-sl]').forEach(el => {
+    const cur = el.getAttribute('data-sl') === '1';
+    if(cur === on) return;
+    el.setAttribute('data-sl', on ? '1' : '0');
+    el.className = 'sl ' + (on ? 'on' : 'off');
+    el.lastChild.nodeValue = (on ? t('live_now') : t('mkt_closed'));
+  });
+}
+try { setInterval(sessionTick, 30000); } catch(e){}
 function sessionLine(){
-  if(!S.meta) return '<div class="sessionline">' + num('—') + ' <span class="tag">' + t('eod') + '</span></div>';
+  if(!S.meta) return '<div class="sessionline">' + num('—') + ' <span class="tag" dir="ltr">End-of-day data</span></div>';
   const d = new Date(S.meta.session_date + 'T00:00:00');
   const M_ar = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const M_en = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -657,8 +695,8 @@ function sessionLine(){
                                         : M_en[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
   const tt = new Date(S.meta.last_update);
   const hh = String(tt.getHours()).padStart(2, '0'), mm = String(tt.getMinutes()).padStart(2, '0');
-  return '<div class="sessionline">' + t('close') + ' ' + num(ds) + ' · ' + t('updated') + ' ' + num(hh + ':' + mm) +
-    ' <span class="tag">' + t('eod') + '</span></div>';
+  return '<div class="sessionline">' + sessionLight() + ' <span>' + t('close') + ' ' + num(ds) + ' · ' + t('updated') + ' ' + num(hh + ':' + mm) + '</span>' +
+    ' <span class="tag" dir="ltr">End-of-day data</span></div>';
 }
 function setActive(sec){
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
