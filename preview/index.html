@@ -336,19 +336,22 @@
   #fstop .fc{flex:0 0 auto;font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
   #fstop .fc.on{background:var(--accent);border-color:var(--accent)}
   #fstop .dv{width:1px;height:22px;background:rgba(255,255,255,.22);flex:0 0 auto;margin:0 3px}
-  body.chartfs #fsrail{display:flex;position:fixed;inset-inline-start:0;inset-block-start:calc(var(--sat) + 52px);bottom:calc(var(--sab) + 8px);
-    width:48px;flex-direction:column;gap:3px;z-index:316;padding:6px 5px;background:rgba(8,10,14,.94);border-inline-end:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+  body.chartfs #fsrail{display:flex;position:fixed;inset-inline:0;inset-block-start:calc(var(--sat) + 46px);height:44px;
+    width:auto;flex-direction:row;align-items:center;gap:2px;z-index:316;padding:0 6px;background:rgba(8,10,14,.94);
+    border-block-end:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   body.chartfs #fsrail::-webkit-scrollbar{display:none}
-  #fsrail button{width:36px;height:34px;border-radius:8px;border:1px solid transparent;background:transparent;color:#fff;font-size:14px;display:grid;place-items:center;cursor:pointer;padding:0}
+  #fsrail button{flex:0 0 auto;width:34px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:#fff;font-size:14px;display:grid;place-items:center;cursor:pointer;padding:0}
   #fsrail button.on{background:var(--accent);border-color:var(--accent)}
-  #fsrail .sep{height:1px;background:rgba(255,255,255,.14);margin:4px 2px;flex:0 0 auto}
+  #fsrail .sep{width:1px;height:22px;background:rgba(255,255,255,.16);margin:0 4px;flex:0 0 auto}
   #fsrail .grow{flex:1 1 auto}
   #fsrail button svg{display:block;pointer-events:none}
   #fsrail button.on{color:#fff}
   body.chartfs #fsrail{overflow:visible}
   body.chartfs #fsrail .grow{display:none}
-  #fsrail .chev{position:absolute;inset-inline-end:-1px;top:50%;transform:translateY(-50%);width:14px;height:44px;border-radius:7px 0 0 7px;
-    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);z-index:2;padding:0}
+  #fsrail .chev{position:static;transform:none;width:30px;height:32px;border-radius:8px;order:-1;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);z-index:2;padding:0}
+  body.fs-tools-off #fsrail > *:not(.chev){display:none}
+  body.fs-tools-off #fsrail{height:36px}
   #fsrail .chev svg{width:12px;height:12px}
   body.fsrail-wide #fsrail{width:150px;overflow-y:auto}
   body.fsrail-wide #fsrail button[data-fstool],body.fsrail-wide #fsrail button[data-fsfly]{width:100%;display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:0 6px}
@@ -359,13 +362,13 @@
   #fsfly button{display:flex;gap:8px;align-items:center;padding:8px 9px;border-radius:7px;border:0;background:transparent;color:var(--text);font-size:12px;width:100%;cursor:pointer;text-align:start}
   #fsfly button.on{background:var(--accent);color:#fff}
   #fsfly .mv{margin-inline-start:auto;opacity:.6;font-size:11px;padding:0 3px}
-  body.chartfs .chartcol{padding-inline-start:54px;padding-block-start:calc(52px + var(--sat))}
+  body.fs-tools-off.chartfs .chartcol{padding-block-start:calc(var(--sat) + 46px + 36px + 6px)}
   body.chartfs.fsrail-wide .chartcol{padding-inline-start:156px}
   body.chartfs.fsrail-wide #legend{inset-inline-start:162px}
   body:not(.chartfs) .dtbar{display:none}
   body.chartfs .dtbar{display:none}
   body.chartfs .tfs, body.chartfs #qbar{display:none}
-  body.chartfs #legend{top:60px;inset-inline-start:60px;cursor:move;pointer-events:auto}
+  body.chartfs #legend{top:8px;inset-inline-start:8px;cursor:move;pointer-events:auto}
   #legend.dragging{opacity:.9}
   #legend .lgt{cursor:pointer;pointer-events:auto;opacity:.55;margin-inline-start:4px}
   #legend .lgi.hid span{opacity:0}
@@ -399,7 +402,7 @@
     border-radius:8px;border:1px solid var(--line);background:rgba(20,20,20,.45);color:#fff;font-size:13px;
     line-height:1;cursor:pointer;padding:0;backdrop-filter:blur(4px)}
   body.chartfs{overflow:hidden}
-  body.chartfs .chartcol{position:fixed;inset:0;z-index:300;background:var(--bg);padding:calc(8px + var(--sat)) 8px calc(8px + var(--sab));margin:0;
+  body.chartfs .chartcol{position:fixed;inset:0;z-index:300;background:var(--bg);padding:calc(var(--sat) + 46px + 44px + 6px) 8px calc(8px + var(--sab));margin:0;
     display:flex;flex-direction:column;gap:6px;overflow:hidden}
   body.chartfs .tfs{margin:0;flex:0 0 auto}
   body.chartfs .chartwrap{flex:1 1 auto;min-height:0}
@@ -464,7 +467,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '51 · الشارت يرجع في وضع التحليل الموسّع';
+window.__PREVIEW_ROUND__ = '52 · شريط أدوات أفقي قابل للطي في وضع التحليل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3827,7 +3830,7 @@ function fsRailBuild(tk){
   h += '<button data-fstog="hide" class="' + (st.hide ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'إخفاء الرسومات' : 'Hide drawings') + '">' + fsvg('eye') + '<span class="lbl">' + (LANG === 'ar' ? 'إخفاء' : 'Hide') + '</span></button>';
   h += '<button data-fsdel="1" title="' + (LANG === 'ar' ? 'حذف الرسومات' : 'Delete drawings') + '">' + fsvg('trash') + '<span class="lbl">' + (LANG === 'ar' ? 'حذف' : 'Delete') + '</span></button>';
   if(favs.length){ h += '<div class="sep"></div>'; favs.forEach(k => { h += '<button data-fsfav="' + k + '" class="' + (DRAW_TOOL === k ? 'on' : '') + '" title="' + drawLabel(k) + '">' + (FSICON[k] ? fsvg(k) : drawGlyph(k)) + '<span class="lbl">' + drawLabel(k) + '</span></button>'; }); }
-  h += '<button data-fswide="1" class="chev" title="' + (LANG === 'ar' ? 'توسيع الشريط' : 'Wider toolbar') + '">' + fsvg('chev', 12) + '</button>';
+  h += '<button data-fswide="1" class="chev" title="' + (LANG === 'ar' ? 'إظهار أو إخفاء أدوات الرسم' : 'Show or hide the drawing tools') + '">' + fsvg('chev', 12) + '</button>';
   rail.innerHTML = h;
 
   rail.querySelectorAll('[data-fstool]').forEach(b => b.onclick = ev => {
@@ -3848,7 +3851,15 @@ function fsRailBuild(tk){
       q => fsZoom(+q));
   });
   const wideBtn = rail.querySelector('[data-fswide]');
-  if(wideBtn) wideBtn.onclick = ev => { ev.stopPropagation(); document.body.classList.toggle('fsrail-wide'); try{ localStorage.setItem('ac-fs-wide', document.body.classList.contains('fsrail-wide')?'1':'0'); }catch(e){} setTimeout(function(){ try{ STK.main.resize(); }catch(e){} }, 260); };
+  if(wideBtn) wideBtn.onclick = ev => {
+    ev.stopPropagation();
+    const off = !document.body.classList.contains('fs-tools-off');
+    document.body.classList.toggle('fs-tools-off', off);
+    try { localStorage.setItem('ac-fs-tools-off', off ? '1' : '0'); } catch(e){}
+    wideBtn.innerHTML = fsvg('chev', 12);
+    wideBtn.style.transform = off ? 'rotate(180deg)' : 'none';
+    setTimeout(function(){ try{ STK.main.resize(); }catch(e){} }, 220);
+  };
   rail.querySelectorAll('[data-fstog]').forEach(b => b.onclick = ev => {
     ev.stopPropagation();
     fstToggle(b.getAttribute('data-fstog')); fsRailBuild(tk); renderDraw();
@@ -3963,7 +3974,7 @@ function fsWorkspace(tk){
   if(!STK.availTf){ fsTfAvail(tk).then(a => { STK.availTf = a; fsTopBuild(tk); }); }
 }
 </script>
-<script src="../lwc.js">try{ if(localStorage.getItem('ac-fs-wide')==='1') document.body.classList.add('fsrail-wide'); }catch(e){}
+<script src="../lwc.js">try{ if(localStorage.getItem('ac-fs-wide')==='1') document.body.classList.add('fsrail-wide'); if(localStorage.getItem('ac-fs-tools-off')==='1') document.body.classList.add('fs-tools-off'); }catch(e){}
 </script>
 </body>
 </html>
