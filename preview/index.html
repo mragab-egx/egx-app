@@ -256,7 +256,8 @@
   #fstop .mid{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
   #fstop .mid::-webkit-scrollbar{display:none}
   #fstop .end{display:flex;align-items:center;gap:2px;flex:0 0 auto;padding-inline-start:4px;border-inline-start:1px solid rgba(255,255,255,.2)}
-  #fstop .fc{padding:5px 8px;font-size:11px}
+  #fstop .fc{padding:4px 7px;font-size:11px}
+  @media (max-width:420px){ #fstop .fc{padding:4px 6px;font-size:10.5px} #fstop .end .fc{width:27px;height:27px} #fstop .end{gap:1px} }
   #fstop .end .fc{width:29px;height:29px;padding:0;display:grid;place-items:center;font-size:13px}
   body.chartfs #fstop::-webkit-scrollbar{display:none}
   #fstop .fc{flex:0 0 auto;font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
@@ -271,12 +272,23 @@
   #fsrail .grow{flex:1 1 auto}
   #fsrail button svg{display:block;pointer-events:none}
   #fsrail button.on{color:#fff}
+  body.chartfs #fsrail{overflow:visible}
+  body.chartfs #fsrail .grow{display:none}
+  #fsrail .chev{position:absolute;inset-inline-end:-1px;top:50%;transform:translateY(-50%);width:14px;height:44px;border-radius:7px 0 0 7px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);z-index:2;padding:0}
+  #fsrail .chev svg{width:12px;height:12px}
+  body.fsrail-wide #fsrail{width:150px;overflow-y:auto}
+  body.fsrail-wide #fsrail button[data-fstool],body.fsrail-wide #fsrail button[data-fsfly]{width:100%;display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:0 6px}
+  #fsrail .lbl{display:none;font-size:11px;white-space:nowrap}
+  body.fsrail-wide #fsrail .lbl{display:inline}
   #fsfly{position:fixed;z-index:330;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;
     display:flex;flex-direction:column;gap:2px;min-width:158px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
   #fsfly button{display:flex;gap:8px;align-items:center;padding:8px 9px;border-radius:7px;border:0;background:transparent;color:var(--text);font-size:12px;width:100%;cursor:pointer;text-align:start}
   #fsfly button.on{background:var(--accent);color:#fff}
   #fsfly .mv{margin-inline-start:auto;opacity:.6;font-size:11px;padding:0 3px}
   body.chartfs .chartcol{padding-inline-start:54px;padding-block-start:calc(52px + var(--sat))}
+  body.chartfs.fsrail-wide .chartcol{padding-inline-start:156px}
+  body.chartfs.fsrail-wide #legend{inset-inline-start:162px}
   body.chartfs .dtbar{display:none}
   body.chartfs .tfs, body.chartfs #qbar{display:none}
   body.chartfs #legend{top:60px;inset-inline-start:60px;cursor:move;pointer-events:auto}
@@ -3115,7 +3127,7 @@ function fsvg(k){ return '<svg viewBox="0 0 18 18" width="18" height="18" fill="
 function fsRailBuild(tk){
   const rail = document.getElementById('fsrail'); if(!rail) return;
   const st = fstGet(), favs = favGet().draw || [];
-  const pick = (k, ic, lbl) => '<button data-fstool="' + k + '" class="' + (DRAW_TOOL === k ? 'on' : '') + '" title="' + lbl + '">' + fsvg(ic) + '</button>';
+  const pick = (k, ic, lbl) => '<button data-fstool="' + k + '" class="' + (DRAW_TOOL === k ? 'on' : '') + '" title="' + lbl + '">' + fsvg(ic) + '<span class="lbl">' + lbl + '</span></button>';
   let h = '';
   h += pick('sel', 'sel', (LANG === 'ar' ? 'تحديد' : 'Select'));
   h += pick('tl', 'tl', drawLabel('tl'));
@@ -3133,7 +3145,7 @@ function fsRailBuild(tk){
   h += '<button data-fstog="hide" class="' + (st.hide ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'إخفاء الرسومات' : 'Hide drawings') + '">' + fsvg('eye') + '</button>';
   h += '<button data-fsdel="1" title="' + (LANG === 'ar' ? 'حذف الرسومات' : 'Delete drawings') + '">' + fsvg('trash') + '</button>';
   if(favs.length){ h += '<div class="sep"></div>'; favs.forEach(k => { h += '<button data-fsfav="' + k + '" class="' + (DRAW_TOOL === k ? 'on' : '') + '" title="' + drawLabel(k) + '">' + (FSICON[k] ? fsvg(k) : drawGlyph(k)) + '</button>'; }); }
-  h += '<div class="grow"></div><button data-fstog="1" class="chev" title="' + (LANG === 'ar' ? 'المزيد' : 'More') + '">' + fsvg('chev') + '</button>';
+  h += '<button data-fswide="1" class="chev" title="' + (LANG === 'ar' ? 'توسيع الشريط' : 'Wider toolbar') + '">' + fsvg('chev') + '</button>';
   rail.innerHTML = h;
 
   rail.querySelectorAll('[data-fstool]').forEach(b => b.onclick = ev => {
@@ -3144,6 +3156,8 @@ function fsRailBuild(tk){
     fsRailBuild(tk);
   });
   rail.querySelectorAll('[data-fszoom]').forEach(b => b.onclick = ev => { ev.stopPropagation(); fsZoom(+b.getAttribute('data-fszoom')); });
+  const wideBtn = rail.querySelector('[data-fswide]');
+  if(wideBtn) wideBtn.onclick = ev => { ev.stopPropagation(); document.body.classList.toggle('fsrail-wide'); try{ localStorage.setItem('ac-fs-wide', document.body.classList.contains('fsrail-wide')?'1':'0'); }catch(e){} setTimeout(function(){ try{ STK.main.resize(); }catch(e){} }, 260); };
   rail.querySelectorAll('[data-fstog]').forEach(b => b.onclick = ev => {
     ev.stopPropagation();
     const k = b.getAttribute('data-fstog');
@@ -3192,9 +3206,9 @@ function fsTopBuild(tk){
   if(!chips.length) chips = [ANA.tf];
   if(chips.indexOf(ANA.tf) < 0 && avail.indexOf(ANA.tf) >= 0) chips = [ANA.tf].concat(chips);
   let mid = '';
-  chips.slice(0, 3).forEach(k => { mid += '<button class="fc' + (ANA.tf === k ? ' on' : '') + '" data-fstf="' + k + '">' + tfLabel(k) + '</button>'; });
+  chips.slice(0, 2).forEach(k => { mid += '<button class="fc' + (ANA.tf === k ? ' on' : '') + '" data-fstf="' + k + '">' + tfLabel(k) + '</button>'; });
   mid += '<button class="fc" data-fsopen="tf">▾</button><span class="dv"></span>';
-  const cts = ['candles', 'line'].concat((favGet().ct || []).filter(k => k !== 'candles' && k !== 'line')).slice(0, 3);
+  const cts = ['candles', 'line'].concat((favGet().ct || []).filter(k => k !== 'candles' && k !== 'line')).slice(0, 2);
   cts.forEach(k => { mid += '<button class="fc' + (ctype() === k ? ' on' : '') + '" data-fsct="' + k + '">' + ctLabel(k) + '</button>'; });
   mid += '<button class="fc" data-fsopen="ct">▾</button>';
   const end = '<button class="fc" data-fsopen="ind" title="' + t('ind_title') + '">ƒx</button>' +
@@ -3270,6 +3284,7 @@ function fsWorkspace(tk){
   if(!STK.availTf){ fsTfAvail(tk).then(a => { STK.availTf = a; fsTopBuild(tk); }); }
 }
 </script>
-<script src="../lwc.js"></script>
+<script src="../lwc.js">try{ if(localStorage.getItem('ac-fs-wide')==='1') document.body.classList.add('fsrail-wide'); }catch(e){}
+</script>
 </body>
 </html>
