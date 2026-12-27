@@ -440,7 +440,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '35 · سهم طي المؤشرات تحت القائمة';
+window.__PREVIEW_ROUND__ = '36 · المعاينة مش بتتخزن في سيرفيس ووركر خلاص';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3565,6 +3565,14 @@ document.getElementById('setBtn').onclick = openSettings;
   document.getElementById('setBtn').onclick = openSettings;
   try { applyColors(); } catch(e){}
 })();
+/* the preview must never be served from a service worker: an older worker on this origin
+   (the v1 shell at /egx-app/) keeps answering with a cached copy and the page goes stale */
+try {
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try { r.unregister(); } catch(e){} }); }).catch(function(){});
+  }
+  if(window.caches && caches.keys){ caches.keys().then(function(ks){ ks.forEach(function(k){ try { caches.delete(k); } catch(e){} }); }).catch(function(){}); }
+} catch(e){}
 if('serviceWorker' in navigator){
   let swReloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
