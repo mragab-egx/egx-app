@@ -271,6 +271,9 @@
   #fsfly .mv{margin-inline-start:auto;opacity:.6;font-size:11px;padding:0 3px}
   body.chartfs .chartcol{padding-inline-start:54px;padding-block-start:calc(52px + var(--sat))}
   body.chartfs .dtbar{display:none}
+  body.chartfs .tfs, body.chartfs #qbar{display:none}
+  body.chartfs #legend{top:60px;inset-inline-start:60px;cursor:move;pointer-events:auto}
+  #legend.dragging{opacity:.9}
   #legend .lgt{cursor:pointer;pointer-events:auto;opacity:.55;margin-inline-start:4px}
   #legend .lgi.hid span{opacity:0}
   .pane .px{position:absolute;top:2px;right:34px;z-index:3;font-size:10px;opacity:.6;cursor:pointer;color:var(--text);background:transparent;border:0}
@@ -375,7 +378,7 @@ document.title = '[معاينة] ' + document.title;
     var d = document.createElement('div');
     d.id = 'pvBadge'; d.setAttribute('dir', 'rtl');
     d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;bottom:10px;background:#E0A800;color:#111;font:700 11px/1.35 system-ui,-apple-system,sans-serif;padding:5px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none';
-    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:51';
+    d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 27/12 11:53';
     document.body.appendChild(d);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
@@ -1934,6 +1937,7 @@ async function drawStock(tk, keepRange){
         const hs = addSeriesCompat(pv, 'HistogramSeries', { priceLineVisible:false, lastValueVisible:false, priceFormat:{ type:'volume' } });
         hs.setData(bars.map(b => ({ time:b.time, value:b.volume || 0, color:(b.close >= b.open ? C().vol : hexA(C().vol,.45)) })));
         paneLabel('pVol', t('ana_vol'), bars[bars.length - 1].volume || 0, C().vol);
+        LEG.push({ label:t('ana_vol'), color:C().vol, val:bars[bars.length - 1].volume || 0 });
       }
     }
   if(IND.macd){
@@ -1948,6 +1952,7 @@ async function drawStock(tk, keepRange){
         const l2 = addSeriesCompat(pm, 'LineSeries', { color:'#E0A800', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
         l2.setData(bars.map((b, i) => ({ time:b.time, value:m.sig[i] })).filter(o => o.value != null));
         paneLabel('pMacd', 'MACD ' + IND.macdF + ' ' + IND.macdS + ' ' + IND.macdSig, m.line[m.line.length - 1], '#4F46E5');
+        LEG.push({ label:'MACD ' + IND.macdF + ' ' + IND.macdS + ' ' + IND.macdSig, color:'#4F46E5', val:m.line[m.line.length - 1] });
       }
     }
   if(IND.rsi){
@@ -1960,6 +1965,7 @@ async function drawStock(tk, keepRange){
         ls.createPriceLine({ price:70, color:'rgba(214,69,69,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'70' });
         ls.createPriceLine({ price:30, color:'rgba(18,133,95,.6)', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'30' });
         paneLabel('pRsi', 'RSI ' + IND.rsiP, r[r.length - 1], '#8B5CF6');
+        LEG.push({ label:'RSI ' + IND.rsiP, color:'#8B5CF6', val:r[r.length - 1] });
       }
   }
   if(IND.atr){
@@ -1970,6 +1976,7 @@ async function drawStock(tk, keepRange){
         const ls = addSeriesCompat(pa, 'LineSeries', { color:'#0EA5E9', lineWidth:1, priceLineVisible:false, lastValueVisible:false });
         ls.setData(bars.map((b, i) => ({ time:b.time, value:a[i] })).filter(o => o.value != null));
         paneLabel('pAtr', 'ATR ' + IND.atrP, a[a.length - 1], '#0EA5E9');
+        LEG.push({ label:'ATR ' + IND.atrP, color:'#0EA5E9', val:a[a.length - 1] });
       }
   }
 
@@ -3132,11 +3139,33 @@ function fsShot(tk){
     document.body.appendChild(a); a.click(); a.remove();
   } catch(e){}
 }
+function lgWireDrag(){
+  const el = document.getElementById('legend'); if(!el || el.__drag) return;
+  el.__drag = true;
+  try { const p = JSON.parse(localStorage.getItem('ac-lg-pos') || 'null'); if(p){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.insetInlineStart = 'auto'; } } catch(e){}
+  let sx = 0, sy = 0, ox = 0, oy = 0, on = false;
+  el.addEventListener('pointerdown', e => {
+    if(e.target.closest('[data-lgt]')) return;
+    on = true; el.classList.add('dragging');
+    const r = el.getBoundingClientRect();
+    sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+    el.style.insetInlineStart = 'auto'; el.style.left = ox + 'px'; el.style.top = oy + 'px';
+    try { el.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  el.addEventListener('pointermove', e => {
+    if(!on) return;
+    const nx = Math.max(4, ox + (e.clientX - sx)), ny = Math.max(4, oy + (e.clientY - sy));
+    el.style.left = nx + 'px'; el.style.top = ny + 'px';
+  });
+  const end = () => { if(!on) return; on = false; el.classList.remove('dragging');
+    try { localStorage.setItem('ac-lg-pos', JSON.stringify({ x:parseInt(el.style.left, 10) || 0, y:parseInt(el.style.top, 10) || 0 })); } catch(e){} };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
 function fsWorkspace(tk){
   if(!stkFsOn()){ const r = document.getElementById('fsrail'); if(r) r.remove(); const b = document.getElementById('fstop'); if(b) b.remove(); fsCloseFly(); return; }
   if(!document.getElementById('fstop')){ const d = document.createElement('div'); d.id = 'fstop'; document.body.appendChild(d); }
   if(!document.getElementById('fsrail')){ const d = document.createElement('div'); d.id = 'fsrail'; document.body.appendChild(d); }
-  fsTopBuild(tk); fsRailBuild(tk);
+  fsTopBuild(tk); fsRailBuild(tk); try { lgWireDrag(); } catch(e){}
   if(!STK.availTf){ fsTfAvail(tk).then(a => { STK.availTf = a; fsTopBuild(tk); }); }
 }
 </script>
