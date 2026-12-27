@@ -25,11 +25,11 @@
   .num{color:var(--data);direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
   .ltr{direction:ltr;unicode-bidi:isolate}
   .up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)}
-  .app{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr 56px;
+  .app{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:0 1fr 56px;
        grid-template-areas:"head" "main" "nav";min-width:0}
   header{grid-area:head;display:flex;align-items:center;gap:8px;padding-inline:var(--pad);
          padding-block-start:var(--sat);min-height:56px;box-sizing:border-box;
-         background:var(--card);border-block-end:1px solid var(--line);position:sticky;inset-block-start:0;z-index:20}
+         background:var(--card);border-block-end:1px solid var(--line);position:fixed;inset-inline:0;inset-block-start:0;z-index:60;width:100%}
   .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:34vw}
   .inflchip{font-size:10px;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);
             white-space:nowrap;text-decoration:none;flex:0 0 auto;line-height:1.3}
@@ -45,9 +45,11 @@
   .sl .dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent)}
   .sl.on{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent)}
   .sl.off{color:var(--dim)}
+  .sl.stale{color:#E0A800;border-color:color-mix(in srgb,#E0A800 45%,transparent)}
+  .sl.stale .dot{animation:none}
   .sl.on .dot{animation:slpulse 2s ease-in-out infinite}
   @keyframes slpulse{0%,100%{opacity:1}50%{opacity:.45}}
-  main{grid-area:main;padding:8px var(--pad) var(--pad);max-width:1440px;width:100%;margin-inline:auto;min-width:0}
+  main{grid-area:main;padding:calc(56px + var(--sat) + 8px) var(--pad) calc(64px + var(--sab));max-width:1440px;width:100%;margin-inline:auto;min-width:0}
   nav.bottom{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
              border-block-start:1px solid var(--line);position:sticky;inset-block-end:0;padding-block-end:var(--sab)}
   nav.bottom a{display:grid;place-items:center;gap:2px;font-size:var(--f11);color:var(--dim);padding:8px 0}
@@ -383,7 +385,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '4 · شارت الفل سكرين (أدوات TradingView)';
+window.__PREVIEW_ROUND__ = '5 · لمبة الجلسة وسطر عمر البيانات';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -702,39 +704,109 @@ function cairoNow(){
     return { wd:get('weekday'), h:parseInt(get('hour'), 10) || 0, m:parseInt(get('minute'), 10) || 0 };
   } catch(e){ const d = new Date(); return { wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()], h:d.getHours(), m:d.getMinutes() }; }
 }
-function sessionOpen(){
-  const c = cairoNow();
-  if(['Sun','Mon','Tue','Wed','Thu'].indexOf(c.wd) < 0) return false;
-  const mins = c.h * 60 + c.m;
-  return mins >= 600 && mins <= 870;
+/* every screen follows its own market clock, not the Egyptian one */
+const MKT = {
+  egx:   { tz:'Africa/Cairo',     days:[0,1,2,3,4], o:600, c:870 },
+  us:    { tz:'America/New_York', days:[1,2,3,4,5], o:570, c:960 },
+  eu:    { tz:'Europe/London',    days:[1,2,3,4,5], o:480, c:990 },
+  jp:    { tz:'Asia/Tokyo',       days:[1,2,3,4,5], o:540, c:900 },
+  hk:    { tz:'Asia/Hong_Kong',   days:[1,2,3,4,5], o:570, c:960 },
+  cn:    { tz:'Asia/Shanghai',    days:[1,2,3,4,5], o:570, c:900 }
+};
+function tzNow(tz){
+  try {
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false });
+    const parts = f.formatToParts(new Date());
+    const get = k => (parts.find(x => x.type === k) || {}).value;
+    const WD = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+    return { d: WD[get('weekday')], h: parseInt(get('hour'),10) || 0, m: parseInt(get('minute'),10) || 0 };
+  } catch(e){ const d = new Date(); return { d:d.getDay(), h:d.getHours(), m:d.getMinutes() }; }
 }
-function sessionLight(){
-  const on = sessionOpen();
-  return '<span class="sl ' + (on ? 'on' : 'off') + '" data-sl="' + (on ? '1' : '0') + '"><span class="dot"></span>' +
-    (on ? t('live_now') : t('mkt_closed')) + '</span>';
+function mktKeyFor(sym){
+  if(!sym) return 'egx';
+  if(sym === 'global') return 'global';
+  if(sym.charAt(0) === '^'){
+    if(sym === '^N225') return 'jp';
+    if(sym === '^HSI') return 'hk';
+    return 'us';
+  }
+  if(sym === '000001.SS') return 'cn';
+  return 'fx';
+}
+function oneOpen(k){
+  const m = MKT[k]; if(!m) return false;
+  const n = tzNow(m.tz);
+  if(m.days.indexOf(n.d) < 0) return false;
+  const mins = n.h * 60 + n.m;
+  return mins >= m.o && mins < m.c;
+}
+function mktOpen(k){
+  if(k === 'global') return ['us','eu','jp','hk','cn'].some(oneOpen);
+  if(k === 'fx'){
+    const n = tzNow('Africa/Cairo'), mins = n.h * 60 + n.m;
+    if(n.d === 6) return false;
+    if(n.d === 5) return mins < 23 * 60;
+    if(n.d === 0) return mins >= 23 * 60;
+    return true;
+  }
+  return oneOpen(k);
+}
+function sessionOpen(){ return mktOpen('egx'); }
+function dataAgeDays(){
+  if(!S.meta || !S.meta.session_date) return null;
+  try {
+    const a = new Date(S.meta.session_date + 'T00:00:00');
+    const b = new Date(); b.setHours(12,0,0,0);
+    const dd = Math.round((b - a) / 86400000);
+    return dd < 0 ? 0 : dd;
+  } catch(e){ return null; }
+}
+function sessionState(mk){
+  const open = mktOpen(mk || 'egx');
+  const age = dataAgeDays();
+  if(open && (age == null || age <= 1)) return 'on';
+  if(open) return 'stale';
+  return 'off';
+}
+function slText(st){
+  if(st === 'on') return LANG === 'ar' ? 'الجلسة شغالة' : 'Session live';
+  if(st === 'stale') return LANG === 'ar' ? 'الجلسة شغالة · بيانات إغلاق' : 'Session live · EOD data';
+  return LANG === 'ar' ? 'السوق مقفول' : 'Market closed';
+}
+function sessionLight(mk){
+  const st = sessionState(mk);
+  return '<span class="sl ' + st + '" data-sl="' + st + '" data-mk="' + (mk || 'egx') + '"><span class="dot"></span>' + slText(st) + '</span>';
 }
 function sessionTick(){
-  const on = sessionOpen();
   document.querySelectorAll('[data-sl]').forEach(el => {
-    const cur = el.getAttribute('data-sl') === '1';
-    if(cur === on) return;
-    el.setAttribute('data-sl', on ? '1' : '0');
-    el.className = 'sl ' + (on ? 'on' : 'off');
-    el.lastChild.nodeValue = (on ? t('live_now') : t('mkt_closed'));
+    const mk = el.getAttribute('data-mk') || 'egx';
+    const st = sessionState(mk);
+    if(el.getAttribute('data-sl') === st) return;
+    el.setAttribute('data-sl', st);
+    el.className = 'sl ' + st;
+    el.lastChild.nodeValue = slText(st);
   });
 }
 try { setInterval(sessionTick, 30000); } catch(e){}
-function sessionLine(){
-  if(!S.meta) return '<div class="sessionline">' + num('—') + ' <span class="tag" dir="ltr">End-of-day data</span></div>';
+function sessionLine(mk){
+  const key = mk || 'egx';
+  if(!S.meta) return '<div class="sessionline">' + sessionLight(key) + ' <span class="tag" dir="ltr">End-of-day data</span></div>';
   const d = new Date(S.meta.session_date + 'T00:00:00');
-  const M_ar = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  const M_en = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const ds = LANG === 'ar' ? d.getDate() + ' ' + M_ar[d.getMonth()] + ' ' + d.getFullYear()
-                                        : M_en[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-  const tt = new Date(S.meta.last_update);
-  const hh = String(tt.getHours()).padStart(2, '0'), mm = String(tt.getMinutes()).padStart(2, '0');
-  return '<div class="sessionline">' + sessionLight() + ' <span>' + t('close') + ' ' + num(ds) + ' · ' + t('updated') + ' ' + num(hh + ':' + mm) + '</span>' +
-    ' <span class="tag" dir="ltr">End-of-day data</span></div>';
+  const WD_ar = ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+  const WD_en = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const md = String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth() + 1).padStart(2,'0');
+  const wd = LANG === 'ar' ? WD_ar[d.getDay()] : WD_en[d.getDay()];
+  const age = dataAgeDays();
+  let ageTxt = '';
+  if(age != null){
+    if(age <= 0) ageTxt = LANG === 'ar' ? 'النهاردة' : 'today';
+    else if(age === 1) ageTxt = LANG === 'ar' ? 'امبارح' : 'yesterday';
+    else ageTxt = LANG === 'ar' ? age + ' أيام' : age + ' days old';
+  }
+  const line = LANG === 'ar'
+    ? 'إغلاق يومي · آخر إغلاق ' + wd + ' ' + md + (ageTxt ? ' · ' + ageTxt : '')
+    : 'End-of-day · last close ' + wd + ' ' + md + (ageTxt ? ' · ' + ageTxt : '');
+  return '<div class="sessionline">' + sessionLight(key) + ' <span>' + num(line) + '</span></div>';
 }
 function setActive(sec){
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
@@ -2138,8 +2210,8 @@ function sparkSVG(arr, upOverride){
 function screenGlobal(){
   const backGlobal = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a><b>' + t('global') + '</b></div>';
   setActive('global');
-  if(!S.global.length){ $('#view').innerHTML = backGlobal + sessionLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
-  $('#view').innerHTML = backGlobal + sessionLine() + '<div class="rowlist">' + S.global.map(g => {
+  if(!S.global.length){ $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="empty">' + t('no_news') + '</div>'; return; }
+  $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="rowlist">' + S.global.map(g => {
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
     return '<a class="row grow growltr" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
@@ -2946,7 +3018,7 @@ async function screenGlobalDetail(sym){
   const head = '<div class="stockhead"><a href="#/global" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
     '<b class="ltr">' + short + '</b><span class="dim" dir="auto">' + (g ? gName(g) : '') + '</span>' +
     (last != null ? '<span class="p num">' + fmt(last) + '</span><span class="pill ' + cls(chg) + '">' + num(pct(chg)) + '</span>' : '') +
-    '</div>' + sessionLine();
+    '</div>' + sessionLine(mktKeyFor(sym));
   /* global instruments have daily history only: daily, weekly and monthly are aggregated from it */
   const tfs = tfBarHtml();
   $('#view').innerHTML = head +
