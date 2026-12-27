@@ -272,6 +272,8 @@
   .rngbar{display:flex;direction:ltr;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center}
   .rngbar::-webkit-scrollbar{display:none}
   .rngbar .tf{flex:0 0 auto;font-size:11px;padding:6px 10px}
+  .qrbox{margin-block-start:10px;font-size:var(--f12);line-height:1.6;color:var(--text)}
+  .qrbox div{padding:2px 0}
   .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .tfs::-webkit-scrollbar{display:none}
   .ctchip{gap:2px}
@@ -335,6 +337,7 @@
   body.chartfs .chartcol{padding-inline-start:54px;padding-block-start:calc(52px + var(--sat))}
   body.chartfs.fsrail-wide .chartcol{padding-inline-start:156px}
   body.chartfs.fsrail-wide #legend{inset-inline-start:162px}
+  body:not(.chartfs) .dtbar{display:none}
   body.chartfs .dtbar{display:none}
   body.chartfs .tfs, body.chartfs #qbar{display:none}
   body.chartfs #legend{top:60px;inset-inline-start:60px;cursor:move;pointer-events:auto}
@@ -429,7 +432,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '23 · اليومي 3 شهور والنص سنة 6 شهور';
+window.__PREVIEW_ROUND__ = '24 · الشارت البسيط نضيف، وقراءة سريعة تحته';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2090,7 +2093,7 @@ function screenStock(tk){
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
           '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
-      favBarHtml() +
+      '<div id="quickRead" class="qrbox"></div>' +
     '</div></div>';
   $('#view').innerHTML = head + detailsBlock +
     '<div id="thNews" style="display:none">' + thNewsHtml() + '</div>' +
@@ -2180,6 +2183,16 @@ async function drawStock(tk, keepRange){
   if(typeof bars[0].time === 'number' && (srcKey === 'W' || srcKey === 'M')) bars = aggNumeric(bars, srcKey);
   bars = sliceRange(bars, rng);
   if(!bars.length) bars = aggBars(raw, srcKey);
+  try {
+    const qr = document.getElementById('quickRead');
+    if(qr){
+      const cfg = Object.assign({ ema1:50, ema2:200, rsiP:14, macdF:12, macdS:26, macdSig:9, look:ANA.look || 120 }, ANA);
+      const L2 = anaSummary(bars, cfg) || [];
+      const trend = L2[1] || '', res = L2[4] || '', sup = L2[5] || '';
+      const pick = [trend, res, sup].filter(Boolean);
+      qr.innerHTML = pick.length ? pick.map(x => '<div>' + x + '</div>').join('') : '';
+    }
+  } catch(e){}
   const closes = bars.map(b => b.close);
   const intraday = (typeof raw.t[0] === 'number');
   const IND = indGet();
@@ -2927,7 +2940,6 @@ function rngBarHtml(){
   RNG_ORDER.forEach(k => {
     h += '<button class="tf' + (ANA.tf === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) + '</button>';
   });
-  h += '<span class="tf ico" id="indBtn" aria-label="' + t('ind_title') + '">\u0192x</span>';
   h += '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn" style="margin-inline-start:auto">' + t('analysis') + '</span>';
   return h;
 }
