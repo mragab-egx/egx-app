@@ -36,6 +36,7 @@
   .inflchip .inflv{font-weight:700;font-size:10.5px;direction:ltr;unicode-bidi:isolate}
   .inflchip .inflL{font-size:8.5px;color:var(--dim);letter-spacing:.02em}
   .brand{font-weight:700;font-size:clamp(13.5px,3.9vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  @media (max-width:420px){ .inflchip .inflL{display:none} header{gap:4px} .brand{font-size:14px} }
   .brandblock #screenTitle{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hspacer{flex:1}
   .iconbtn{min-width:34px;height:36px;padding-inline:8px;border-radius:10px;border:1px solid var(--line);
@@ -80,8 +81,10 @@
   .tape .num{flex:0 0 auto}
   @media (prefers-reduced-motion:reduce){.tape .slot{transition:none}}
   .tape{overflow:hidden}
-  .tape .tapewrap{overflow:hidden;direction:ltr;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
-  .tape .track{display:flex;gap:26px;width:max-content;will-change:transform;animation-name:tapeRun;animation-timing-function:linear;animation-iteration-count:infinite}
+  .tape .tapewrap{overflow-x:auto;direction:ltr;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
+  .tape .tapewrap::-webkit-scrollbar{display:none}
+  .tape .track{display:flex;gap:20px;width:max-content;animation:none}
+  .tape .it{flex:0 0 auto;scroll-snap-align:start;padding-inline-end:6px}
   .tape .track.hold{animation-play-state:paused}
   .tape .track .it{flex:0 0 auto}
   @keyframes tapeRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -440,7 +443,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '36 · المعاينة مش بتتخزن في سيرفيس ووركر خلاص';
+window.__PREVIEW_ROUND__ = '37 · هيدر الرئيسية بيدخل، وشريط الأسعار بيتسحب';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1079,9 +1082,7 @@ function renderTapePage(){
   pool.forEach(it => { once += '<div class="it"><span class="tt">' + it.label + '</span>' +
     '<span class="num">' + it.price + '</span>' +
     '<span class="pill ' + it.cls + '">' + it.pct + '</span></div>'; });
-  tr.innerHTML = once + once;
-  const half = tr.scrollWidth / 2;
-  tr.style.animationDuration = Math.max(14, Math.round(half / 38)) + 's';
+  tr.innerHTML = once;
 }
 function tapeHold(on){
   const tr = document.getElementById('tapeTrack'); if(!tr) return;
