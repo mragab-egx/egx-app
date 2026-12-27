@@ -429,7 +429,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '18 · شاشة ثاندر: خط بدل الشموع كافتراض، والتبديل من الأيقونة';
+window.__PREVIEW_ROUND__ = '19 · شاشة ثاندر: خط بدل الشموع كافتراض في الشاشة البسيطة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2049,7 +2049,7 @@ function screenStock(tk){
   ANA = anaGet(tk);
   if(!RANGES[ANA.tf]) ANA.tf = idxRec ? '1M' : '1D';
   else if(idxRec && ANA.tf === '1D') ANA.tf = '1M';
-  STK = { tk:tk, cache:{}, charts:[], syncing:false, isIdx:!!idxRec, noIntra:false };
+  STK = { tk:tk, cache:{}, charts:[], syncing:false, isIdx:!!idxRec, noIntra:false, ct:'line' };
   $('#screenTitle').textContent = tk;
   const dead = sym.status === 'suspended';
   const onList = getList().indexOf(tk) !== -1;
@@ -2222,7 +2222,7 @@ async function drawStock(tk, keepRange){
     autoSize:true,
     crosshair:{ mode: ANA.on ? 0 : 1 }
   });
-  const CT = ctype();
+  const CT = (STK && STK.ct) ? STK.ct : ctype();
   const LINE = (CT === 'line' || CT === 'linemark' || CT === 'stepline');
   const lineData = () => bars.map(b => ({ time:b.time, value:b.close }));
   let cs;
@@ -2932,7 +2932,8 @@ function rngBarHtml(){
     const dis = (k === '1D' && noIntra);
     h += '<button class="tf' + (ANA.tf === k ? ' on' : '') + '"' + (dis ? ' disabled' : '') + ' data-rng="' + k + '">' + rngLabel(k) + '</button>';
   });
-  h += '<span class="tf ctchip" id="ctypeBtn" aria-label="' + ctLabel(ctype()) + '">' + ctGlyph(ctype(), 15) + '</span>';
+  const ct0 = (STK && STK.ct) ? STK.ct : ctype();
+  h += '<span class="tf ctchip" id="ctypeBtn" aria-label="' + ctLabel(ct0) + '">' + ctGlyph(ct0, 15) + '</span>';
   return h;
 }
 function wireRng(tk){
@@ -2943,9 +2944,10 @@ function wireRng(tk){
   });
   const cb = document.getElementById('ctypeBtn');
   if(cb) cb.onclick = () => {
-    ctypeSet(ctype() === 'line' ? 'candles' : 'line');
-    cb.innerHTML = ctGlyph(ctype(), 15);
-    cb.setAttribute('aria-label', ctLabel(ctype()));
+    const cur2 = (STK && STK.ct) ? STK.ct : ctype();
+    STK.ct = (cur2 === 'line') ? 'candles' : 'line';
+    cb.innerHTML = ctGlyph(STK.ct, 15);
+    cb.setAttribute('aria-label', ctLabel(STK.ct));
     drawStock(tk, true);
   };
 }
