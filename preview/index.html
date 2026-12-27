@@ -366,7 +366,10 @@
                 color:var(--dim);font-size:15px;line-height:1;cursor:pointer;padding:0}
   .favrow .star.on{color:#E0A800;border-color:#E0A800}
   .indcfg{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:0 0 10px;margin-block-start:-2px}
-  .indcfg .indcol{width:38px;height:28px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+  .indcfg .indcol{width:40px;height:28px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;-webkit-appearance:none;appearance:none;overflow:hidden}
+  .indcfg .indcol::-webkit-color-swatch-wrapper{padding:0}
+  .indcfg .indcol::-webkit-color-swatch{border:0;border-radius:6px}
+  .indcfg .indcol::-moz-color-swatch{border:0;border-radius:6px}
   .indcfg .indw{min-width:30px;height:28px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
   .indcfg .indw.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .favhead{font-size:11px;font-weight:700;color:var(--dim);margin:12px 0 2px}
@@ -2762,6 +2765,7 @@ function indCfgHtml(k){
   if(!IND_STYLE_DEFAULT[k]) return '';
   const st = indStyleGet()[k];
   return '<div class="indcfg">' +
+    '<span class="dim" style="font-size:11px">' + t('ind_color') + '</span>' +
     '<input type="color" class="indcol" data-ic="' + k + '" value="' + st.c + '" aria-label="' + t('ind_color') + '">' +
     '<span class="dim" style="font-size:11px">' + t('ind_width') + '</span>' +
     [1, 2, 3].map(w => '<button type="button" class="indw' + (st.w === w ? ' on' : '') + '" data-iw="' + k + ':' + w + '">' + w + '</button>').join('') +
