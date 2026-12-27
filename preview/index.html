@@ -238,6 +238,15 @@
   .stockhead .p{font-size:var(--f28);font-weight:700;margin-inline-end:8px}
   .headright{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-inline-start:auto;flex:0 0 auto}
   .headright .hrow{display:flex;align-items:center;gap:6px}
+  /* header v3: line 1 = back arrow + bell + star, line 2 = name + % + price */
+  .stockhead.nw{display:block;margin-block-end:8px}
+  .stockhead .nmblock{display:flex;flex-direction:column;gap:2px;line-height:1.15;min-width:0;width:100%}
+  .stockhead .nmblock .hrow1{display:flex;align-items:center;gap:6px;min-width:0}
+  .stockhead .nmblock .hrow1 .iconbtn{min-width:30px;height:30px;flex:0 0 auto}
+  .stockhead .nmblock .hrow2{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .stockhead .nmblock .hrow2 .nm{flex:1 1 auto;min-width:0;font-size:var(--f12);color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;-webkit-box-orient:unset}
+  .stockhead .nmblock .hrow2 .pill.pct{flex:0 0 auto}
+  .stockhead .nmblock .hrow2 .p.num{flex:0 0 auto;margin-inline-end:0}
   .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .tfs::-webkit-scrollbar{display:none}
   .ctchip{gap:2px}
@@ -395,7 +404,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '15 · صف السعر بالجرس + تنبيهات محلية';
+window.__PREVIEW_ROUND__ = '16 · الهيدر سطرين: السهم والجرس والنجمة فوق، والاسم والنسبة والسعر تحت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1151,10 +1160,16 @@ const AL_KEY = 'ac-alerts';
 function alertsAll(){ try { return JSON.parse(localStorage.getItem(AL_KEY) || '[]'); } catch(e){ return []; } }
 function alertsSave(a){ try { localStorage.setItem(AL_KEY, JSON.stringify(a.slice(0, 200))); } catch(e){} }
 function alertsOf(tk){ return alertsAll().filter(x => x.t === tk); }
+function curLast(tk){
+  const q = S.quotes[tk];
+  if(q && q.last != null) return q.last;
+  const ir = (S.indices || []).find(x => x.code === tk);
+  return (ir && ir.value != null) ? ir.value : null;
+}
 function alertHit(a){
-  const q = S.quotes[a.t] || {};
-  if(q.last == null) return false;
-  return a.dir === 'above' ? q.last >= a.p : q.last <= a.p;
+  const last = curLast(a.t);
+  if(last == null) return false;
+  return a.dir === 'above' ? last >= a.p : last <= a.p;
 }
 function alertCountBadge(tk){
   const n = alertsOf(tk).length;
@@ -1168,8 +1183,8 @@ function alertNoticeHtml(tk){
     (LANG === 'ar' ? 'تنبيه وصل: ' : 'Alert hit: ') + hit.map(a => (a.dir === 'above' ? '≥ ' : '≤ ') + fmt(a.p)).join(' · ') + '</div>';
 }
 function alertSheet(tk){
-  const q = S.quotes[tk] || {};
-  const cur = (q.last != null) ? q.last : '';
+  const lv = curLast(tk);
+  const cur = (lv != null) ? lv : '';
   const mine = alertsOf(tk);
   let rows = '';
   for(let i = 0; i < mine.length; i++){
@@ -1222,7 +1237,7 @@ function alertSheet(tk){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#alertBtn');
-  if(b){ const m = (location.hash || '').match(/^#\/stock\/(.+)$/); if(m) alertSheet(decodeURIComponent(m[1])); }
+  if(b){ const m = (location.hash || '').match(/^#\/(?:stock|i)\/(.+)$/); if(m) alertSheet(decodeURIComponent(m[1])); }
 });
 
 function closeSheet(){ const ms = document.querySelectorAll('#sheetModal'); if(ms.length) ms[ms.length-1].remove(); }
@@ -2011,16 +2026,18 @@ function screenStock(tk){
   $('#screenTitle').textContent = tk;
   const dead = sym.status === 'suspended';
   const onList = getList().indexOf(tk) !== -1;
-  const head = '<div class="stockhead nw"><a href="' + (idxRec ? '#/egx' : '#/list') + '" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
-    '<b class="ltr">' + tk + '</b>' +
-    (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
-          : '<span class="p num">' + fmt(q.last) + '</span><span class="headright"><span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>' +
-            '<span class="hrow"><button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="min-width:30px;height:30px;' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
-              '<button class="iconbtn" id="alertBtn" aria-label="' + t('alerts') + '" style="min-width:30px;height:30px;position:relative">' +
-                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' +
-                alertCountBadge(tk) + '</button></span></span>') +
-    '<span class="dim nm" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
-    '</div>' + alertNoticeHtml(tk) + sessionLine();
+  const head = '<div class="stockhead nw"><div class="nmblock">' +
+    '<div class="hrow1"><a href="' + (idxRec ? '#/egx' : '#/list') + '" class="iconbtn" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+      '<button class="iconbtn" id="alertBtn" aria-label="' + t('alerts') + '" style="position:relative"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' +
+        alertCountBadge(tk) + '</button>' +
+      '<button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
+    '</div>' +
+    '<div class="hrow2"><span class="dim nm" dir="auto">' + (LANG === 'ar' ? sym.name_ar : sym.name_en) + '</span>' +
+      (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
+            : '<span class="pill pct ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>' +
+              '<span class="p num">' + fmt(q.last) + '</span>') +
+    '</div>' +
+    '</div></div>' + alertNoticeHtml(tk) + sessionLine();
   const tfs = tfBarHtml();
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs + favBarHtml() +
