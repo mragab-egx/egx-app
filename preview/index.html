@@ -269,7 +269,7 @@
   .th-mktrow{display:flex;direction:ltr;justify-content:flex-end;margin-block-start:12px}
   .th-ageline{margin-block-start:4px}
   .th-ageline .sessionline{direction:ltr;justify-content:flex-end}
-  .rngbar{display:flex;direction:rtl;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center}
+  .rngbar{display:flex;direction:ltr;gap:6px;overflow-x:auto;scrollbar-width:none;margin-block-start:8px;align-items:center}
   .rngbar::-webkit-scrollbar{display:none}
   .rngbar .tf{flex:0 0 auto;font-size:11px;padding:6px 10px}
   .tfs{display:flex;gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -429,7 +429,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '20 · تثبيت الشاشة على الشكل المطلوب في العربي كمان';
+window.__PREVIEW_ROUND__ = '21 · فترات حقيقية: يومي وأسبوعي وشهري، واسم المؤشر، وشريط واحد';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -962,6 +962,7 @@ function filtered(){
 
 /* ============ screens ============ */
 const IDX_LABEL = {EGX30:['EGX30','EGX30'],EGX70:['EGX70','EGX70'],EGX100:['EGX100','EGX100'],SHARIA:['الشريعة','Sharia']};
+const IDX_NAME = {EGX30:['مؤشر EGX 30','EGX 30 Index'],EGX70:['مؤشر EGX 70 EWI','EGX 70 EWI'],EGX100:['مؤشر EGX 100 EWI','EGX 100 EWI'],SHARIA:['مؤشر الشريعة','EGX Shariah Index']};
 const TAPE_SYMS = ['GC=F','SI=F','BTC-USD','^DJI','^NDX','BZ=F','EGP=X'];
 const GNAME = {'^DJI':['داو جونز','Dow Jones'],'^NDX':['ناسداك 100','Nasdaq 100'],'^GSPC':['إس آند بي 500','S&P 500'],
   '^N225':['نيكاي','Nikkei'],'^HSI':['هانج سنج','Hang Seng'],'000001.SS':['شنغهاي','Shanghai'],'^TNX':['عائد ١٠ سنين','US 10Y yield'],
@@ -2053,7 +2054,7 @@ function screenStock(tk){
   $('#screenTitle').textContent = tk;
   const dead = sym.status === 'suspended';
   const onList = getList().indexOf(tk) !== -1;
-  const nm = LANG === 'ar' ? sym.name_ar : sym.name_en;
+  const nm = (idxRec && IDX_NAME[tk]) ? (LANG === 'ar' ? IDX_NAME[tk][0] : IDX_NAME[tk][1]) : (LANG === 'ar' ? sym.name_ar : sym.name_en);
   const prevClose = (q.last != null && q.change_pct != null) ? q.last / (1 + q.change_pct / 100) : null;
   const diff = prevClose != null ? (q.last - prevClose) : null;
   const chgCls = cls(q.change_pct);
@@ -2063,7 +2064,6 @@ function screenStock(tk){
   const tabsHtml = tabDefs.map((x, i) => '<button class="thtab' + (i === 0 ? ' on' : '') + '" data-thtab="' + x[0] + '">' + x[1] + '</button>').join('');
   const curTxt = idxRec ? '' : '<span class="cur">' + (LANG === 'ar' ? 'ج.م' : 'EGP') + '</span>';
   const curTail = idxRec ? '' : (LANG === 'ar' ? ' ج.م' : ' EGP');
-  const logoHtml = '<div class="th-logo" style="background:hsl(' + hueOf(tk) + ',52%,42%)">' + esc(String(tk).slice(0, 2)) + '</div>';
   const head = '<div class="th">' +
       '<div class="th-top">' +
         '<a href="' + (idxRec ? '#/egx' : '#/list') + '" class="iconbtn" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
@@ -2072,9 +2072,9 @@ function screenStock(tk){
         '<div class="th-id"><span class="th-tk ltr">' + tk + '</span>' +
           '<span class="th-nm" dir="auto">' + nm + '</span></div>' +
       '</div>' +
-      '<div class="th-prow">' + logoHtml +
+      '<div class="th-prow">' +
         '<div class="th-pb">' +
-          '<div class="th-lbl">' + (LANG === 'ar' ? 'سعر آخر تداول' : 'Last traded price') + '</div>' +
+          '<div class="th-lbl">سعر آخر تداول</div>' +
           (dead ? '<div class="th-price"><span class="num" style="font-size:var(--f16)">' + t('suspended_tag') + '</span></div>'
                 : '<div class="th-price">' + curTxt + '<span class="num">' + fmt(q.last) + '</span></div>' +
                   '<div class="th-chg ' + chgCls + '">' + chgArrow + ' ' + (diff != null ? fmt(Math.abs(diff)) : '—') + ' (' + num(pct(q.change_pct)) + ')' + curTail + '</div>') +
@@ -2090,7 +2090,7 @@ function screenStock(tk){
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
           '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
-      tfBarHtml() + favBarHtml() +
+      favBarHtml() +
     '</div></div>';
   $('#view').innerHTML = head + detailsBlock +
     '<div id="thNews" style="display:none">' + thNewsHtml() + '</div>' +
@@ -2167,34 +2167,18 @@ async function drawStock(tk, keepRange){
   stkClear();
   const abox = document.getElementById('anaBox');
   if(abox) abox.innerHTML = '';
-  const rng = RANGES[ANA.tf] || null;
-  let srcKey = rng ? rng.src : ANA.tf;
-  const daily = () => jget(GOPEN ? ('../data/global/s/' + GOPEN.slug + '.json') : ('../data/s/' + tk + '.json'));
-  let raw = STK.cache[ANA.tf];
+  const rng = RANGES[ANA.tf] || RANGES['1D'];
+  const srcKey = rng.agg || 'D';
+  let raw = STK.cache['daily'];
   if(!raw){
-    if(srcKey === '15' || srcKey === '60' || srcKey === '240'){
-      let it = null;
-      if(!GOPEN){ try { it = await jget('../data/i/' + tk + (srcKey === '15' ? '_m15' : '_h1') + '.json'); } catch(e){ it = null; } }
-      if(it && it.t && it.t.length) raw = it;
-      else { raw = await daily(); srcKey = 'D'; }
-    } else {
-      raw = await daily();
-    }
-    if(!raw || !raw.t || !raw.t.length){
-      box.innerHTML = '<div class="empty">' + (srcKey === 'D' ? t('no_chart') : t('no_intraday')) + '</div>';
-      return;
-    }
-    STK.cache[ANA.tf] = { raw:raw, srcKey:srcKey };
-  } else {
-    raw = STK.cache[ANA.tf].raw; srcKey = STK.cache[ANA.tf].srcKey;
+    raw = await jget(GOPEN ? ('../data/global/s/' + GOPEN.slug + '.json') : ('../data/s/' + tk + '.json'));
+    if(!raw || !raw.t || !raw.t.length){ box.innerHTML = '<div class="empty">' + t('no_chart') + '</div>'; return; }
+    STK.cache['daily'] = raw;
   }
   if(!window.LightweightCharts){ box.innerHTML = '<div class="empty">' + t('chart_lib') + '</div>'; return; }
   let bars = aggBars(raw, srcKey);
-  if(rng) bars = sliceRange(bars, rng);
-  if(rng && rng.src === '240' && srcKey === 'D' && !STK.noIntra){
-    STK.noIntra = true;
-    if(ANA.tf === '1D'){ ANA.tf = '1W'; const rb0 = document.getElementById('rngBar'); if(rb0){ rb0.innerHTML = rngBarHtml(); wireRng(tk); } return drawStock(tk, false); }
-  }
+  bars = sliceRange(bars, rng);
+  if(!bars.length) bars = aggBars(raw, srcKey);
   const closes = bars.map(b => b.close);
   const intraday = (typeof raw.t[0] === 'number');
   const IND = indGet();
@@ -2907,13 +2891,14 @@ function favToggle(kind, key){
 function tfList(){ return [['15', t('quarter')], ['60', t('hourly')], ['240', '4h'], ['D', t('daily')], ['W', t('weekly')], ['M', t('monthly')]]; }
 function tfLabel(k){ const x = tfList().find(y => y[0] === k); return x ? x[1] : k; }
 /* ---- chart ranges, in his order: day, week, month, 6m, year, 5y ---- */
-const RANGES = { '1D':{src:'240',days:1}, '1W':{src:'D',days:7}, '1M':{src:'D',days:31}, '6M':{src:'D',days:183}, 'YTD':{src:'D',ytd:true}, '1Y':{src:'D',days:365}, '5Y':{src:'M',months:60} };
+const RANGES = { '1D':{agg:'D',days:190}, '1W':{agg:'W',days:null}, '1M':{agg:'M',days:null}, '6M':{agg:'D',days:190}, 'YTD':{agg:'D',ytd:true}, '1Y':{agg:'D',days:365}, '5Y':{agg:'W',days:1826} };
 const RNG_AR = { '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ أشهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنين' };
 const RNG_EN = { '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
 const RNG_ORDER = ['1D','1W','1M','6M','YTD','1Y','5Y'];
 function rngLabel(k){ return (LANG === 'ar' ? RNG_AR[k] : RNG_EN[k]) || k; }
 function sliceRange(bars, r){
   if(!bars || !bars.length) return bars || [];
+  if(!r.ytd && !r.months && (r.days == null)) return bars;
   const lastT = bars[bars.length - 1].time;
   if(typeof lastT === 'number'){
     const cut = lastT - (r.days || 1) * 86400;
@@ -2926,14 +2911,13 @@ function sliceRange(bars, r){
   return bars.filter(b => b.time >= st2.toISOString().slice(0,10));
 }
 function rngBarHtml(){
-  const noIntra = !!(STK && (STK.noIntra || STK.isIdx));
-  let h = '';
-  RNG_ORDER.forEach(k => {
-    const dis = (k === '1D' && noIntra);
-    h += '<button class="tf' + (ANA.tf === k ? ' on' : '') + '"' + (dis ? ' disabled' : '') + ' data-rng="' + k + '">' + rngLabel(k) + '</button>';
-  });
   const ct0 = (STK && STK.ct) ? STK.ct : ctype();
-  h += '<span class="tf ctchip" id="ctypeBtn" aria-label="' + ctLabel(ct0) + '">' + ctGlyph(ct0, 15) + '</span>';
+  let h = '<span class="tf ctchip" id="ctypeBtn" aria-label="' + ctLabel(ct0) + '">' + ctGlyph(ct0, 15) + '</span>';
+  RNG_ORDER.forEach(k => {
+    h += '<button class="tf' + (ANA.tf === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) + '</button>';
+  });
+  h += '<span class="tf ico" id="indBtn" aria-label="' + t('ind_title') + '">\u0192x</span>';
+  h += '<span class="tf ana' + (ANA.on ? ' on' : '') + '" id="anaBtn" style="margin-inline-start:auto">' + t('analysis') + '</span>';
   return h;
 }
 function wireRng(tk){
