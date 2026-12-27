@@ -27,18 +27,18 @@
   .up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)}
   .app{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:0 1fr 56px;
        grid-template-areas:"head" "main" "nav";min-width:0}
-  header{grid-area:head;display:flex;align-items:center;gap:8px;padding-inline:var(--pad);
+  header{grid-area:head;display:flex;align-items:center;gap:6px;padding-inline:var(--pad);
          padding-block-start:var(--sat);min-height:56px;box-sizing:border-box;
          background:var(--card);border-block-end:1px solid var(--line);position:fixed;inset-inline:0;inset-block-start:0;z-index:60;width:100%}
-  .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:34vw}
-  .inflchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;font-size:10px;padding:3px 8px;border-radius:10px;
+  .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:none;flex:0 1 auto;overflow:hidden}
+  .inflchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;font-size:10px;padding:3px 6px;border-radius:10px;
             border:1px solid var(--line);color:var(--text);white-space:nowrap;text-decoration:none;flex:0 0 auto;line-height:1.15}
   .inflchip .inflv{font-weight:700;font-size:10.5px;direction:ltr;unicode-bidi:isolate}
   .inflchip .inflL{font-size:8.5px;color:var(--dim);letter-spacing:.02em}
-  .brand{font-weight:700;font-size:var(--f16);white-space:nowrap}
+  .brand{font-weight:700;font-size:clamp(13.5px,3.9vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
   .brandblock #screenTitle{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hspacer{flex:1}
-  .iconbtn{min-width:36px;height:36px;padding-inline:10px;border-radius:10px;border:1px solid var(--line);
+  .iconbtn{min-width:34px;height:36px;padding-inline:8px;border-radius:10px;border:1px solid var(--line);
            background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:13px}
   .sessionline{display:flex;align-items:center;gap:8px;padding:8px var(--pad);color:var(--dim);font-size:var(--f12);flex-wrap:wrap}
   .tag{font-size:var(--f11);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
@@ -392,7 +392,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '9 · EGX30 30 شركة · EGX70 70';
+window.__PREVIEW_ROUND__ = '10 · قارئ الأخبار + الفيد كامل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -484,6 +484,10 @@ const DICT = {
        levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي',
        news:'الأخبار', news_all:'كل الأخبار ›', index:'مؤشر', composition:'التركيب', weights_asof:'الأوزان المعلنة',
        open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
+       story_summary_note:'ده الملخص اللي المصدر نشرُه مع الخبر. النص الكامل على موقع المصدر.',
+       story_unreadable:'المقال ده مش متاح للقراءة جوه التطبيق — المصدر مش بيسمح بقراءة نصه. افتحه على موقع المصدر من الزرار تحت.',
+       news_loaded:'ظاهر', news_of:'من', news_updated:'آخر تحديث', news_src_fail:'مصادر ما اتحدثتش',
+       day_today:'النهارده', day_yesterday:'امبارح', news_more:'هات اللي بعده', news_end:'دي كل الأخبار المتاحة',
        inflation_note:'التضخم السنوي في المدن', inflation_source:'البنك المركزي المصري / الإحصاء',
        infl_annual_hist:'التضخم السنوي — التاريخ كامل', infl_monthly_hist:'التغير الشهري', infl_years:'المتوسط السنوي',
        infl_last12:'آخر ١٢ شهر', infl_from:'من', infl_to:'إلى', year:'السنة', avg:'المتوسط', months:'شهور',
@@ -512,6 +516,10 @@ const DICT = {
        levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded', chart_loading:'Loading chart…', chart_pending:'Chart series not published yet — it appears after the next data refresh',
        news:'News', news_all:'All news ›', index:'Index', composition:'Composition', weights_asof:'Weights published',
        open_original:'Open on the publisher site', source:'Source', change:'Change', prev_month:'Previous month',
+       story_summary_note:'This is the summary the publisher sent with the story. The full text is on the publisher site.',
+       story_unreadable:'This article cannot be read inside the app - the publisher does not allow its text to be fetched. Open it on the publisher site below.',
+       news_loaded:'Showing', news_of:'of', news_updated:'Updated', news_src_fail:'Sources not refreshed',
+       day_today:'Today', day_yesterday:'Yesterday', news_more:'Load more', news_end:'That is every item available',
        inflation_note:'Annual urban inflation', inflation_source:'Central Bank of Egypt / CAPMAS',
        infl_annual_hist:'Annual inflation — full history', infl_monthly_hist:'Monthly change', infl_years:'Yearly average',
        infl_last12:'Last 12 months', infl_from:'from', infl_to:'to', year:'Year', avg:'Average', months:'months',
@@ -1324,23 +1332,71 @@ function wireNews(){
   });
   wireNewsRail();
 }
+let NEWS_SHOWN = 20;
+function dayKey(ts){ const d = new Date(ts * 1000); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function dayLabel(ts){
+  const d = new Date(ts * 1000), now = new Date();
+  const k = dayKey(ts);
+  if(k === dayKey(Math.floor(now.getTime() / 1000))) return t('day_today');
+  if(k === dayKey(Math.floor(now.getTime() / 1000) - 86400)) return t('day_yesterday');
+  return num(d.getDate() + ' ' + t('month' + (d.getMonth() + 1)) + ' ' + d.getFullYear());
+}
+function newsRowHtml(it, tab, i, withDay){
+  const head = withDay ? '<div class="dayhead" style="font-size:var(--f11);font-weight:700;color:var(--dim);padding:10px 0 4px">' + esc(dayLabel(it.ts)) + '</div>' : '';
+  return head + '<a class="newsrow" href="' + storyHref(tab, i) + '"><span class="t" dir="auto">' + esc(itemTitle(it)) + '</span>' +
+    '<span class="src">' + esc(srcName(it)) + (newsWhen(it) ? ' · ' + newsWhen(it) : '') + '</span></a>';
+}
 function screenNews(tab){
-
-  setActive('egx');
   NEWS_TAB = tab;
   $('#screenTitle').textContent = t('news');
   const items = newsItems(tab);
   const tabs = '<div class="newstabs">' +
     '<button data-nav="eg" class="' + (tab === 'eg' ? 'on' : '') + '">' + t('news_eg') + '</button>' +
     '<button data-nav="global" class="' + (tab === 'global' ? 'on' : '') + '">' + t('news_global') + '</button></div>';
+  const failed = ((S.news && S.news.sources) || []).filter(x => x.tab === tab && !x.ok).map(x => x.source);
+  const meta = '<div class="dim" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font-size:var(--f11);padding:2px 0 8px">' +
+    '<span id="newsCount"></span><span>' + t('news_updated') + ' ' + (S.news && S.news.updated ? storyStamp({ ts: S.news.updated }) : '—') + '</span></div>' +
+    (failed.length ? '<div class="dim" style="font-size:var(--f11);color:#E0A800;padding-block-end:6px">' + t('news_src_fail') + ': ' + esc(failed.join(' · ')) + '</div>' : '');
   const list = items.length
-    ? '<div class="rowlist" style="padding-inline:12px">' + items.map((it, i) =>
-        '<a class="newsrow" href="' + storyHref(tab, i) + '"><span class="t" dir="auto">' + esc(itemTitle(it)) + '</span>' +
-        '<span class="src">' + esc(srcName(it)) + (newsWhen(it) ? ' · ' + newsWhen(it) : '') + '</span></a>').join('') + '</div>'
+    ? '<div id="newslist" style="padding-inline:12px"></div><div id="newsSentinel" style="height:1px"></div>' +
+      '<div id="newsEnd" class="dim" style="display:none;text-align:center;font-size:var(--f11);padding:14px 0">' + t('news_end') + '</div>'
     : '<div class="empty">' + (tab === 'eg' ? t('no_disclosures') : t('no_news_ar')) + '</div>';
-  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
-    '<b>' + t('news') + '</b></div>' + sessionLine() + '<div class="newsblock">' + tabs + list + '</div>';
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '\u2192' : '\u2190') + '</a>' +
+    '<b>' + t('news') + '</b></div>' + sessionLine() + '<div class="newsblock">' + tabs + meta + list + '</div>';
   [].slice.call(document.querySelectorAll('[data-nav]')).forEach(b => b.onclick = () => { location.hash = '#/news/' + b.getAttribute('data-nav'); });
+  if(!items.length) return;
+  const box = document.getElementById('newslist');
+  let lastDay = null, shown = 0;
+  function counter(){ const c = document.getElementById('newsCount'); if(c) c.textContent = t('news_loaded') + ' ' + shown + ' ' + t('news_of') + ' ' + items.length; }
+  function more(){
+    const end = Math.min(items.length, shown + 20);
+    let html = '';
+    for(let i = shown; i < end; i++){
+      const k = dayKey(items[i].ts || 0);
+      html += newsRowHtml(items[i], tab, i, k !== lastDay);
+      lastDay = k;
+    }
+    shown = end;
+    box.insertAdjacentHTML('beforeend', html);
+    counter();
+    if(shown >= items.length){ const s2 = document.getElementById('newsSentinel'); if(s2) s2.remove(); const e = document.getElementById('newsEnd'); if(e) e.style.display = 'block'; }
+  }
+  more();
+  const sent = document.getElementById('newsSentinel');
+  if(sent && 'IntersectionObserver' in window){
+    const io = new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)){ if(shown < items.length) more(); } }, { rootMargin: '400px' });
+    io.observe(sent);
+  } else if(sent){
+    window.addEventListener('scroll', function onS(){
+      if(shown >= items.length){ window.removeEventListener('scroll', onS); return; }
+      if(window.innerHeight + window.scrollY >= document.body.scrollHeight - 400) more();
+    });
+  }
+}
+function storyStamp(it){
+  if(!it.ts) return '';
+  const d = new Date(it.ts * 1000);
+  return num(d.getDate() + ' ' + t('month' + (d.getMonth() + 1)) + ' · ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'));
 }
 function screenStory(tab, i){
   const it = newsItems(tab)[i];
@@ -1348,13 +1404,28 @@ function screenStory(tab, i){
   let host = '';
   try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch(e){ host = ''; }
   const url = esc(it.url || '#');
+  const body = (it.body && it.body.length) ? it.body : null;
+  const summary = it.summary ? String(it.summary) : '';
+  let inner;
+  if(body){
+    inner = body.map(p => '<p dir="auto">' + esc(p) + '</p>').join('');
+  } else if(summary){
+    inner = '<p dir="auto">' + esc(summary) + '</p>' +
+      '<div class="dim" style="font-size:var(--f11);margin-block-start:8px;line-height:1.5">' + t('story_summary_note') + '</div>';
+  } else {
+    inner = '<div dir="auto" style="border:1px solid var(--line);border-radius:12px;padding:12px;font-size:var(--f12);line-height:1.6">' + t('story_unreadable') + '</div>';
+  }
   $('#screenTitle').textContent = srcName(it);
-  $('#view').innerHTML = '<div class="stockhead"><a href="#/news/' + tab + '" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/news/' + tab + '" class="iconbtn">' + (LANG === 'ar' ? '\u2192' : '\u2190') + '</a>' +
     '<b class="dim" style="font-size:var(--f12)">' + esc(srcName(it)) + '</b></div>' +
-    '<div class="card story"><h2 dir="auto">' + esc(itemTitle(it)) + '</h2>' +
-    '<div class="dim" style="font-size:var(--f11)">' + esc(srcName(it)) + (newsWhen(it) ? ' · ' + newsWhen(it) : '') + '</div>' +
-    '<a class="btn primary" style="display:block;text-align:center;margin-block-start:14px" href="' + url + '" target="_blank" rel="noopener">' + t('open_original') + '</a>' +
-    '<div class="url">' + (host ? '<a href="' + url + '" target="_blank" rel="noopener">' + esc(host) + '</a>' : url) + '</div></div>';
+    '<div class="card story">' +
+      (it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" style="width:100%;border-radius:12px;margin-block-end:10px;display:block">' : '') +
+      '<h2 dir="auto">' + esc(itemTitle(it)) + '</h2>' +
+      '<div class="dim" style="font-size:var(--f11)">' + esc(srcName(it)) + (storyStamp(it) ? ' · ' + storyStamp(it) : '') + '</div>' +
+      '<div class="storybody" dir="auto" style="margin-block-start:12px;font-size:var(--f13);line-height:1.8">' + inner + '</div>' +
+      '<a class="btn primary" style="display:block;text-align:center;margin-block-start:16px" href="' + url + '" target="_blank" rel="noopener">' + t('open_original') + '</a>' +
+      '<div class="url">' + (host ? '<a href="' + url + '" target="_blank" rel="noopener">' + esc(host) + '</a>' : url) + '</div>' +
+    '</div>';
 }
 const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const MONTHS_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
