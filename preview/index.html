@@ -2331,7 +2331,10 @@ function membersHtml(code){
   if(m && m.members && m.members.length){
     return '<div class="card" style="margin-block-start:12px">' +
       '<div class="kv" style="border-block-end:0"><span>' + t('composition') + '</span><span class="num">' + m.members.length + ' ' + t('stocks') + '</span></div>' +
-      '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' + t('weights_asof') + ' ' + esc(m.as_of) + '</div>' +
+      '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' +
+        (m.members[0] && m.members[0].w != null ? t('weights_asof')
+          : (LANG === 'ar' ? 'المكونات بتاريخ' : 'Constituents as of')) + ' ' + esc(m.as_of) +
+        (m.source ? ' · ' + esc(m.source) : '') + '</div>' +
       m.members.map(x => {
         const q = qOf(x.t);
         const hasW = (x.w != null);
@@ -2340,7 +2343,8 @@ function membersHtml(code){
           '<span class="ltr" style="font-size:var(--f11);font-weight:600">' + x.t + '</span>' +
           '<span style="min-width:0"><span class="nm" dir="auto" style="font-size:var(--f11);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nm) + '</span>' +
           (hasW ? '<span class="bar" style="width:' + Math.max(4, Math.min(100, x.w * 3.2)).toFixed(0) + '%"></span>' : '') + '</span>' +
-          '<span class="num" style="font-size:var(--f11)">' + (hasW ? '<span class="dim">' + num(x.w.toFixed(2) + '%') + '</span> ' : '') +
+          '<span class="num" style="font-size:var(--f11);white-space:nowrap">' + (hasW ? '<span class="dim">' + num(x.w.toFixed(2) + '%') + '</span> ' : '') +
+          (q.last != null ? '<span>' + fmt(q.last) + '</span> ' : '') +
           '<span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span></span></a>';
       }).join('') +
       '<div class="dim" style="font-size:10px;margin-block-start:8px;line-height:1.4">' + esc(LANG === 'ar' ? (m.note_ar || '') : (m.note_en || '')) + '</div></div>';
