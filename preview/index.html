@@ -1816,15 +1816,21 @@ function anaSheet(tk){
 function screenStock(tk){
   GOPEN = null;
   setActive('stock');
-  const sym = S.symbols.find(r => r.ticker === tk);
-  if(!sym){ $('#view').innerHTML = '<div class="empty">' + t('not_found') + '</div>'; return; }
-  const q = S.quotes[tk] || {};
+  let sym = S.symbols.find(r => r.ticker === tk);
+  let idxRec = null;
+  if(!sym){
+    idxRec = (S.indices || []).find(x => x.code === tk) || null;
+    if(!idxRec){ $('#view').innerHTML = '<div class="empty">' + t('not_found') + '</div>'; return; }
+    const lb = IDX_LABEL[tk] ? L(IDX_LABEL[tk]) : tk;
+    sym = { ticker: tk, name_ar: lb, name_en: lb, status: 'ok' };
+  }
+  const q = idxRec ? { last: idxRec.value, change_pct: idxRec.change_pct } : (S.quotes[tk] || {});
   ANA = anaGet(tk);
   STK = { tk:tk, cache:{}, charts:[], syncing:false };
   $('#screenTitle').textContent = tk;
   const dead = sym.status === 'suspended';
   const onList = getList().indexOf(tk) !== -1;
-  const head = '<div class="stockhead nw"><a href="#/list" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+  const head = '<div class="stockhead nw"><a href="' + (idxRec ? '#/i/' + tk : '#/list') + '" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
     '<b class="ltr">' + tk + '</b>' +
     '<button class="iconbtn" id="followBtn" aria-label="' + t('my_list') + '" style="' + (onList ? 'color:#E0A800;border-color:#E0A800' : '') + '">' + (onList ? '★' : '☆') + '</button>' +
     (dead ? '<span class="susp">' + t('suspended_tag') + '</span>'
@@ -2330,7 +2336,8 @@ function screenIndex(code){
        : '<span class="pill flat">' + t('no_data') + '</span>') + '</div>' +
     sessionLine() +
     '<div class="chartcard"><div class="idxbar" style="justify-content:space-between"><button class="iconbtn" id="ifsBtn" aria-label="fullscreen" style="min-width:32px;height:30px">\u26f6</button>' +
-      '<span class="tf" id="itfBtn">' + idxTfLabel(idxtfGet(code)) + ' <span style="opacity:.55;font-size:10px">\u25be</span></span></div>' +
+      '<span class="tf" id="itfBtn">' + idxTfLabel(idxtfGet(code)) + ' <span style="opacity:.55;font-size:10px">\u25be</span></span>' +
+      '<a class="tf" href="#/stock/' + code + '" style="margin-inline-start:6px">' + (LANG === 'ar' ? 'التحليل' : 'Analysis') + '</a></div>' +
       '<div id="ichart" style="height:210px;direction:ltr"></div></div>' +
     membersHtml(code);
   renderIdxChart(code);
