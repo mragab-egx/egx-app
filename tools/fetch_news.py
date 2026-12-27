@@ -52,6 +52,55 @@ def parse(xml, source):
                     "ts": int(ts.timestamp()) if ts else None})
     return out
 
+
+# ---------- article body + images ----------
+# The reader inside the app shows the article text and its pictures. We extract them here,
+# at build time, because a browser cannot fetch another site's page directly.
+def _abs(u, base):
+    try:
+        return urllib.parse.urljoin(base, u)
+    except Exception:
+        return u
+
+def extract_article(url):
+    """Return (paragraphs, images). Never raises; empty lists mean the page would not give it up."""
+    try:
+        page = fetch(url)
+    except Exception as e:
+        print("body fail", str(e)[:50])
+        return [], []
+    if not page or len(page) < 500:
+        return [], []
+    images = []
+    m = re.search(r'<meta[^>]+(?:property|name)=["\']og:image["\'][^>]+content=["\']([^"\']+)', page, re.I)
+    if m:
+        images.append(_abs(m.group(1), url))
+    clean = re.sub(r'(?is)<(script|style|noscript|svg|iframe|form)[^>]*>.*?</\1>', ' ', page)
+    seg = clean
+    for pat in (r'(?is)<article[^>]*>(.*?)</article>', r'(?is)<div[^>]+class=["\'][^"\']*(?:entry-content|post-content|article-body|story-body)[^"\']*["\'][^>]*>(.*?)</div>'):
+        mm = re.search(pat, clean)
+        if mm and len(mm.group(1)) > 800:
+            seg = mm.group(1)
+            break
+    paras, seen = [], set()
+    for raw in re.findall(r'(?is)<p[^>]*>(.*?)</p>', seg):
+        t = re.sub(r'\s+', ' ', strip(raw)).strip()
+        if len(t) < 60 or t in seen:
+            continue
+        seen.add(t)
+        paras.append(t)
+        if len(paras) >= 30 or sum(len(x) for x in paras) > 12000:
+            break
+    if len(images) < 3:
+        for src in re.findall(r'(?is)<img[^>]+(?:data-src|src)=["\']([^"\']+)', seg):
+            if re.search(r'\.(jpe?g|png|webp)', src, re.I) and 'logo' not in src.lower():
+                u = _abs(src, url)
+                if u not in images:
+                    images.append(u)
+            if len(images) >= 3:
+                break
+    return paras, images[:3]
+
 def build(feeds, cap=40):
     seen, items = set(), []
     for source, url in feeds:
@@ -137,7 +186,19 @@ def arabise(items, global_tab):
                            if global_tab else eg_source(it))
     return items
 
-eg = arabise(build(EG), False)
+eg = build(EG)
+for it in eg[:32]:
+    if it.get("source") == "Google News":
+        continue          # google news links need a redirect hop we do not resolve
+    paras, imgs = extract_article(it.get("url") or "")
+    if paras:
+        it["body"] = paras
+    if imgs:
+        it["image"] = imgs[0]
+    if len(imgs) > 1:
+        it["images"] = imgs
+    print("body", len(paras), "img", len(imgs), (it.get("title") or "")[:40])
+eg = arabise(eg, False)
 gl = arabise(build(GL), True)
 if len(cache) > 1500:
     cache = dict(list(cache.items())[-1500:])
