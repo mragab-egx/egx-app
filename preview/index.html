@@ -31,9 +31,10 @@
          padding-block-start:var(--sat);min-height:56px;box-sizing:border-box;
          background:var(--card);border-block-end:1px solid var(--line);position:fixed;inset-inline:0;inset-block-start:0;z-index:60;width:100%}
   .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:34vw}
-  .inflchip:empty{display:none}
-  .inflchip{font-size:10px;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);
-            white-space:nowrap;text-decoration:none;flex:0 0 auto;line-height:1.3}
+  .inflchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;font-size:10px;padding:3px 8px;border-radius:10px;
+            border:1px solid var(--line);color:var(--text);white-space:nowrap;text-decoration:none;flex:0 0 auto;line-height:1.15}
+  .inflchip .inflv{font-weight:700;font-size:10.5px;direction:ltr;unicode-bidi:isolate}
+  .inflchip .inflL{font-size:8.5px;color:var(--dim);letter-spacing:.02em}
   .brand{font-weight:700;font-size:var(--f16);white-space:nowrap}
   .brandblock #screenTitle{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hspacer{flex:1}
@@ -415,7 +416,7 @@ document.title = '[معاينة] ' + document.title;
 <div class="app">
   <header>
     <div class="brandblock"><span class="brand" id="brand">AlfaChart</span><span class="dim" id="screenTitle"></span></div>
-    <a class="inflchip" id="inflChip" href="#/inflation" style="display:none"></a>
+    <a class="inflchip" id="inflChip" href="#/inflation"><span class="inflv" id="inflVal">CPI —</span><span class="inflL">Egyptian Inflation</span></a>
     <span class="hspacer"></span>
     <button class="iconbtn" id="searchBtn" title="search" aria-label="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="iconbtn" id="langBtn" title="AR / EN">EN</button>
@@ -952,11 +953,9 @@ function setInflChip(){
   if(!el) return;
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
   const v = inf ? (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi)) : null;
-  if(v == null){ el.style.display = 'none'; el.textContent = ''; return; }
-  const txt = (LANG === 'ar' ? 'تضخم ' : 'CPI ') + fmt(v, 1) + '%';
-  if(!/[0-9]/.test(txt)){ el.style.display = 'none'; el.textContent = ''; return; }
-  el.style.display = '';
-  el.textContent = txt;
+  const val = (v == null) ? 'CPI —' : ('CPI ' + fmt(v, 1) + '%');
+  el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">Egyptian Inflation</span>';
+  el.style.display = 'inline-flex';
 }
 function inflationLine(){
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
