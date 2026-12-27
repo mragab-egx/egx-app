@@ -91,6 +91,7 @@
   @media (prefers-reduced-motion:reduce){.tape .track{animation:none}}
   .homewrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
   .chartcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 4px;margin-block-end:10px}
+  .homewrap > .sessionline{padding-inline:0;padding-block:0 8px;margin:0}
   .charthead{display:flex;align-items:baseline;gap:8px;font-size:var(--f12);color:var(--dim);padding-block-end:4px;min-width:0}
   .charthead b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .charthead .sess{flex:0 0 auto;white-space:nowrap}
@@ -465,7 +466,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '49 · صف الجلسة في سطر واحد في اللغتين';
+window.__PREVIEW_ROUND__ = '50 · صف الجلسة على نفس حرف الكروت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
