@@ -234,6 +234,13 @@
                 color:var(--dim);font-size:15px;line-height:1;cursor:pointer;padding:0}
   .favrow .star.on{color:#E0A800;border-color:#E0A800}
   .favhead{font-size:11px;font-weight:700;color:var(--dim);margin:12px 0 2px}
+  #drawSvg{position:absolute;top:0;left:0;z-index:2;pointer-events:none}
+  .dtbar{position:absolute;top:6px;right:6px;z-index:4;display:flex;gap:3px;background:rgba(12,16,23,.62);
+         border:1px solid var(--line);border-radius:9px;padding:3px;backdrop-filter:blur(6px)}
+  .dtbar button{width:27px;height:25px;border:0;border-radius:6px;background:transparent;color:#fff;
+                font-size:12px;line-height:1;cursor:pointer;padding:0}
+  .dtbar button.on{background:var(--accent)}
+  body.chartfs .dtbar{top:44px}
   #chart{height:372px;background:transparent;border:0;border-radius:0;direction:ltr}
   .chartwrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
   .fsbtn{position:absolute;top:8px;left:8px;z-index:3;width:30px;height:30px;display:grid;place-items:center;
@@ -369,7 +376,7 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', ctype_candles:'شموع', ctype_line:'خط', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', draw_text:'النص', ctype_candles:'شموع', ctype_line:'خط', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
@@ -397,7 +404,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', tf_title:'Timeframe', ctype_candles:'Candles', ctype_line:'Line', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', tf_title:'Timeframe', draw_text:'Text', ctype_candles:'Candles', ctype_line:'Line', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', hourly:'1h', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
@@ -884,8 +891,7 @@ function sheetHtml(inner){
   /* a sheet is a step down from the screen behind it, so it carries its own way back */
   setTimeout(() => { try { history.pushState({ sheet:1 }, ''); } catch(e){} }, 0);
   return '<div class="modal on" id="sheetModal"><div class="sheet">' +
-    '<div class="sheethead"><button class="iconbtn" id="sheetBack" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</button>' +
-    '<span class="dim" style="font-size:11px">' + t('back') + '</span></div>' + inner + '</div></div>';
+    '<div class="sheethead"><button class="iconbtn" id="sheetBack" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</button></div>' + inner + '</div></div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sheetBack'); if(b) closeSheet(); });
 function closeSheet(){ const ms = document.querySelectorAll('#sheetModal'); if(ms.length) ms[ms.length-1].remove(); }
@@ -1578,7 +1584,7 @@ function screenStock(tk){
   const tfs = tfBarHtml();
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs + favBarHtml() +
-      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
+      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
@@ -1586,6 +1592,7 @@ function screenStock(tk){
   const ctb = $('#ctypeBtn');
   if(ctb) ctb.onclick = () => { ctypeSet(ctype() === 'line' ? 'candles' : 'line'); ctb.textContent = ctype() === 'line' ? t('ctype_line') : t('ctype_candles'); drawStock(tk, true); };
   wireTfBar(tk);
+  setTimeout(() => { try { renderDraw(); } catch(e){} }, 60);
   document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
     ANA.tf = b.getAttribute('data-tf');
     anaSet(tk, ANA);
@@ -1675,8 +1682,9 @@ async function drawStock(tk, keepRange){
   cs.setData(LINE ? bars.map(b => ({ time:b.time, value:b.close })) : bars);
   /* no last-price tag on any chart: the header price is the single place the current price is shown */
   try { cs.applyOptions({ lastValueVisible:false, priceLineVisible:false }); } catch(e){}
-  STK.main = main;
+  STK.main = main; STK.cs = cs;
   const charts = [main];
+  try { wireDraw(tk); main.timeScale().subscribeVisibleTimeRangeChange(() => renderDraw()); } catch(e){}
 
   /* overlays: on the price pane, driven by the Settings indicator list */
   [[IND.ema50, IND.ema1, C().ema50], [IND.ema200, IND.ema2, C().ema200]].forEach(x => {
@@ -2038,6 +2046,85 @@ function indGet(){
   return Object.assign({}, IND_DEFAULT, o);
 }
 function indSet(v){ try { localStorage.setItem(IND_KEY, JSON.stringify(v)); } catch(e){} }
+/* ---- drawings ---- */
+const DRAW_KEY = 'ac-draw-v1';
+const DRAW_TOOLS = [['h','━'],['tl','╱'],['rect','▭'],['fib','𝔽'],['txt','T']];
+let DRAW_TOOL = null, DRAW_PEND = null;
+function drawAll(){ try { return JSON.parse(localStorage.getItem(DRAW_KEY)) || {}; } catch(e){ return {}; } }
+function drawItems(tk){ const a = drawAll(); return a[tk] || []; }
+function drawSave(tk, items){ const a = drawAll(); if(items && items.length) a[tk] = items; else delete a[tk]; try { localStorage.setItem(DRAW_KEY, JSON.stringify(a)); } catch(e){} }
+function drawColor(){ return (colGet().drawline) || '#FFFFFF'; }
+function drawBar(tk){
+  const box = document.getElementById('dtbar'); if(!box) return;
+  let h = '';
+  DRAW_TOOLS.forEach(x => { h += '<button data-dtool="' + x[0] + '"' + (DRAW_TOOL === x[0] ? ' class="on"' : '') + ' title="' + x[0] + '">' + x[1] + '</button>'; });
+  h += '<button data-dundo="1" title="undo">↺</button>';
+  box.innerHTML = h;
+  box.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => {
+    const k = b.getAttribute('data-dtool');
+    DRAW_TOOL = (DRAW_TOOL === k) ? null : k; DRAW_PEND = null;
+    box.querySelectorAll('[data-dtool]').forEach(x => x.classList.toggle('on', x.getAttribute('data-dtool') === DRAW_TOOL));
+  });
+  const u = box.querySelector('[data-dundo]');
+  if(u) u.onclick = () => { const it = drawItems(tk); it.pop(); drawSave(tk, it); renderDraw(); };
+}
+function renderDraw(){
+  const svg = document.getElementById('drawSvg'), box = document.getElementById('chart');
+  if(!svg || !box || !STK.main || !STK.cs || !STK.tk) return;
+  const r = box.getBoundingClientRect();
+  svg.setAttribute('width', r.width); svg.setAttribute('height', r.height);
+  svg.style.width = r.width + 'px'; svg.style.height = r.height + 'px';
+  const ts = STK.main.timeScale(), cs = STK.cs;
+  const X = t => ts.timeToCoordinate(t), Y = p => cs.priceToCoordinate(p);
+  let out = '';
+  const items = drawItems(STK.tk);
+  items.forEach(it => {
+    const col = it.c || '#FFFFFF';
+    if(it.t === 'h'){ const yy = Y(it.p); if(yy != null) out += '<line x1="0" y1="' + yy + '" x2="' + r.width + '" y2="' + yy + '" stroke="' + col + '" stroke-width="1.3"/>'; }
+    else if(it.t === 'tl' || it.t === 'rect' || it.t === 'fib'){
+      const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
+      if([x1, y1, x2, y2].some(v => v == null)) return;
+      if(it.t === 'tl') out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1.3"/>';
+      if(it.t === 'rect') out += '<rect x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" fill="' + hexA(col, .08) + '" stroke="' + col + '" stroke-width="1.2"/>';
+      if(it.t === 'fib'){
+        [0, .236, .382, .5, .618, 1].forEach(l => {
+          const yy = y1 + (y2 - y1) * l;
+          out += '<line x1="' + Math.min(x1, x2) + '" y1="' + yy + '" x2="' + Math.max(x1, x2) + '" y2="' + yy + '" stroke="' + col + '" stroke-width="1" stroke-opacity=".85"/>' +
+                 '<text x="' + (Math.min(x1, x2) + 3) + '" y="' + (yy - 3) + '" fill="' + col + '" font-size="9">' + Math.round(l * 100) + '%</text>';
+        });
+      }
+    }
+    else if(it.t === 'txt'){ const x1 = X(it.t1), y1 = Y(it.p1); if(x1 != null && y1 != null) out += '<text x="' + x1 + '" y="' + y1 + '" fill="' + col + '" font-size="12">' + (it.s || '') + '</text>'; }
+  });
+  if(DRAW_PEND && DRAW_PEND.t1 != null){
+    const x1 = X(DRAW_PEND.t1), y1 = Y(DRAW_PEND.p1);
+    if(x1 != null && y1 != null) out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="3.5" fill="' + drawColor() + '"/>';
+  }
+  svg.innerHTML = out;
+}
+function wireDraw(tk){
+  drawBar(tk);
+  const box = document.getElementById('chart');
+  if(!box || box.__dwire) return;
+  box.__dwire = true;
+  box.addEventListener('click', ev => {
+    if(!DRAW_TOOL || !STK.main || !STK.cs) return;
+    const r = box.getBoundingClientRect();
+    const t = STK.main.timeScale().coordinateToTime(ev.clientX - r.left);
+    const p = STK.cs.coordinateToPrice(ev.clientY - r.top);
+    if(t == null || p == null) return;
+    const tk2 = STK.tk, items = drawItems(tk2);
+    if(DRAW_TOOL === 'h'){ items.push({ t:'h', p:p, c:drawColor() }); drawSave(tk2, items); renderDraw(); return; }
+    if(DRAW_TOOL === 'txt'){
+      const s2 = prompt(t('draw_text') || 'Text', '');
+      if(s2){ items.push({ t:'txt', t1:t, p1:p, s:s2, c:drawColor() }); drawSave(tk2, items); }
+      renderDraw(); return;
+    }
+    if(!DRAW_PEND){ DRAW_PEND = { t1:t, p1:p }; renderDraw(); return; }
+    items.push({ t:DRAW_TOOL, t1:DRAW_PEND.t1, p1:DRAW_PEND.p1, t2:t, p2:p, c:drawColor() });
+    DRAW_PEND = null; drawSave(tk2, items); renderDraw();
+  });
+}
 /* ---- favourites: timeframes, indicators, drawing tools ---- */
 const FAV_KEY = 'ac-fav-v1';
 const IND_LIST = [['ema50','EMA 50'],['ema200','EMA 200'],['vwap','VWAP'],['vol','Liquidity'],['rsi','RSI'],['macd','MACD'],['atr','ATR']];
@@ -2401,12 +2488,13 @@ async function screenGlobalDetail(sym){
   const tfs = tfBarHtml();
   $('#view').innerHTML = head +
     '<div class="chartcol">' + tfs + favBarHtml() +
-      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
+      '<div class="chartwrap"><div id="chart"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg></button><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
       '<div class="axends"><span id="axL"></span><span id="axR"></span></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
     '</div>';
   wireTfBar(sym);
+  setTimeout(() => { try { renderDraw(); } catch(e){} }, 60);
   document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => {
     ANA.tf = b.getAttribute('data-tf');
     anaSet(sym, ANA);
