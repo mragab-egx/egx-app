@@ -23,9 +23,10 @@
   .num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
   .ltr{direction:ltr;unicode-bidi:isolate}
   .up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)}
-  .app{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:56px 1fr 56px;
+  .app{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr 56px;
        grid-template-areas:"head" "main" "nav";min-width:0}
   header{grid-area:head;display:flex;align-items:center;gap:8px;padding-inline:var(--pad);
+         padding-block-start:env(safe-area-inset-top);min-height:56px;box-sizing:border-box;
          background:var(--card);border-block-end:1px solid var(--line);position:sticky;inset-block-start:0;z-index:20}
   .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:34vw}
   .inflchip{font-size:10px;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);
@@ -256,12 +257,12 @@
     .stockpage{grid-template-columns:1fr 336px 300px}
   }
   @media (max-height:480px) and (orientation:landscape){
-    .app{grid-template-rows:48px 1fr;grid-template-columns:1fr 56px;grid-template-areas:"head head" "main nav"}
+    .app{grid-template-rows:auto 1fr;grid-template-columns:1fr 56px;grid-template-areas:"head head" "main nav"}
     nav.rail{display:none}
     nav.bottom{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);border-block-start:0;border-inline-start:1px solid var(--line)}
     nav.bottom a{color:var(--text);font-weight:600;font-size:var(--f12)}
     nav.bottom a.on{color:var(--accent)}
-    header{height:48px}
+    header{min-height:48px;height:auto}
   }
 </style>
 <script>/* theme before first paint: no light flash */
@@ -333,7 +334,7 @@ const DICT = {
        no_inflation:'ملف التضخم لسه ما نزلش', no_chart:'مفيش بيانات شارت لهذا الرمز', no_results:'مفيش نتائج مطابقة',
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
-       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
+       no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
@@ -361,7 +362,7 @@ const DICT = {
        no_inflation:'Inflation file not published yet', no_chart:'No chart data for this ticker', no_results:'No matches',
        search_hint:'Type a stock name or ticker — or gold, silver, bitcoin, Dow, Nasdaq',
        search_all:'Search everything — stocks, gold, crypto, global indices',
-       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
+       no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', hourly:'1h', quarter:'15m', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
        last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
@@ -391,7 +392,15 @@ function setLang(l){
 /* ============ theme ============ */
 const THEME_DEFAULT = 'light';
 function nativeTheme(x){ try { if(window.AlfaNative && window.AlfaNative.setTheme) window.AlfaNative.setTheme(x); } catch(e){} }
-function applyTheme(x){ document.documentElement.setAttribute('data-theme', x); localStorage.setItem('ac-theme', x); nativeTheme(x); }
+function sysTheme(){ return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+function themeChoice(){ try { return localStorage.getItem('ac-theme') || ''; } catch(e){ return ''; } }
+function applyTheme(x, remember){ document.documentElement.setAttribute('data-theme', x); if(remember !== false){ try { localStorage.setItem('ac-theme', x); } catch(e){} } nativeTheme(x); }
+function useSystemTheme(){ try { localStorage.removeItem('ac-theme'); } catch(e){} applyTheme(sysTheme(), false); }
+try {
+  const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  const onFlip = () => { if(!themeChoice()) applyTheme(sysTheme(), false); };
+  if(mq){ if(mq.addEventListener) mq.addEventListener('change', onFlip); else if(mq.addListener) mq.addListener(onFlip); }
+} catch(e){}
 nativeTheme(localStorage.getItem('ac-theme') || ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'));
 document.documentElement.setAttribute('data-theme', localStorage.getItem('ac-theme') ||
   (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
@@ -1882,9 +1891,10 @@ function openSettings(){
     '<div class="kv"><span>' + t('language') + '</span><span>' +
       '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (LANG === 'ar' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-lang="ar">العربية</button> ' +
       '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (LANG === 'en' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-lang="en">English</button></span></div>' +
-    '<div class="kv"><span>' + t('theme') + '</span><span>' +
-      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (document.documentElement.getAttribute('data-theme') !== 'dark' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="light">' + t('light') + '</button> ' +
-      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="dark">' + t('dark') + '</button></span></div>' +
+    '<div class="kv"><span>' + t('theme') + '</span><span style="display:flex;gap:6px">' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (!themeChoice() ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="system">' + t('theme_sys') + '</button>' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (themeChoice() === 'light' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="light">' + t('light') + '</button> ' +
+      '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (themeChoice() === 'dark' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-theme-set="dark">' + t('dark') + '</button></span></div>' +
     '<div class="kv"><span>' + t('data_move') + '</span><span style="display:flex;gap:6px">' +
       '<button class="btn" id="expBtn" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('copy_data') + '</button>' +
       '<button class="btn" id="impBtn" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('import_data') + '</button></span></div>' +
@@ -1946,7 +1956,12 @@ function openSettings(){
     if(res.ok) setTimeout(() => { closeSheet(); route(); }, 1400);
   };
   document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { closeSheet(); setLang(b.getAttribute('data-lang')); route(); });
-  document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => { closeSheet(); applyTheme(b.getAttribute('data-theme-set')); route(); });
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => {
+    const v = b.getAttribute('data-theme-set');
+    closeSheet();
+    if(v === 'system') useSystemTheme(); else applyTheme(v);
+    route();
+  });
 }
 
 /* ============ global search: one index over both data files ============ */
