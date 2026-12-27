@@ -740,7 +740,14 @@ function wireInvestments(){
 }
 
 /* ---- add position sheet ---- */
-function sheetHtml(inner){ return '<div class="modal on" id="sheetModal"><div class="sheet">' + inner + '</div></div>'; }
+function sheetHtml(inner){
+  /* a sheet is a step down from the screen behind it, so it carries its own way back */
+  setTimeout(() => { try { history.pushState({ sheet:1 }, ''); } catch(e){} }, 0);
+  return '<div class="modal on" id="sheetModal"><div class="sheet">' +
+    '<div class="sheethead"><button class="iconbtn" id="sheetBack" aria-label="' + t('back') + '">' + (LANG === 'ar' ? '→' : '←') + '</button>' +
+    '<span class="dim" style="font-size:11px">' + t('back') + '</span></div>' + inner + '</div></div>';
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sheetBack'); if(b) closeSheet(); });
 function closeSheet(){ const m = document.getElementById('sheetModal'); if(m) m.remove(); }
 let PICK = null;
 function openAddPos(){
@@ -936,6 +943,7 @@ function wireNews(){
   wireNewsRail();
 }
 function screenNews(tab){
+
   setActive('egx');
   NEWS_TAB = tab;
   $('#screenTitle').textContent = t('news');
@@ -1109,6 +1117,7 @@ function screenHome(){
   wireTape(); wireNews(); wireInvestments(); wireSections(); wireHomeCards(); setHomeChart(hchartCode());
 }
 function screenList(){
+  const backList = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a><b>' + t('stocks') + '</b></div>';
   setActive('egx');
   const mineMode = (S.chip === 'mine');
   const mineN = getList().length;
@@ -1119,7 +1128,7 @@ function screenList(){
       '<a class="chip" href="#/mine">' + t('my_list') + ' ' + num(mineN) + '</a>' +
       '<span class="chip ' + (S.chip==='active'?'on':'') + '" data-chip="active">' + t('active') + '</span>' +
       '<span class="chip ' + (S.chip==='suspended'?'on':'') + '" data-chip="suspended">' + t('suspended') + '</span></div>';
-  $('#view').innerHTML = sessionLine() +
+  $('#view').innerHTML = backList + sessionLine() +
     '<div class="search"><input id="q" placeholder="' + t('search') + '" value="' + S.q.replace(/"/g,'') + '"><span class="dim" style="font-size:11px">' + num(mineMode ? mineN : S.symbols.length) + ' ' + t('stocks') + '</span></div>' +
     chipsTop +
     '<div class="chips">' +
@@ -1647,7 +1656,11 @@ function stkSetFs(on, tk, noPush){
 }
 let FS_ORIENT = (window.innerWidth > window.innerHeight) ? 'l' : 'p';
 function stkIsTouch(){ return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0); }
-window.addEventListener('popstate', () => { if(stkFsOn()) stkSetFs(false, STK.tk, true); });
+window.addEventListener('popstate', () => {
+  const m = document.getElementById('sheetModal');
+  if(m){ closeSheet(); return; }
+  if(stkFsOn()) stkSetFs(false, STK.tk, true);
+});
 window.addEventListener('keydown', e => { if(e.key === 'Escape' && stkFsOn()) stkSetFs(false, STK.tk, true); });
 let STK_RSZ = null;
 window.addEventListener('resize', () => {
@@ -1701,9 +1714,10 @@ function sparkSVG(arr, upOverride){
     '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 function screenGlobal(){
+  const backGlobal = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a><b>' + t('global') + '</b></div>';
   setActive('global');
-  if(!S.global.length){ $('#view').innerHTML = sessionLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
-  $('#view').innerHTML = sessionLine() + '<div class="rowlist">' + S.global.map(g => {
+  if(!S.global.length){ $('#view').innerHTML = backGlobal + sessionLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
+  $('#view').innerHTML = backGlobal + sessionLine() + '<div class="rowlist">' + S.global.map(g => {
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
     return '<a class="row grow growltr" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
@@ -1993,12 +2007,23 @@ function openSettings(){
     r.textContent = res.ok ? (t('import_ok') + ' · ' + res.names + ' ' + t('names') + ' · ' + res.total + ' ' + t('total')) : res.msg;
     if(res.ok) setTimeout(() => { closeSheet(); route(); }, 1400);
   };
-  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { closeSheet(); setLang(b.getAttribute('data-lang')); route(); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
+    const sheet = document.querySelector('#sheetModal .sheet');
+    const sc = sheet ? sheet.scrollTop : 0;
+    closeSheet();
+    setLang(b.getAttribute('data-lang'));
+    route();
+    openSettings();
+    const s2 = document.querySelector('#sheetModal .sheet');
+    if(s2) s2.scrollTop = sc;
+  });
   document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => {
     const v = b.getAttribute('data-theme-set');
-    closeSheet();
     if(v === 'system') useSystemTheme(); else applyTheme(v);
-    route();
+    document.querySelectorAll('[data-theme-set]').forEach(x => { x.style.background = ''; x.style.borderColor = ''; x.style.color = ''; });
+    b.style.background = 'var(--accent)'; b.style.borderColor = 'var(--accent)'; b.style.color = '#fff';
+    /* the sheet stays where it is; only the chart behind it needs repainting */
+    if(STK.tk && document.getElementById('chart')) drawStock(STK.tk, true);
   });
 }
 
