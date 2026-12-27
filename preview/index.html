@@ -787,7 +787,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '72 · مصادر اقتصادية للفيد العالمي وسقف ٢٥ خبر';
+window.__PREVIEW_ROUND__ = '73 · الفيد العالمي: ٢٥ خبر مرتبين بالأحدث';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1837,9 +1837,9 @@ function isEconNews(it){
 }
 function newsItems(tab){
   const arr = (S.news && S.news[tab]) || [];
-  /* newest-first, then at most 25 economic stories, then interleave for source variety */
+  /* newest first, keep at most 25 economic stories, and stay in date order */
   const list = (tab === 'global')
-    ? interleave(arr.filter(isEconNews).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25), 2, GSRC)
+    ? arr.filter(isEconNews).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25)
     : arr.slice();
   if(LANG !== 'ar' || tab === 'eg') return list;
   return list.filter(it => it.title_ar);   /* Arabic tab stays Arabic — never a half-translated mix */
