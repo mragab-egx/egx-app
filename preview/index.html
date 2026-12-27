@@ -51,7 +51,7 @@
   .sl.stale .dot{animation:none}
   .sl.on .dot{animation:slpulse 2s ease-in-out infinite}
   @keyframes slpulse{0%,100%{opacity:1}50%{opacity:.45}}
-  main{grid-area:main;padding:calc(56px + var(--sat) + 8px) var(--pad) calc(64px + var(--sab));max-width:1440px;width:100%;margin-inline:auto;min-width:0}
+  main{grid-area:main;padding:calc(var(--hh,56px) + var(--sat) + 8px) var(--pad) calc(64px + var(--sab));max-width:1440px;width:100%;margin-inline:auto;min-width:0}
   nav.bottom{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
              border-block-start:1px solid var(--line);position:sticky;inset-block-end:0;padding-block-end:var(--sab)}
   nav.bottom a{display:grid;place-items:center;gap:2px;font-size:var(--f11);color:var(--dim);padding:8px 0}
@@ -216,7 +216,8 @@
   .pill.flat{background:var(--bg);color:var(--dim)}
   .susp{font-size:var(--f11);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
   .empty{padding:20px;text-align:center;color:var(--dim);font-size:var(--f12)}
-  .stockhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block-end:8px}
+  .stockhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block-end:8px;
+             position:sticky;top:calc(var(--hh,56px) + var(--sat,0px));z-index:20;background:var(--bg);padding-block:6px}
   .stockhead.nw{flex-wrap:nowrap}
   .stockhead .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50}
@@ -392,7 +393,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '10 · قارئ الأخبار + الفيد كامل';
+window.__PREVIEW_ROUND__ = '12 · لافتة الجلسة بقت صادقة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -795,16 +796,21 @@ function dataAgeDays(){
     return dd < 0 ? 0 : dd;
   } catch(e){ return null; }
 }
+function lastCloseTxt(){
+  if(!S.meta || !S.meta.session_date) return '';
+  const d = new Date(S.meta.session_date + 'T00:00:00');
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+}
 function sessionState(mk){
   const open = mktOpen(mk || 'egx');
   const age = dataAgeDays();
-  if(open && (age == null || age <= 1)) return 'on';
+  if(open && age === 0) return 'on';       /* live only when the newest bar is today's */
   if(open) return 'stale';
   return 'off';
 }
 function slText(st){
   if(st === 'on') return LANG === 'ar' ? 'الجلسة شغالة' : 'Session live';
-  if(st === 'stale') return LANG === 'ar' ? 'الجلسة شغالة · بيانات إغلاق' : 'Session live · EOD data';
+  if(st === 'stale') return (LANG === 'ar' ? 'الجلسة مفتوحة · بنعرض إغلاق ' : 'Session open · showing close of ') + lastCloseTxt();
   return LANG === 'ar' ? 'السوق مقفول' : 'Market closed';
 }
 function sessionLight(mk){
@@ -3229,6 +3235,14 @@ function route(){
   return screenHome();
 }
 window.addEventListener('hashchange', route);
+function measureHeader(){
+  const h = document.querySelector('header');
+  if(h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px');
+}
+measureHeader();
+window.addEventListener('resize', measureHeader);
+window.addEventListener('orientationchange', measureHeader);
+
 let RSZ_T = null;
 window.addEventListener('resize', () => {
   clearTimeout(RSZ_T);
