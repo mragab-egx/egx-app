@@ -290,6 +290,7 @@
   .qchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .qchip .st{opacity:.55;margin-inline-start:4px}
   #legend .lgtop{display:flex;align-items:center;gap:4px}
+  #legend .lgi{pointer-events:auto;cursor:pointer}
   #legend .legtog{pointer-events:auto;background:transparent;border:0;color:inherit;opacity:.7;font:inherit;font-size:12px;line-height:1;padding:1px 3px;cursor:pointer}
   #legend.collapsed #legRows{display:none}
   #legend{position:absolute;top:44px;left:8px;z-index:3;font-size:10px;line-height:1.5;pointer-events:none;
@@ -435,7 +436,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '29 · المتوسطات من السلسلة اليومية على كل فترة، والمؤشر كمان';
+window.__PREVIEW_ROUND__ = '30 · زرار خط/شموع وقائمة، وصف المؤشر بيفتح الإعدادات، وبادج مش بياخد لمسة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -448,7 +449,7 @@ document.title = '[معاينة] ' + document.title;
     new MutationObserver(function(ms){ ms.forEach(function(m){ (m.addedNodes || []).forEach(function(n){ if(!n || n.nodeType !== 1) return; if(n.tagName === 'IMG') rewrite(n); else scan(n); }); }); }).observe(document.body, { childList:true, subtree:true });
     var d = document.createElement('div');
     d.id = 'pvBadge'; d.setAttribute('dir', 'rtl');
-    d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;inset-inline-end:8px;bottom:8px;background:#E0A800;color:#111;font:700 10px/1.25 system-ui,-apple-system,sans-serif;padding:5px 9px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center';
+    d.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:8px;inset-inline-end:8px;bottom:62px;background:#E0A800;color:#111;font:700 10px/1.25 system-ui,-apple-system,sans-serif;padding:5px 9px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center';
     d.textContent = 'معاينة · جولة ' + window.__PREVIEW_ROUND__ + ' · 2026-12-27';
     document.body.appendChild(d);
     document.body.style.paddingBlockEnd = '38px';
@@ -528,7 +529,7 @@ const DICT = {
        last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
        levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي',
        news:'الأخبار', news_all:'كل الأخبار ›', index:'مؤشر', composition:'التركيب', weights_asof:'الأوزان المعلنة',
-       alerts:'التنبيهات', open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
+       alerts:'التنبيهات', story_unreadable:'الخبر ده مش بيتقرا جوه التطبيق — موقع المصدر مش بيسمح بسحب نصه. افتحه على موقع المصدر من الزرار تحت.', open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
        story_summary_note:'ده الملخص اللي المصدر نشرُه مع الخبر. النص الكامل على موقع المصدر.',
        story_unreadable:'المقال ده مش متاح للقراءة جوه التطبيق — المصدر مش بيسمح بقراءة نصه. افتحه على موقع المصدر من الزرار تحت.',
        news_loaded:'ظاهر', news_of:'من', news_updated:'آخر تحديث', news_src_fail:'مصادر ما اتحدثتش',
@@ -2369,6 +2370,9 @@ async function drawStock(tk, keepRange){
     lh += '</div>';
     lgel.innerHTML = lh;
     lgel.classList.toggle('collapsed', col2);
+    [].slice.call(lgel.querySelectorAll('.lgi')).forEach(row => {
+      row.onclick = (ev) => { if(ev.target && ev.target.closest && ev.target.closest('.lgt')) return; openIndSheet(tk); };
+    });
     const lt = document.getElementById('legTog');
     if(lt) lt.onclick = function(ev){
       ev.stopPropagation();
@@ -2962,11 +2966,25 @@ function aggNumeric(bars, agg){
 }
 function rngBarHtml(){
   const ct0 = (STK && STK.ct) ? STK.ct : ctype();
-  let h = '<span class="tf ctchip" id="ctypeBtn" aria-label="' + ctLabel(ct0) + '">' + ctGlyph(ct0, 15) + '</span>';
+  let h = '<button class="tf ctchip' + (ct0 === 'line' ? ' on' : '') + '" data-ct="line" aria-label="' + ctLabel('line') + '">' + ctGlyph('line', 15) + '</button>' +
+    '<button class="tf ctchip' + (ct0 === 'candles' ? ' on' : '') + '" data-ct="candles" aria-label="' + ctLabel('candles') + '">' + ctGlyph('candles', 15) + '</button>' +
+    '<button class="tf ctchip" id="thMore" aria-label="more">\u25be</button>';
   RNG_ORDER.forEach(k => {
     h += '<button class="tf' + (ANA.tf === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) + '</button>';
   });
   return h;
+}
+function thMoreSheet(tk){
+  const onList = getList().indexOf(tk) !== -1;
+  const body = '<h3>' + tk + '</h3>' +
+    '<button class="btn" id="thFav" style="width:100%;margin-block-end:8px">' + (onList ? '\u2605 ' + (LANG === 'ar' ? '\u0634\u064a\u0644 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629' : 'Remove from list') : '\u2606 ' + (LANG === 'ar' ? '\u0636\u064a\u0641 \u0644\u0644\u0645\u0641\u0636\u0644\u0629' : 'Add to list')) + '</button>' +
+    '<button class="btn" id="thAlert" style="width:100%;margin-block-end:8px">' + (LANG === 'ar' ? '\u062a\u0646\u0628\u064a\u0647 \u0633\u0639\u0631\u064a' : 'Price alert') + '</button>' +
+    '<button class="btn" id="thInd" style="width:100%">' + t('ind_title') + '</button>';
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
+  const f = sh.querySelector('#thFav'); if(f) f.onclick = () => { closeSheet(); const fb = document.getElementById('followBtn'); if(fb) fb.click(); };
+  const a = sh.querySelector('#thAlert'); if(a) a.onclick = () => { closeSheet(); alertSheet(tk); };
+  const i2 = sh.querySelector('#thInd'); if(i2) i2.onclick = () => { closeSheet(); openIndSheet(tk); };
 }
 function wireRng(tk){
   document.querySelectorAll('[data-rng]').forEach(b => b.onclick = () => {
@@ -2974,14 +2992,13 @@ function wireRng(tk){
     document.querySelectorAll('[data-rng]').forEach(x => x.classList.toggle('on', x === b));
     drawStock(tk, false);
   });
-  const cb = document.getElementById('ctypeBtn');
-  if(cb) cb.onclick = () => {
-    const cur2 = (STK && STK.ct) ? STK.ct : ctype();
-    STK.ct = (cur2 === 'line') ? 'candles' : 'line';
-    cb.innerHTML = ctGlyph(STK.ct, 15);
-    cb.setAttribute('aria-label', ctLabel(STK.ct));
+  document.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => {
+    STK.ct = b.getAttribute('data-ct');
+    document.querySelectorAll('[data-ct]').forEach(x => x.classList.toggle('on', x === b));
     drawStock(tk, true);
-  };
+  });
+  const more = document.getElementById('thMore');
+  if(more) more.onclick = () => thMoreSheet(tk);
 }
 function thNewsHtml(){
   const items = newsItems('eg') || [];
