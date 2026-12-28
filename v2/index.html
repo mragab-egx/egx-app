@@ -930,7 +930,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '156 · بادج الجلسة في آخر الصف من اليمين، وأزرار التحليل والأدوات على شماله';
+window.__PREVIEW_ROUND__ = '157 · الخط الفاصل بين الرسم والأرقام بقى ظاهر في الشارت الخطي كمان';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4781,7 +4781,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     }
   } else {
     const pts = bars.map((b, i) => xAt(i).toFixed(1) + ',' + yAt(b.close).toFixed(1)).join(' ');
-    bodySvg = '<polyline fill="none" stroke="' + lineCol + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>';
+    bodySvg += '<polyline fill="none" stroke="' + lineCol + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>';
   }
 
   /* four or five readable price steps, so the level can be read straight off the chart */
