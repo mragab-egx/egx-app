@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '106 · مترجم Pine جديد: سطر الخطأ + history + atr/rma/crossover + if/else';
+window.__PREVIEW_ROUND__ = '107 · خطوة ٢: plotshape بإشارات ملوّنة + بانيل منفصل للمؤشرات تحت الشارت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3662,7 +3662,7 @@ function addSeriesCompat(ch, kind, opts){
   if(kind === 'LineSeries') return ch.addLineSeries(opts);
   return ch.addAreaSeries(opts);
 }
-const PANE_KEY_OF = { pVol:'vol', pMacd:'macd', pRsi:'rsi', pAtr:'atr' };
+const PANE_KEY_OF = { pVol:'vol', pMacd:'macd', pRsi:'rsi', pAtr:'atr', pCind:'cind' };
 function paneChart(id, h){
   const el = document.getElementById(id);
   if(!el) return null;
@@ -3684,7 +3684,7 @@ function paneChart(id, h){
   /* the date axis belongs under the last pane, never in the middle of the card */
   try {
     if(STK.main) STK.main.applyOptions({ timeScale:{ visible:true } });
-    ['pVol','pMacd','pRsi','pAtr'].forEach(pid => {
+    ['pVol','pMacd','pRsi','pAtr','pCind'].forEach(pid => {
       const e2 = document.getElementById(pid);
       if(e2 && e2.__ch) e2.__ch.applyOptions({ timeScale:{ visible: e2 === el, borderVisible:false, timeVisible:!!STK.intraday, secondsVisible:false, tickMarkFormatter:tickFmt } });
     });
@@ -3694,7 +3694,7 @@ function paneChart(id, h){
 function stkClear(){
   STK.charts.forEach(c => { try { c.remove(); } catch(e){} });
   STK.charts = [];
-  ['pVol','pMacd','pRsi','pAtr'].forEach(id => {
+  ['pVol','pMacd','pRsi','pAtr','pCind'].forEach(id => {
     const d = document.getElementById(id);
     if(d){ d.innerHTML = ''; d.style.height = '0px'; d.classList.remove('on'); }
   });
@@ -3882,7 +3882,7 @@ function screenStock(tk){
     '</div>';
   const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
-      '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
+      '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10.5px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
       '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
@@ -6306,6 +6306,7 @@ function pineRun(code, bars, opts){
   const col = (b) => b.close;
   const env = {};
   const plots = [];
+  const warnings = [];
   let overlay = true;
 
   const series = (f) => bars.map(f);
@@ -6707,9 +6708,29 @@ function pineRun(code, bars, opts){
           node.args.forEach(a => { if(a.name === 'overlay') overlay = !!numify(evalNode(a.val)); });
           return;
         }
-        if(nm === 'plot' || nm === 'plotshape' || nm === 'bgcolor' || nm === 'barcolor' || nm === 'alertcondition' || nm === 'fill'){
+        if(nm === 'plotshape' || nm === 'plotchar'){
+          const args = node.args.filter(a => !a.name);
+          const named = {};
+          node.args.filter(a => a.name).forEach(a => { named[a.name] = a.val; });
+          const cond = evalNode(args[0] ? args[0].val : null);
+          let color = '#22C55E', style = 'circle', loc = 'belowbar', text = '', title = 'Signal';
+          if(named.color) color = pineColor(nodeColor(named.color));
+          if(named.style) style = nameOf(named.style);
+          if(named.location) loc = nameOf(named.location);
+          if(named.text) text = String(evalNode(named.text) || '');
+          if(named.title) title = String(evalNode(named.title) || 'Signal');
+          if(args[1] && !named.title){
+            const v = evalNode(args[1].val);
+            if(typeof v === 'string' && !/^color\./.test(v)) title = v;
+            else if(typeof v === 'string') color = pineColor(v);
+          }
+          plots.push({ type:'shape', name: title, color: color, shape: style, location: loc, text: text, values: asArr(cond), overlay: true });
+          return;
+        }
+        if(nm === 'bgcolor' || nm === 'barcolor' || nm === 'fill' || nm === 'alertcondition'){
           const lbl = UNSUPPORTED_NAMES[nm] || nm;
-          throw pineErr(node.line, '«' + lbl + '» (' + nm + ') مش مدعوم في النسخة الحالية');
+          warnings.push({ line: node.line, msg: '«' + lbl + '» (' + nm + ') مش مدعوم في مكتبة الشارت الحالية — السطر اتخطى والباقي بيترسم' });
+          return;
         }
         throw pineErr(node.line, '«' + nm + '» مش مدعوم في النسخة الحالية');
       }
@@ -6717,6 +6738,12 @@ function pineRun(code, bars, opts){
     });
   }
 
+  function nameOf(n){
+    if(!n) return '';
+    if(n.k === 'id') return String(n.name).split('.').pop();
+    if(n.k === 'str') return n.v;
+    return '';
+  }
   function nodeColor(n){
     if(!n) return 'color.gray';
     if(n.k === 'id') return n.name;
@@ -6733,10 +6760,12 @@ function pineRun(code, bars, opts){
   const ast = pineParse(code);
   runStatements(ast);
   if(!plots.length){
-    const e = new Error('الكود مفيهوش أي plot() يرسم خط على الشارت');
-    e.pineLine = 0;
+    const e = new Error(warnings.length ? warnings[0].msg : 'الكود مفيهوش أي plot() يرسم خط على الشارت');
+    e.pineLine = warnings.length ? warnings[0].line : 0;
+    e.pineWarnings = warnings;
     throw e;
   }
+  plots.warnings = warnings;
   return plots;
 }
 
@@ -6783,17 +6812,48 @@ function plotCustomIndicators(main, bars){
   const list = customIndsGet().filter(x => x.on);
   if(!list.length){ pineErrChip(null); return; }
   const errs = [];
+  const notes = [];
+  const markers = [];
+  let paneCh = null;
+  const paneFor = () => {
+    if(paneCh) return paneCh;
+    paneCh = paneChart('pCind', 70);
+    if(paneCh){
+      try { STK.charts.push(paneCh); } catch(e){}
+      try { main.timeScale().subscribeVisibleLogicalRangeChange(r => { if(r) paneCh.timeScale().setVisibleLogicalRange(r); }); } catch(e){}
+    }
+    return paneCh;
+  };
   list.forEach(ci => {
     try {
       const plots = evalPineIndicator(ci.code, bars);
+      (plots.warnings || []).forEach(w => notes.push({ name: ci.name, line: w.line, msg: w.msg }));
       plots.forEach(pl => {
+        if(pl.type === 'shape'){
+          for(let i = 0; i < bars.length; i++){
+            const on = pl.values && pl.values[i];
+            if(!on) continue;
+            const b = bars[i];
+            markers.push({
+              time: b.time,
+              position: pl.location === 'abovebar' ? 'aboveBar' : (pl.location === 'absolute' ? 'inBar' : 'belowBar'),
+              color: pl.color || '#22C55E',
+              shape: pl.shape === 'triangleup' ? 'arrowUp' : (pl.shape === 'triangledown' ? 'arrowDown' : (pl.shape === 'square' ? 'square' : 'circle')),
+              text: pl.text || '',
+              size: 1
+            });
+          }
+          return;
+        }
+        const target = pl.overlay === false ? paneFor() : main;
+        if(!target) return;
         const pts = [];
         for(let i = 0; i < bars.length; i++){
           const v = pl.values && pl.values[i];
           if(v != null && isFinite(v)) pts.push({ time: bars[i].time, value: v });
         }
         if(!pts.length) return;
-        const ls = addSeriesCompat(main, 'LineSeries', {
+        const ls = addSeriesCompat(target, 'LineSeries', {
           color: pl.color || '#38BDF8',
           lineWidth: pl.width || 1.5,
           priceLineVisible: false,
@@ -6806,7 +6866,14 @@ function plotCustomIndicators(main, bars){
       errs.push({ name: ci.name, line: e.pineLine || 0, msg: (e && e.message) || String(e) });
     }
   });
-  pineErrChip(errs);
+  try {
+    if(markers.length && STK.cs){
+      const sorted = markers.slice().sort((a, b) => (a.time > b.time ? 1 : (a.time < b.time ? -1 : 0)));
+      if(window.LightweightCharts && LightweightCharts.createSeriesMarkers) LightweightCharts.createSeriesMarkers(STK.cs, sorted);
+      else if(STK.cs.setMarkers) STK.cs.setMarkers(sorted);
+    }
+  } catch(e){}
+  pineErrChip(errs.concat(notes));
 }
 function openPineEditor(sym, editId){
   const ar = (LANG === 'ar');
@@ -7342,7 +7409,7 @@ async function screenGlobalDetail(sym){
     '</div>';
   const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
-      '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div></div>' +
+      '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10.5px;margin-block-start:4px;display:none"></div>' +
       '<div id="anaBox"></div>' +
       '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
