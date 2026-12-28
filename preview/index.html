@@ -939,7 +939,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '167 · بوكس صفحة الأصل: الشعار مع الاسم، سعر بعرض الكارت، وصف أدوات واحد';
+window.__PREVIEW_ROUND__ = '168 · تصليح مقياس الشموع + بوكس صفحة الأصل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4817,7 +4817,10 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   /* a little air above and below, then snap to the tick grid: every number sits on a grid line
      and no candle, wick or fill is ever drawn outside the plot */
   const rawSpan = (maxV - minV) || (maxV * 0.01) || 1;
-  const yStep = niceStep(rawSpan / 4);
+  /* local snap: the chart body declares its own niceStep later, so never call the outer one here */
+  const snapStep = (raw) => { const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
+  const yStep = snapStep(rawSpan / 4);
   minV = Math.floor((minV - rawSpan * 0.08) / yStep) * yStep;
   maxV = Math.ceil((maxV + rawSpan * 0.08) / yStep) * yStep;
   const span = (maxV - minV) || 1;
