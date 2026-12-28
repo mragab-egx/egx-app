@@ -837,6 +837,18 @@
   body.chartfs .pane{flex:0 0 auto;border-block-start-color:#1C1F26}
   html[data-theme="light"] body.chartfs .pane{border-block-start-color:var(--line)}
   .axends{display:flex;justify-content:space-between;padding:0 6px;margin-top:-2px;font-size:10px;color:var(--dim);direction:ltr}
+  /* Portrait phone: the pro tool row wraps onto a second line rather than leaving a button half off the edge */
+  @media (max-width:430px) and (orientation:portrait){
+    body.chartfs #fstop{height:auto;min-height:70px;padding-block:4px}
+    body.chartfs #fstop .mid{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:2px;padding-inline:2px}
+    body.chartfs #fstop .fc{min-height:27px;padding:3px 6px;font-size:11px}
+    body.chartfs #fstop .dv{display:none}
+    body.chartfs .chartcol{padding-block-start:calc(46px + 72px + var(--sat))}
+    body.chartfs #fsrail{top:calc(46px + 72px + var(--sat))}
+    body.chartfs #legend{top:calc(46px + var(--sat) + 78px)}
+    body.chartfs #fsFavBar{top:calc(46px + 72px + var(--sat) + 8px)}
+  }
+
   /* Landscape mode on phones & compact screens: slim Pro chrome, safe-area notch support, bigger chart canvas */
   @media (orientation:landscape) and (max-height:560px){
     .stockhead{margin-block-end:4px;gap:8px}
@@ -929,7 +941,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '147 · شارت الرئيسية وشارت المؤشر بنفس المقياس (آخر شهر، محور من غير صفر أو أرقام سالبة)، بوكس الشمعة سطر واحد صغير على قد المحتوى، شريط الفريمات داخل الشاشة على 390';
+window.__PREVIEW_ROUND__ = '148 · شريط أدوات الشارت بيلف سطرين على 390 فمفيش زرار متقطع، ومؤشر مفعّل مستحيل يفضل مخفي (RSI رجع يظهر)';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4896,6 +4908,7 @@ async function drawStock(tk, keepRange){
   const oldRange = (keepRange && sameTf && STK.charts[0]) ? STK.charts[0].timeScale().getVisibleLogicalRange() : null;
   STK.lastTf = ANA.tf;
   stkClear();
+  paneRepair();
   const abox = document.getElementById('anaBox');
   if(abox) abox.innerHTML = '';
   const rngKey = (RNG_ORDER.indexOf(ANA.tf) >= 0) ? ANA.tf : (proMode ? ANA.tf : (STK.isIdx ? '1M' : '1D'));
@@ -9347,6 +9360,17 @@ const LG_KEY = 'ac-lg-hide', PANE_KEY = 'ac-pane-hide';
 function lgHidden(){ try { return JSON.parse(localStorage.getItem(LG_KEY) || '[]') || []; } catch(e){ return []; } }
 function lgToggle(k){ const a = lgHidden(), i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); try { localStorage.setItem(LG_KEY, JSON.stringify(a)); } catch(e){} }
 function paneHidden(){ try { return JSON.parse(localStorage.getItem(PANE_KEY) || '[]') || []; } catch(e){ return []; } }
+/* a pane whose indicator is switched on can never stay in the hidden list — that stale entry is
+   exactly what kept RSI off the chart after it had been turned on */
+function paneRepair(){
+  try {
+    const hid = paneHidden();
+    if(!hid || !hid.length) return;
+    const ind = indGet();
+    const keep = hid.filter(k => !ind[k]);
+    if(keep.length !== hid.length) localStorage.setItem(PANE_KEY, JSON.stringify(keep));
+  } catch(e){}
+}
 function paneToggle(k){ const a = paneHidden(), i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); try { localStorage.setItem(PANE_KEY, JSON.stringify(a)); } catch(e){} }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-lgt]');
