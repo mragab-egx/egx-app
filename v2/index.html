@@ -929,7 +929,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '151 · شريط أدوات الشارت بيلف سطرين على الموبايل فمفيش زرار خارج الشاشة';
+window.__PREVIEW_ROUND__ = '152 · جدول الأسماء العامية المنشور (٢٤ شركة / ٤٤ اسم) والبحث بيفهمه';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3786,15 +3786,33 @@ function openAnaSheet(tk){
   };
 }
 
-/* ============ Voice Assistant (المساعد الصوتي) ============ */
-const VOICE_ALIASES = {
-  'التجاري الدولي':'COMI','سي اي بي':'COMI','cib':'COMI','اموك':'AMOC','أموك':'AMOC',
-  'طلعت مصطفي':'TMGH','طلعت مصطفى':'TMGH','فوري':'FWRY','ابوقير':'ABUK','أبوقير':'ABUK','ابو قير':'ABUK',
-  'موبكو':'MFPC','السويدي':'SWDY','بالم هيلز':'PHDC','هيرميس':'HRHO','اي اف جي':'HRHO',
-  'القلعه':'CCAP','القلعة':'CCAP','حديد عز':'ESRS','الشرقية للدخان':'EAST','ايسترن':'EAST',
-  'جهينة':'JUFO','جهينه':'JUFO','اعمار':'EMFD','إعمار':'EMFD','مدينة مصر':'MASR','مدينه مصر':'MASR',
-  'سيدي كرير':'SKPC','المصرية للاتصالات':'ETEL','المصريه للاتصالات':'ETEL','ابن سينا':'ISPH',
-  'بلتون':'BTFH','مصر الجديدة':'HELI','اوراسكوم':'ORAS','أوراسكوم':'ORAS','كيما':'EGCH','أبو ظبي':'ADIB',
+/* ============ Colloquial names (الأسماء العامية) ============
+   Published table: only companies that are actually listed on EGX today, one code per
+   alias, no shared alias, no invented ticker. Names that are delisted (حديد عز / اسمنت
+   السويس), not a company (جهاز مستقبل مصر), ambiguous (أسمنت مصر / العربية للوبد) or
+   simply generic (اسمنت / طلعت / مصر الجديدة / عبور) are deliberately absent — the
+   official name of every listed company is still matched from the symbols list. */
+const NAME_ALIASES = {
+  'التجاري الدولي':'COMI','سي اي بي':'COMI','cib':'COMI','كومي':'COMI','البنك التجاري':'COMI',
+  'اموك':'AMOC','أموك':'AMOC','الاسكندرية للزيوت':'AMOC',
+  'طلعت مصطفي':'TMGH','طلعت مصطفى':'TMGH',
+  'فوري':'FWRY',
+  'ابوقير':'ABUK','أبوقير':'ABUK','ابو قير':'ABUK','أبو قير':'ABUK',
+  'موبكو':'MFPC','السويدي':'SWDY','بالم هيلز':'PHDC',
+  'هيرميس':'HRHO','اي اف جي':'HRHO',
+  'القلعه':'CCAP','القلعة':'CCAP',
+  'الشرقية للدخان':'EAST','ايسترن':'EAST',
+  'جهينة':'JUFO','جهينه':'JUFO',
+  'اعمار':'EMFD','إعمار':'EMFD',
+  'مدينة مصر':'MASR','مدينه مصر':'MASR','مدينة نصر':'MASR',
+  'سيدي كرير':'SKPC',
+  'المصرية للاتصالات':'ETEL','المصريه للاتصالات':'ETEL',
+  'ابن سينا':'ISPH','بلتون':'BTFH',
+  'اوراسكوم':'ORAS','أوراسكوم':'ORAS','كيما':'EGCH','أبو ظبي':'ADIB',
+  'ايديتا':'EFID','إيديتا':'EFID','راية':'RAYA','سوديك':'OCDI'
+};
+/* the colloquial table first, then the instruments and indices the assistant also hears */
+const VOICE_ALIASES = Object.assign({
   'الذهب':'GC=F','الدهب':'GC=F','دهب':'GC=F','ذهب':'GC=F','gold':'GC=F','xau':'GC=F',
   'الفضة':'SI=F','الفضه':'SI=F','فضة':'SI=F','فضه':'SI=F','silver':'SI=F','xag':'SI=F',
   'بيتكوين':'BTC-USD','بتكوين':'BTC-USD','البيتكوين':'BTC-USD','bitcoin':'BTC-USD','btc':'BTC-USD',
@@ -3803,15 +3821,19 @@ const VOICE_ALIASES = {
   'ايثريوم':'ETH-USD','إيثريوم':'ETH-USD','eth':'ETH-USD','اس اند بي':'^GSPC','sp500':'^GSPC',
   'البترول':'BZ=F','النفط':'BZ=F','برنت':'BZ=F','oil':'BZ=F','brent':'BZ=F',
   'المؤشر الرئيسي':'EGX30','الثلاثيني':'EGX30','التلاتيني':'EGX30','egx30':'EGX30',
-  'كومي':'COMI','البنك التجاري':'COMI','التجاري الدولي':'COMI','cib':'COMI',
-  'اموك':'AMOC','أموك':'AMOC','الاسكندرية للزيوت':'AMOC',
-  'فوري':'FWRY','هيرميس':'HRHO','طلعت':'TMGH','السويدي':'SWDY','بالم هيلز':'PHDC',
-  'جهينة':'JUFO','ايديتا':'EFID','إيديتا':'EFID','عبور':'OBRI','القلعة':'CCAP',
-  'مدينة نصر':'MNHD','راية':'RAYA','سوديك':'OCDI','طلعت مصطفى':'TMGH','حديد عز':'ESRS',
-  'ابو قير':'ABUK','أبو قير':'ABUK','اسمنت':'SCEM','السويس للاسمنت':'SUGR',
-  'اعمار':'EMFD','إعمار':'EMFD','مصر الجديدة':'HELI','الصعيد':'SPMD',
   'السبعيني':'EGX70','egx70':'EGX70','egx100':'EGX100'
-};
+}, NAME_ALIASES);
+/* the search box speaks the same language as the assistant */
+function aliasTickerOf(q){
+  try {
+    const n = norm(q);
+    if(!n) return null;
+    for(const k of Object.keys(NAME_ALIASES)){
+      if(norm(k) === n) return NAME_ALIASES[k];
+    }
+    return null;
+  } catch(e){ return null; }
+}
 function findVoiceTarget(raw){
   const q = norm(raw);
   if(!q) return null;
@@ -8761,7 +8783,10 @@ function norm(s){
 }
 function buildSearchIndex(){
   const idx = [];
-  (S.symbols || []).forEach(s => idx.push({kind:'stock', key:s.ticker, ar:s.name_ar || '', en:s.name_en || '', st:s.status}));
+  const aliasOf = {};
+  Object.keys(NAME_ALIASES).forEach(a => { const tk = NAME_ALIASES[a]; (aliasOf[tk] = aliasOf[tk] || []).push(a); });
+  (S.symbols || []).forEach(s => idx.push({kind:'stock', key:s.ticker, ar:s.name_ar || '', en:s.name_en || '', st:s.status,
+    sea:(aliasOf[s.ticker] || []).join(' ')}));
   (S.global || []).forEach(g => {
     const gn = GNAME[g.symbol] || null;
     idx.push({kind:'global', key:g.symbol,
@@ -8776,10 +8801,11 @@ function searchAll(q){
   const n = norm(q);
   if(!n) return [];
   const out = [];
+  const aliasTk = aliasTickerOf(q);
   buildSearchIndex().forEach(r => {
     const tk = norm(r.key), sh = norm(r.short || '');
     let best = 9;
-    if(tk === n || (sh && sh === n)) best = 0;
+    if(tk === n || (sh && sh === n) || (aliasTk && r.key === aliasTk)) best = 0;
     else if(tk.indexOf(n) === 0 || (sh && sh.indexOf(n) === 0)) best = 1;
     else {
       /* «فضة» must find «الفضة»: compare with the article stripped on both sides */
