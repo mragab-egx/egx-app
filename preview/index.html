@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '101 · تاب التوزيعات + لينك الإفصاح واضح';
+window.__PREVIEW_ROUND__ = '102 · بيانات التحديد فوق جوه الشريط بين الخطين';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4017,26 +4017,14 @@ function simDateOf(b){
   if(!d || isNaN(d.getTime())) return '';
   return d.getUTCDate() + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
 }
-function simReadoutEl(){
-  const wrap = document.querySelector('.simplewrap');
-  if(!wrap) return null;
-  let el = wrap.querySelector('#simReadout');
-  if(!el){
-    el = document.createElement('div');
-    el.id = 'simReadout';
-    el.className = 'sim-readout';
-    wrap.appendChild(el);
-  }
-  return el;
-}
 function simDrawSel(){
-  const ro = simReadoutEl();
-  if(!SIM || !SIM.svg){ if(ro) ro.classList.remove('on'); return; }
+  const ro = document.querySelector('#simReadout'); if(ro) ro.classList.remove('on');
+  if(!SIM || !SIM.svg) return;
   const old = SIM.svg.querySelector('#simSel'); if(old) old.remove();
-  if(!SIM_SEL){ if(ro) ro.classList.remove('on'); return; }
+  if(!SIM_SEL) return;
   const { xAt, W, padT, H, padB } = SIM;
   const i0 = Math.min(SIM_SEL.i0, SIM_SEL.i1), i1 = Math.max(SIM_SEL.i0, SIM_SEL.i1);
-  if(i1 - i0 < 1){ if(ro) ro.classList.remove('on'); return; }
+  if(i1 - i0 < 1) return;
   const b0 = SIM.bars[i0], b1 = SIM.bars[i1];
   const x0 = xAt(i0), x1 = xAt(i1);
   const sel = SIM.bars.slice(i0, i1 + 1);
@@ -4047,21 +4035,41 @@ function simDrawSel(){
   const ar = (LANG === 'ar');
   const d0 = simDateOf(b0), d1 = simDateOf(b1);
   const days = (typeof b0.time === 'number' && typeof b1.time === 'number') ? Math.max(1, Math.round((b1.time - b0.time) / 86400)) : (i1 - i0);
-  SIM.svg.insertAdjacentHTML('beforeend',
-    '<g id="simSel">' +
-    '<rect x="' + x0.toFixed(1) + '" y="' + padT + '" width="' + Math.max(1, x1 - x0).toFixed(1) + '" height="' + (H - padT - padB) + '" fill="rgba(99,102,241,.16)" stroke="none"/>' +
+  const up = chg >= 0;
+
+  /* readout floats inside the band, at the top of the plot, so a finger on the
+     band edges never covers it */
+  const FS = 10, LH = 12.6;
+  const lines = [
+    { t: (ar ? 'من ' : 'from ') + d0, c: '#E5E7EB' },
+    { t: (ar ? 'إلى ' : 'to ') + d1, c: '#E5E7EB' },
+    { t: (ar ? 'المدة ' : 'span ') + days + (ar ? ' يوم' : 'd') + '  ·  ' + (up ? '+' : '') + chg.toFixed(2) + '%', c: '#E5E7EB' },
+    { t: (ar ? 'أعلى ' : 'H ') + fmt(hi) + ' · ' + (ar ? 'أدنى ' : 'L ') + fmt(lo), c: '#E5E7EB' }
+  ];
+  const maxChars = Math.max.apply(null, lines.map(l => l.t.length));
+  const need = Math.round(maxChars * (FS * 0.52) + 18);
+  const bandW = Math.max(1, x1 - x0);
+  let boxW = Math.min(need, Math.max(96, bandW - 12), W - 12);
+  let boxH = lines.length * LH + 10;
+  let boxX = x0 + (bandW - boxW) / 2;
+  if(boxX < 4) boxX = 4;
+  if(boxX + boxW > W - 4) boxX = W - 4 - boxW;
+  let boxY = padT + 6;
+  const plotTop = padT, plotBottom = H - padB;
+  if(boxY + boxH > plotBottom - 4) boxY = Math.max(plotTop + 2, plotBottom - 4 - boxH);
+
+  let g = '<g id="simSel">' +
+    '<rect x="' + x0.toFixed(1) + '" y="' + padT + '" width="' + bandW.toFixed(1) + '" height="' + (H - padT - padB) + '" fill="rgba(99,102,241,.16)" stroke="none"/>' +
     '<line x1="' + x0.toFixed(1) + '" y1="' + padT + '" x2="' + x0.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="4 3"/>' +
     '<line x1="' + x1.toFixed(1) + '" y1="' + padT + '" x2="' + x1.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-    '</g>');
-  if(ro){
-    const up = chg >= 0;
-    ro.innerHTML =
-      '<span class="sr-dates">' + (ar ? 'من ' : '') + esc(d0) + ' <b>' + (ar ? '←' : '→') + '</b> ' + esc(d1) + '</span>' +
-      '<span>' + (ar ? 'المدة ' : 'span ') + '<b>' + days + '</b> ' + (ar ? 'يوم' : 'd') + '</span>' +
-      '<span class="' + (up ? 'sr-up' : 'sr-dn') + '">' + (up ? '+' : '') + chg.toFixed(2) + '% (' + (c1 - c0 >= 0 ? '+' : '') + fmt(c1 - c0) + ')</span>' +
-      '<span>' + (ar ? 'أعلى ' : 'H ') + fmt(hi) + ' · ' + (ar ? 'أدنى ' : 'L ') + fmt(lo) + '</span>';
-    ro.classList.add('on');
-  }
+    '<rect x="' + boxX.toFixed(1) + '" y="' + boxY.toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="' + boxH.toFixed(1) + '" rx="7" fill="rgba(9,12,18,.82)" stroke="rgba(129,140,248,.65)" stroke-width="1"/>';
+  lines.forEach((l, k) => {
+    const col = (k === 2) ? (up ? '#22c55e' : '#ef4444') : l.c;
+    const tx = ar ? (boxX + boxW - 7) : (boxX + 7);
+    g += '<text x="' + tx.toFixed(1) + '" y="' + (boxY + 13 + k * LH).toFixed(1) + '" font-size="' + FS + '" font-weight="600" fill="' + col + '" text-anchor="' + (ar ? 'end' : 'start') + '" direction="' + (ar ? 'rtl' : 'ltr') + '" style="font-variant-numeric:tabular-nums">' + esc(l.t) + '</text>';
+  });
+  g += '</g>';
+  SIM.svg.insertAdjacentHTML('beforeend', g);
 }
 function simClearSel(){
   SIM_SEL = null;
