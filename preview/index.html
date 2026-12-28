@@ -549,7 +549,7 @@
   /* Minimalist Simple Line Chart (no box, no grid, high/low peak tags, touch scrub) */
   .simplewrap{position:relative;margin-block:10px 6px;min-height:228px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   #simpleChart{width:100%;height:228px;display:block;overflow:visible}
-  #simpleTip{position:absolute;top:-6px;inset-inline-start:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);
+  #simpleTip{position:absolute;top:-6px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);
              display:flex;align-items:center;gap:5px;font-size:9px;font-weight:600;color:var(--dim);line-height:1;
              background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:7px;
              padding:3px 6px;box-sizing:border-box;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;overflow:hidden;
@@ -940,7 +940,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '149 · بوكس الشمعة سطر واحد موحّد ٩px على قد المحتوى ومش بيقطع أي نص';
+window.__PREVIEW_ROUND__ = '150 · بوكس الشمعة في نص الشارت (كان بيطلع بره الشاشة من الشمال)';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
