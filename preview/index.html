@@ -394,18 +394,24 @@
   .ncard-snip{font-size:11.5px;color:var(--dim);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .newsrow-rich{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-block-end:1px solid var(--line)}
   .newsrow-rich:last-child{border-block-end:0}
-  .wn-toast{position:fixed;top:calc(var(--hh,56px) + var(--sat) + 8px);inset-inline:12px;max-width:520px;margin-inline:auto;z-index:260;
-    background:linear-gradient(135deg,color-mix(in srgb,#FACC15 14%,var(--card)),var(--card));
-    border:1.5px solid #FACC15;border-radius:14px;padding:11px 12px;box-shadow:0 12px 32px rgba(0,0,0,.55);
-    display:flex;align-items:flex-start;gap:10px;animation:wnSlide .28s ease}
+  .wn-toast{position:fixed;top:calc(var(--hh,56px) + var(--sat) + 6px);inset-inline:12px;max-width:420px;margin-inline:auto;z-index:260;
+    background:linear-gradient(135deg,color-mix(in srgb,#FACC15 12%,var(--card)),var(--card));
+    border:1.5px solid #FACC15;border-radius:12px;padding:7px 9px;box-shadow:0 10px 24px rgba(0,0,0,.5);
+    display:flex;align-items:center;gap:8px;animation:wnSlide .28s ease}
+  .wn-toast.follow{background:linear-gradient(135deg,color-mix(in srgb,#FACC15 12%,var(--card)),var(--card));border-color:#FACC15}
+  .wn-toast.general{background:linear-gradient(135deg,color-mix(in srgb,#3B82F6 14%,var(--card)),var(--card));border-color:#3B82F6}
+  .wn-toast.general .wn-ico{background:rgba(59,130,246,.18);color:#3B82F6}
+  .wn-toast.general .wn-meta{color:#3B82F6}
+  .wn-toast.general .wn-pill{background:#3B82F6;color:#fff}
   @keyframes wnSlide{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
-  .wn-ico{width:34px;height:34px;border-radius:10px;background:rgba(250,204,21,.18);color:#FACC15;display:grid;place-items:center;flex:0 0 auto}
+  .wn-ico{width:26px;height:26px;border-radius:8px;background:rgba(250,204,21,.18);color:#FACC15;display:grid;place-items:center;flex:0 0 auto}
+  .wn-ico svg{width:14px;height:14px}
   .wn-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;cursor:pointer}
-  .wn-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:700;color:#FACC15}
+  .wn-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;font-weight:700;color:#FACC15}
   .wn-pill{background:#FACC15;color:#111;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.02em}
-  .wn-ttl{font-size:13px;font-weight:700;color:var(--text);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .wn-sub{font-size:11px;color:var(--dim)}
-  .wn-x{width:28px;height:28px;border-radius:8px;border:0;background:transparent;color:var(--dim);font-size:16px;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;padding:0}
+  .wn-ttl{font-size:12px;font-weight:700;color:var(--text);line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .wn-sub{font-size:10px;color:var(--dim)}
+  .wn-x{width:22px;height:22px;border-radius:6px;border:0;background:transparent;color:var(--dim);font-size:16px;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;padding:0}
   .wn-x:hover{background:var(--line);color:var(--text)}
   .wn-unread{border-inline-start:3px solid #FACC15;padding-inline-start:10px;background:color-mix(in srgb,#FACC15 7%,transparent);border-radius:8px;margin-block:4px}
   .bell-dot.gold{background:#FACC15;color:#111;animation:wnPulse 1.8s infinite}
@@ -819,7 +825,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '94 · آخر نقطة في الشارت = سعر آخر تداول اللحظي';
+window.__PREVIEW_ROUND__ = '95 · الإشعار أصغر ولونين: أصفر للمتابعة وأزرق للعام';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6727,6 +6733,50 @@ function updateNotifDot(){
   }
 }
 let WN_TOAST_SHOWN = false;
+/* kind: 'follow' = a stock in the watchlist (yellow), 'general' = anything else (blue) */
+function showToast(o){
+  const ar = (LANG === 'ar');
+  const old = document.getElementById('wnToast'); if(old) old.remove();
+  const bellSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+  const el = document.createElement('div');
+  el.id = 'wnToast';
+  el.className = 'wn-toast ' + (o.kind === 'general' ? 'general' : 'follow');
+  el.innerHTML =
+    '<div class="wn-ico">' + bellSvg + '</div>' +
+    '<div class="wn-body" id="wnToastGo">' +
+      '<div class="wn-meta">' +
+        (o.tk ? '<span class="wn-pill">' + esc(o.tk) + '</span>' : '') +
+        '<span>' + esc(o.meta || '') + '</span>' +
+      '</div>' +
+      '<div class="wn-ttl" dir="auto">' + esc(o.title || '') + '</div>' +
+      (o.sub ? '<div class="wn-sub">' + esc(o.sub) + '</div>' : '') +
+    '</div>' +
+    '<button class="wn-x" id="wnToastClose" aria-label="close">✕</button>';
+  document.body.appendChild(el);
+  const go = el.querySelector('#wnToastGo');
+  if(go) go.onclick = () => { try { o.onGo && o.onGo(); } catch(e){} el.remove(); updateNotifDot(); };
+  const cx = el.querySelector('#wnToastClose');
+  if(cx) cx.onclick = (e) => { e.stopPropagation(); try { o.onClose && o.onClose(); } catch(e){} el.remove(); updateNotifDot(); };
+  setTimeout(() => { if(el && el.parentNode) el.remove(); }, 11000);
+  return el;
+}
+function showSessionAlertToast(){
+  try {
+    const A = S.sessAlerts;
+    if(!A || !A.alerts || !A.alerts.length) return;
+    const seen = 'ac-sess-toast-' + (A.session || '');
+    if(localStorage.getItem(seen)) return;
+    localStorage.setItem(seen, '1');
+    const a = A.alerts[0], ar = (LANG === 'ar');
+    const more = A.alerts.length - 1;
+    showToast({ kind: 'general', tk: a.symbol,
+      meta: (ar ? 'تنبيه جلسة' : 'Session alert') + (more > 0 ? ' (+' + more + ')' : ''),
+      title: (a.label || '') + ' · ' + (a.side === 'up' ? (ar ? 'فوق ' : 'above ') : (ar ? 'تحت ' : 'below ')) + fmt(a.price),
+      sub: (ar ? 'جلسة ' : 'Session ') + (A.session || ''),
+      onGo: () => { location.hash = '#/stock/' + encodeURIComponent(a.symbol); }
+    });
+  } catch(e){}
+}
 function showWatchlistNewsToast(){
   if(WN_TOAST_SHOWN) return;
   const unread = watchlistNewsList().filter(x => x.unread);
@@ -6739,7 +6789,7 @@ function showWatchlistNewsToast(){
   const bellSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
   const el = document.createElement('div');
   el.id = 'wnToast';
-  el.className = 'wn-toast';
+  el.className = 'wn-toast follow';
   el.innerHTML =
     '<div class="wn-ico">' + bellSvg + '</div>' +
     '<div class="wn-body" id="wnToastGo">' +
@@ -6918,7 +6968,7 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     READY = true;
     document.querySelectorAll('a[href="#/inflation"]').forEach(a => { a.style.display = S.inflation ? '' : 'none'; });
     route();
-    setTimeout(() => { try { showWatchlistNewsToast(); } catch(e){} }, 500);
+    setTimeout(() => { try { showWatchlistNewsToast(); if(!document.getElementById('wnToast')) showSessionAlertToast(); } catch(e){} }, 500);
     /* inside the session the app refreshes from the worker every 2 minutes; outside it, it does not poll at all */
     const refreshLive = () => {
       if(sessionState('egx') === 'closed') return;
