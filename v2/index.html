@@ -931,7 +931,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '159 · لون كارت الرئيسية بلون الفترة، فوليوم تحت الشارت بخيار ظاهر/مخفي، شريط التابات اتشال من البحث، وتنسيق أرقام واحد';
+window.__PREVIEW_ROUND__ = '160 · قسم استثماراتي متخفي من الرئيسية (الكود والبيانات زي ما هم) وسطر الكارت بقى بيعرض نفس السعر اللي القيمة محسوبة منه';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1874,7 +1874,7 @@ function invTileHtml(p, totalValue){
     '<div class="nm2" dir="auto">' + symName(p.ticker) + '</div>' +
     '<div class="big num">' + money(val) + '</div>' +
     '<div class="pl ' + cls(pl) + '">' + (pl >= 0 ? '+' : '') + money(pl) + ' (' + num(plPct.toFixed(1)) + '%)</div>' +
-    '<div class="nm2 num" style="margin-block-start:4px">' + num(p.qty) + ' × ' + money(p.avg) + '</div>' +
+    '<div class="nm2 num" style="margin-block-start:4px" title="' + (LANG === 'ar' ? 'متوسط التكلفة ' : 'avg cost ') + money(p.avg) + '">' + num(p.qty) + ' × ' + money(last) + '</div>' +
     '<button class="btn" style="margin-block-start:8px;padding:6px" data-sell="' + p.id + '">' + t('sell') + '</button>' +
     '</div>';
 }
@@ -2885,7 +2885,7 @@ function screenHome(){
       liquidityCardHtml() +
     '</div>' +
     '<div class="hnews">' + newsHtml() + '</div>' +
-    '<div class="hrest">' + investmentsHtml() + '<div id="secWrap">' + sectionHtml() + '</div></div></div>';
+    '<div class="hrest"><div id="invSection" style="display:none">' + investmentsHtml() + '</div><div id="secWrap">' + sectionHtml() + '</div></div></div>';
   wireTape(); wireNews(); wireInvestments(); wireSections(); wireHomeCards(); setHomeChart(hchartCode());
 }
 /* a screener that actually filters + 1-tap Opportunity Radar presets */
