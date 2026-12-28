@@ -357,6 +357,10 @@
   /* Thndr-style clean Stock & Index head + Minimal Simple Chart */
   /* header is a card, the same family as the home cards: same surface, border, radius */
   .th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 11px;margin-block-end:10px}
+  .th-sess{display:flex;flex-wrap:wrap;gap:1px 12px;align-items:baseline;padding:2px 0 6px;font-size:10.5px;color:var(--dim)}
+  .th-sess .sv{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+  .th-sess .sv i{font-style:normal;opacity:.85}
+  .th-sess .sv b{font-weight:700;color:var(--text);font-size:11.5px;font-variant-numeric:tabular-nums}
   .th-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block-start:12px;padding-block-start:10px;border-block-start:1px dashed var(--line)}
   .th-stats.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .th-stats .liq-col{padding:2px 4px;border-inline-start:0}
@@ -552,8 +556,8 @@
 
   .rngbar{display:flex;flex-direction:column;gap:6px;margin-block-start:8px;overflow:visible}
   .rngrow{display:flex;gap:4px;align-items:center;min-width:0}
-  .rngbar .rngchips{flex:1 1 auto;min-width:0;display:flex;gap:3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:center;-webkit-overflow-scrolling:touch;padding-inline:1px}
-  .ctbtn{position:relative;flex:0 0 auto;min-width:34px;height:32px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;z-index:2}
+  .rngbar .rngchips{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:center;-webkit-overflow-scrolling:touch;padding-inline:1px}
+  .ctbtn{position:relative;flex:0 0 auto;min-width:38px;height:36px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;z-index:2}
   .ctbtn:hover{background:color-mix(in srgb,var(--text) 10%,var(--bg))}
   .ctbtn::after{content:'';position:absolute;inset:-5px -3px}
   .ctbtn svg{display:block}
@@ -562,7 +566,7 @@
   .ctopt.on{border-color:var(--accent);background:var(--accent);color:#fff}
   .rngbar .rngchips::-webkit-scrollbar{display:none}
   .rngbar::-webkit-scrollbar{display:none}
-  .rngbar .tf{flex:0 0 auto;font-size:11px;min-height:32px;padding:5px 7px;white-space:nowrap;background:transparent;color:var(--dim);border:1px solid var(--line)}
+  .rngbar .tf{flex:0 0 auto;font-size:12.5px;min-height:36px;padding:7px 11px;white-space:nowrap;background:transparent;color:var(--dim);border:1px solid var(--line)}
   .rngbar .tf.on{background:color-mix(in srgb,var(--text) 15%,var(--bg));border-color:transparent;color:var(--text);font-weight:700}
   .qrbox{margin-block-start:14px;font-size:var(--f12);line-height:1.65;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
   .qrbox:empty{display:none}
@@ -645,7 +649,7 @@
   #legend #legMini{display:none}
   #legend.collapsed #legMini{display:block;font-size:10px;line-height:1.5;direction:ltr;text-align:start}
   #legend #legMini b{font-weight:700}
-  #legend{position:absolute;top:8px;left:8px;z-index:9;font-size:11px;line-height:1.55;pointer-events:none;max-width:64%;
+  #legend{position:absolute;top:8px;left:8px;z-index:9;font-size:11px;line-height:1.55;pointer-events:none;max-width:calc(100% - 62px);
           background:color-mix(in srgb, var(--bg) 62%, transparent);border-radius:7px;padding:2px 5px;
           color:var(--text);text-shadow:0 0 4px var(--bg)}
   #legend .lgp{font-size:12px;font-weight:700;direction:ltr;display:inline-flex;align-items:center;gap:5px}
@@ -848,6 +852,7 @@
     body.chartfs #fstop{height:38px;min-height:38px;align-items:center;padding-block:0}
     body.chartfs #fstop .mid{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-content:center}
     body.chartfs #fstop .fc{min-height:28px;padding:3px 7px;font-size:11px}
+    body.chartfs #fstop #indBtn{min-width:26px;padding-inline:4px}
     body.chartfs .chartcol{padding-top:calc(46px + var(--sat) + 38px)}
     body.chartfs #fsrail{top:calc(84px + var(--sat))}
     body.chartfs #fsFavBar{top:calc(46px + var(--sat) + 38px + 6px)}
@@ -864,7 +869,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '139 · الهوم ديسكتوب: عمود الأخبار قايمة رأسية بتملا الطول';
+window.__PREVIEW_ROUND__ = '140 · صف أرقام الجلسة مضغوط، الفريمات بحجمها القديم، السعر ثابت من غير الكروس هير';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1584,7 +1589,7 @@ function indicesHtml(){
     return '<button class="card idx' + (on ? ' on' : '') + '" data-hc="' + code + '">' +
       '<div class="lb">' + label + '</div>' +
       '<div class="v num">' + (value == null ? '—' : fmt(value)) + '</div>' +
-      '<div class="c">' + (chg == null ? '<span class="pill flat">—</span>' : '<span class="pill ' + cls(chg) + '">' + num(pct(chg)) + '</span>') + '</div></button>';
+      '<div class="c">' + (chg == null ? '<span class="pill flat">—</span>' : '<span class="pill ' + cls(chg) + '" dir="ltr" style="unicode-bidi:isolate">' + num(pct(chg)) + '</span>') + '</div></button>';
   };
   let out = IDX_ORDER.map(code => {
     const i = S.indices.find(x => x.code === code);
@@ -2083,7 +2088,8 @@ function interleave(list, cap, prio){
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function newsWhen(it){
   if(!it.ts) return '';
-  const d = new Date(it.ts * 1000);
+  const d = (typeof it.ts === 'number') ? new Date(it.ts * 1000) : new Date(it.ts);
+  if(isNaN(d.getTime())) return '';
   const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
   return '<span class="num">' + d.getDate() + '</span> ' + t('month' + (d.getMonth() + 1)) + ' · <span class="num">' + hh + ':' + mm + '</span>';
 }
@@ -2115,10 +2121,8 @@ function newsItems(tab){
 function storyHref(tab, i){ return '#/story/' + tab + '/' + i; }
 /* today's numbers as a column row, the same grid the home cards use */
 function thStatsHtml(isIdx){
-  const cell = (k, id, u) => '<div class="liq-col"><div class="liq-k">' + k + '</div><div class="liq-v" id="' + id + '">—</div>' + (u ? '<div class="liq-u">' + u + '</div>' : '') + '</div>';
-  let h = cell(t('open_lbl'), 'thO') + cell(t('high_lbl'), 'thH') + cell(t('low_lbl'), 'thL') + cell(t('prev_close'), 'thP');
-  if(!isIdx) h += cell(t('mkt_vol'), 'thV', t('shares_unit')) + cell(t('turnover'), 'thVal', t('egp_unit'));
-  return h;
+  /* one compact line of today's session numbers, not a wide grid of big cells */
+  return '<div class="th-sess" id="thStatsLine"></div>';
 }
 /* the daily series arrives with the chart, so the row fills itself as soon as it is there */
 function thStatsFill(q, tries){
@@ -2129,19 +2133,24 @@ function thStatsFill(q, tries){
     return;
   }
   const i = raw.t.length - 1;
-  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  const el = document.getElementById('thStatsLine'); if(!el) return;
   const pick = (a) => (a && a[i] != null && !isNaN(a[i])) ? a[i] : null;
   const o = pick(raw.o), h = pick(raw.h), l = pick(raw.l), v = pick(raw.v);
-  set('thO', o != null ? fmt(o) : '—');
-  set('thH', h != null ? fmt(h) : '—');
-  set('thL', l != null ? fmt(l) : '—');
-  const prevC = (i > 0 && raw.c && raw.c[i-1] != null && !isNaN(raw.c[i-1])) ? raw.c[i-1] : null;
-  set('thP', (q && q.prev_close != null) ? fmt(q.prev_close) : (prevC != null ? fmt(prevC) : '—'));
-  set('thV', (q && q.volume != null) ? fmtCompactNum(q.volume) : (v != null ? fmtCompactNum(v) : '—'));
-  /* turnover: the feed gives volume only, so value = volume × last price when no traded value was published */
+  const prevC = (q && q.prev_close != null) ? q.prev_close : ((i > 0 && raw.c && raw.c[i-1] != null && !isNaN(raw.c[i-1])) ? raw.c[i-1] : null);
   const volNow = (q && q.volume != null) ? q.volume : v;
   const valNow = (q && q.value != null) ? q.value : ((volNow != null && q && q.last != null) ? volNow * q.last : null);
-  set('thVal', valNow != null ? fmtCompactNum(valNow) : '—');
+  const ar = (LANG === 'ar');
+  const bits = [
+    [ar ? 'فتح' : 'Open', o != null ? fmt(o) : '—'],
+    [ar ? 'أعلى' : 'High', h != null ? fmt(h) : '—'],
+    [ar ? 'أدنى' : 'Low', l != null ? fmt(l) : '—'],
+    [ar ? 'إغلاق سابق' : 'Prev', prevC != null ? fmt(prevC) : '—']
+  ];
+  if(!(typeof STK !== 'undefined' && STK && STK.isIdx)){
+    bits.push([ar ? 'حجم' : 'Vol', volNow != null ? fmtCompactNum(volNow) : '—']);
+    bits.push([ar ? 'قيمة' : 'Value', valNow != null ? fmtCompactNum(valNow) : '—']);
+  }
+  el.innerHTML = bits.map(b => '<span class="sv"><i>' + b[0] + '</i><b class="num">' + b[1] + '</b></span>').join('');
 }
 function itemBody(it){
   if(LANG === 'ar' && it.body_ar && it.body_ar.length) return it.body_ar;
@@ -3786,7 +3795,7 @@ function paneChart(id, h){
     localization:{ timeFormatter: crossTimeFmt },
     grid:{ vertLines:{color: proDark ? 'rgba(255,255,255,.04)' : CG()}, horzLines:{color: proDark ? 'rgba(255,255,255,.04)' : CG()} },
     crosshair:{ vertLine:{color:C().crosshair,labelBackgroundColor:C().crosshair}, horzLine:{color:C().crosshair,labelBackgroundColor:C().crosshair} },
-    rightPriceScale:{ borderVisible:false, entireTextOnly:true, scaleMargins:{ top:0.28, bottom:0.18 } },
+    rightPriceScale:{ borderVisible:false, entireTextOnly:true, scaleMargins:{ top:0.34, bottom:0.18 } },
     timeScale:{ borderVisible:false, visible:true, timeVisible:!!STK.intraday, secondsVisible:false, tickMarkFormatter:tickFmt },
     autoSize:true, crosshair:{ mode:1 }, handleScroll:false, handleScale:false
   });
@@ -3989,7 +3998,7 @@ function screenStock(tk){
                 : '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(q.last) + '</span>' + curTxt + '</div>' +
                   '<div class="th-chg ' + chgCls + '" id="thChgLine">' +
                     '<span class="pill ' + chgCls + '"><span class="num">' + pct(q.change_pct) + '</span></span>' +
-                    '<span class="num" style="opacity:.72">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + curTail + '</span>' +
+                    '<span class="num" dir="ltr" style="opacity:.72;unicode-bidi:isolate">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + curTail + '</span>' +
                   '</div>' +
                   '') +
         '</div>' +
@@ -4333,12 +4342,13 @@ function renderSimpleChart(bars, refPrice, isIntraday){
         (arT ? 'أعلى ' : 'H ') + fmt(_h) + ' · ' + (arT ? 'أدنى ' : 'L ') + fmt(_l);
       tip.classList.add('on');
     }
-    if(priceEl) priceEl.textContent = fmt(b.close);
+    /* the header price stays the session close; the scrub only drives the chart tooltip */
+    if(false) priceEl.textContent = fmt(b.close);
     if(chgEl && base){
       const d2 = b.close - base, p2 = (d2 / base) * 100;
       const arw = p2 > 0 ? '↗' : (p2 < 0 ? '↙' : '→');
-      chgEl.className = 'th-chg ' + cls(p2);
-      chgEl.innerHTML = '<span class="num">' + arw + ' ' + (d2 >= 0 ? '+' : '-') + fmt(Math.abs(d2)) + ' (' + pct(p2) + ')</span>' + curTail;
+      if(false){ chgEl.className = 'th-chg ' + cls(p2);
+      chgEl.innerHTML = '<span class="num">' + arw + ' ' + (d2 >= 0 ? '+' : '-') + fmt(Math.abs(d2)) + ' (' + pct(p2) + ')</span>' + curTail; }
     }
   };
   const reset = () => {
@@ -4537,7 +4547,7 @@ async function drawStock(tk, keepRange){
         }
         if(fd.ni_qoq_fq != null && isFinite(fd.ni_qoq_fq)){
           const c = fd.ni_qoq_fq >= 0 ? 'up' : 'down';
-          growthBits.push('<span class="' + c + '">' + (fd.ni_qoq_fq >= 0 ? '+' : '') + fd.ni_qoq_fq.toFixed(1) + '% ' + (ar ? 'ربعياً' : 'QoQ') + '</span>');
+          growthBits.push('<span class="' + c + '" dir="ltr" style="unicode-bidi:isolate">' + (fd.ni_qoq_fq >= 0 ? '+' : '') + fd.ni_qoq_fq.toFixed(1) + '% ' + (ar ? 'ربعياً' : 'QoQ') + '</span>');
         }
         qHtml = '<div class="fin-card">' +
           '<div class="fin-hd">' +
@@ -8506,6 +8516,9 @@ function showSessionAlertToast(){
 }
 function showWatchlistNewsToast(){
   if(WN_TOAST_SHOWN) return;
+  /* never on top of another screen's back button: home only */
+  const rt = String(location.hash || '#/');
+  if(rt !== '#/' && rt !== '#/egx' && rt !== '') return;
   const unread = watchlistNewsList().filter(x => x.unread);
   if(!unread.length) return;
   WN_TOAST_SHOWN = true;

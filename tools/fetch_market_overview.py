@@ -70,24 +70,24 @@ def parse_investor_paragraph(para):
     if not nat:
         return None
 
-    # Determine overall direction of the total net in the first clause
-    clauses = re.split(r'[،,]', p)
-    head = clauses[0] if clauses else p
+    # The total net is the first amount anywhere in the paragraph: the first comma often
+    # splits «تعاملات المستثمرين العرب» from «وسجلوا صافي بقيمة 84.486 مليون جنيه», so
+    # searching only the first clause used to drop the whole day.
+    amt_pat = re.compile(r'([\d.,]+)\s*(مليار|مليون|ألف|الف)?\s*جنيه')
+    m_tot = amt_pat.search(p)
+    if not m_tot:
+        return None
+    head = p[:m_tot.start()]
     is_sell_head = any(k in head for k in ('البيعي', 'صافي بيع', 'نحو البيع', 'للبيع', 'مبيعات'))
     is_buy_head = any(k in head for k in ('الشرائي', 'صافي شراء', 'نحو الشراء', 'للشراء', 'مشتريات'))
     if not (is_sell_head or is_buy_head):
         return None
     head_sign = -1 if is_sell_head and not is_buy_head else 1
     if is_sell_head and is_buy_head:
-        # Whichever appears first in the head clause governs total net
+        # Whichever appears first before the amount governs total net
         s_pos = min((head.find(k) for k in ('البيعي', 'صافي بيع', 'نحو البيع', 'للبيع') if k in head), default=9999)
         b_pos = min((head.find(k) for k in ('الشرائي', 'صافي شراء', 'نحو الشراء', 'للشراء') if k in head), default=9999)
         head_sign = -1 if s_pos < b_pos else 1
-
-    amt_pat = re.compile(r'([\d.,]+)\s*(مليار|مليون|ألف|الف)?\s*جنيه')
-    m_tot = amt_pat.search(head)
-    if not m_tot:
-        return None
     tot_val = parse_egp_amount(m_tot.group(1), m_tot.group(2) or '')
     if tot_val is None:
         return None
