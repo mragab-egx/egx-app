@@ -962,7 +962,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '173 · هامش الكارت + أيقونات الهيدر';
+window.__PREVIEW_ROUND__ = '174 · مؤشر التتبع بيقرا نفس إحداثيات الشموع';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5002,6 +5002,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     '<line id="scLine" x1="0" x2="0" y1="' + padT + '" y2="' + (H - padB) + '" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3" stroke-width="1" style="display:none"/>' +
     '<circle id="scDot" cx="0" cy="0" r="4.5" fill="' + lineCol + '" stroke="var(--bg)" stroke-width="2" style="display:none"/>';
   simDrawSel();
+  try { simHideTip(); } catch(e){}
 
   const priceEl = document.getElementById('thPriceNum');
   const chgEl = document.getElementById('thChgLine');
@@ -5024,7 +5025,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   let scrubbing = false;
   const showAt = (clientX) => {
     const r = svg.getBoundingClientRect();
-    const rel = Math.max(0, Math.min(1, (clientX - r.left - padL) / Math.max(1, r.width - padL - padR)));
+    const rel = Math.max(0, Math.min(1, (clientX - r.left - padL - edgeX) / Math.max(1, r.width - padL - padR - edgeX * 2)));
     const idx = Math.round(rel * (bars.length - 1));
     const b = bars[idx]; if(!b) return;
     const cx = xAt(idx).toFixed(1), cy = yAt(b.close).toFixed(1);
@@ -5062,7 +5063,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   /* two fingers pick a range; one finger keeps the candle it touched on screen */
   const idxAtX = (clientX) => {
     const r = svg.getBoundingClientRect();
-    const rel = Math.max(0, Math.min(1, (clientX - r.left - padL) / Math.max(1, r.width - padL - padR)));
+    const rel = Math.max(0, Math.min(1, (clientX - r.left - padL - edgeX) / Math.max(1, r.width - padL - padR - edgeX * 2)));
     return Math.round(rel * (bars.length - 1));
   };
   let twoFingers = false;
