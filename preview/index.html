@@ -819,7 +819,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '86 · التحليل على اليمين وبيانات الجلسة جنبه';
+window.__PREVIEW_ROUND__ = '87 · سهم رجوع واحد بنفس المقاس في كل الصفحات';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2191,7 +2191,7 @@ function screenStory(tab, i){
     inner = '<div dir="auto" style="border:1px solid var(--line);border-radius:12px;padding:12px;font-size:var(--f12);line-height:1.6">' + t('story_unreadable') + '</div>';
   }
   $('#screenTitle').textContent = srcName(it);
-  $('#view').innerHTML = '<div class="stockhead"><a href="#/news/' + tab + '" class="iconbtn">' + (LANG === 'ar' ? '\u2192' : '\u2190') + '</a>' +
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/news/' + tab + '" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
     '<b class="dim" style="font-size:var(--f12)">' + esc(srcName(it)) + '</b></div>' +
     '<div class="card story">' +
       (it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" onerror="this.remove()" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-block-end:12px;display:block">' : '') +
@@ -2637,7 +2637,7 @@ function openScreener(){
   };
 }
 function screenList(){
-  const backList = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a><b>' + t('stocks') + '</b></div>';
+  const backList = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a><b>' + t('stocks') + '</b></div>';
   setActive('egx');
   const mineMode = (S.chip === 'mine');
   const mineN = getList().length;
@@ -4743,7 +4743,7 @@ function sparkSVG(arr, upOverride){
     '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 function screenGlobal(){
-  const backGlobal = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a><b>' + t('global') + '</b></div>';
+  const backGlobal = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a><b>' + t('global') + '</b></div>';
   setActive('global');
   if(!S.global.length){ $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="empty">' + t('no_news') + '</div>'; return; }
   $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="rowlist">' + S.global.map(g => {
@@ -4778,7 +4778,7 @@ function screenInflation(){
   const month = (LANG === 'en' ? (inf.month_en || inf.month) : (inf.month_ar || inf.month)) || '';
   const src = (inf.source_urls && inf.source_urls.length) ? inf.source_urls[0] : (inf.source_url || '');
   $('#screenTitle').textContent = t('inflation');
-  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
     '<b>' + t('inflation') + '</b></div>' +
     '<div class="card"><div class="dim" style="font-size:var(--f12)">' + t('inflation_note') + '</div>' +
     '<div class="num" style="font-size:var(--f28);font-weight:700;margin-block-start:4px">' + fmt(v, 1) + '%</div>' +
@@ -4887,7 +4887,7 @@ function screenIndex(code){
   const i = S.indices.find(x => x.code === code);
   const lb = IDX_LABEL[code] ? L(IDX_LABEL[code]) : code;
   $('#screenTitle').textContent = lb;
-  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a>' +
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
     '<b class="ltr">' + code + '</b><span class="dim" dir="auto">' + t('index') + '</span>' +
     (i ? '<span class="p num">' + fmt(i.value) + '</span><span class="headright"><span class="pill ' + cls(i.change_pct) + '">' + num(pct(i.change_pct)) + '</span></span>'
        : '<span class="pill flat">' + t('no_data') + '</span>') + '</div>' +
@@ -6618,8 +6618,10 @@ function screenHeatmap(){
     return '<div class="hm-sec"><div class="hm-sh"><span>' + esc(sec) + '</span><span class="num">' + items.length + '</span></div><div class="hm-grid">' + tiles + '</div></div>';
   }).join('');
   $('#view').innerHTML = '<div class="hm-wrap">' +
-    '<div class="ov-top"><a href="#/egx" class="ov-back backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a></div>' +
-    '<h1 class="ov-title">' + (ar ? 'الخريطة الحرارية للسوق' : 'EGX Market Heatmap') + '</h1>' +
+    '<div class="ov-top" style="display:flex;align-items:center;gap:8px">' +
+      '<a href="#/egx" class="ov-back backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+      '<h1 class="ov-title" style="margin:0">' + (ar ? 'الخريطة الحرارية للسوق' : 'EGX Market Heatmap') + '</h1>' +
+    '</div>' +
     '<div class="chips" style="margin-block:8px 4px">' +
       '<button class="chip' + (HM_FILTER === 'all' ? ' on' : '') + '" data-hmf="all">' + t('all') + ' (' + stocks.length + ')</button>' +
       '<button class="chip' + (HM_FILTER === 'egx30' ? ' on' : '') + '" data-hmf="egx30">EGX30</button>' +
