@@ -2149,6 +2149,10 @@ function newsWhen(it){
   const d = (typeof it.ts === 'number') ? new Date(it.ts * 1000) : new Date(it.ts);
   if(isNaN(d.getTime())) return '';
   const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+  /* the day and the month label are built here: r141 referenced two variables that never existed,
+     which threw a ReferenceError and took the whole screen down */
+  const day = d.getDate();
+  const mLbl = t('month' + (d.getMonth() + 1));
   return '<span class="ltr">' + day + '</span> ' + mLbl + ' · <span class="ltr">' + hh + ':' + mm + '</span>';
 }
 function srcName(it){ return (LANG === 'ar' && it.source_ar) ? it.source_ar : (it.source || ''); }
