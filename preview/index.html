@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '108 · خطوة ٢: plotshape بإشارات ملوّنة + بانيل منفصل للمؤشرات تحت الشارت';
+window.__PREVIEW_ROUND__ = '110 · خطوة ٣: ألوان #hex + تعريفات بأنواع + color.new + str.tostring + تفكيك النتائج';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6070,12 +6070,19 @@ function pineLexLine(src, lineNo){
     if(c === '/' && src[i+1] === '/') break;
     if(/[0-9]/.test(c)){
       let j = i; while(j < src.length && /[0-9_]/.test(src[j])) j++;
-      if(src[j] === '.' && /[0-9]/.test(src[j+1] || '')){ j++; while(j < src.length && /[0-9_]/.test(src[j])) j++; }
+      if(src[j] === '.'){ j++; while(j < src.length && /[0-9_]/.test(src[j])) j++; }
       if(/[eE]/.test(src[j] || '') && /[0-9+-]/.test(src[j+1] || '')){
         j++; if(/[+-]/.test(src[j])) j++;
         while(j < src.length && /[0-9]/.test(src[j])) j++;
       }
       toks.push({ t:'num', v: parseFloat(src.slice(i, j).replace(/_/g, '')), line: lineNo }); i = j; continue;
+    }
+    if(c === '#'){
+      let j = i + 1;
+      while(j < src.length && /[0-9a-fA-F]/.test(src[j])) j++;
+      const hex = src.slice(i, j);
+      if(hex.length < 4) throw pineErr(lineNo, 'لون غير صالح «' + hex + '»');
+      toks.push({ t:'color', v: hex, line: lineNo }); i = j; continue;
     }
     if(c === '"' || c === "'"){
       let j = i + 1, s = '';
@@ -6160,16 +6167,28 @@ function pineParse(code){
       const tk = take();
       if(!tk) throw pineErr(line, 'تعبير ناقص');
       if(tk.t === 'num') return { k:'num', v: tk.v };
-      if(tk.t === 'str') return { k:'str', v: tk.v };
+      if(tk.t === 'str' || tk.t === 'color') return { k:'str', v: tk.v };
       if(tk.t === 'op'){
         if(tk.v === '('){ const e = expr(0); expect(')'); return postfix(e); }
+        if(tk.v === '['){
+          const items = [];
+          if(!isOp(']')){
+            while(true){
+              items.push(expr(0));
+              if(isOp(',')){ i++; continue; }
+              break;
+            }
+          }
+          expect(']');
+          return { k:'arr', items: items, line: line };
+        }
         if(tk.v === '-'){ return { k:'neg', a: unary() }; }
         if(tk.v === '+'){ return unary(); }
         throw pineErr(line, 'رمز غير متوقع «' + tk.v + '»');
       }
       if(tk.t === 'id'){
         if(tk.v === 'not') return { k:'not', a: unary() };
-        if(tk.v === 'na') return { k:'na' };
+        if(tk.v === 'na' && !(peek() && peek().t === 'op' && peek().v === '(')) return { k:'na' };
         if(tk.v === 'true') return { k:'num', v:1 };
         if(tk.v === 'false') return { k:'num', v:0 };
         if(isOp('(')){ i++; return postfix({ k:'call', name: tk.v, args: argsList(), line: tk.line }); }
@@ -6221,28 +6240,50 @@ function pineParse(code){
       pos++;
       const t0 = L.toks[0], t1 = L.toks[1];
       if(t0 && t0.t === 'id' && t0.v === 'if'){
-        const cond = parseExpr(L.toks.slice(1), L.line);
-        const thenB = child(L.indent);
-        let elseB = null;
-        const nl = peekLine();
-        if(nl && nl.indent === indent && nl.toks[0] && nl.toks[0].v === 'else'){
-          pos++;
-          if(nl.toks[1] && nl.toks[1].v === 'if'){
-            const cond2 = parseExpr(nl.toks.slice(2), nl.line);
-            const t2 = child(nl.indent);
-            elseB = [{ k:'if', cond: cond2, then: t2, else: null, line: nl.line }];
-          } else {
-            elseB = child(nl.indent);
-          }
-        }
-        out.push({ k:'if', cond: cond, then: thenB, else: elseB, line: L.line });
+        out.push(stmtIfFrom(parseExpr(L.toks.slice(1), L.line), L.indent, L.line));
         continue;
       }
       if(t0 && t0.t === 'op' && t0.v === '['){
-        throw pineErr(L.line, 'تفكيك النتائج [a, b] = ... مش مدعوم في النسخة الحالية');
+        let j = 1;
+        const names = [];
+        while(j < L.toks.length && L.toks[j].v !== ']'){
+          if(L.toks[j].t === 'id') names.push(L.toks[j].v);
+          j++;
+        }
+        if(!names.length || !L.toks[j] || !L.toks[j + 1] || L.toks[j + 1].v !== '='){
+          throw pineErr(L.line, 'صيغة التفكيك غير مفهومة');
+        }
+        out.push({ k:'multi', names: names, expr: parseExpr(L.toks.slice(j + 2), L.line), line: L.line });
+        continue;
       }
       if(t0 && t0.t === 'id' && (t0.v === 'for' || t0.v === 'while')){
         throw pineErr(L.line, 'الحلقات (' + t0.v + ') مش مدعومة في النسخة الحالية');
+      }
+      const TYPE_WORDS = ['string','int','float','bool','color','line','label','box','table','array','map','matrix','varip','var','series','simple','const','input'];
+      if(t0 && t0.t === 'id' && TYPE_WORDS.indexOf(t0.v) >= 0){
+        let base = 0;
+        while(base < L.toks.length){
+          const tk = L.toks[base];
+          if(tk.t === 'id' && (tk.v === 'array' || tk.v === 'matrix' || tk.v === 'map') && L.toks[base + 1] && L.toks[base + 1].v === '<'){
+            base++;
+            while(base < L.toks.length && L.toks[base].v !== '>') base++;
+            base++;
+            continue;
+          }
+          if(tk.t === 'id' && TYPE_WORDS.indexOf(tk.v) >= 0){ base++; continue; }
+          break;
+        }
+        const nm = L.toks[base], eq = L.toks[base + 1];
+        if(nm && nm.t === 'id' && eq && eq.t === 'op' && (eq.v === '=' || eq.v === ':=')){
+          const rhs = L.toks.slice(base + 2);
+          if(rhs[0] && rhs[0].t === 'id' && rhs[0].v === 'if'){
+            const cond = parseExpr(rhs.slice(1), L.line);
+            out.push({ k:'assign', name: nm.v, expr: ifExprFrom(cond, L.indent, L.line), line: L.line });
+          } else {
+            out.push({ k:'assign', name: nm.v, expr: parseExpr(rhs, L.line), line: L.line });
+          }
+          continue;
+        }
       }
       if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && (t1.v === '=' || t1.v === ':=')){
         const rhs = L.toks.slice(2);
@@ -6259,6 +6300,24 @@ function pineParse(code){
         continue;
       }
       if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && t1.v === '('){
+        let j = 2;
+        const params = [];
+        while(j < L.toks.length && L.toks[j].v !== ')'){
+          if(L.toks[j].t === 'id') params.push(L.toks[j].v);
+          j++;
+        }
+        if(L.toks[j + 1] && L.toks[j + 1].v === '=>'){
+          const bodyToks = L.toks.slice(j + 2);
+          if(bodyToks.length){
+            out.push({ k:'func', name: t0.v, params: params, expr: parseExpr(bodyToks, L.line), line: L.line });
+          } else {
+            const body = child(L.indent);
+            out.push({ k:'func', name: t0.v, params: params, body: body, line: L.line });
+          }
+          continue;
+        }
+      }
+      if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && t1.v === '('){
         out.push({ k:'call', expr: parseExpr(L.toks, L.line), line: L.line });
         continue;
       }
@@ -6267,6 +6326,21 @@ function pineParse(code){
     return out;
   }
 
+  function stmtIfFrom(cond, indent, line){
+    const thenB = child(indent);
+    let elseB = null;
+    const nl = peekLine();
+    if(nl && nl.indent === indent && nl.toks[0] && nl.toks[0].v === 'else'){
+      pos++;
+      if(nl.toks[1] && nl.toks[1].v === 'if'){
+        const c2 = parseExpr(nl.toks.slice(2), nl.line);
+        elseB = [stmtIfFrom(c2, nl.indent, nl.line)];
+      } else {
+        elseB = child(nl.indent);
+      }
+    }
+    return { k:'if', cond: cond, then: thenB, else: elseB, line: line };
+  }
   function ifExprFrom(cond, indent, line){
     const thenB = child(indent);
     let elseB = null;
@@ -6528,6 +6602,7 @@ function pineRun(code, bars, opts){
     return out;
   }
 
+  const funcs = {};
   const KNOWN = {
     'ta.sma':'ta.sma','ta.ema':'ta.ema','ta.rma':'ta.rma','ta.wma':'ta.wma','ta.stdev':'ta.stdev',
     'ta.highest':'ta.highest','ta.lowest':'ta.lowest','ta.rsi':'ta.rsi','ta.atr':'ta.atr','ta.tr':'ta.tr',
@@ -6555,6 +6630,19 @@ function pineRun(code, bars, opts){
   };
 
   function callFn(name, args, line){
+    if(funcs[name]){
+      const f = funcs[name];
+      const vals = args.filter(a => !a.name).map(a => evalNode(a.val));
+      const saved = {};
+      f.params.forEach((pn, i) => { saved[pn] = env[pn]; env[pn] = vals[i] !== undefined ? vals[i] : null; });
+      let out;
+      try {
+        out = f.body ? evalBlockValue(f.body) : evalNode(f.expr);
+      } finally {
+        f.params.forEach(pn => { if(saved[pn] === undefined) delete env[pn]; else env[pn] = saved[pn]; });
+      }
+      return out;
+    }
     const nm = ALIAS[name] || name;
     if(UNSUPPORTED_NAMES[nm] || UNSUPPORTED_NAMES[name]){
       throw pineErr(line, '«' + (UNSUPPORTED_NAMES[nm] || UNSUPPORTED_NAMES[name]) + '» (' + name + ') مش مدعوم في النسخة الحالية');
@@ -6575,6 +6663,113 @@ function pineRun(code, bars, opts){
       return v;
     }
     if(nm === 'input.source'){ return args[0] ? evalNode(args[0].val) : src.close; }
+    if(nm === 'color.new' || nm === 'color.rgb'){
+      const a = args.map(x => evalNode(x.val));
+      if(nm === 'color.rgb'){
+        const r = Math.max(0, Math.min(255, Math.round(numify(a[0]) || 0)));
+        const g = Math.max(0, Math.min(255, Math.round(numify(a[1]) || 0)));
+        const b2 = Math.max(0, Math.min(255, Math.round(numify(a[2]) || 0)));
+        const t2 = Math.max(0, Math.min(100, numify(a[3]) == null ? 0 : numify(a[3])));
+        return 'rgba(' + r + ',' + g + ',' + b2 + ',' + (1 - t2 / 100).toFixed(2) + ')';
+      }
+      const base = pineColor(a[0]);
+      const tr = Math.max(0, Math.min(100, numify(a[1]) == null ? 0 : numify(a[1])));
+      const hex = String(base).replace('#', '');
+      if(hex.length >= 6){
+        const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b2 = parseInt(hex.slice(4, 6), 16);
+        return 'rgba(' + r + ',' + g + ',' + b2 + ',' + (1 - tr / 100).toFixed(2) + ')';
+      }
+      return base;
+    }
+    if(nm === 'str.tostring'){
+      const v = args[0] ? evalNode(args[0].val) : '';
+      const x = isSeries(v) ? v[N - 1] : v;
+      if(x == null) return 'na';
+      return (Math.abs(x) >= 1000) ? String(Math.round(x)) : String(Math.round(x * 10000) / 10000);
+    }
+    if(nm === 'ta.macd'){
+      const a = args.map(x => evalNode(x.val));
+      const fast = ta.ema(a[0], a[1] || 12), slow = ta.ema(a[0], a[2] || 26);
+      const line = new Array(N).fill(null);
+      for(let i = 0; i < N; i++) line[i] = (fast[i] == null || slow[i] == null) ? null : fast[i] - slow[i];
+      const sig = ta.ema(line, a[3] || 9);
+      const hist = new Array(N).fill(null);
+      for(let i = 0; i < N; i++) hist[i] = (line[i] == null || sig[i] == null) ? null : line[i] - sig[i];
+      return { multi: [line, sig, hist] };
+    }
+    if(nm === 'ta.bb'){
+      const a = args.map(x => evalNode(x.val));
+      const len = a[1] || 20, mult = a[2] == null ? 2 : a[2];
+      const basis = ta.sma(a[0], len), dev = ta.stdev(a[0], len);
+      const up = new Array(N).fill(null), lo2 = new Array(N).fill(null);
+      for(let i = 0; i < N; i++){
+        if(basis[i] == null || dev[i] == null) continue;
+        up[i] = basis[i] + mult * dev[i]; lo2[i] = basis[i] - mult * dev[i];
+      }
+      return { multi: [basis, up, lo2] };
+    }
+    if(nm === 'ta.kc'){
+      const a = args.map(x => evalNode(x.val));
+      const len = a[1] || 20, mult = a[2] == null ? 2 : a[2];
+      const basis = ta.ema(a[0], len), rng = ta.rma(ta.tr(), len);
+      const up = new Array(N).fill(null), lo2 = new Array(N).fill(null);
+      for(let i = 0; i < N; i++){
+        if(basis[i] == null || rng[i] == null) continue;
+        up[i] = basis[i] + mult * rng[i]; lo2[i] = basis[i] - mult * rng[i];
+      }
+      return { multi: [basis, up, lo2] };
+    }
+    if(nm === 'ta.stoch'){
+      const a = args.map(x => evalNode(x.val));
+      const len = a[2] || 14;
+      const hh = ta.highest(src.high, len), ll = ta.lowest(src.low, len);
+      const k = new Array(N).fill(null);
+      for(let i = 0; i < N; i++) k[i] = (hh[i] == null || ll[i] == null || hh[i] === ll[i]) ? null : (src.close[i] - ll[i]) / (hh[i] - ll[i]) * 100;
+      return { multi: [k, ta.sma(k, 3)] };
+    }
+    if(nm === 'ta.dmi'){
+      const a = args.map(x => evalNode(x.val));
+      const len = a[1] || 14;
+      const plus = new Array(N).fill(null), minus = new Array(N).fill(null);
+      for(let i = 1; i < N; i++){
+        const up = bars[i].high - bars[i - 1].high, dn = bars[i - 1].low - bars[i].low;
+        plus[i] = (up > dn && up > 0) ? up : 0;
+        minus[i] = (dn > up && dn > 0) ? dn : 0;
+      }
+      const atr = ta.rma(ta.tr(), len);
+      const dip = new Array(N).fill(null), dim = new Array(N).fill(null);
+      for(let i = 0; i < N; i++){
+        if(!atr[i]) continue;
+        dip[i] = ta.rma(plus, len)[i] / atr[i] * 100;
+        dim[i] = ta.rma(minus, len)[i] / atr[i] * 100;
+      }
+      const dx = new Array(N).fill(null);
+      for(let i = 0; i < N; i++){
+        const s2 = dip[i] + dim[i];
+        dx[i] = (dip[i] == null || dim[i] == null || !s2) ? null : Math.abs(dip[i] - dim[i]) / s2 * 100;
+      }
+      return { multi: [dip, dim, ta.rma(dx, len)] };
+    }
+    if(nm === 'ta.supertrend'){
+      const a = args.map(x => evalNode(x.val));
+      const mult = a[0] == null ? 3 : a[0], len = a[1] || 10;
+      const atr = ta.rma(ta.tr(), len), hl2 = src.hl2;
+      const st = new Array(N).fill(null), dir = new Array(N).fill(null);
+      let prevUpper = null, prevLower = null, prevDir = 1;
+      for(let i = 0; i < N; i++){
+        if(atr[i] == null) continue;
+        const up = hl2[i] + mult * atr[i], lo2 = hl2[i] - mult * atr[i];
+        let upper = (prevUpper == null || up < prevUpper || src.close[i - 1] > prevUpper) ? up : prevUpper;
+        let lower = (prevLower == null || lo2 > prevLower || src.close[i - 1] < prevLower) ? lo2 : prevLower;
+        let d = prevDir;
+        if(prevDir === 1 && src.close[i] < lower) d = -1;
+        else if(prevDir === -1 && src.close[i] > upper) d = 1;
+        st[i] = d === 1 ? lower : upper;
+        dir[i] = d;
+        prevUpper = upper; prevLower = lower; prevDir = d;
+      }
+      return { multi: [st, dir] };
+    }
     const key = KNOWN[nm];
     if(!key){
       throw pineErr(line, 'الدالة «' + name + '» مش مدعومة');
@@ -6591,10 +6786,11 @@ function pineRun(code, bars, opts){
       case 'num': return node.v;
       case 'str': return node.v;
       case 'na': return null;
+      case 'arr': return { list: node.items.map(x => evalNode(x)) };
       case 'id': {
         if(env[node.name] !== undefined) return env[node.name];
         if(src[node.name] !== undefined) return src[node.name];
-        if(/^color\./.test(node.name) || /^plot\.style_/.test(node.name) || /^shape\./.test(node.name) || /^location\./.test(node.name)) return node.name;
+        if(/^(color|plot|shape|location|size|display|format|scale|barmerge|xloc|yloc|extend|font|text|alert|strategy|position|math|order|session|dayofweek|currency|adjustment|backadjustment|settlement|dividends|earnings|splits)\./.test(node.name)) return node.name;
         if(node.name === 'ta.vwap') return ta.vwap();
         if(node.name === 'ta.tr') return ta.tr();
         if(node.name === 'plot') throw pineErr(node.line, 'plot لازم يكون في سطر لوحده');
@@ -6642,7 +6838,15 @@ function pineRun(code, bars, opts){
   function runStatements(stmts){
     stmts.forEach(st => {
       if(st.k === 'assign'){ env[st.name] = evalNode(st.expr); lastValue = env[st.name]; return; }
+      if(st.k === 'multi'){
+        const v = evalNode(st.expr);
+        if(!v || !v.multi || !v.multi.length) throw pineErr(st.line, 'التفكيك [a, b] = ... محتاج دالة بترجّع أكتر من قيمة (ta.macd, ta.bb, ta.stoch, ta.dmi, ta.kc, ta.supertrend)');
+        st.names.forEach((nm, i) => { env[nm] = v.multi[i] !== undefined ? v.multi[i] : null; });
+        lastValue = v.multi[0];
+        return;
+      }
       if(st.k === 'expr'){ lastValue = evalNode(st.expr); return; }
+      if(st.k === 'func'){ funcs[st.name] = { params: st.params, expr: st.expr, body: st.body }; return; }
       if(st.k === 'decl'){ return; }
       if(st.k === 'if'){
         const cond = evalNode(st.cond);
@@ -6845,7 +7049,7 @@ function plotCustomIndicators(main, bars){
         const pts = [];
         for(let i = 0; i < bars.length; i++){
           const v = pl.values && pl.values[i];
-          if(v != null && isFinite(v)) pts.push({ time: bars[i].time, value: v });
+          if(v != null && isFinite(v)) pts.push({ time: bars[i].time, value: Math.round(v * 1e6) / 1e6 });
         }
         if(!pts.length) return;
         const ls = addSeriesCompat(target, 'LineSeries', {
