@@ -968,7 +968,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '184 · شيت نوع التخطيط بقى أصغر';
+window.__PREVIEW_ROUND__ = '185 · الشريط بيتحرك فعلاً';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1818,18 +1818,22 @@ function renderTapePage(){
   tr.innerHTML = row + row;
   tapeMarqueeStart();
 }
-let TAPE_RAF = 0, TAPE_PAUSE = false, TAPE_RESUME2 = 0;
+let TAPE_RAF = 0, TAPE_PAUSE = false, TAPE_RESUME2 = 0, TAPE_X = 0, TAPE_XOK = false;
 function tapeMarqueeStart(){
   if(TAPE_RAF) return;
   try { if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; } catch(e){}
   const wrap = document.querySelector('#tape .tapewrap'); if(!wrap) return;
   const step = () => {
     TAPE_RAF = requestAnimationFrame(step);
-    if(document.hidden || TAPE_PAUSE) return;
+    if(document.hidden || TAPE_PAUSE){ TAPE_XOK = false; return; }
     const half = wrap.scrollWidth / 2;
     if(!(half > wrap.clientWidth)) return;
-    wrap.scrollLeft += 0.4;                 /* a slow drift, about 24px a second */
-    if(wrap.scrollLeft >= half) wrap.scrollLeft -= half;
+    /* the drift is kept in a float: a phone rounds scrollLeft to whole pixels, so adding 0.4 to it
+       every frame would round straight back to the same number and the strip would stand still */
+    if(!TAPE_XOK){ TAPE_X = wrap.scrollLeft; TAPE_XOK = true; }
+    TAPE_X += 0.4;                           /* a slow drift, about 24px a second */
+    if(TAPE_X >= half) TAPE_X -= half;
+    wrap.scrollLeft = Math.round(TAPE_X);
   };
   TAPE_RAF = requestAnimationFrame(step);
 }
@@ -1845,7 +1849,7 @@ function tapeRotateStart(){   /* kept for the pages that still rotate a fixed ro
   }, 6500);
 }
 function tapeHold(on){
-  if(on){ clearTimeout(TAPE_RESUME); clearTimeout(TAPE_RESUME2); TAPE_PAUSE = true; }
+  if(on){ clearTimeout(TAPE_RESUME); clearTimeout(TAPE_RESUME2); TAPE_PAUSE = true; TAPE_XOK = false; }
   else { clearTimeout(TAPE_RESUME2); TAPE_RESUME2 = setTimeout(() => { TAPE_PAUSE = false; }, 1400); }
 }
 function wireTape(){
