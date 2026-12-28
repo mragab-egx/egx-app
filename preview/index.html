@@ -544,6 +544,7 @@
   @media (max-width:819px){
     body.on-detail header{display:none}
     body.on-detail nav.bottom{display:none}
+    body.search-open nav.bottom{display:none}
     body.on-detail main{padding-block-start:calc(10px + var(--sat))}
   }
 
@@ -930,7 +931,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '158 · أرقام محور الشارت جوه عمودها على اليمين (كانت RTL فبتطلع بره الشاشة)';
+window.__PREVIEW_ROUND__ = '159 · لون كارت الرئيسية بلون الفترة، فوليوم تحت الشارت بخيار ظاهر/مخفي، شريط التابات اتشال من البحث، وتنسيق أرقام واحد';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1725,6 +1726,13 @@ function setHomeChart(code){
   if(ix){
     const el = document.getElementById('hlast');
     if(el && ix.value != null) el.textContent = fmt(ix.value);
+    /* one format for every index number on this screen */
+    try {
+      document.querySelectorAll('.card.idx .v, .card.idx .num').forEach(c => {
+        const raw = parseFloat(String(c.textContent || '').replace(/,/g, ''));
+        if(isFinite(raw)) c.textContent = fmt(raw);
+      });
+    } catch(e){}
     if(ch && ix.change_pct != null){ ch.textContent = pct(ix.change_pct); ch.className = 'pill num ' + cls(ix.change_pct); }
   }
 }
@@ -2511,12 +2519,15 @@ function areaChartSVG(d, W, H, dec){
   xlab += '<text x="' + (padL + 1) + '" y="' + (H - 4) + '" text-anchor="start" font-size="10" style="fill:var(--dim);direction:ltr">' + yFirst + '</text>';
   if(yLast !== yFirst) xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yLast + '</text>';
   const gid = 'ag' + (++AGID);
+  /* the card follows the period it shows, exactly like the full charts */
+  const perUp = (c.length > 1) ? (c[n - 1] >= c[0]) : true;
+  const col = perUp ? 'var(--up)' : 'var(--down)';
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img">' +
     '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" style="stop-color:var(--accent);stop-opacity:.26"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>' +
+    '<stop offset="0" style="stop-color:' + col + ';stop-opacity:.26"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:0"/></linearGradient></defs>' +
     grid + '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
-    '<path d="' + line + '" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-    '<circle cx="' + xOf(n - 1).toFixed(1) + '" cy="' + yOf(c[n - 1]).toFixed(1) + '" r="3" style="fill:var(--accent)"/>' +
+    '<path d="' + line + '" fill="none" style="stroke:' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<circle cx="' + xOf(n - 1).toFixed(1) + '" cy="' + yOf(c[n - 1]).toFixed(1) + '" r="3" style="fill:' + col + '"/>' +
     ylab + xlab + '</svg>';
 }
 /* zero-based bar chart: monthly change, red below zero, green above */
@@ -4734,7 +4745,12 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   }
   const mode = simpleModeGet();
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
-  const H = 224, padL = 6, padR = 48, padT = 20, padB = 30;
+  const H = 224, padL = 6, padR = 48, padT = 20;
+  /* volume lives in a thin strip under the plot: it takes its height from the plot, never the card */
+  const VOL_ON = (typeof volOn === 'function') ? volOn() : true;
+  const HAS_VOL = bars.some(b => b.volume != null && b.volume > 0);
+  const volH = (VOL_ON && HAS_VOL) ? Math.round(H * 0.16) : 0;
+  let padB = 30 + (volH ? volH + 4 : 0);
   const vals = bars.map(b => b.close);
   let hi = -Infinity, lo = Infinity, hiI = 0, loI = 0;
   for(let i = 0; i < bars.length; i++){
@@ -4761,8 +4777,24 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   const hiX = clampX(xAt(hiI)).toFixed(1), hiY = Math.max(14, yAt(hi) - 10).toFixed(1);
   const loX = clampX(xAt(loI)).toFixed(1), loY = Math.min(H - 6, yAt(lo) + 18).toFixed(1);
 
+  /* the volume strip: same period, same colours as the candles, its own scale */
+  let volSvg = '';
+  if(volH){
+    const maxVol = Math.max.apply(null, bars.map(b => b.volume || 0)) || 1;
+    const st2 = (W - padL - padR) / Math.max(1, bars.length);
+    const bw2 = Math.max(1, Math.min(9, st2 * 0.6));
+    const baseY = H - 30;
+    for(let i = 0; i < bars.length; i++){
+      const v = bars[i].volume || 0;
+      if(!(v > 0)) continue;
+      const o = bars[i].open != null ? bars[i].open : bars[i].close;
+      const c2 = (bars[i].close >= o) ? 'var(--up)' : 'var(--down)';
+      const h2 = Math.max(0.6, (v / maxVol) * volH);
+      volSvg += '<rect x="' + (xAt(i) - bw2 / 2).toFixed(1) + '" y="' + (baseY - h2).toFixed(1) + '" width="' + bw2.toFixed(1) + '" height="' + h2.toFixed(1) + '" fill="' + c2 + '" opacity=".5"/>';
+    }
+  }
   /* a thin rule closes the plot: no candle, line or grid goes past it into the numbers */
-  let bodySvg = '<line x1="' + (W - padR) + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"/>';
+  let bodySvg = volSvg + '<line x1="' + (W - padR) + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"/>';
   if(mode === 'candles'){
     const step = (W - padL - padR) / Math.max(1, bars.length);
     const cw = Math.max(1.8, Math.min(9, step * 0.68));
@@ -6780,6 +6812,9 @@ function openCtSheet(sym){
   const rowsHtml = () => {
     const f = favGet();
     const curFavs = (f.ct && f.ct.length) ? f.ct : ['candles', 'line'];
+    const volRow = '<div class="favhead">' + (LANG === 'ar' ? 'فوليوم' : 'Volume') + '</div>' +
+      '<div class="favrow"><span class="lbl" data-voltog="1" style="cursor:pointer">' +
+      (volOn() ? (LANG === 'ar' ? 'ظاهر' : 'Shown') : (LANG === 'ar' ? 'مخفي' : 'Hidden')) + '</span></div>';
     const curKey = activeCt();
     let h = '';
     GROUPS.forEach(g => {
@@ -6792,7 +6827,7 @@ function openCtSheet(sym){
           '<button class="star' + (on ? ' on' : '') + '" data-favct="' + x[0] + '">' + (on ? '★' : '☆') + '</button></div>';
       });
     });
-    return h;
+    return volRow + h;
   };
   document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + t('ct_title') + '</h3><div id="ctRows">' + rowsHtml() + '</div>'));
   const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
@@ -6802,6 +6837,12 @@ function openCtSheet(sym){
     if(stkFsOn() && STK.tk) try { fsTopBuild(STK.tk); } catch(e){}
   };
   const wire = () => {
+    sh.querySelectorAll('[data-voltog]').forEach(el => el.onclick = () => {
+      volSet(!volOn());
+      sh.querySelector('#ctRows').innerHTML = rowsHtml();
+      wire();
+      drawStock(sym, true);
+    });
     sh.querySelectorAll('[data-pickct]').forEach(el => el.onclick = () => {
       const k = el.getAttribute('data-pickct');
       ctypeSet(k);
@@ -8861,12 +8902,13 @@ function renderSearch(q){
 }
 function openSearch(){
   const ov = document.getElementById('sov'), inp = document.getElementById('sq');
+  try { document.body.classList.add('search-open'); } catch(e){}
   ov.classList.add('on');
   inp.value = '';
   renderSearch('');
   setTimeout(() => inp.focus(), 30);
 }
-function closeSearch(){ document.getElementById('sov').classList.remove('on'); }
+function closeSearch(){ document.getElementById('sov').classList.remove('on'); try { document.body.classList.remove('search-open'); } catch(e){} }
 function wireSearch(){
   document.getElementById('searchBtn').onclick = openSearch;
   document.getElementById('sclose').onclick = closeSearch;
@@ -9400,6 +9442,9 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
 const LG_KEY = 'ac-lg-hide', PANE_KEY = 'ac-pane-hide';
 function lgHidden(){ try { return JSON.parse(localStorage.getItem(LG_KEY) || '[]') || []; } catch(e){ return []; } }
 function lgToggle(k){ const a = lgHidden(), i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); try { localStorage.setItem(LG_KEY, JSON.stringify(a)); } catch(e){} }
+/* volume strip on the stock chart: a plain switch, remembered */
+function volOn(){ try { return localStorage.getItem('ac-vol') !== '0'; } catch(e){ return true; } }
+function volSet(on){ try { localStorage.setItem('ac-vol', on ? '1' : '0'); } catch(e){} }
 function paneHidden(){ try { return JSON.parse(localStorage.getItem(PANE_KEY) || '[]') || []; } catch(e){ return []; } }
 /* a pane whose indicator is switched on can never stay in the hidden list — that stale entry is
    exactly what kept RSI off the chart after it had been turned on */
