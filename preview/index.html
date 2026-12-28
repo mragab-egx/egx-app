@@ -930,7 +930,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '154 · إصلاح: الشارت البسيط رجع يرسم (متغير اللون القديم كان بيكسر الرسم)';
+window.__PREVIEW_ROUND__ = '155 · أرقام المحور في عمود منفصل على اليمين بخط فاصل، والرسم والشبكة بيقفوا عنده';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2475,7 +2475,10 @@ function areaChartSVG(d, W, H, dec){
     ticks = ticksOf(step);
   }
   if(lo0 > 0) ticks = ticks.filter(v => v > 0);      /* a positive series never shows a step below zero */
-  let grid = '', ylab = '';
+  let grid = '';
+  /* the axis column is separated from the plot by one hairline, and the grid never crosses it */
+  grid += '<line x1="' + (padL + pw).toFixed(1) + '" y1="' + padT + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + (padT + ph).toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
+  let ylab = '';
   ticks.forEach(v => {
     const y = yOf(v);
     grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
@@ -2527,7 +2530,10 @@ function barChartSVG(d, W, H, dec){
   const step = niceStep(((hi - lo) || 1) / 3);
   lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const yOf = v => padT + ph - ((v - lo) / ((hi - lo) || 1)) * ph;
-  let grid = '', ylab = '';
+  let grid = '';
+  /* the axis column is closed off by one hairline, same as the line chart */
+  grid += '<line x1="' + (padL + pw).toFixed(1) + '" y1="' + padT + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + (padT + ph).toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
+  let ylab = '';
   for(let v = lo; v <= hi + step * 0.001; v += step){
     const y = yOf(v);
     grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
@@ -4728,7 +4734,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   }
   const mode = simpleModeGet();
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
-  const H = 224, padL = 6, padR = 42, padT = 20, padB = 30;
+  const H = 224, padL = 6, padR = 48, padT = 20, padB = 30;
   const vals = bars.map(b => b.close);
   let hi = -Infinity, lo = Infinity, hiI = 0, loI = 0;
   for(let i = 0; i < bars.length; i++){
@@ -4755,7 +4761,8 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   const hiX = clampX(xAt(hiI)).toFixed(1), hiY = Math.max(14, yAt(hi) - 10).toFixed(1);
   const loX = clampX(xAt(loI)).toFixed(1), loY = Math.min(H - 6, yAt(lo) + 18).toFixed(1);
 
-  let bodySvg = '';
+  /* a thin rule closes the plot: no candle, line or grid goes past it into the numbers */
+  let bodySvg = '<line x1="' + (W - padR) + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"/>';
   if(mode === 'candles'){
     const step = (W - padL - padR) / Math.max(1, bars.length);
     const cw = Math.max(1.8, Math.min(9, step * 0.68));
@@ -4793,7 +4800,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     const y = yAt(v);
     if(y < padT - 2 || y > H - padB + 2) continue;
     gridLines.push('<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>');
-    gridLabels.push('<text x="' + (W - padR + 6) + '" y="' + (y + 3.4).toFixed(1) + '" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums">' + fmt(v) + '</text>');
+    gridLabels.push('<text x="' + (W - 2) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums">' + fmt(v) + '</text>');
   }
   /* dates along the bottom: month name for daily bars, clock for intraday */
   const MNAMES = (LANG === 'ar') ? MONTHS_AR : MONTHS_EN;
@@ -5234,7 +5241,7 @@ async function drawStock(tk, keepRange){
     localization:{ tickmarksPriceFormatter: tickFmtCovered, timeFormatter: crossTimeFmt },
     grid:{ vertLines:{color: proMode ? (isDark ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.05)') : CG()}, horzLines:{color: proMode ? (isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)') : CG()} },
     crosshair:{ vertLine:{color:C().crosshair,labelBackgroundColor:C().crosshair}, horzLine:{color:C().crosshair,labelBackgroundColor:C().crosshair} },
-    rightPriceScale:{ borderVisible:false, entireTextOnly:true },
+    rightPriceScale:{ borderVisible:true, borderColor:'rgba(255,255,255,.18)', entireTextOnly:true, scaleMargins:{top:0.08, bottom:0.10} },
     timeScale:{ borderVisible:false, timeVisible:intraday, secondsVisible:false, rightOffset:0.5, tickMarkFormatter:tickFmt },
     autoSize:true,
     crosshair:{ mode: ANA.on ? 0 : 1 }
