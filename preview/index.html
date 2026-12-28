@@ -82,6 +82,7 @@
   h2{font-size:var(--f16);margin:16px 0 8px}
   .indices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block-end:2px}
   .idx{min-width:0;padding:8px clamp(6px,1.4vw,12px);border-radius:12px;container-type:inline-size}
+  .idx .lb{white-space:normal;line-height:1.15;font-size:10.5px;word-break:break-word}
   .idx .lb{font-size:clamp(9px,2.6cqw,13px);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .idx .v{font-size:clamp(11px,5.4cqw,20px);font-weight:700;margin-block-start:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .idx .c{font-size:clamp(9px,3.2cqw,13px);font-weight:600;line-height:1.2;white-space:normal;overflow:hidden;
@@ -438,6 +439,7 @@
   .thtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;transition:background .15s,color .15s}
   .thtab.on{background:color-mix(in srgb,var(--text) 13%,var(--bg));border-color:transparent;color:var(--text);font-weight:700}
   .thtab-cnt{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);direction:ltr}
+  .th-mktrow{gap:10px;flex-wrap:wrap}
   .th-mktrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-start:12px;flex-wrap:wrap}
   .th-mktpill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:color-mix(in srgb,var(--text) 9%,var(--bg));font-size:12px;font-weight:600;color:var(--text)}
   .th-mktpill.live{color:var(--up);background:color-mix(in srgb,var(--up) 14%,var(--bg))}
@@ -808,7 +810,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '82 · صف تابات مرتاح وسطر تحديث واحد';
+window.__PREVIEW_ROUND__ = '83 · تابات التوزيعات وموقفي · شارت بمحور تواريخ جوه السهم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1806,14 +1808,16 @@ function alertSheet(tk){
   }
 }
 document.addEventListener('click', e => {
+  const pb = e.target.closest && e.target.closest('[data-pos-tk]');
+  if(pb){ openAddPos(pb.getAttribute('data-pos-tk')); return; }
   const b = e.target.closest && e.target.closest('#alertBtn');
   if(b){ const m = (location.hash || '').match(/^#\/(?:stock|i)\/(.+)$/); if(m) alertSheet(decodeURIComponent(m[1])); }
 });
 
 function closeSheet(){ const ms = document.querySelectorAll('#sheetModal'); if(ms.length) ms[ms.length-1].remove(); }
 let PICK = null;
-function openAddPos(){
-  PICK = null;
+function openAddPos(preTk){
+  PICK = preTk || null;
   document.body.insertAdjacentHTML('beforeend', sheetHtml(
     '<h3>' + t('add_pos') + '</h3>' +
     '<label>' + t('pick_stock') + '</label>' +
@@ -1823,6 +1827,12 @@ function openAddPos(){
     '<label>' + t('qty') + '</label><input id="posQty" type="number" inputmode="numeric" step="1" />' +
     '<div class="row2"><button class="btn" id="posCancel">' + t('cancel') + '</button>' +
     '<button class="btn primary" id="posSave">' + t('save') + '</button></div>'));
+  if(preTk){
+    const pl = document.getElementById('pickList');
+    const pq = document.getElementById('pickQ');
+    if(pl) pl.innerHTML = '<div class="chip on" style="margin-block-end:6px">' + esc(preTk) + ' · ' + esc(symName(preTk)) + '</div>';
+    if(pq) pq.style.display = 'none';
+  }
   document.getElementById('posCancel').onclick = closeSheet;
   document.getElementById('posSave').onclick = () => {
     const avg = parseFloat(document.getElementById('posAvg').value);
@@ -3594,13 +3604,13 @@ function paneChart(id, h){
     grid:{ vertLines:{color: proDark ? 'rgba(255,255,255,.04)' : CG()}, horzLines:{color: proDark ? 'rgba(255,255,255,.04)' : CG()} },
     crosshair:{ vertLine:{color:C().crosshair,labelBackgroundColor:C().crosshair}, horzLine:{color:C().crosshair,labelBackgroundColor:C().crosshair} },
     rightPriceScale:{ borderVisible:false, entireTextOnly:true, scaleMargins:{ top:0.28, bottom:0.18 } },
-    timeScale:{ borderVisible:false, visible:false, timeVisible:!!STK.intraday, secondsVisible:false, tickMarkFormatter:tickFmt },
+    timeScale:{ borderVisible:false, visible:true, timeVisible:!!STK.intraday, secondsVisible:false, tickMarkFormatter:tickFmt },
     autoSize:true, crosshair:{ mode:1 }, handleScroll:false, handleScale:false
   });
   el.__ch = _ch;
   /* the date axis belongs under the last pane, never in the middle of the card */
   try {
-    if(STK.main) STK.main.applyOptions({ timeScale:{ visible:false } });
+    if(STK.main) STK.main.applyOptions({ timeScale:{ visible:true } });
     ['pVol','pMacd','pRsi','pAtr'].forEach(pid => {
       const e2 = document.getElementById(pid);
       if(e2 && e2.__ch) e2.__ch.applyOptions({ timeScale:{ visible: e2 === el, borderVisible:false, timeVisible:!!STK.intraday, secondsVisible:false, tickMarkFormatter:tickFmt } });
@@ -3761,6 +3771,8 @@ function screenStock(tk){
   const coNewsCnt = (typeof matchCompanyNews === 'function' && S.news && S.news.eg) ? matchCompanyNews(S.news.eg, tk, sym).length : 0;
   const newsTabLbl = (LANG === 'ar' ? 'الأخبار' : 'News') + (coNewsCnt ? ' <span class="thtab-cnt">' + coNewsCnt + '</span>' : '');
   const tabDefs = [['details', LANG === 'ar' ? 'التفاصيل' : 'Details'], ['news', newsTabLbl]];
+  if(!idxRec) tabDefs.push(['div', LANG === 'ar' ? 'التوزيعات' : 'Dividends']);
+  if(!idxRec) tabDefs.push(['pos', LANG === 'ar' ? 'موقفي' : 'My position']);
   if(idxRec) tabDefs.push(['comp', LANG === 'ar' ? 'المكونات' : 'Composition']);
   const tabsHtml = tabDefs.map((x, i) => '<button class="thtab' + (i === 0 ? ' on' : '') + '" data-thtab="' + x[0] + '">' + x[1] + '</button>').join('');
   const curTxt = idxRec ? '' : '<span class="cur">' + t('egp_unit') + '</span>';
@@ -3781,6 +3793,7 @@ function screenStock(tk){
           '<button class="th-act' + (onList ? ' fav-on' : '') + '" id="followBtn" aria-label="' + t('my_list') + '">' + heartSvg(onList) + '</button>' +
         '</div>' +
       '</div>' +
+      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml + '</div></div>' +
       '<div class="th-prow">' +
         '<div class="th-pb">' +
           '<div class="th-lbl">' + t('last_price') + '</div>' +
@@ -3791,8 +3804,7 @@ function screenStock(tk){
         '</div>' +
         stkLogoHtml(tk, 'th-logo-wrap') +
       '</div>' +
-      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml + '</div>' + thAnaControlsHtml() + '</div>' +
-      '<div class="th-mktrow">' + mktPill + '</div>' +
+      '<div class="th-mktrow">' + thAnaControlsHtml() + mktPill + '</div>' +
       alertNoticeHtml(tk) +
     '</div>';
   const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
@@ -3806,6 +3818,8 @@ function screenStock(tk){
     '</div></div>';
   $('#view').innerHTML = head + detailsBlock +
     '<div id="thNews" style="display:none">' + thNewsHtml('eg', tk, sym) + '</div>' +
+    (idxRec ? '' : '<div id="thDiv" style="display:none">' + thDivHtml(tk) + '</div>' +
+                  '<div id="thPos" style="display:none">' + thPosHtml(tk) + '</div>') +
     (idxRec ? '<div id="thComp" style="display:none">' + membersHtml(tk) + '</div>' : '');
   wireTfBar(tk);
   wireRng(tk);
@@ -5503,6 +5517,63 @@ function matchCompanyNews(items, tk, sym){
     return uniq.some(tok => hay.indexOf(tok) !== -1);
   });
 }
+function thDivHtml(tk){
+  const ar = LANG === 'ar';
+  const fd = (S.fund && S.fund[tk]) || {};
+  const px = (S.quotes[tk] || {}).last;
+  const rows = [];
+  if(Array.isArray(fd.div_hist) && fd.div_hist.length){
+    fd.div_hist.slice(0, 4).forEach(h => rows.push({
+      y: h.year || h.y || '', dps: (h.dps != null ? h.dps : h.value), date: h.pay_date || h.date || '', n: h.count || ''
+    }));
+  } else if(fd.dividend_ps != null && fd.dividend_ps > 0){
+    rows.push({ y: new Date().getFullYear(), dps: fd.dividend_ps, date: '', n: '' });
+  }
+  if(!rows.length){
+    return '<div class="card"><div class="empty">' + (ar ? 'مفيش توزيعات مسجّلة في الفترة دي' : 'No dividends recorded for this period') + '</div></div>';
+  }
+  const line = (r) => {
+    const yld = (px && r.dps) ? (r.dps / px * 100) : null;
+    return '<div class="kv" style="border-block-end:1px solid var(--line);align-items:flex-start">' +
+      '<span style="display:flex;flex-direction:column;gap:2px">' +
+        '<b>' + esc(String(r.y)) + (r.n ? ' · ' + esc(String(r.n)) + (ar ? ' توزيع' : ' payouts') : '') + '</b>' +
+        (r.date ? '<span class="dim" style="font-size:11px">' + esc(String(r.date)) + '</span>' : '') +
+      '</span>' +
+      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">' +
+        '<b class="num">' + fmt(r.dps) + ' ' + t('egp_unit') + '</b>' +
+        (yld != null ? '<span class="dim num" style="font-size:11px">' + yld.toFixed(2) + '%</span>' : '') +
+      '</span>' +
+    '</div>';
+  };
+  return '<div class="card">' +
+    '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' + (ar ? 'التوزيعات النقدية للسهم · جنيه/سهم · العائد على سعر اليوم' : 'Cash dividends per share · EGP · yield on today’s price') + '</div>' +
+    rows.map(line).join('') + '</div>';
+}
+function thPosHtml(tk){
+  const ar = LANG === 'ar';
+  const pos = openPositions().filter(p => p.ticker === tk);
+  const px = (S.quotes[tk] || {}).last;
+  const als = alertsOf(tk);
+  let h = '<div class="card">';
+  if(!pos.length){
+    h += '<div class="empty" style="margin-block-end:8px">' + (ar ? 'مفيش مركز مفتوح على السهم ده' : 'No open position on this stock') + '</div>';
+  } else {
+    h += pos.map(p => {
+      const pl = (px && p.avg) ? ((px - p.avg) / p.avg * 100) : null;
+      return '<div class="kv" style="border-block-end:1px solid var(--line)">' +
+        '<span>' + (ar ? 'دخول ' : 'Entry ') + fmt(p.avg) + (p.qty ? ' · ' + fmt(p.qty) + (ar ? ' سهم' : ' sh') : '') + '</span>' +
+        '<b class="num ' + (pl == null ? '' : (pl >= 0 ? 'up' : 'down')) + '">' + (pl == null ? '—' : pct(pl)) + '</b>' +
+      '</div>';
+    }).join('');
+  }
+  h += '<div class="dim" style="font-size:var(--f11);margin-block:8px 4px">' + (ar ? 'تنبيهات السهم' : 'Alerts on this stock') + '</div>';
+  h += als.length
+    ? als.map(a => '<div class="kv"><span>' + (a.dir === 'above' ? (ar ? 'فوق ' : 'above ') : (ar ? 'تحت ' : 'below ')) + fmt(a.p) + '</span><span class="dim">' + (ar ? 'مفعّل' : 'on') + '</span></div>').join('')
+    : '<div class="dim" style="font-size:11px">' + t('no_alerts_tk') + '</div>';
+  h += '<button class="btn primary" id="posAddBtn" data-pos-tk="' + esc(tk) + '" style="width:100%;margin-block-start:10px">' +
+    (ar ? '+ ضيف مركز' : '+ Add position') + '</button>';
+  return h + '</div>';
+}
 function thNewsHtml(tab, tk, sym){
   const src = tab || 'eg';
   const items = newsItems(src) || [];
@@ -5520,10 +5591,9 @@ function thNewsHtml(tab, tk, sym){
         matched.slice(0, 12).map(x => renderItem(x.it, x.idx)).join('') +
       '</div>';
     }
-    return '<div class="card">' +
-      '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' + t('co_news_none') + '</div>' +
-      items.slice(0, 12).map((it, i) => renderItem(it, i)).join('') +
-    '</div>';
+    return '<div class="card"><div class="empty">' + (LANG === 'ar'
+      ? 'مفيش أخبار عن ' + tk + ' في التحديث الحالي — التاب بيعرض أخبار السهم ده بس.'
+      : 'No headlines about ' + tk + ' in the current update — this tab shows this stock only.') + '</div></div>';
   }
   const hd = '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' + (src === 'global' ? t('news_global') : t('news_eg')) + '</div>';
   return '<div class="card">' + hd + items.slice(0, 12).map((it, i) => renderItem(it, i)).join('') + '</div>';
@@ -5534,7 +5604,7 @@ function wireThTabs(tk){
     x.onclick = () => {
       const k = x.getAttribute('data-thtab');
       btns.forEach(y => y.classList.toggle('on', y === x));
-      [['details','thDetails'],['news','thNews'],['comp','thComp']].forEach(p2 => {
+      [['details','thDetails'],['news','thNews'],['comp','thComp'],['div','thDiv'],['pos','thPos']].forEach(p2 => {
         const el = document.getElementById(p2[1]);
         if(el) el.style.display = (p2[0] === k ? '' : 'none');
       });
@@ -6430,6 +6500,7 @@ async function screenGlobalDetail(sym){
           '<button class="th-act" id="thMicBtn" aria-label="Voice Assistant"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg></button>' +
         '</div>' +
       '</div>' +
+      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml + '</div></div>' +
       '<div class="th-prow">' +
         '<div class="th-pb">' +
           '<div class="th-lbl">' + t('last_price') + '</div>' +
@@ -6438,8 +6509,7 @@ async function screenGlobalDetail(sym){
         '</div>' +
         '<div class="th-logo-wrap">' + gmark(sym) + '</div>' +
       '</div>' +
-      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml + '</div>' + thAnaControlsHtml() + '</div>' +
-      '<div class="th-mktrow">' + mktPill + '</div>' +
+      '<div class="th-mktrow">' + thAnaControlsHtml() + mktPill + '</div>' +
     '</div>';
   const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
