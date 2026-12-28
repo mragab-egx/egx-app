@@ -819,7 +819,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '87 · سهم رجوع واحد بنفس المقاس في كل الصفحات';
+window.__PREVIEW_ROUND__ = '88 · بند ٩: مفيش إنجليزي في الواجهة العربية';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1518,8 +1518,9 @@ function setInflChip(){
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
   const v = inf ? (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi)) : null;
   if(v == null && !el.__retry){ el.__retry = 1; setTimeout(() => { el.__retry = 0; try { setInflChip(); } catch(e){} }, 1200); }
-  const val = (v == null) ? 'CPI —' : ('CPI ' + fmt(v, 1) + '%');
-  el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">Egyptian Inflation</span>';
+  const arL = (LANG === 'ar');
+  const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ((arL ? 'تضخم ' : 'CPI ') + fmt(v, 1) + '%');
+  el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">' + (arL ? 'التضخم في مصر' : 'Egyptian Inflation') + '</span>';
   el.style.display = 'inline-flex';
 }
 function inflationLine(){
@@ -2006,7 +2007,7 @@ function newsItems(tab){
     ? arr.filter(isEconNews).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25)
     : arr.slice();
   if(LANG !== 'ar' || tab === 'eg') return list;
-  return list.filter(it => it.title_ar);   /* Arabic tab stays Arabic — never a half-translated mix */
+  return list.filter(it => it.title_ar && /[\u0600-\u06FF]/.test(it.title_ar));   /* Arabic tab stays Arabic — never a half-translated mix */
 }
 function storyHref(tab, i){ return '#/story/' + tab + '/' + i; }
 function itemBody(it){
@@ -6040,7 +6041,7 @@ function openPineEditor(sym, editId){
   });
   sh.querySelector('#pineCancel').onclick = () => closeSheet();
   sh.querySelector('#pineSave').onclick = () => {
-    const name = (sh.querySelector('#pineName').value || '').trim() || 'Custom Pine';
+    const name = (sh.querySelector('#pineName').value || '').trim() || (ar ? 'مؤشر مخصص' : 'Custom Pine');
     const code = (sh.querySelector('#pineCode').value || '').trim();
     const errEl = sh.querySelector('#pineErr');
     try {
