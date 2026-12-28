@@ -365,11 +365,19 @@ def arabise(items, global_tab):
                 if tr_s:
                     it["summary_ar"] = tr_s
             if it.get("body"):
-                # Translate first 5 paragraphs for full Arabic reading inside the app
-                joined = "\n\n".join(p[:320] for p in it["body"][:5])
-                tr_b = translate(joined[:900])
-                if tr_b:
-                    it["body_ar"] = [p.strip() for p in re.split(r"\n+", tr_b) if p.strip()]
+                # Translate paragraph by paragraph so the Arabic reader gets the whole
+                # story: a single 900-char request used to cut it to the first 15%.
+                out = []
+                for para in it["body"][:12]:
+                    para = (para or "").strip()
+                    if not para:
+                        continue
+                    tr_p = translate(para[:900])
+                    if tr_p:
+                        out.append(tr_p)
+                    time.sleep(0.06)
+                if out:
+                    it["body_ar"] = out
             time.sleep(0.08)
         else:
             it["title_ar"] = title
