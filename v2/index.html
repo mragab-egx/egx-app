@@ -962,7 +962,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '174 · مؤشر التتبع بيقرا نفس إحداثيات الشموع';
+window.__PREVIEW_ROUND__ = '175 · السعر والتغير بيتبعوا مؤشر التتبع وبيرجعوا لما تشيل إيدك';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5043,13 +5043,13 @@ function renderSimpleChart(bars, refPrice, isIntraday){
       tip.classList.add('on');
       fitTipBox(tip);
     }
-    /* the header price stays the session close; the scrub only drives the chart tooltip */
-    if(false) priceEl.textContent = fmt(b.close);
+    /* the header price follows the finger, and goes back to the session close when it lifts */
+    if(priceEl) priceEl.textContent = fmt(b.close);
     if(chgEl && base){
       const d2 = b.close - base, p2 = (d2 / base) * 100;
       const arw = p2 > 0 ? '↗' : (p2 < 0 ? '↙' : '→');
-      if(false){ chgEl.className = 'th-chg ' + cls(p2);
-      chgEl.innerHTML = '<span class="num">' + arw + ' ' + (d2 >= 0 ? '+' : '-') + fmt(Math.abs(d2)) + ' (' + pct(p2) + ')</span>' + curTail; }
+      chgEl.className = 'th-chg ' + cls(p2);
+      chgEl.innerHTML = '<span class="num">' + arw + ' ' + (d2 >= 0 ? '+' : '-') + fmt(Math.abs(d2)) + ' (' + pct(p2) + ')</span>' + curTail;
     }
   };
   const reset = () => {
@@ -5094,7 +5094,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     scrubbing = true; showAt(e.clientX);
   };
   wrap.onpointermove = (e) => { if(twoFingers) return; if(scrubbing || e.pointerType === 'mouse') showAt(e.clientX); };
-  wrap.onpointerup = () => { scrubbing = false; };   /* the last candle stays readable until the next tap */
+  wrap.onpointerup = () => { scrubbing = false; reset(); };   /* lifting the finger goes back to the last candle */
   wrap.onpointercancel = () => { scrubbing = false; };
   wrap.onpointerleave = (e) => { if(e.pointerType === 'mouse') reset(); };
 }
