@@ -11,44 +11,44 @@
   .ico{width:76px;height:76px;border-radius:18px;margin:0 auto 14px;display:block;border:1px solid #262C38}
   h1{margin:0 0 6px;font-size:22px;font-weight:800}
   .sub{font-size:13px;color:#9CA3AF;margin-bottom:18px;line-height:1.5}
-  .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;text-align:center}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;text-align:center}
   .m{background:#0B0D12;border:1px solid #222732;border-radius:12px;padding:10px 8px}
   .mk{font-size:11px;color:#9CA3AF}
   .mv{font-size:14px;font-weight:800;margin-top:3px;direction:ltr}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border-radius:14px;border:0;background:#12855F;color:#fff;font:inherit;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer}
+  .btn.alt{margin-top:10px;background:#1C222D;border:1px solid #2D3648;font-size:13.5px;padding:11px 14px;color:#E5E7EB}
   .btn:active{opacity:.9;transform:scale(.99)}
-  .note{margin-top:14px;font-size:11.5px;color:#9CA3AF;line-height:1.6}
+  .note{margin-top:14px;font-size:12px;color:#9CA3AF;line-height:1.65}
+  .tip{margin-top:12px;padding:10px 12px;border-radius:12px;background:#0B0D12;border:1px solid #222732;font-size:11.5px;color:#D1D5DB;line-height:1.6;text-align:start}
 </style>
 </head>
 <body>
   <div class="card">
     <img class="ico" src="../icon-192.png" alt="AlfaChart" />
     <h1>AlfaChart v2.1</h1>
-    <div class="sub">محفظتي وحاسبة التعديل + أجندة التوزيعات + رادار الفرص + مقارنة % على الشارت + حاسبة المخاطرة + Pine Script v5 + التحليل الذكي والمايك الصوتي</div>
+    <div class="sub">محفظتي وحاسبة التعديل + أجندة التوزيعات + رادار الفرص + مقارنة % + حاسبة المخاطرة + Pine Script v5 + التحليل الذكي والمايك الصوتي</div>
     <div class="meta">
-      <div class="m"><div class="mk">الإصدار</div><div class="mv">v2.1.0</div></div>
+      <div class="m"><div class="mk">الإصدار</div><div class="mv">v2.1.0 (1.46 MB)</div></div>
       <div class="m"><div class="mk">التوافق</div><div class="mv">Android 7 – 15</div></div>
     </div>
-    <a class="btn" id="dlBtn" href="AlfaChart-v2.1.apk" download="AlfaChart-v2.1.apk">⬇ تحميل التطبيق (APK)</a>
-    <div class="note" id="st">اضغط على الزر لتحميل ملف التثبيت مباشرة ثم افتحه واضغط تثبيت (Install) — يتحدث فوق النسخة السابقة بدون مسح بياناتك.</div>
+    <a class="btn" href="https://mragab-egx.github.io/egx-app/android/AlfaChart-v2.1.apk" download="AlfaChart-v2.1.apk">⬇ تحميل مباشر (APK)</a>
+    <a class="btn alt" href="https://github.com/mragab-egx/egx-app/raw/main/android/AlfaChart-v2.1.apk" download="AlfaChart-v2.1.apk">رابط بديل مباشر (GitHub Raw)</a>
+    <button class="btn alt" id="copyBtn" type="button">📋 نسخ رابط التحميل لفتحه في Chrome</button>
+    <div class="tip">
+      <b>لو الزر مش بيبدأ تحميل:</b> ده بيحصل لو الرابط مفتوح جوه متصفح داخلي (زي تطبيق شات). اضغط على الثلاث نقط فوق واختار <b>«فتح في المتصفح / Open in Chrome»</b> أو انسخ الرابط وافتحه في <b>Chrome</b> وهيبدأ التحميل فوراً.
+    </div>
+    <div class="note" id="st">التحديث بيتثبت فوق النسخة السابقة بدون مسح قايمتك أو محفظتك أو مؤشراتك.</div>
   </div>
 <script>
-document.getElementById('dlBtn').addEventListener('click', async function(ev){
+document.getElementById('copyBtn').onclick = function(){
+  const url = 'https://mragab-egx.github.io/egx-app/android/AlfaChart-v2.1.apk';
   const st = document.getElementById('st');
-  try {
-    st.textContent = 'جاري تجهيز ملف التحميل...';
-    const r = await fetch('AlfaChart-v2.1.apk', { cache: 'no-store' });
-    if(!r.ok) return;
-    ev.preventDefault();
-    const blob = await r.blob();
-    const u = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = u; a.download = 'AlfaChart-v2.1.apk';
-    document.body.appendChild(a); a.click(); a.remove();
-    st.textContent = '✓ بدأ تحميل AlfaChart-v2.1.apk (' + (blob.size/1048576).toFixed(2) + ' MB)';
-    setTimeout(() => URL.revokeObjectURL(u), 30000);
-  } catch(e){}
-});
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(() => { st.textContent = '✓ تم نسخ الرابط — الصقه في متصفح Chrome وهيبدأ التحميل فوراً.'; }).catch(() => { prompt('انسخ الرابط:', url); });
+  } else {
+    prompt('انسخ الرابط:', url);
+  }
+};
 </script>
 </body>
 </html>
