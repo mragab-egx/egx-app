@@ -819,7 +819,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '89 · شيب الجلسة في الرئيسية مختصر زي صفحة السهم';
+window.__PREVIEW_ROUND__ = '90 · مفيش نص سكرابينج خام في كروت الأخبار';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2024,6 +2024,7 @@ const NEWS_JUNK = /(بويلربليت|boilerplate|subscribe|sign up|newsletter|
 function cleanNewsText(x){
   let out = String(x || '');
   out = out.split(/\n+/).filter(line => !NEWS_JUNK.test(line)).join(' ');
+  out = out.replace(/[A-Za-z0-9+\/=_-]{24,}/g, ' ');   /* scraped tokens and base64 runs are not a summary */
   out = out.replace(/\s+/g, ' ').trim();
   return out.length < 25 ? '' : out;
 }
