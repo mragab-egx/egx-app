@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '104 · بيانات التحديد فوق جوه الشريط بين الخطين';
+window.__PREVIEW_ROUND__ = '105 · مترجم Pine جديد: سطر الخطأ + history + atr/rma/crossover + if/else';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6056,32 +6056,318 @@ function customIndsGet(){
   try { const a = JSON.parse(localStorage.getItem(CIND_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
 }
 function customIndsSet(a){ try { localStorage.setItem(CIND_KEY, JSON.stringify(a || [])); } catch(e){} }
-function pineColor(tok){
-  const M = {
-    'color.red':'#EF4444','color.green':'#22C55E','color.lime':'#84CC16','color.blue':'#3B82F6',
-    'color.aqua':'#06B6D4','color.teal':'#14B8A6','color.orange':'#F97316','color.yellow':'#EAB308',
-    'color.purple':'#A855F7','color.fuchsia':'#EC4899','color.white':'#FFFFFF','color.gray':'#9CA3AF'
-  };
-  const s = String(tok || '').trim().replace(/^['"]|['"]$/g, '');
-  if(M[s]) return M[s];
-  if(/^#[0-9a-fA-F]{3,8}$/.test(s)) return s;
-  return '#38BDF8';
+/* ============ Pine Script v5/v6 subset interpreter (Phase A) ============
+   Tokenizer -> parser -> vectorized evaluator over the visible bars.
+   Every failure carries a line number so the editor and the chart can say
+   exactly which line is not supported instead of drawing something wrong. */
+function pineErr(line, msg){ const e = new Error(msg); e.pineLine = line; return e; }
+
+function pineLexLine(src, lineNo){
+  const toks = []; let i = 0;
+  while(i < src.length){
+    const c = src[i];
+    if(c === ' ' || c === '\t'){ i++; continue; }
+    if(c === '/' && src[i+1] === '/') break;
+    if(/[0-9]/.test(c)){
+      let j = i; while(j < src.length && /[0-9_]/.test(src[j])) j++;
+      if(src[j] === '.' && /[0-9]/.test(src[j+1] || '')){ j++; while(j < src.length && /[0-9_]/.test(src[j])) j++; }
+      if(/[eE]/.test(src[j] || '') && /[0-9+-]/.test(src[j+1] || '')){
+        j++; if(/[+-]/.test(src[j])) j++;
+        while(j < src.length && /[0-9]/.test(src[j])) j++;
+      }
+      toks.push({ t:'num', v: parseFloat(src.slice(i, j).replace(/_/g, '')), line: lineNo }); i = j; continue;
+    }
+    if(c === '"' || c === "'"){
+      let j = i + 1, s = '';
+      while(j < src.length && src[j] !== c){ s += src[j]; j++; }
+      toks.push({ t:'str', v:s, line:lineNo }); i = j + 1; continue;
+    }
+    if(/[A-Za-z_]/.test(c)){
+      let j = i; while(j < src.length && /[A-Za-z0-9_.]/.test(src[j])) j++;
+      toks.push({ t:'id', v: src.slice(i, j), line: lineNo }); i = j; continue;
+    }
+    const two = src.substr(i, 2);
+    if(two === ':=' || two === '>=' || two === '<=' || two === '==' || two === '!=' || two === '=>'){
+      toks.push({ t:'op', v: two, line: lineNo }); i += 2; continue;
+    }
+    if('+-*/%<>?:=(),[]'.indexOf(c) >= 0){ toks.push({ t:'op', v:c, line:lineNo }); i++; continue; }
+    throw pineErr(lineNo, 'حرف غير معروف «' + c + '»');
+  }
+  return toks;
 }
-function evalPineIndicator(code, bars){
-  if(!code || !bars || bars.length < 2) return [];
+
+function pineLines(code){
+  const out = [];
+  String(code || '').split(/\r?\n/).forEach((raw, idx) => {
+    const lineNo = idx + 1;
+    const expanded = raw.replace(/\t/g, '    ');
+    const content = expanded.trim();
+    if(!content) return;
+    if(/^\/\//.test(content)) return;
+    const indent = expanded.length - expanded.replace(/^ +/, '').length;
+    out.push({ line: lineNo, indent: indent, toks: pineLexLine(content, lineNo) });
+  });
+  return out;
+}
+
+const PINE_PREC = { 'or':1, 'and':2, '==':3, '!=':3, '<':4, '<=':4, '>':4, '>=':4, '+':5, '-':5, '*':6, '/':6, '%':6 };
+
+function pineParse(code){
+  const lines = pineLines(code);
+  let pos = 0;
+
+  function peekLine(){ return lines[pos]; }
+
+  function parseExpr(toks, line){
+    let i = 0;
+    const peek = () => toks[i];
+    const take = () => toks[i++];
+    const isOp = (v) => { const t = peek(); return t && t.t === 'op' && t.v === v; };
+    const expect = (v) => {
+      if(!isOp(v)) throw pineErr(line, 'متوقع «' + v + '»');
+      i++;
+    };
+    function namedArg(){
+      const t = peek(), t2 = toks[i+1];
+      if(t && t.t === 'id' && t2 && t2.t === 'op' && t2.v === '='){
+        i += 2;
+        return { name: t.v, val: expr(0) };
+      }
+      return { val: expr(0) };
+    }
+    function argsList(){
+      const args = [];
+      if(!isOp(')')){
+        while(true){
+          args.push(namedArg());
+          if(isOp(',')){ i++; continue; }
+          break;
+        }
+      }
+      expect(')');
+      return args;
+    }
+    function postfix(node){
+      while(isOp('[')){
+        i++;
+        const n = expr(0);
+        expect(']');
+        node = { k:'hist', a:node, n:n, line:line };
+      }
+      return node;
+    }
+    function primary(){
+      const tk = take();
+      if(!tk) throw pineErr(line, 'تعبير ناقص');
+      if(tk.t === 'num') return { k:'num', v: tk.v };
+      if(tk.t === 'str') return { k:'str', v: tk.v };
+      if(tk.t === 'op'){
+        if(tk.v === '('){ const e = expr(0); expect(')'); return postfix(e); }
+        if(tk.v === '-'){ return { k:'neg', a: unary() }; }
+        if(tk.v === '+'){ return unary(); }
+        throw pineErr(line, 'رمز غير متوقع «' + tk.v + '»');
+      }
+      if(tk.t === 'id'){
+        if(tk.v === 'not') return { k:'not', a: unary() };
+        if(tk.v === 'na') return { k:'na' };
+        if(tk.v === 'true') return { k:'num', v:1 };
+        if(tk.v === 'false') return { k:'num', v:0 };
+        if(isOp('(')){ i++; return postfix({ k:'call', name: tk.v, args: argsList(), line: tk.line }); }
+        return postfix({ k:'id', name: tk.v, line: tk.line });
+      }
+      throw pineErr(line, 'تعبير غير مفهوم');
+    }
+    function unary(){
+      if(isOp('-')){ i++; return { k:'neg', a: unary() }; }
+      return primary();
+    }
+    function expr(minPrec){
+      let left = primary();
+      while(true){
+        const tk = peek();
+        if(!tk) break;
+        if(tk.t === 'op' && tk.v === '?'){
+          if(minPrec > 0) break;
+          i++;
+          const a = expr(0);
+          if(!isOp(':')) throw pineErr(line, 'متوقع «:» في الشرط الثلاثي');
+          i++;
+          const b = expr(0);
+          left = { k:'cond', c:left, a:a, b:b, line:line };
+          continue;
+        }
+        let op = null;
+        if(tk.t === 'op' && PINE_PREC[tk.v] != null) op = tk.v;
+        else if(tk.t === 'id' && (tk.v === 'and' || tk.v === 'or')) op = tk.v;
+        if(!op) break;
+        const prec = PINE_PREC[op];
+        if(prec < minPrec) break;
+        i++;
+        const right = expr(prec + 1);
+        left = { k:'bin', op: op, a: left, b: right, line: tk.line };
+      }
+      return left;
+    }
+    const out = expr(0);
+    if(i < toks.length) throw pineErr(line, 'جزء غير مفهوم في نهاية السطر');
+    return out;
+  }
+
+  function parseBlock(indent){
+    const out = [];
+    while(pos < lines.length && lines[pos].indent >= indent){
+      const L = lines[pos];
+      if(L.indent > indent) throw pineErr(L.line, 'إزاحة (indent) غير متوقعة');
+      pos++;
+      const t0 = L.toks[0], t1 = L.toks[1];
+      if(t0 && t0.t === 'id' && t0.v === 'if'){
+        const cond = parseExpr(L.toks.slice(1), L.line);
+        const thenB = child(L.indent);
+        let elseB = null;
+        const nl = peekLine();
+        if(nl && nl.indent === indent && nl.toks[0] && nl.toks[0].v === 'else'){
+          pos++;
+          if(nl.toks[1] && nl.toks[1].v === 'if'){
+            const cond2 = parseExpr(nl.toks.slice(2), nl.line);
+            const t2 = child(nl.indent);
+            elseB = [{ k:'if', cond: cond2, then: t2, else: null, line: nl.line }];
+          } else {
+            elseB = child(nl.indent);
+          }
+        }
+        out.push({ k:'if', cond: cond, then: thenB, else: elseB, line: L.line });
+        continue;
+      }
+      if(t0 && t0.t === 'id' && (t0.v === 'for' || t0.v === 'while')){
+        throw pineErr(L.line, 'الحلقات (' + t0.v + ') مش مدعومة في النسخة الحالية');
+      }
+      if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && (t1.v === '=' || t1.v === ':=')){
+        const rhs = L.toks.slice(2);
+        if(rhs[0] && rhs[0].t === 'id' && rhs[0].v === 'if'){
+          const cond = parseExpr(rhs.slice(1), L.line);
+          out.push({ k:'assign', name: t0.v, expr: ifExprFrom(cond, L.indent, L.line), line: L.line });
+          continue;
+        }
+        out.push({ k:'assign', name: t0.v, expr: parseExpr(rhs, L.line), line: L.line });
+        continue;
+      }
+      if(t0 && t0.t === 'id' && t0.v === 'var' && t1 && t1.t === 'id' && L.toks[2] && L.toks[2].t === 'op' && L.toks[2].v === '='){
+        out.push({ k:'assign', name: t1.v, expr: parseExpr(L.toks.slice(3), L.line), line: L.line });
+        continue;
+      }
+      if(t0 && t0.t === 'id' && (t0.v === 'indicator' || t0.v === 'study')){
+        const args = L.toks.slice(2);
+        out.push({ k:'decl', name: t0.v, toks: args, line: L.line });
+        continue;
+      }
+      if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && t1.v === '('){
+        out.push({ k:'call', expr: parseExpr(L.toks, L.line), line: L.line });
+        continue;
+      }
+      out.push({ k:'expr', expr: parseExpr(L.toks, L.line), line: L.line });
+    }
+    return out;
+  }
+
+  function ifExprFrom(cond, indent, line){
+    const thenB = child(indent);
+    let elseB = null;
+    const nl = peekLine();
+    if(nl && nl.indent === indent && nl.toks[0] && nl.toks[0].v === 'else'){
+      pos++;
+      if(nl.toks[1] && nl.toks[1].v === 'if'){
+        const c2 = parseExpr(nl.toks.slice(2), nl.line);
+        elseB = [{ k:'expr', expr: ifExprFrom(c2, nl.indent, nl.line), line: nl.line }];
+      } else {
+        elseB = child(nl.indent);
+      }
+    }
+    return { k:'ifexpr', cond: cond, then: thenB, else: elseB, line: line };
+  }
+  function child(parentIndent){
+    const nl = peekLine();
+    if(!nl || nl.indent <= parentIndent) return [];
+    return parseBlock(nl.indent);
+  }
+
+  if(!lines.length) return [];
+  const ast = parseBlock(lines[0].indent);
+  return ast;
+}
+
+/* ---------------- evaluator ---------------- */
+function pineRun(code, bars, opts){
   const N = bars.length;
-  const open = bars.map(b => b.open), high = bars.map(b => b.high), low = bars.map(b => b.low), close = bars.map(b => b.close), volume = bars.map(b => b.volume || 0);
-  const hl2 = bars.map(b => (b.high + b.low) / 2), hlc3 = bars.map(b => (b.high + b.low + b.close) / 3);
-  const asArr = (x) => Array.isArray(x) ? x : new Array(N).fill(Number(x));
+  const ar = !opts || opts.lang !== 'en';
+  const L = (msg) => msg;
+  const col = (b) => b.close;
+  const env = {};
+  const plots = [];
+  let overlay = true;
+
+  const series = (f) => bars.map(f);
+  const asArr = (x) => Array.isArray(x) ? x : new Array(N).fill(x);
+  const isSeries = (x) => Array.isArray(x);
+  const last = (x) => isSeries(x) ? x[N - 1] : x;
+  const shift = (a, n) => {
+    const out = new Array(N).fill(null);
+    const k = Math.max(0, Math.round(n));
+    for(let i = k; i < N; i++) out[i] = a[i - k];
+    return out;
+  };
+
+  const src = {
+    open: series(b => b.open), high: series(b => b.high), low: series(b => b.low),
+    close: series(b => b.close), volume: series(b => b.volume || 0),
+    hl2: series(b => (b.high + b.low) / 2),
+    hlc3: series(b => (b.high + b.low + b.close) / 3),
+    ohlc4: series(b => (b.open + b.high + b.low + b.close) / 4),
+    time: series(b => b.time)
+  };
+
+  function numify(v){ return (v == null) ? null : (typeof v === 'number' ? v : (v === true ? 1 : (v === false ? 0 : (isSeries(v) ? null : Number(v))))); }
+
+  function applyOp(op, x, y){
+    if(op === 'and'){
+      if(x == null || y == null) return (y === 0 || x === 0) ? 0 : null;
+      return (x && y) ? 1 : 0;
+    }
+    if(op === 'or'){
+      if(x || y) return 1;
+      return (x == null || y == null) ? null : 0;
+    }
+    if(x == null || y == null) return null;
+    switch(op){
+      case '+': return x + y;
+      case '-': return x - y;
+      case '*': return x * y;
+      case '/': return y === 0 ? null : x / y;
+      case '%': return y === 0 ? null : x % y;
+      case '>': return x > y ? 1 : 0;
+      case '<': return x < y ? 1 : 0;
+      case '>=': return x >= y ? 1 : 0;
+      case '<=': return x <= y ? 1 : 0;
+      case '==': return x === y ? 1 : 0;
+      case '!=': return x !== y ? 1 : 0;
+      default: return null;
+    }
+  }
+  function binOp(op, a, b){
+    if(!isSeries(a) && !isSeries(b)) return applyOp(op, numify(a), numify(b));
+    const aa = asArr(a), bb = asArr(b), out = new Array(N).fill(null);
+    for(let i = 0; i < N; i++) out[i] = applyOp(op, numify(aa[i]), numify(bb[i]));
+    return out;
+  }
+
   const ta = {
-    sma(src, len){
-      const a = asArr(src), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
+    sma(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
       let s = 0;
-      for(let i = 0; i < N; i++){ s += a[i]; if(i >= p) s -= a[i - p]; if(i >= p - 1) out[i] = s / p; }
+      for(let i = 0; i < N; i++){ s += (a[i] == null ? 0 : a[i]); if(i >= p) s -= (a[i - p] == null ? 0 : a[i - p]); if(i >= p - 1) out[i] = s / p; }
       return out;
     },
-    ema(src, len){
-      const a = asArr(src), p = Math.max(1, Math.round(len)), k = 2 / (p + 1), out = new Array(N).fill(null);
+    ema(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len)), k = 2 / (p + 1), out = new Array(N).fill(null);
       let prev = null;
       for(let i = 0; i < N; i++){
         if(a[i] == null) continue;
@@ -6090,8 +6376,29 @@ function evalPineIndicator(code, bars){
       }
       return out;
     },
-    stdev(src, len){
-      const a = asArr(src), p = Math.max(1, Math.round(len)), m = ta.sma(a, p), out = new Array(N).fill(null);
+    rma(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
+      let prev = null, cnt = 0;
+      for(let i = 0; i < N; i++){
+        if(a[i] == null) continue;
+        if(prev == null){ prev = a[i]; cnt = 1; }
+        else { cnt++; prev = (prev * (p - 1) + a[i]) / p; }
+        if(cnt >= p) out[i] = prev;
+      }
+      return out;
+    },
+    wma(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
+      const denom = p * (p + 1) / 2;
+      for(let i = p - 1; i < N; i++){
+        let s = 0, ok = true;
+        for(let j = 0; j < p; j++){ const v = a[i - p + 1 + j]; if(v == null){ ok = false; break; } s += v * (j + 1); }
+        if(ok) out[i] = s / denom;
+      }
+      return out;
+    },
+    stdev(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len)), m = ta.sma(a, p), out = new Array(N).fill(null);
       for(let i = p - 1; i < N; i++){
         let sq = 0;
         for(let j = i - p + 1; j <= i; j++){ const d = a[j] - m[i]; sq += d * d; }
@@ -6099,113 +6406,375 @@ function evalPineIndicator(code, bars){
       }
       return out;
     },
-    highest(src, len){
-      const a = asArr(src), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
-      for(let i = p - 1; i < N; i++){ let mx = -Infinity; for(let j = i - p + 1; j <= i; j++) if(a[j] > mx) mx = a[j]; out[i] = mx; }
+    highest(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
+      for(let i = p - 1; i < N; i++){ let mx = -Infinity; for(let j = i - p + 1; j <= i; j++) if(a[j] != null && a[j] > mx) mx = a[j]; out[i] = isFinite(mx) ? mx : null; }
       return out;
     },
-    lowest(src, len){
-      const a = asArr(src), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
-      for(let i = p - 1; i < N; i++){ let mn = Infinity; for(let j = i - p + 1; j <= i; j++) if(a[j] < mn) mn = a[j]; out[i] = mn; }
+    lowest(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
+      for(let i = p - 1; i < N; i++){ let mn = Infinity; for(let j = i - p + 1; j <= i; j++) if(a[j] != null && a[j] < mn) mn = a[j]; out[i] = isFinite(mn) ? mn : null; }
       return out;
     },
-    rsi(src, len){
-      const a = asArr(src), p = Math.max(2, Math.round(len)), out = new Array(N).fill(null);
+    rsi(x, len){
+      const a = asArr(x), p = Math.max(2, Math.round(len)), out = new Array(N).fill(null);
       let g = 0, l = 0;
       for(let i = 1; i < N; i++){
         const d = a[i] - a[i - 1], up = d > 0 ? d : 0, dn = d < 0 ? -d : 0;
-        if(i <= p){ g += up; l += dn; if(i === p){ const rs = l ? (g / p) / (l / p) : 100; out[i] = 100 - 100 / (1 + rs); } }
+        if(i <= p){ g += up; l += dn; if(i === p){ const rs = l ? g / l : 100; out[i] = 100 - 100 / (1 + rs); } }
         else { g = (g * (p - 1) + up) / p; l = (l * (p - 1) + dn) / p; const rs = l ? g / l : 100; out[i] = 100 - 100 / (1 + rs); }
       }
       return out;
     },
-    vwap: vwapArr(bars)
+    tr(){
+      const out = new Array(N).fill(null);
+      for(let i = 0; i < N; i++){
+        const pc = i > 0 ? bars[i - 1].close : null;
+        const hl = bars[i].high - bars[i].low;
+        if(pc == null){ out[i] = hl; continue; }
+        out[i] = Math.max(hl, Math.abs(bars[i].high - pc), Math.abs(bars[i].low - pc));
+      }
+      return out;
+    },
+    atr(len){
+      return ta.rma(ta.tr(), len);
+    },
+    change(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len == null ? 1 : len)), out = new Array(N).fill(null);
+      for(let i = p; i < N; i++) out[i] = (a[i] == null || a[i - p] == null) ? null : a[i] - a[i - p];
+      return out;
+    },
+    mom(x, len){ return ta.change(x, len); },
+    roc(x, len){
+      const a = asArr(x), p = Math.max(1, Math.round(len == null ? 1 : len)), out = new Array(N).fill(null);
+      for(let i = p; i < N; i++) out[i] = (a[i] == null || a[i - p] == null || a[i - p] === 0) ? null : (a[i] - a[i - p]) / a[i - p] * 100;
+      return out;
+    },
+    cum(x){
+      const a = asArr(x), out = new Array(N).fill(null);
+      let s = 0;
+      for(let i = 0; i < N; i++){ s += (a[i] == null ? 0 : a[i]); out[i] = s; }
+      return out;
+    },
+    barssince(cond){
+      const a = asArr(cond), out = new Array(N).fill(null);
+      let lastHit = -1;
+      for(let i = 0; i < N; i++){
+        if(a[i]) lastHit = i;
+        out[i] = lastHit < 0 ? null : (i - lastHit);
+      }
+      return out;
+    },
+    valuewhen(cond, x, n){
+      const c = asArr(cond), a = asArr(x), k = Math.max(0, Math.round(n == null ? 0 : n)), out = new Array(N).fill(null);
+      const hits = [];
+      for(let i = 0; i < N; i++){
+        if(c[i]) hits.push(a[i]);
+        if(hits.length > k) out[i] = hits[hits.length - 1 - k];
+      }
+      return out;
+    },
+    crossover(a, b){
+      const A = asArr(a), B = asArr(b), out = new Array(N).fill(null);
+      for(let i = 1; i < N; i++){
+        if(A[i] == null || B[i] == null || A[i - 1] == null || B[i - 1] == null) continue;
+        out[i] = (A[i] > B[i] && A[i - 1] <= B[i - 1]) ? 1 : 0;
+      }
+      return out;
+    },
+    crossunder(a, b){
+      const A = asArr(a), B = asArr(b), out = new Array(N).fill(null);
+      for(let i = 1; i < N; i++){
+        if(A[i] == null || B[i] == null || A[i - 1] == null || B[i - 1] == null) continue;
+        out[i] = (A[i] < B[i] && A[i - 1] >= B[i - 1]) ? 1 : 0;
+      }
+      return out;
+    },
+    vwap(){
+      const out = new Array(N).fill(null);
+      let pv = 0, vv = 0;
+      for(let i = 0; i < N; i++){
+        const tp = (bars[i].high + bars[i].low + bars[i].close) / 3, v = bars[i].volume || 0;
+        pv += tp * v; vv += v;
+        out[i] = vv ? pv / vv : null;
+      }
+      return out;
+    }
   };
-  /* Direct JS mode if script explicitly uses return [...] */
-  if(/\breturn\s*\[/.test(code)){
-    const fn = new Function('bars','open','high','low','close','volume','ta', code);
-    const res = fn(bars, open, high, low, close, volume, ta);
-    return Array.isArray(res) ? res : [];
+
+  const math = {
+    abs: (x) => mapNum(x, Math.abs),
+    round: (x, p) => mapNum(x, v => { const d = Math.pow(10, p == null ? 0 : p); return Math.round(v * d) / d; }),
+    floor: (x) => mapNum(x, Math.floor),
+    ceil: (x) => mapNum(x, Math.ceil),
+    sqrt: (x) => mapNum(x, v => v < 0 ? null : Math.sqrt(v)),
+    sign: (x) => mapNum(x, v => v > 0 ? 1 : (v < 0 ? -1 : 0)),
+    log: (x) => mapNum(x, v => v <= 0 ? null : Math.log(v)),
+    log10: (x) => mapNum(x, v => v <= 0 ? null : Math.log10(v)),
+    exp: (x) => mapNum(x, Math.exp),
+    pow: (a, b) => mapNum2(a, b, (x, y) => Math.pow(x, y)),
+    max: (a, b) => mapNum2(a, b, (x, y) => Math.max(x, y)),
+    min: (a, b) => mapNum2(a, b, (x, y) => Math.min(x, y)),
+    avg: (a, b) => mapNum2(a, b, (x, y) => (x + y) / 2),
+    sum: (a, b) => mapNum2(a, b, (x, y) => x + y)
+  };
+  function mapNum(x, f){
+    if(!isSeries(x)){ const v = numify(x); return v == null ? null : f(v); }
+    return x.map(v => v == null ? null : f(v));
   }
-  /* Lightweight Pine Script v5 line evaluator */
-  const env = { open, high, low, close, volume, hl2, hlc3, vwap: ta.vwap };
-  const plots = [];
-  const evalExpr = (expr) => {
-    const s = expr.trim();
-    if(env[s] !== undefined) return env[s];
-    if(/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
-    const mIn = s.match(/^input(?:\.(?:int|float))?\(\s*(-?\d+(?:\.\d+)?)/);
-    if(mIn) return parseFloat(mIn[1]);
-    /* Binary +, -, *, / over arrays or scalars */
-    const splitTop = (str, ops) => {
-      let dep = 0;
-      for(let i = str.length - 1; i >= 0; i--){
-        const ch = str[i];
-        if(ch === ')') dep++;
-        else if(ch === '(') dep--;
-        else if(dep === 0 && ops.indexOf(ch) >= 0 && i > 0) return [str.slice(0, i), ch, str.slice(i + 1)];
-      }
-      return null;
-    };
-    const spAdd = splitTop(s, ['+', '-']);
-    if(spAdd){
-      const L = evalExpr(spAdd[0]), R = evalExpr(spAdd[2]);
-      if(Array.isArray(L) || Array.isArray(R)){
-        const la = asArr(L), ra = asArr(R);
-        return la.map((v, i) => (v == null || ra[i] == null) ? null : (spAdd[1] === '+' ? v + ra[i] : v - ra[i]));
-      }
-      return spAdd[1] === '+' ? L + R : L - R;
-    }
-    const spMul = splitTop(s, ['*', '/']);
-    if(spMul){
-      const L = evalExpr(spMul[0]), R = evalExpr(spMul[2]);
-      if(Array.isArray(L) || Array.isArray(R)){
-        const la = asArr(L), ra = asArr(R);
-        return la.map((v, i) => (v == null || ra[i] == null) ? null : (spMul[1] === '*' ? v * ra[i] : (ra[i] ? v / ra[i] : null)));
-      }
-      return spMul[1] === '*' ? L * R : (R ? L / R : 0);
-    }
-    const mTa = s.match(/^(?:ta\.)?(sma|ema|stdev|highest|lowest|rsi)\((.+)\)$/);
-    if(mTa){
-      const args = mTa[2].split(',').map(x => x.trim());
-      return ta[mTa[1]](evalExpr(args[0]), evalExpr(args[1] || '14'));
-    }
-    if(s === 'ta.vwap') return ta.vwap;
-    throw new Error('Unsupported expression: ' + s);
+  function mapNum2(a, b, f){
+    if(!isSeries(a) && !isSeries(b)){ const x = numify(a), y = numify(b); return (x == null || y == null) ? null : f(x, y); }
+    const aa = asArr(a), bb = asArr(b), out = new Array(N).fill(null);
+    for(let i = 0; i < N; i++){ const x = numify(aa[i]), y = numify(bb[i]); out[i] = (x == null || y == null) ? null : f(x, y); }
+    return out;
+  }
+
+  const KNOWN = {
+    'ta.sma':'ta.sma','ta.ema':'ta.ema','ta.rma':'ta.rma','ta.wma':'ta.wma','ta.stdev':'ta.stdev',
+    'ta.highest':'ta.highest','ta.lowest':'ta.lowest','ta.rsi':'ta.rsi','ta.atr':'ta.atr','ta.tr':'ta.tr',
+    'ta.change':'ta.change','ta.mom':'ta.mom','ta.roc':'ta.roc','ta.cum':'ta.cum','ta.barssince':'ta.barssince',
+    'ta.valuewhen':'ta.valuewhen','ta.crossover':'ta.crossover','ta.crossunder':'ta.crossunder','ta.vwap':'ta.vwap',
+    'math.abs':'math.abs','math.round':'math.round','math.floor':'math.floor','math.ceil':'math.ceil',
+    'math.sqrt':'math.sqrt','math.sign':'math.sign','math.log':'math.log','math.log10':'math.log10',
+    'math.exp':'math.exp','math.pow':'math.pow','math.max':'math.max','math.min':'math.min',
+    'math.avg':'math.avg','math.sum':'math.sum'
   };
-  code.split(/\r?\n/).forEach(rawLine => {
-    const ln = rawLine.replace(/\/\/.*$/, '').trim();
-    if(!ln || /^indicator\s*\(/.test(ln) || /^study\s*\(/.test(ln)) return;
-    const mPlot = ln.match(/^plot\((.+)\)$/);
-    if(mPlot){
-      const args = mPlot[1].split(',').map(x => x.trim());
-      const vals = asArr(evalExpr(args[0]));
-      let title = 'Plot', col = '#38BDF8', lw = 1.5;
-      args.slice(1).forEach(a => {
-        if(/^color\s*=/.test(a)) col = pineColor(a.split('=')[1]);
-        else if(/^color\./.test(a) || /^['"]#/.test(a)) col = pineColor(a);
-        else if(/^title\s*=/.test(a)) title = a.split('=')[1].replace(/^['"]|['"]$/g, '');
-        else if(/^linewidth\s*=/.test(a)) lw = Math.max(1, Math.min(4, parseFloat(a.split('=')[1]) || 1.5));
-        else if(/^['"]/.test(a)) title = a.replace(/^['"]|['"]$/g, '');
-      });
-      plots.push({ name: title, color: col, width: lw, values: vals });
-      return;
+  const ALIAS = {
+    'sma':'ta.sma','ema':'ta.ema','rma':'ta.rma','wma':'ta.wma','stdev':'ta.stdev','highest':'ta.highest',
+    'lowest':'ta.lowest','rsi':'ta.rsi','atr':'ta.atr','crossover':'ta.crossover','crossunder':'ta.crossunder',
+    'change':'ta.change','roc':'ta.roc','abs':'math.abs','max':'math.max','min':'math.min','round':'math.round','sqrt':'math.sqrt','pow':'math.pow'
+  };
+  const UNSUPPORTED_NAMES = {
+    'plotshape':'رسم أشكال', 'plotchar':'رسم حروف', 'bgcolor':'تلوين الخلفية', 'barcolor':'تلوين الشموع',
+    'fill':'تظليل بين خطين', 'alertcondition':'تنبيه', 'label.new':'الملصقات', 'line.new':'الخطوط',
+    'table.new':'الجداول', 'request.security':'فريم زمني تاني', 'strategy':'الاستراتيجيات',
+    'input.source':'مصدر إدخال', 'array.new_float':'المصفوفات', 'ta.pivothigh':'ta.pivothigh',
+    'ta.pivotlow':'ta.pivotlow', 'ta.supertrend':'ta.supertrend', 'ta.linreg':'ta.linreg',
+    'ta.correlation':'ta.correlation', 'ta.percentile_linear_interpolation':'ta.percentile',
+    'ta.bb':'ta.bb', 'ta.macd':'ta.macd', 'ta.kc':'ta.kc', 'ta.dmi':'ta.dmi', 'ta.hma':'ta.hma',
+    'ta.vwma':'ta.vwma', 'ta.sar':'ta.sar', 'ta.stoch':'ta.stoch'
+  };
+
+  function callFn(name, args, line){
+    const nm = ALIAS[name] || name;
+    if(UNSUPPORTED_NAMES[nm] || UNSUPPORTED_NAMES[name]){
+      throw pineErr(line, '«' + (UNSUPPORTED_NAMES[nm] || UNSUPPORTED_NAMES[name]) + '» (' + name + ') مش مدعوم في النسخة الحالية');
     }
-    const mHline = ln.match(/^hline\((.+)\)$/);
-    if(mHline){
-      const args = mHline[1].split(',').map(x => x.trim());
-      const v = parseFloat(evalExpr(args[0]));
-      if(isFinite(v)) plots.push({ name: 'Line ' + v, color: pineColor(args[2] || 'color.gray'), width: 1, values: new Array(N).fill(v) });
-      return;
+    if(nm === 'nz'){
+      const v = args[0] ? evalNode(args[0].val) : null;
+      const rep = args[1] ? evalNode(args[1].val) : 0;
+      if(!isSeries(v)) return v == null ? rep : v;
+      return v.map(x => x == null ? rep : x);
     }
-    const mAsg = ln.match(/^(?:var\s+)?([A-Za-z_]\w*)\s*:?=\s*(.+)$/);
-    if(mAsg){ env[mAsg[1]] = evalExpr(mAsg[2]); }
-  });
+    if(nm === 'na'){
+      const v = args[0] ? evalNode(args[0].val) : null;
+      if(!isSeries(v)) return v == null ? 1 : 0;
+      return v.map(x => x == null ? 1 : 0);
+    }
+    if(nm === 'input' || nm === 'input.int' || nm === 'input.float' || nm === 'input.bool' || nm === 'input.string'){
+      const v = args[0] ? evalNode(args[0].val) : null;
+      return v;
+    }
+    if(nm === 'input.source'){ return args[0] ? evalNode(args[0].val) : src.close; }
+    const key = KNOWN[nm];
+    if(!key){
+      throw pineErr(line, 'الدالة «' + name + '» مش مدعومة');
+    }
+    const ns = key.split('.')[0];
+    const fn = (ns === 'ta' ? ta : math)[key.split('.')[1]];
+    const vals = args.filter(a => !a.name).map(a => evalNode(a.val));
+    return fn.apply(null, vals);
+  }
+
+  function evalNode(node){
+    if(!node) return null;
+    switch(node.k){
+      case 'num': return node.v;
+      case 'str': return node.v;
+      case 'na': return null;
+      case 'id': {
+        if(env[node.name] !== undefined) return env[node.name];
+        if(src[node.name] !== undefined) return src[node.name];
+        if(/^color\./.test(node.name) || /^plot\.style_/.test(node.name) || /^shape\./.test(node.name) || /^location\./.test(node.name)) return node.name;
+        if(node.name === 'ta.vwap') return ta.vwap();
+        if(node.name === 'ta.tr') return ta.tr();
+        if(node.name === 'plot') throw pineErr(node.line, 'plot لازم يكون في سطر لوحده');
+        throw pineErr(node.line, 'المتغير «' + node.name + '» مش معرّف قبل استخدامه');
+      }
+      case 'neg': { const v = evalNode(node.a); return isSeries(v) ? v.map(x => x == null ? null : -x) : (v == null ? null : -v); }
+      case 'not': { const v = evalNode(node.a); return isSeries(v) ? v.map(x => x == null ? null : (x ? 0 : 1)) : (v == null ? null : (v ? 0 : 1)); }
+      case 'bin': return binOp(node.op, evalNode(node.a), evalNode(node.b));
+      case 'cond': {
+        const c = evalNode(node.c), a = evalNode(node.a), b = evalNode(node.b);
+        if(!isSeries(c)){
+          return c ? a : b;
+        }
+        const A = asArr(a), B = asArr(b), out = new Array(N).fill(null);
+        for(let i = 0; i < N; i++) out[i] = c[i] ? A[i] : B[i];
+        return out;
+      }
+      case 'hist': {
+        const v = evalNode(node.a), n = numify(evalNode(node.n));
+        return shift(asArr(v), n == null ? 0 : n);
+      }
+      case 'ifexpr': {
+        const c = evalNode(node.cond);
+        const tv = evalBlockValue(node.then || []);
+        const ev = node.else ? evalBlockValue(node.else) : null;
+        if(!isSeries(c)) return c ? tv : ev;
+        const A = asArr(tv), B = asArr(ev), out = new Array(N).fill(null);
+        for(let i = 0; i < N; i++) out[i] = c[i] ? A[i] : B[i];
+        return out;
+      }
+      case 'call': return callFn(node.name, node.args, node.line);
+      default: throw pineErr(node.line, 'تعبير غير مدعوم');
+    }
+  }
+
+  let lastValue = null;
+  function evalBlockValue(stmts){
+    const keep = lastValue;
+    lastValue = null;
+    runStatements(stmts || []);
+    const v = lastValue;
+    lastValue = keep;
+    return v;
+  }
+  function runStatements(stmts){
+    stmts.forEach(st => {
+      if(st.k === 'assign'){ env[st.name] = evalNode(st.expr); lastValue = env[st.name]; return; }
+      if(st.k === 'expr'){ lastValue = evalNode(st.expr); return; }
+      if(st.k === 'decl'){ return; }
+      if(st.k === 'if'){
+        const cond = evalNode(st.cond);
+        const before = Object.assign({}, env);
+        runStatements(st.then || []);
+        const afterThen = Object.assign({}, env);
+        env = Object.assign({}, before);
+        runStatements(st.else || []);
+        const afterElse = Object.assign({}, env);
+        const names = new Set(Object.keys(afterThen).concat(Object.keys(afterElse)));
+        const merged = {};
+        names.forEach(nm => {
+          const tv = afterThen[nm] !== undefined ? afterThen[nm] : before[nm];
+          const ev = afterElse[nm] !== undefined ? afterElse[nm] : before[nm];
+          if(!isSeries(cond)){
+            merged[nm] = cond ? tv : ev;
+          } else {
+            const A = asArr(tv), B = asArr(ev), out = new Array(N).fill(null);
+            for(let i = 0; i < N; i++) out[i] = cond[i] ? A[i] : B[i];
+            merged[nm] = out;
+          }
+        });
+        Object.keys(merged).forEach(nm => { env[nm] = merged[nm]; });
+        return;
+      }
+      if(st.k === 'call'){
+        const node = st.expr;
+        if(node.k !== 'call') throw pineErr(st.line, 'سطر غير مدعوم');
+        const nm = node.name;
+        if(nm === 'plot'){
+          const args = node.args.filter(a => !a.name);
+          const named = {};
+          node.args.filter(a => a.name).forEach(a => { named[a.name] = a.val; });
+          const vals = evalNode(args[0] ? args[0].val : null);
+          let title = 'Plot', color = '#38BDF8', width = 1.5;
+          const rest = node.args.filter(a => a !== args[0]);
+          rest.forEach(a => {
+            if(a.name === 'color') color = pineColor(nodeColor(a.val));
+            else if(a.name === 'linewidth') width = Math.max(1, Math.min(4, numify(evalNode(a.val)) || 1.5));
+            else if(a.name === 'title') title = String(evalNode(a.val) || 'Plot');
+            else if(!a.name){
+              const v = evalNode(a.val);
+              if(typeof v === 'string'){ if(/^color\./.test(v) || /^#/.test(v)) color = pineColor(v); else title = v; }
+            }
+          });
+          plots.push({ name: title, color: color, width: width, values: asArr(vals), overlay: overlay });
+          return;
+        }
+        if(nm === 'hline'){
+          const args = node.args.filter(a => !a.name);
+          const v = numify(evalNode(args[0] ? args[0].val : null));
+          let color = '#9CA3AF';
+          node.args.forEach(a => { if(a.name === 'color') color = pineColor(nodeColor(a.val)); });
+          if(isFinite(v)) plots.push({ name: 'Line ' + v, color: color, width: 1, values: new Array(N).fill(v), overlay: overlay });
+          return;
+        }
+        if(nm === 'indicator' || nm === 'study'){
+          node.args.forEach(a => { if(a.name === 'overlay') overlay = !!numify(evalNode(a.val)); });
+          return;
+        }
+        if(nm === 'plot' || nm === 'plotshape' || nm === 'bgcolor' || nm === 'barcolor' || nm === 'alertcondition' || nm === 'fill'){
+          const lbl = UNSUPPORTED_NAMES[nm] || nm;
+          throw pineErr(node.line, '«' + lbl + '» (' + nm + ') مش مدعوم في النسخة الحالية');
+        }
+        throw pineErr(node.line, '«' + nm + '» مش مدعوم في النسخة الحالية');
+      }
+      throw pineErr(st.line, 'سطر غير مدعوم');
+    });
+  }
+
+  function nodeColor(n){
+    if(!n) return 'color.gray';
+    if(n.k === 'id') return n.name;
+    if(n.k === 'str') return n.v;
+    if(n.k === 'call' && (n.name === 'color.new' || n.name === 'color.rgb')){
+      const a = n.args.filter(x => !x.name);
+      const v = evalNode(a[0] ? a[0].val : null);
+      return typeof v === 'string' ? v : 'color.gray';
+    }
+    const v = evalNode(n);
+    return typeof v === 'string' ? v : 'color.gray';
+  }
+
+  const ast = pineParse(code);
+  runStatements(ast);
+  if(!plots.length){
+    const e = new Error('الكود مفيهوش أي plot() يرسم خط على الشارت');
+    e.pineLine = 0;
+    throw e;
+  }
   return plots;
+}
+
+function evalPineIndicator(code, bars){
+  return pineRun(code, bars, { lang: (typeof LANG !== 'undefined' && LANG === 'ar') ? 'ar' : 'en' });
+}
+
+
+function pineColor(tok){
+  const M = {
+    'color.red':'#EF4444','color.green':'#22C55E','color.lime':'#84CC16','color.blue':'#3B82F6',
+    'color.aqua':'#06B6D4','color.teal':'#14B8A6','color.orange':'#F97316','color.yellow':'#EAB308',
+    'color.purple':'#A855F7','color.fuchsia':'#EC4899','color.white':'#FFFFFF','color.gray':'#9CA3AF',
+    'color.black':'#111827','color.navy':'#1E3A8A','color.maroon':'#9F1239','color.olive':'#65A30D',
+    'color.silver':'#CBD5E1'
+  };
+  const s = String(tok || '').trim().replace(/^['"]|['"]$/g, '');
+  if(M[s]) return M[s];
+  if(/^#[0-9a-fA-F]{3,8}$/.test(s)) return s;
+  return '#38BDF8';
+}
+
+
+function pineErrChip(list){
+  const old = document.getElementById('cindErr');
+  if(old) old.remove();
+  if(!list || !list.length) return;
+  const ar = LANG === 'ar';
+  const el = document.createElement('div');
+  el.id = 'cindErr';
+  el.style.cssText = 'margin:6px 0 8px;padding:7px 10px;border-radius:9px;border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.10);font-size:11.5px;line-height:1.5;color:var(--text)';
+  el.innerHTML = list.map(x =>
+    '<div>' + (ar ? 'مؤشر «' : 'Indicator "') + esc(x.name) + (ar ? '» مش بيترسم — ' : '" not drawn — ') +
+    (x.line ? (ar ? 'سطر ' + x.line + ': ' : 'line ' + x.line + ': ') : '') + esc(x.msg) + '</div>').join('');
+  const host = document.getElementById('chart');
+  if(host && host.parentNode) host.parentNode.insertBefore(el, host);
 }
 function plotCustomIndicators(main, bars){
   const list = customIndsGet().filter(x => x.on);
-  if(!list.length) return;
+  if(!list.length){ pineErrChip(null); return; }
+  const errs = [];
   list.forEach(ci => {
     try {
       const plots = evalPineIndicator(ci.code, bars);
@@ -6225,8 +6794,11 @@ function plotCustomIndicators(main, bars){
         });
         ls.setData(pts);
       });
-    } catch(e){}
+    } catch(e){
+      errs.push({ name: ci.name, line: e.pineLine || 0, msg: (e && e.message) || String(e) });
+    }
   });
+  pineErrChip(errs);
 }
 function openPineEditor(sym, editId){
   const ar = (LANG === 'ar');
@@ -6266,7 +6838,9 @@ function openPineEditor(sym, editId){
       const res = evalPineIndicator(code, sample);
       if(!res.length) throw new Error(ar ? 'الكود لم يرجع أي plot() للرسم.' : 'No plot() output found in script.');
     } catch(e){
-      errEl.textContent = (ar ? 'خطأ في الكود: ' : 'Script error: ') + (e.message || e);
+      const ln = e && e.pineLine;
+      errEl.textContent = (ar ? 'خطأ في الكود: ' : 'Script error: ') +
+        (ln ? (ar ? 'سطر ' + ln + ' — ' : 'line ' + ln + ' — ') : '') + (e.message || e);
       return;
     }
     const list = customIndsGet();
