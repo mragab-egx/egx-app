@@ -1,15 +1,15 @@
 {
-"updated_at": "2026-12-27T19:41:47Z",
-"session": "2026-12-27",
+"updated_at": "2026-12-28T19:52:23Z",
+"session": "2026-12-28",
 "fib_scope": "watchlist",
 "basis": "daily close",
-"asof": "2026-12-27T14:04:56+00:00",
+"asof": "2026-12-28T17:00:10+00:00",
 "checked": {
-"symbols": 259,
+"symbols": 258,
 "levels": 4,
 "fib": 581
 },
-"count": 8,
+"count": 4,
 "alerts": [
 {
 "symbol": "BONY",
@@ -17,54 +17,21 @@
 "kind": "fib",
 "label": "فيبو 0.382",
 "price": 4.09,
-"side": "up",
-"prev_close": 3.93,
-"last_close": 4.15,
-"date": "2026-12-27"
+"side": "down",
+"prev_close": 4.15,
+"last_close": 4.09,
+"date": "2026-12-28"
 },
 {
-"symbol": "COSG",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.618",
-"price": 1.66,
-"side": "up",
-"prev_close": 1.62,
-"last_close": 1.76,
-"date": "2026-12-27"
-},
-{
-"symbol": "INEG",
+"symbol": "MOSC",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.382",
-"price": 0.33,
+"price": 267.53,
 "side": "down",
-"prev_close": 0.33,
-"last_close": 0.32,
-"date": "2026-12-27"
-},
-{
-"symbol": "ORAS",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 732.43,
-"side": "up",
-"prev_close": 729.32,
-"last_close": 738.0,
-"date": "2026-12-27"
-},
-{
-"symbol": "SCEM",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.618",
-"price": 81.04,
-"side": "down",
-"prev_close": 81.6,
-"last_close": 80.87,
-"date": "2026-12-27"
+"prev_close": 267.62,
+"last_close": 255.87,
+"date": "2026-12-28"
 },
 {
 "symbol": "SUGR",
@@ -72,32 +39,21 @@
 "kind": "fib",
 "label": "فيبو 0.382",
 "price": 57.58,
-"side": "down",
-"prev_close": 58.5,
-"last_close": 57.07,
-"date": "2026-12-27"
-},
-{
-"symbol": "SVCE",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.236",
-"price": 8.52,
 "side": "up",
-"prev_close": 8.48,
-"last_close": 8.77,
-"date": "2026-12-27"
+"prev_close": 57.07,
+"last_close": 58.5,
+"date": "2026-12-28"
 },
 {
 "symbol": "UEFM",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0",
-"price": 407.57,
+"price": 405.05,
 "side": "down",
-"prev_close": 413.05,
-"last_close": 407.26,
-"date": "2026-12-27"
+"prev_close": 407.26,
+"last_close": 393.0,
+"date": "2026-12-28"
 }
 ]
 }
