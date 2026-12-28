@@ -787,7 +787,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '75 · مؤشر واحد للحالة · وحدات لكل سعر عالمي';
+window.__PREVIEW_ROUND__ = '76 · تاريخ الجلسة جنب كل سعر + ووركر تحديث كل ١٥ دقيقة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1221,6 +1221,31 @@ function lastCloseTxt(){
   const d = new Date(S.meta.session_date + 'T00:00:00');
   return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
 }
+/* the worker writes one KV key; the app only ever displays what it says, delay included */
+async function loadLive(){
+  const px = (S.cfg && S.cfg.quotesProxy) || '';
+  if(!px) return null;
+  try {
+    const r = await fetch(px.replace(/\/$/, '') + '/quotes?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' });
+    if(!r.ok) return null;
+    const d = await r.json();
+    if(!d || !d.as_of) return null;
+    S.live = d;
+    const stamp = new Date(d.as_of * 1000).getTime();
+    if(Date.now() - stamp > 3 * 3600 * 1000) return d;   /* too old to paint over anything */
+    Object.keys(d.egx || {}).forEach(tk => {
+      const row = d.egx[tk], q = S.quotes[tk];
+      if(!q || row.c == null) return;
+      q.last = row.c;
+      if(row.chg != null) q.change_pct = row.chg;
+      if(row.vol != null) q.volume = row.vol;
+    });
+    document.querySelectorAll('[data-sl]').forEach(el => { el.lastChild.nodeValue = slText(el.getAttribute('data-sl')); });
+    const st = document.getElementById('thSessionStamp');
+    if(st) st.textContent = sessionStamp();
+    return d;
+  } catch(e){ return null; }
+}
 function sessionState(mk){
   const open = mktOpen(mk || 'egx');
   const age = dataAgeDays();
@@ -1228,10 +1253,35 @@ function sessionState(mk){
   if(open) return 'stale';
   return 'off';
 }
+/* which session the numbers on screen come from — the date the data is from, never "live" unless it is */
+function sessionDateTxt(){
+  const d = S.meta && S.meta.session_date;
+  if(!d) return '';
+  const dt2 = new Date(d + 'T00:00:00');
+  if(isNaN(dt2)) return '';
+  return String(dt2.getDate()).padStart(2, '0') + '/' + String(dt2.getMonth() + 1).padStart(2, '0');
+}
+function liveChip(){
+  const L = S.live;
+  if(!L || !L.as_of) return '';
+  const t2 = new Date(L.as_of * 1000);
+  const hh = String(t2.getHours()).padStart(2, '0'), mm = String(t2.getMinutes()).padStart(2, '0');
+  const dl = (L.delay_minutes != null) ? (LANG === 'ar' ? ' · متأخر ~' + L.delay_minutes + ' دقيقة' : ' · ~' + L.delay_minutes + ' min delayed') : '';
+  return (LANG === 'ar' ? 'آخر تحديث ' : 'updated ') + hh + ':' + mm + dl;
+}
+function sessionStamp(){
+  const d = sessionDateTxt();
+  const base = d ? (LANG === 'ar' ? 'جلسة ' + d : 'Session ' + d) : '';
+  const lv = liveChip();
+  return [base, lv].filter(Boolean).join(' · ');
+}
 function slText(st){
-  if(st === 'on') return LANG === 'ar' ? 'الجلسة شغالة' : 'Session live';
-  if(st === 'stale') return (LANG === 'ar' ? 'الجلسة مفتوحة · بنعرض إغلاق ' : 'Session open · showing close of ') + lastCloseTxt();
-  return LANG === 'ar' ? 'السوق مقفول' : 'Market closed';
+  const d = sessionDateTxt();
+  const lv = liveChip();
+  const tail = lv ? ' · ' + lv : '';
+  if(st === 'on') return (LANG === 'ar' ? 'بيانات جلسة ' + d + ' · الجلسة مفتوحة' : 'Session ' + d + ' data · market open') + tail;
+  if(st === 'stale') return (LANG === 'ar' ? 'بيانات إمبارح · الجلسة الحالية مفتوحة' : "Yesterday's data · market open now") + tail;
+  return (LANG === 'ar' ? 'إغلاق ' + d : 'Close ' + d) + tail;
 }
 function sessionLight(mk){
   const st = sessionState(mk);
@@ -3643,7 +3693,8 @@ function screenStock(tk){
           '<div class="th-lbl">' + t('last_price') + '</div>' +
           (dead ? '<div class="th-price"><span class="num" style="font-size:var(--f16)">' + t('suspended_tag') + '</span></div>'
                 : '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(q.last) + '</span>' + curTxt + '</div>' +
-                  '<div class="th-chg ' + chgCls + '" id="thChgLine"><span class="num">' + chgArrow + ' ' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + ' (' + pct(q.change_pct) + ')</span>' + curTail + '</div>') +
+                  '<div class="th-chg ' + chgCls + '" id="thChgLine"><span class="num">' + chgArrow + ' ' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + ' (' + pct(q.change_pct) + ')</span>' + curTail + '</div>' +
+                  '<div class="dim" id="thSessionStamp" style="font-size:10.5px;margin-block-start:2px">' + sessionStamp() + '</div>') +
         '</div>' +
         stkLogoHtml(tk, 'th-logo-wrap') +
       '</div>' +
@@ -6625,6 +6676,13 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     document.querySelectorAll('a[href="#/inflation"]').forEach(a => { a.style.display = S.inflation ? '' : 'none'; });
     route();
     setTimeout(() => { try { showWatchlistNewsToast(); } catch(e){} }, 500);
+    /* inside the session the app refreshes from the worker every 2 minutes; outside it, it does not poll at all */
+    const refreshLive = () => {
+      if(sessionState('egx') === 'closed') return;
+      loadLive().then(d => { if(d) try { route(); } catch(e){} });
+    };
+    refreshLive();
+    try { setInterval(refreshLive, 120000); } catch(e){}
   }, wait);
 });
 </script>

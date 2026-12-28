@@ -1,0 +1,13 @@
+name = "egx-quotes"
+main = "quotes-worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 08:00–12:45 UTC = 10:00–14:45 Cairo, Sunday–Thursday only.
+# Outside this window the worker does not run at all.
+[triggers]
+crons = ["*/15 8-12 * * SUN-THU"]
+
+[[kv_namespaces]]
+binding = "QUOTES"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
