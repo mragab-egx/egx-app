@@ -427,7 +427,7 @@
   .ncard-snip{font-size:11.5px;color:var(--dim);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .newsrow-rich{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-block-end:1px solid var(--line)}
   .newsrow-rich:last-child{border-block-end:0}
-  .wn-toast{position:fixed;top:calc(var(--hh,56px) + var(--sat) + 6px);inset-inline:12px;max-width:420px;margin-inline:auto;z-index:260;
+  .wn-toast{position:fixed;top:calc(58px + var(--sat));inset-inline:12px;max-width:420px;margin-inline:auto;z-index:260;
     background:linear-gradient(135deg,color-mix(in srgb,#FACC15 12%,var(--card)),var(--card));
     border:1.5px solid #FACC15;border-radius:12px;padding:7px 9px;box-shadow:0 10px 24px rgba(0,0,0,.5);
     display:flex;align-items:center;gap:8px;animation:wnSlide .28s ease}
@@ -461,7 +461,9 @@
   .th-price .cur{font-size:15px;color:var(--text);font-weight:600;opacity:.88}
   .th-chg{font-size:13.5px;font-weight:600;margin-block-start:5px;display:inline-flex;align-items:center;gap:4px}
   .th-logo-wrap{width:50px;height:50px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;border:1px solid var(--line);background:var(--card)}
-  .th-logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+  .th-logo-wrap img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;box-sizing:border-box;background:#fff;border-radius:50%}
+  .th-logo-wrap:has(img){background:#fff}
+  .th-logo-wrap:has(img) span{display:none}
   .th-tabsrow{display:flex;align-items:center;gap:10px;margin-block-start:8px}
   .th-tabsrow .th-tabs{margin-block-start:0;flex:1 1 auto;min-width:0;padding-inline:1px;gap:6px;
     -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 10px),transparent 100%);
@@ -834,7 +836,8 @@
     body.chartfs #fshead .fs-nm{font-size:10px;max-width:45vw}
     body.chartfs #fshead .fs-x{width:30px;height:30px;font-size:17px}
     body.chartfs #fstop{inset-block-start:calc(34px + var(--sat));height:38px;min-height:38px;padding-inline:calc(6px + var(--sal)) calc(6px + var(--sar));padding-block:0;align-items:center}
-    body.chartfs #fstop .mid{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-content:center}
+    body.chartfs #fstop .mid{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-content:center;justify-content:flex-start;padding-inline:4px;scrollbar-width:none}
+    body.chartfs #fstop .mid::-webkit-scrollbar{display:none}
     body.chartfs #fstop .fc{min-height:26px;padding:2px 6px;font-size:11px}
     body.chartfs #fsrail{top:calc(72px + var(--sat));left:var(--sal);width:40px;padding:4px 3px calc(6px + var(--sab));gap:2px}
     body.chartfs #fsrail button{width:30px;height:28px}
@@ -912,7 +915,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '145 · كارت السهم أقصر، أرقام الجلسة سطرين، بوكس الشموع صغير، الكابشن بيلف';
+window.__PREVIEW_ROUND__ = '146 · تحديث تلقائي للنسخة (service worker + فحص إصدار)، لوجوهات الدايرة مظبوطة، التوست مش فوق الهيدر، مفيش ساعة 00:00، فلتر الأخبار مبيلزقش كود السهم من غير ما يكون مكتوب كود';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2161,6 +2164,7 @@ function newsWhen(it){
      which threw a ReferenceError and took the whole screen down */
   const day = d.getDate();
   const mLbl = t('month' + (d.getMonth() + 1));
+  if(hh === '00' && mm === '00') return '<span class="ltr">' + day + '</span> ' + mLbl;
   return '<span class="ltr">' + day + '</span> ' + mLbl + ' · <span class="ltr">' + hh + ':' + mm + '</span>';
 }
 function srcName(it){ return (LANG === 'ar' && it.source_ar) ? it.source_ar : (it.source || ''); }
@@ -4334,7 +4338,7 @@ function stkLogoHtml(tk, cls){
   const fsz = ini.length >= 6 ? 'font-size:9.5px' : (ini.length === 5 ? 'font-size:10.5px' : '');
   const h = hueOf(raw);
   const img = (raw && !NO_LOGO.has(raw))
-    ? '<img src="assets/logos/' + tk + '.png" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />'
+    ? '<img src="assets/logos/' + tk + '.png" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;background:#fff;border-radius:50%" />'
     : '';
   /* no logo file: the ticker itself on the company colour, never a blank circle */
   return '<div class="' + cls + '" style="position:relative;background:hsl(' + h + ' 46% 36%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)">' +
@@ -6431,7 +6435,8 @@ function matchCompanyNews(items, tk, sym){
   if(!tk || !items || !items.length) return [];
   const IX = newsIdx();
   const keys = IX.INFO.get(tk) || [];
-  const tkRe = new RegExp('(^|[^a-z0-9])' + String(tk).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)');
+  const tkLit = String(tk).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tkRe = new RegExp('(^|[^A-Za-z0-9])' + tkLit + '([^A-Za-z0-9]|$)');
   return items.map((it, idx) => ({ it: it, idx: idx })).filter(({ it }) => {
     let c = IX.txt.get(it);
     if(!c){
@@ -6439,7 +6444,9 @@ function matchCompanyNews(items, tk, sym){
       c = { raw: raw, low: raw.toLowerCase(), n: IX.nm(raw).replace(/\s+/g, ' '), toks: null };
       IX.txt.set(it, c);
     }
-    if(tkRe.test(c.low)) return true;
+    /* the code has to be written as a code (EAST), in the headline or summary — never a word in the body */
+    const head = (it.title || '') + ' ' + (it.title_ar || '') + ' ' + (it.summary || '');
+    if(tkRe.test(head)) return true;
     if(!keys.length) return false;
     for(let i = 0; i < keys.length; i++){
       const k = keys[i];
@@ -9227,14 +9234,64 @@ const _nb = document.getElementById('notifBtn');
 if(_nb) _nb.onclick = openNotifSheet;
 document.getElementById('setBtn').onclick = openSettings;
 try { applyColors(); } catch(e){}
-/* the preview must never be served from a service worker: an older worker on this origin
-   (the v1 shell at /egx-app/) keeps answering with a cached copy and the page goes stale */
-try {
+/* ---------- keep the app on the newest build without asking the user to clear anything ----------
+   1. the service worker is registered with updateViaCache:'none' and skips waiting, so a new
+      deploy activates on the next load and its old caches are deleted in activate.
+   2. a version check against ../version.json reloads the page once when the deployed build differs
+      from the one running; a second mismatch shows a small bar instead of looping. */
+function showUpdateBar(){
+  try{
+    if(document.getElementById('upBar')) return;
+    const el = document.createElement('button');
+    el.id = 'upBar';
+    el.textContent = LANG === 'ar' ? 'فيه تحديث جديد — اضغط للتحديث' : 'A new version is ready — tap to update';
+    el.style.cssText = 'position:fixed;inset-inline:12px;bottom:calc(66px + var(--sab));z-index:400;padding:9px 12px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    el.onclick = () => { try{ sessionStorage.removeItem('ac-auto-reload'); }catch(e){} location.reload(); };
+    document.body.appendChild(el);
+  }catch(e){}
+}
+try{
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try { r.unregister(); } catch(e){} }); }).catch(function(){});
+    navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).then(function(reg){
+      try{ reg.update(); }catch(e){}
+      reg.addEventListener('updatefound', function(){
+        const nw = reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange', function(){
+          if(nw.state === 'installed' && navigator.serviceWorker.controller){
+            try{ nw.postMessage({ type: 'SKIP_WAITING' }); }catch(e){}
+          }
+        });
+      });
+    }).catch(function(){});
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if(swReloaded) return;
+      swReloaded = true;
+      try{
+        if(sessionStorage.getItem('ac-sw-reload')) return;
+        sessionStorage.setItem('ac-sw-reload', '1');
+      }catch(e){}
+      location.reload();
+    });
   }
-  if(window.caches && caches.keys){ caches.keys().then(function(ks){ ks.forEach(function(k){ try { caches.delete(k); } catch(e){} }); }).catch(function(){}); }
-} catch(e){}
+}catch(e){}
+try{
+  fetch('../version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
+    if(!v || !v.v) return;
+    const mine = String(window.__PREVIEW_ROUND__ || '').match(/\d+/);
+    const same = mine && String(v.v) === mine[0];
+    if(same){ try{ sessionStorage.removeItem('ac-auto-reload'); }catch(e){} return; }
+    let done = false;
+    try{ done = !!sessionStorage.getItem('ac-auto-reload'); }catch(e){}
+    if(!done){
+      try{ sessionStorage.setItem('ac-auto-reload', '1'); }catch(e){}
+      location.reload();
+    } else {
+      showUpdateBar();
+    }
+  }).catch(function(){});
+}catch(e){}
 Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
   const wait = Math.max(0, 1200 - (Date.now() - BOOT_T0));
   setTimeout(() => {
