@@ -403,19 +403,20 @@
   .th-idwrap .th-logo-wrap img{padding:2px}
   .th-tk{font-weight:600;font-size:12px;color:var(--dim);letter-spacing:.03em;line-height:1.15;align-self:flex-start}
   .th-nm{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;max-width:100%}
-  .ctm-list{display:flex;flex-direction:column;gap:10px;margin-block-start:12px}
-  .ctm-card{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,var(--bg));color:var(--text);cursor:pointer;text-align:start;font:inherit;transition:border-color .15s,background .15s}
+  .ctm-list{display:flex;flex-direction:column;gap:7px;margin-block-start:8px}
+  .ctm-card{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,var(--bg));color:var(--text);cursor:pointer;text-align:start;font:inherit;transition:border-color .15s,background .15s}
   .ctm-card.on{border-color:var(--text);background:var(--card)}
-  .ctm-body{display:flex;flex-direction:column;gap:5px;flex:1 1 auto;min-width:0}
-  .ctm-hd{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--text)}
-  .ctm-desc{font-size:12px;color:var(--dim);line-height:1.5}
-  .ctm-rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center}
+  .ctm-body{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+  .ctm-hd{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--text)}
+  .ctm-hd svg{width:15px;height:15px;flex:0 0 auto}
+  .ctm-desc{font-size:10.5px;color:var(--dim);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ctm-rad{width:17px;height:17px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center}
   .ctm-card.on .ctm-rad{border-color:var(--text)}
-  .ctm-card.on .ctm-rad::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--text)}
+  .ctm-card.on .ctm-rad::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--text)}
   #notifBtn{position:relative}
   .bell-dot{position:absolute;top:5px;inset-inline-end:6px;min-width:14px;height:14px;padding:0 3px;border-radius:999px;background:var(--down);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;line-height:1}
   /* Settings menu tiles + Heatmap (#/heatmap) + Pine Script Editor */
-  .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;margin-block-start:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:start}
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;margin-block-start:6px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:start}
   .setrow:hover{border-color:var(--accent)}
   .setrow .setl{display:inline-flex;align-items:center;gap:10px}
   .setrow .setr{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);font-weight:500}
@@ -590,8 +591,8 @@
   .ctbtn:hover{background:color-mix(in srgb,var(--text) 10%,var(--bg))}
   .ctbtn::after{content:'';position:absolute;inset:-5px -3px}
   .ctbtn svg{display:block}
-  .ctgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-block-start:6px}
-  .ctopt{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+  .ctgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-block-start:6px}
+  .ctopt{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
   .ctopt.on{border-color:var(--accent);background:var(--accent);color:#fff}
   .rngbar .rngchips::-webkit-scrollbar{display:none}
   .rngbar::-webkit-scrollbar{display:none}
@@ -834,6 +835,8 @@
   .cmp-btn{padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
   .cmp-btn.on{border-color:#38BDF8;background:color-mix(in srgb,#38BDF8 15%,var(--bg));color:#38BDF8}
   .favrow{display:flex;align-items:center;gap:8px;padding:9px 8px;border-block-end:1px solid var(--line);border-radius:10px}
+  #tfRows .favrow{padding:6px 8px}
+  #tfRows .favhead{margin-block-start:8px}
   .favrow.cur{background:color-mix(in srgb,var(--text) 12%,transparent)}
   .favrow:last-child{border-block-end:0}
   .favrow .lbl{flex:1;font-size:13px;font-weight:600}
@@ -965,7 +968,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '183 · شريط الذهب/الفضة/الداو بيتحرك لوحده';
+window.__PREVIEW_ROUND__ = '184 · شيت نوع التخطيط بقى أصغر';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
