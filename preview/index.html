@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '111 · خطوة ٣: ألوان #hex + تعريفات بأنواع + color.new + str.tostring + تفكيك النتائج';
+window.__PREVIEW_ROUND__ = '113 · خطوة ٣: ألوان #hex + تعريفات بأنواع + color.new + str.tostring + تفكيك النتائج';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -7056,7 +7056,10 @@ function plotCustomIndicators(main, bars){
         const pts = [];
         for(let i = 0; i < bars.length; i++){
           const v = pl.values && pl.values[i];
-          if(v != null && isFinite(v)) pts.push({ time: bars[i].time, value: Math.round(v * 1e6) / 1e6 });
+          if(v != null && isFinite(v)){
+            const rv = Math.abs(v) < 1e-9 ? 0 : Number(v.toPrecision(8));
+            pts.push({ time: bars[i].time, value: rv });
+          }
         }
         if(!pts.length) return;
         const ls = addSeriesCompat(target, 'LineSeries', {
