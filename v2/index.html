@@ -629,6 +629,13 @@
   .qlbl{font-size:10.5px;color:var(--dim);font-weight:600;direction:ltr}
   /* Sleek Investing.com-style Menu Sheet */
   .mn-sheet{padding:14px 16px 22px}
+  /* the menu keeps its way back inside its own header row, never in a strip of its own above it */
+  .mn-top .mn-back{width:40px;height:40px;margin:0;flex:0 0 auto;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+  .mn-top .mn-back:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
+  .mn-item .mn-badge.long{flex:1 1 100%;order:9;margin-block-start:4px;font-size:11px;font-weight:600;color:var(--dim);
+    line-height:1.55;white-space:normal;text-align:start;letter-spacing:0}
+  .mn-item:has(.mn-badge.long){flex-wrap:wrap;row-gap:0;align-items:flex-start}
+  .mn-item:has(.mn-badge.long) .mn-il{align-items:center}
   .mn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block-end:12px;border-block-end:1px solid var(--line)}
   .mn-prof{display:flex;align-items:center;gap:10px;min-width:0}
   .mn-ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#0EA5E9,#12855F);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;flex:0 0 auto;box-shadow:0 2px 8px rgba(14,165,233,.3)}
@@ -645,7 +652,7 @@
   .mn-list{display:flex;flex-direction:column;border-block-end:1px solid var(--line);padding-block-end:8px}
   .mn-list:last-of-type{border-block-end:0}
   .mn-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 4px;border:0;background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-align:start;border-radius:10px}
-  .mn-item:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+  @media (hover:hover){ .mn-item:hover{background:color-mix(in srgb,var(--text) 6%,transparent)} }
   .mn-il{display:inline-flex;align-items:center;gap:14px;min-width:0}
   .mn-ico{width:24px;height:24px;display:grid;place-items:center;color:var(--dim);flex:0 0 auto}
   .mn-new{background:#EA580C;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:.03em;margin-inline-start:6px}
@@ -940,7 +947,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '169 · شريط OHLC جوه الرسمة + مقياس الشموع + بوكس الأصل';
+window.__PREVIEW_ROUND__ = '170 · قائمة المينيو: سهم الرجوع جوه الهيدر، سطر المؤشرات، ومفيش تظليل عالق';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8825,10 +8832,10 @@ function openSettings(){
     risk: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>'
   };
   const portCnt = openPositions().length;
-  const item = (id, icon, label, badgeHtml, isNew) =>
+  const item = (id, icon, label, badgeHtml, isNew, badgeCls) =>
     '<button class="mn-item" id="' + id + '">' +
       '<span class="mn-il"><span class="mn-ico">' + icon + '</span><span>' + label + (isNew ? '<span class="mn-new">' + (ar ? 'جديد' : 'NEW') + '</span>' : '') + '</span></span>' +
-      (badgeHtml ? '<span class="mn-badge">' + badgeHtml + '</span>' : '') +
+      (badgeHtml ? '<span class="mn-badge' + (badgeCls ? ' ' + badgeCls : '') + '">' + badgeHtml + '</span>' : '') +
     '</button>';
   const cntBadge = (n2, one, many) => (n2 ? '<span class="mn-badge">' + n2 + ' ' + (n2 === 1 ? one : many) + '</span>' : '');
 
@@ -8858,7 +8865,7 @@ function openSettings(){
       /* ٣) أدوات */
       '<div class="mn-sec">' + (ar ? 'أدوات' : 'Tools') + '</div>' +
       '<div class="mn-list">' +
-        item('mnInd', ico.ind, ar ? 'مؤشرات (Indicators)' : 'Indicators', indSummary(d) + (cCount ? ' · +' + cCount : '')) +
+        item('mnInd', ico.ind, ar ? 'مؤشرات (Indicators)' : 'Indicators', indSummary(d) + (cCount ? ' · +' + cCount : ''), false, 'long') +
         item('mnHm', ico.hm, ar ? 'الخريطة الحرارية' : 'Heatmap', 'EGX') +
         item('mnDivs', ico.div, ar ? 'أجندة التوزيعات' : 'Dividends Calendar', 'EGX', true) +
         item('mnCrypto', ico.btc, ar ? 'العملات والعالمية' : 'Currencies & Global', '') +
@@ -8888,6 +8895,13 @@ function openSettings(){
       '<div class="row2" style="margin-block-start:10px"><button class="btn primary" id="setClose">' + t('close') + '</button></div>' +
     '</div>'
   ));
+  try {
+    const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
+    const bk = sh && sh.querySelector('#sheetBack');
+    const mt = sh && sh.querySelector('.mn-top');
+    const hd = sh && sh.querySelector('.sheethead');
+    if(bk && mt && hd){ hd.style.display = 'none'; bk.classList.add('mn-back'); mt.insertBefore(bk, mt.firstChild); }
+  } catch(e){}
   const on = (id, fn) => { const el = document.getElementById(id); if(el) el.onclick = fn; };
   on('setClose', closeSheet);
   on('mnLangBtn', () => { closeSheet(); setLang(LANG === 'ar' ? 'en' : 'ar'); route(); openSettings(); });
