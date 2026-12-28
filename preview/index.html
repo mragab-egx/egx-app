@@ -55,7 +55,7 @@
   .hspacer{flex:1}
   .iconbtn{min-width:36px;height:38px;padding-inline:8px;border-radius:10px;border:1px solid var(--line);
            background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:13px}
-  .sessionline{display:flex;align-items:center;gap:8px;padding:8px var(--pad);color:var(--dim);font-size:var(--f12);flex-wrap:wrap}
+  .sessionline{display:flex;align-items:center;gap:8px;padding:6px 0;color:var(--dim);font-size:var(--f11);flex-wrap:wrap;width:fit-content;max-width:100%}
   .tag{font-size:var(--f11);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
   .sl{display:inline-flex;align-items:center;gap:5px;font-size:var(--f11);font-weight:700;padding:2px 9px;border-radius:999px;
       border:1px solid var(--line)}
@@ -819,7 +819,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '88 · بند ٩: مفيش إنجليزي في الواجهة العربية';
+window.__PREVIEW_ROUND__ = '89 · شيب الجلسة في الرئيسية مختصر زي صفحة السهم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1349,9 +1349,13 @@ function slText(st){
   const d = sessionDateTxt();
   const lv = liveChip();
   const tail = lv ? ' · ' + lv : '';
-  if(st === 'on') return (LANG === 'ar' ? 'بيانات جلسة ' + d + ' · الجلسة مفتوحة' : 'Session ' + d + ' data · market open') + tail;
-  if(st === 'stale') return (LANG === 'ar' ? 'بيانات إمبارح · الجلسة الحالية مفتوحة' : "Yesterday's data · market open now") + tail;
-  return (LANG === 'ar' ? 'إغلاق ' + d : 'Close ' + d) + tail;
+  const clock = (function(){ const L2 = S.live; if(!L2 || !L2.as_of) return ''; const x = new Date(L2.as_of * 1000); return String(x.getHours()).padStart(2,'0') + ':' + String(x.getMinutes()).padStart(2,'0'); })();
+  const dl = (S.live && S.live.delay_minutes != null) ? (LANG === 'ar' ? 'متأخر ~' + S.live.delay_minutes + 'د' : '~' + S.live.delay_minutes + 'm') : '';
+  const short = [clock ? (LANG === 'ar' ? 'تحديث ' + clock : 'upd ' + clock) : '', dl].filter(Boolean).join(' · ');
+  const t2 = short ? ' · ' + short : '';
+  if(st === 'on') return (LANG === 'ar' ? 'بيانات جلسة ' + d : 'Session ' + d) + t2;
+  if(st === 'stale') return (LANG === 'ar' ? 'بيانات إمبارح · ' + d : "Yesterday's data · " + d) + t2;
+  return (LANG === 'ar' ? 'إغلاق ' + d : 'Close ' + d) + t2;
 }
 function sessionLight(mk){
   const st = sessionState(mk);
