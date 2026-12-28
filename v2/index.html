@@ -106,7 +106,8 @@
   @keyframes tapeRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){.tape .track{animation:none}}
   .homewrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-  .homewrap > .chartcard{margin-inline:calc(7px - var(--pad,16px))}
+  .homewrap .htop{padding-inline:0}
+  .homewrap .chartcard{margin-inline:-9px}   /* the big card alone runs 7px from each edge */
   .chartcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 4px;margin-block-end:10px}
   .homewrap > .sessionline{padding-inline:0;padding-block:0 8px;margin:0}
   .sech{font-size:12px;font-weight:700;margin-block:12px 2px}
@@ -969,7 +970,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '192 · الكارت الكبير لوحده بعرض الشاشة';
+window.__PREVIEW_ROUND__ = '194 · الكارت بيرسم المؤشر اللي اسمه مكتوب عليه';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2761,7 +2762,11 @@ function areaChartInto(id, path, labelId, chg){
     if(labelId && d.c.length){ const lab = document.getElementById(labelId); if(lab) lab.textContent = (window.__hlOverride != null ? window.__hlOverride : fmt(d.c[d.c.length - 1])); }
   });
 }
-function homeChart(){ areaChartInto('hchart', '../data/s/EGX30.json', 'hlast'); }
+function homeChart(){
+  /* the card draws the index its label names, never a fixed one */
+  const c = hchartData(hchartCode());
+  areaChartInto('hchart', c.path, 'hlast', c.chg);
+}
 function fmtCompactNum(n){
   if(n == null || !isFinite(n)) return '—';
   const a = Math.abs(n);
@@ -9601,7 +9606,7 @@ let RSZ_T = null;
 window.addEventListener('resize', () => {
   clearTimeout(RSZ_T);
   RSZ_T = setTimeout(() => {
-    if(document.getElementById('hchart')) areaChartInto('hchart', '../data/s/EGX30.json', 'hlast');
+    if(document.getElementById('hchart')){ const c0 = hchartData(hchartCode()); areaChartInto('hchart', c0.path, 'hlast', c0.chg); }
     const ic = document.getElementById('ichart');
     if(ic){ const im = (location.hash || '').match(/^#\/i\/([A-Za-z0-9]+)$/); if(im) areaChartInto('ichart', '../data/s/' + im[1] + '.json'); }
     if(document.getElementById('tape')){ TAPE_IDX = 0; renderTapePage(); }
