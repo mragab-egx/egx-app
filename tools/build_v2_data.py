@@ -41,6 +41,15 @@ def spark_of(sid, n=20):
     except Exception:
         return None
 
+def last_bar_vol(sid):
+    """volume of the newest daily bar, so the quote carries turnover even without the live feed"""
+    try:
+        d = json.load(open('data/s/%s.json' % sid))
+        v = d.get('v') or []
+        return v[-1] if v else None
+    except Exception:
+        return None
+
 def last_bar(sid):
     p = 'data/s/%s.json' % sid
     try:
@@ -66,14 +75,15 @@ for s in STOCKS:
         'status': 'suspended' if (it.get('n') or 0) < 2 else 'active',
         'last_trade': lb,
     })
+    _vol = last_bar_vol(sid)
     quotes.append({
         'ticker': sid,
         'last': it.get('last'),
         'prev_close': it.get('prev'),
         'change_pct': (round((it['last'] - it['prev']) / it['prev'] * 100, 2)
                        if it.get('last') is not None and it.get('prev') else None),
-        'volume': None,
-        'value': None,
+        'volume': _vol,
+        'value': (round(_vol * it['last'], 2) if (_vol is not None and it.get('last') is not None) else None),
         'bars': it.get('n') or 0,
         'last_trade': lb,
         'stale': stale,

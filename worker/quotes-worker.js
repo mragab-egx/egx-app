@@ -46,7 +46,7 @@ async function tvQuotes(tickers) {
   for (const part of chunks) {
     const body = JSON.stringify({
       symbols: { tickers: part.map(t => 'EGX:' + t) },
-      columns: ['name', 'close', 'change', 'volume', 'update_mode'],
+      columns: ['name', 'close', 'change', 'volume', 'Value.Traded', 'update_mode'],
     });
     const r = await fetch(TV_SCAN, {
       method: 'POST',
@@ -57,9 +57,9 @@ async function tvQuotes(tickers) {
     const d = await r.json();
     for (const row of d.data || []) {
       const t = String(row.s || '').replace(/^EGX:/, '');
-      const [name, close, change, volume, mode] = row.d || [];
+      const [name, close, change, volume, traded, mode] = row.d || [];
       if (close == null || !isFinite(close) || close <= 0) continue;
-      out[t] = { c: close, chg: change, vol: volume, mode };
+      out[t] = { c: close, chg: change, vol: volume, val: traded, mode };
     }
   }
   return out;

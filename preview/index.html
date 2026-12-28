@@ -90,14 +90,14 @@
   .tape{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-block-end:10px;
         padding:7px 10px;overflow:hidden}
   .tape .slots{display:grid;gap:6px}
-  .tape .slot{min-width:0;overflow:hidden;transition:opacity .18s ease}
+  .tape .slot{min-width:0;overflow:hidden;min-height:20px;transition:opacity .18s ease}
   .tape .slot.out{opacity:0}
   .tape .it{display:flex;align-items:baseline;gap:6px;font-size:var(--f12);min-width:0;white-space:nowrap}
   .tape .tt{font-size:var(--f11);color:var(--dim);font-weight:600;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
   .tape .num{flex:0 0 auto}
   @media (prefers-reduced-motion:reduce){.tape .slot{transition:none}}
   .tape{overflow:hidden}
-  .tape .tapewrap{overflow:hidden;direction:ltr;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
+  .tape .tapewrap{overflow:hidden;direction:ltr}
   .tape .tapewrap::-webkit-scrollbar{display:none}
   .tape .track{display:flex;gap:22px;width:max-content;animation:tapeRun 28s linear infinite;will-change:transform}
   .tape .it{flex:0 0 auto;padding-inline-end:6px;text-decoration:none}
@@ -815,10 +815,12 @@
     .stockpage{grid-template-columns:1fr 336px 300px}
   }
   @media (max-height:480px) and (orientation:landscape){
-    .app{grid-template-rows:auto 1fr;grid-template-columns:1fr 56px;grid-template-areas:"head head" "main nav"}
+    .app{grid-template-rows:auto 1fr auto;grid-template-columns:1fr;grid-template-areas:"head" "main" "nav"}
     nav.rail{display:none}
-    nav.bottom{position:sticky;inset-inline:auto;inset-block-end:auto;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);border-block-start:0;border-inline-start:1px solid var(--line)}
-    nav.bottom a{color:var(--text);font-weight:600;font-size:var(--f12);min-height:0}
+    main{padding-block-end:10px}
+    nav.bottom{position:static;inset-inline:auto;inset-block-end:auto;min-height:44px;display:grid;
+               grid-template-columns:repeat(3,1fr);grid-template-rows:auto;border-inline-start:0;border-block-start:1px solid var(--line)}
+    nav.bottom a{color:var(--text);font-weight:600;font-size:var(--f11);min-height:40px;padding:4px 0}
     nav.bottom a.on{color:var(--accent)}
     header{min-height:48px;height:auto}
   }
@@ -844,7 +846,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '135 · مطابقة الأخبار بالأسهم: اسم الشركة الكامل أو الكود بس — مفيش توسيم بكلمة مشتركة (المركز/الجديد/مصر/بورصة)';
+window.__PREVIEW_ROUND__ = '136 · الشارت على الفريم المضاء من أول رسم، شريط الأسعار كامل، قيمة التداول، اللاندسكيب، النصوص، البحث، مصدر المكونات';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -935,7 +937,7 @@ const DICT = {
        alerts:'التنبيهات', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_color:'لون الخط', ind_width:'سُمك الخط', back:'رجوع', last_price:'سعر آخر تداول', more:'المزيد', my_price_alerts:'تنبيهاتي السعرية', session_alerts:'تنبيهات الجلسة', session_alerts_note:'من ملف الجلسة — للقراءة فقط', no_alerts_tk:'مفيش تنبيهات على السهم ده', suspended_no_trade:'موقوف — مفيش تداول', suspended_no_trade_sub:'مفيش سلسلة أسعار منشورة للاسم ده. مش معناه إنه اتشال — لسه في القايمة وهيرجع يظهر لو رجع يتداول.', ana_on:'شغال', ana_off:'مقفول', analysis:'التحليل', ana_summary:'ملخص التحليل', ana_vol:'السيولة', ind_vwap:'VWAP', ind_atr:'ATR', story_unreadable:'الخبر ده مش بيتقرا جوه التطبيق — موقع المصدر مش بيسمح بسحب نصه. افتحه على موقع المصدر من الزرار تحت.', open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
        story_summary_note:'ده الملخص اللي المصدر نشرُه مع الخبر. النص الكامل على موقع المصدر.',
        story_unreadable:'المقال ده مش متاح للقراءة جوه التطبيق — المصدر مش بيسمح بقراءة نصه. افتحه على موقع المصدر من الزرار تحت.',
-       news_loaded:'ظاهر', news_of:'من', news_updated:'آخر تحديث', news_src_fail:'مصادر ما اتحدثتش',
+       news_loaded:'عرض', news_of:'من', news_updated:'آخر تحديث', news_src_fail:'مصادر ما اتحدثتش',
        day_today:'النهارده', day_yesterday:'امبارح', news_more:'هات اللي بعده', news_end:'دي كل الأخبار المتاحة',
        inflation_note:'التضخم السنوي في المدن', inflation_source:'البنك المركزي المصري / الإحصاء',
        infl_annual_hist:'التضخم السنوي — التاريخ كامل', infl_monthly_hist:'التغير الشهري', infl_years:'المتوسط السنوي',
@@ -1303,6 +1305,8 @@ async function loadLive(){
       q.last = row.c;
       if(row.chg != null) q.change_pct = row.chg;
       if(row.vol != null) q.volume = row.vol;
+      if(row.val != null) q.value = row.val;
+      else if(q.volume != null && q.last != null) q.value = q.volume * q.last;
     });
     /* the global tape (gold, oil, world indices) and the EGX index cards read the same source */
     const gBySym = d.global || {};
@@ -1343,8 +1347,12 @@ function sessionState(mk){
 function sessionDateTxt(){
   const d = S.meta && S.meta.session_date;
   if(!d) return '';
-  const dt2 = new Date(d + 'T00:00:00');
+  let dt2 = new Date(d + 'T00:00:00');
   if(isNaN(dt2)) return '';
+  /* the EGX never trades Friday or Saturday: a weekend stamp is a data slip,
+     so the badge shows the last real session instead of a closed day */
+  let guard = 0;
+  while((dt2.getDay() === 5 || dt2.getDay() === 6) && guard++ < 4) dt2 = new Date(dt2.getTime() - 86400000);
   return String(dt2.getDate()).padStart(2, '0') + '/' + String(dt2.getMonth() + 1).padStart(2, '0');
 }
 function liveChip(){
@@ -1393,7 +1401,12 @@ function slText(st){
   const short = [clock ? (LANG === 'ar' ? 'تحديث ' + clock : 'upd ' + clock) : '', dl].filter(Boolean).join(' · ');
   const t2 = short ? ' · ' + short : '';
   if(st === 'on') return (LANG === 'ar' ? 'بيانات جلسة ' + d : 'Session ' + d) + t2;
-  if(st === 'stale') return (LANG === 'ar' ? 'بيانات إمبارح · ' + d : "Yesterday's data · " + d) + t2;
+  if(st === 'stale'){
+    const age = dataAgeDays();
+    const pre = (age === 1) ? (LANG === 'ar' ? 'بيانات إمبارح' : "Yesterday's data")
+                            : (LANG === 'ar' ? 'بيانات قديمة' : 'Older data');
+    return pre + ' · ' + d + t2;
+  }
   return (LANG === 'ar' ? 'إغلاق ' + d : 'Close ' + d) + t2;
 }
 function sessionLight(mk){
@@ -1626,13 +1639,33 @@ function tapeSlotCount(){
   const w = (tp ? tp.clientWidth : 360) - 20;
   return Math.max(2, Math.min(6, Math.floor(w / 172)));
 }
+let TAPE_ROT = 0;
+function tapeSlice(){
+  const pool = tapePool(); if(!pool.length) return [];
+  const n = Math.min(pool.length, tapeSlotCount());
+  const out = [];
+  for(let i = 0; i < n; i++) out.push(pool[(TAPE_ROT * n + i) % pool.length]);
+  return out;
+}
 function renderTapePage(){
   const tr = document.getElementById('tapeTrack'); if(!tr) return;
-  const pool = tapePool(); if(!pool.length) return;
-  /* repeat twice so CSS translateX(-50%) loops seamlessly with Gold, Silver, BTC, Dow, Nasdaq, Brent, USD/EGP */
-  let once = '';
-  pool.forEach(it => { once += tapeSlotHtml(it); });
-  tr.innerHTML = once + once;
+  const items = tapeSlice(); if(!items.length) return;
+  /* one row of whole items that fits the width: the first instrument is always fully visible,
+     nothing is cut at either edge, and the set rotates instead of sliding under the mask */
+  tr.className = 'slots';
+  tr.style.gridTemplateColumns = 'repeat(' + items.length + ', minmax(0,1fr))';
+  tr.innerHTML = items.map(it => '<div class="slot">' + tapeSlotHtml(it) + '</div>').join('');
+}
+function tapeRotateStart(){
+  if(TAPE_TIMER) return;
+  TAPE_TIMER = setInterval(() => {
+    const tp = document.getElementById('tape');
+    if(!tp || document.hidden) return;
+    const slots = tp.querySelectorAll('.slot');
+    if(!slots.length) return;
+    slots.forEach(x => x.classList.add('out'));
+    setTimeout(() => { TAPE_ROT++; renderTapePage(); }, 220);
+  }, 6500);
 }
 function tapeHold(on){
   const tr = document.getElementById('tapeTrack'); if(!tr) return;
@@ -1643,6 +1676,7 @@ function wireTape(){
   const tp = document.getElementById('tape');
   if(!tp) return;
   renderTapePage();
+  tapeRotateStart();
   if(!tp.__wired){
     tp.__wired = true;
     ['touchstart','pointerdown'].forEach(ev => tp.addEventListener(ev, () => tapeHold(true), { passive:true }));
@@ -2078,7 +2112,10 @@ function thStatsFill(q, tries){
   const prevC = (i > 0 && raw.c && raw.c[i-1] != null && !isNaN(raw.c[i-1])) ? raw.c[i-1] : null;
   set('thP', (q && q.prev_close != null) ? fmt(q.prev_close) : (prevC != null ? fmt(prevC) : '—'));
   set('thV', (q && q.volume != null) ? fmtCompactNum(q.volume) : (v != null ? fmtCompactNum(v) : '—'));
-  set('thVal', (q && q.value != null) ? fmtCompactNum(q.value) : '—');
+  /* turnover: the feed gives volume only, so value = volume × last price when no traded value was published */
+  const volNow = (q && q.volume != null) ? q.volume : v;
+  const valNow = (q && q.value != null) ? q.value : ((volNow != null && q && q.last != null) ? volNow * q.last : null);
+  set('thVal', valNow != null ? fmtCompactNum(valNow) : '—');
 }
 function itemBody(it){
   if(LANG === 'ar' && it.body_ar && it.body_ar.length) return it.body_ar;
@@ -3741,7 +3778,9 @@ function stkClear(){
 }
 function anaSummary(bars, cfg){
   const ar = (LANG === 'ar');
-  const noun = (typeof STK !== 'undefined' && STK.isGlobal) ? (ar ? 'الأصل' : 'The instrument') : (ar ? 'السهم' : 'Price');
+  const noun = (typeof STK !== 'undefined' && STK.isGlobal) ? (ar ? 'الأصل' : 'The instrument')
+    : (typeof STK !== 'undefined' && STK.isIdx) ? (ar ? 'المؤشر' : 'The index')
+    : (ar ? 'السهم' : 'Price');
   const closes = bars.map(b => b.close);
   const last = closes[closes.length - 1];
   const prev = closes.length > 1 ? closes[closes.length - 2] : last;
@@ -3773,8 +3812,8 @@ function anaSummary(bars, cfg){
       : ('Price is consolidating near moving averages: EMA ' + cfg.ema1 + ' at ' + fmt(v1) + ' and EMA ' + cfg.ema2 + ' at ' + fmt(v2) + ' — no clear trend.'));
   }
   if(rv != null) out.push(ar
-    ? (rv >= 70 ? 'RSI عند ' + rv.toFixed(0) + ' — السهم في منطقة تشبع شراء.'
-       : rv <= 30 ? 'RSI عند ' + rv.toFixed(0) + ' — السهم في منطقة تشبع بيع.'
+    ? (rv >= 70 ? 'RSI عند ' + rv.toFixed(0) + ' — ' + noun + ' في منطقة تشبع شراء.'
+       : rv <= 30 ? 'RSI عند ' + rv.toFixed(0) + ' — ' + noun + ' في منطقة تشبع بيع.'
        : 'RSI عند ' + rv.toFixed(0) + ' — في النطاق الطبيعي.')
     : (rv >= 70 ? 'RSI at ' + rv.toFixed(0) + ' — overbought zone.'
        : rv <= 30 ? 'RSI at ' + rv.toFixed(0) + ' — oversold zone.'
@@ -3871,8 +3910,10 @@ function screenStock(tk){
   }
   const q = idxRec ? { last: idxRec.value, change_pct: idxRec.change_pct } : (S.quotes[tk] || {});
   ANA = anaGet(tk);
-  if(!RANGES[ANA.tf]) ANA.tf = idxRec ? '1M' : '1D';
-  else if(idxRec && (ANA.tf === '1D' || ANA.tf === '15' || ANA.tf === '30' || ANA.tf === '60' || ANA.tf === '240')) ANA.tf = '1M';
+  /* the lit range chip and the drawn chart must agree from the first paint: a pro
+     timeframe (D/W/M/15…) has no chip in the simple bar, so fall back to the chip's range */
+  if(RNG_ORDER.indexOf(ANA.tf) < 0){ ANA.tf = idxRec ? '1M' : '1D'; anaSet(tk, ANA); }
+  else if(idxRec && (ANA.tf === '1D' || ANA.tf === '1W')) ANA.tf = '1M';
   const nm = (idxRec && IDX_NAME[tk]) ? (LANG === 'ar' ? IDX_NAME[tk][0] : IDX_NAME[tk][1]) : (LANG === 'ar' ? sym.name_ar : sym.name_en);
   const prevClose = (q.last != null && q.change_pct != null) ? q.last / (1 + q.change_pct / 100) : null;
   const diff = prevClose != null ? (q.last - prevClose) : null;
@@ -4323,7 +4364,8 @@ async function drawStock(tk, keepRange){
   stkClear();
   const abox = document.getElementById('anaBox');
   if(abox) abox.innerHTML = '';
-  const rng = RANGES[ANA.tf] || RANGES['1D'];
+  const rngKey = (RNG_ORDER.indexOf(ANA.tf) >= 0) ? ANA.tf : (proMode ? ANA.tf : (STK.isIdx ? '1M' : '1D'));
+  const rng = RANGES[rngKey] || RANGES['1D'];
   const srcKey = rng.agg || 'D';
   let raw = STK.cache['daily'];
   if(!raw){
@@ -5106,9 +5148,9 @@ function membersHtml(code){
     return '<div class="card" style="margin-block-start:12px">' +
       '<div class="kv" style="border-block-end:0"><span>' + t('composition') + '</span><span class="num">' + m.members.length + ' ' + t('stocks') + '</span></div>' +
       '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' +
-        (m.members[0] && m.members[0].w != null ? t('weights_asof')
-          : (LANG === 'ar' ? 'المكونات بتاريخ' : 'Constituents as of')) + ' ' + esc(m.as_of) +
-        (m.source ? ' · ' + esc(m.source) : '') + '</div>' +
+        (m.members[0] && m.members[0].w != null ? t('weights_asof') + ' ' + monthYearTxt(m.as_of)
+          : (LANG === 'ar' ? 'المكونات — ' : 'Constituents — ') + monthYearTxt(m.as_of)) +
+        (m.source ? ' · ' + (LANG === 'ar' ? 'المصدر: ' : 'Source: ') + esc(srcLabel(m.source)) : '') + '</div>' +
       m.members.map(x => {
         const q = qOf(x.t);
         const q2 = x.t2 ? qOf(x.t2) : null;
@@ -5635,7 +5677,7 @@ function favToggle(kind, key){
 }
 function tfList(){ return [['15', t('tf15')], ['30', t('tf30')], ['60', t('tf60')], ['240', t('tf240')], ['D', t('tfD')], ['W', t('tfW')], ['M', t('tfM')]]; }
 function tfLabel(k){ const x = tfList().find(y => y[0] === k); return x ? x[1] : k; }
-/* ---- chart ranges, in his order: day, week, month, 6m, ytd, year, 5y ---- */
+/* ---- chart ranges, in his order: day, week, month, 6m, year, 5y ---- */
 const RANGES = {
   '15':{agg:'15',intra:'m15',showBars:56},
   '30':{agg:'30',intra:'m15',showBars:64},
@@ -5654,7 +5696,7 @@ const RANGES = {
 };
 const RNG_AR = { '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ شهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنة' };
 const RNG_EN = { '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
-const RNG_ORDER = ['1D','1W','1M','6M','YTD','1Y','5Y'];
+const RNG_ORDER = ['1D','1W','1M','6M','1Y','5Y'];
 function rngLabel(k){ if(k === '15') return t('rng_15m'); return (LANG === 'ar' ? RNG_AR[k] : RNG_EN[k]) || k; }
 function msOf(t){ return (typeof t === 'number') ? t * 1000 : Date.parse(t + 'T00:00:00Z'); }
 function sliceRange(bars, r){
@@ -5870,6 +5912,22 @@ function matchCompanyNews(items, tk, sym){
     }
     return false;
   });
+}
+function srcLabel(u){
+  const s = String(u || '').trim();
+  if(!/^https?:\/\//i.test(s)) return s;
+  const host = s.replace(/^https?:\/\//i, '').split('/')[0].replace(/^www\./i, '');
+  const known = {'openstockeg.com': 'OpenStockEG', 'egx.com.eg': 'EGX', 'tradingview.com': 'TradingView'};
+  if(known[host]) return known[host];
+  const base = host.split('.')[0] || host;
+  return base.charAt(0).toUpperCase() + base.slice(1);
+}
+function monthYearTxt(iso){
+  if(!iso) return '';
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z');
+  if(isNaN(d.getTime())) return String(iso);
+  const M = (LANG === 'ar') ? MONTHS_AR : MONTHS_EN;
+  return M[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
 }
 function divDate(iso){
   if(!iso) return '';
@@ -8099,9 +8157,14 @@ function norm(s){
 function buildSearchIndex(){
   const idx = [];
   (S.symbols || []).forEach(s => idx.push({kind:'stock', key:s.ticker, ar:s.name_ar || '', en:s.name_en || '', st:s.status}));
-  (S.global || []).forEach(g => idx.push({kind:'global', key:g.symbol,
-    short:g.short || SHORT[g.symbol] || cleanSym(g.symbol), ar:g.name_ar || '',
-    en:(GNAME[g.symbol] ? GNAME[g.symbol][1] : ''), g:g}));
+  (S.global || []).forEach(g => {
+    const gn = GNAME[g.symbol] || null;
+    idx.push({kind:'global', key:g.symbol,
+      short:g.short || SHORT[g.symbol] || cleanSym(g.symbol),
+      ar:(gn ? gn[0] : (g.name_ar || '')), en:(gn ? gn[1] : ''),
+      sea:[g.name_ar, g.name_en, gn ? gn[0] : '', gn ? gn[1] : '', g.symbol].filter(Boolean).join(' '),
+      g:g});
+  });
   return idx;
 }
 function searchAll(q){
@@ -8114,8 +8177,10 @@ function searchAll(q){
     if(tk === n || (sh && sh === n)) best = 0;
     else if(tk.indexOf(n) === 0 || (sh && sh.indexOf(n) === 0)) best = 1;
     else {
-      const words = (norm(r.ar) + ' ' + norm(r.en)).split(/[\s|,\-()\/.]+/);
-      if(words.some(w => w && w.indexOf(n) === 0)) best = 2;
+      /* «فضة» must find «الفضة»: compare with the article stripped on both sides */
+      const nq = n.replace(/^ال/, '');
+      const words = norm((r.sea || '') + ' ' + (r.ar || '') + ' ' + (r.en || '')).split(/[\s|,\-()\/."]+/);
+      if(words.some(w => { if(!w) return false; const w0 = w.replace(/^ال/, ''); return w0.indexOf(nq) === 0 || w.indexOf(n) === 0; })) best = 2;
     }
     if(best < 9){ r.score = best; out.push(r); }
   });
