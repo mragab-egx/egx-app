@@ -34,7 +34,7 @@ APKSIGNER = os.path.join(BT, 'apksigner')
 KEYSTORE = os.path.join(ANDROID_DIR, 'alfachart-release.keystore')
 KEY_ALIAS = 'alfachart'
 KEY_PASS = 'alfachart2026'
-OUT_APK = os.path.join(ANDROID_DIR, 'AlfaChart-v2.0.apk')
+OUT_APK = os.path.join(ANDROID_DIR, 'AlfaChart-v2.1.apk')
 
 
 def run(cmd, cwd=ROOT):

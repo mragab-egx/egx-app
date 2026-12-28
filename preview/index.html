@@ -478,11 +478,11 @@
   .th-mktrow{gap:10px;flex-wrap:wrap}
   .th-mktrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-block-start:12px;flex-wrap:nowrap}
   .th-mktrow .th-anagrp{order:2}
-  .th-mktrow .th-mktpill{order:1;max-width:min(64%,240px)}
-  .th-mktpill .pilltxt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;font-size:10px;font-weight:600;text-align:end;white-space:nowrap}
-  .th-mktpill{align-items:flex-start}
-  .th-mktpill .dot{margin-block-start:4px}
-  .th-mktpill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:color-mix(in srgb,var(--text) 9%,var(--bg));font-size:12px;font-weight:600;color:var(--text)}
+  .th-mktrow .th-mktpill{order:1;max-width:none;flex-shrink:0}
+  .th-mktpill .pilltxt{display:flex;flex-direction:row;align-items:center;gap:4px;line-height:1.25;font-size:10.5px;font-weight:600;text-align:end;white-space:nowrap}
+  .th-mktpill{align-items:center}
+  .th-mktpill .dot{margin-block-start:0}
+  .th-mktpill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--text) 9%,var(--bg));font-size:11.5px;font-weight:600;color:var(--text);white-space:nowrap}
   .th-mktpill.live{color:var(--up);background:color-mix(in srgb,var(--up) 14%,var(--bg))}
   .th-mktpill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
   .th-anagrp{display:inline-flex;align-items:center;gap:5px}
@@ -731,15 +731,50 @@
   body:not(.chartfs) .dtbar{display:none}
   body.chartfs .dtbar{display:none}
   body.chartfs .tfs, body.chartfs #qbar{display:none}
-  body.chartfs #legend{top:calc(46px + var(--sat) + 66px);left:6px;inset-inline-start:auto;cursor:default;pointer-events:none;z-index:322}
+  body.chartfs #legend{top:calc(46px + var(--sat) + 66px);left:6px;inset-inline-start:auto;max-width:calc(100% - 68px);overflow:hidden;cursor:default;pointer-events:none;z-index:322}
   body.chartfs #legend .lgfoot{display:flex}
   #legend #legTog, #legend [data-lgt]{pointer-events:auto;cursor:pointer}
   #drawHit{position:absolute;top:0;left:0;z-index:4;display:none;touch-action:none;cursor:crosshair;background:transparent}
   #legend .lgt{cursor:pointer;pointer-events:auto;opacity:.55;margin-inline-start:4px}
   #legend .lgi.hid span{opacity:0}
   .pane > .px{position:absolute;top:2px;left:6px;z-index:3;font-size:10px;opacity:.65;cursor:pointer;color:var(--text);background:transparent;border:0}
+  #pRsi .pbadge{top:18px;right:2px}
   /* RSI subtle purple 30-70 band overlay */
   #pRsi::before{content:'';position:absolute;left:0;right:52px;top:28%;bottom:28%;background:rgba(139,92,246,.08);pointer-events:none;z-index:0}
+  /* Pro features: Portfolio, Dividends Calendar, Opportunity Radar, Risk Calculator, Chart Compare */
+  .pf-hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block:10px}
+  .pf-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:3px}
+  .pf-kpi.full{grid-column:1 / -1;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--card)),var(--card))}
+  .pf-kpi .k{font-size:11px;color:var(--dim);font-weight:600}
+  .pf-kpi .v{font-size:18px;font-weight:800}
+  .pf-kpi.full .v{font-size:24px}
+  .pf-kpi .s{font-size:11.5px;font-weight:600}
+  .pf-secbar{display:flex;height:9px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0}
+  .pf-secleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--dim)}
+  .pf-secdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+  .pf-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-block-end:1px solid var(--line)}
+  .pf-row:last-child{border-block-end:0}
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block:8px}
+  .calc-fld{display:flex;flex-direction:column;gap:4px}
+  .calc-fld label{font-size:11px;color:var(--dim);font-weight:600}
+  .calc-fld input{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13.5px;font-weight:700;direction:ltr;text-align:start}
+  .calc-out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .calc-box{background:color-mix(in srgb,var(--text) 5%,var(--bg));border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+  .calc-box.hi{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+  .calc-box .k{font-size:10.5px;color:var(--dim)}
+  .calc-box .v{font-size:15px;font-weight:800;margin-top:2px}
+  .rad-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-block:8px 12px}
+  .rad-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--text) 4%,var(--bg));color:var(--text);cursor:pointer;text-align:start}
+  .rad-btn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+  .rad-btn b{font-size:12px}
+  .rad-btn span{font-size:10.5px;color:var(--dim)}
+  .rad-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;margin-block:8px;background:color-mix(in srgb,var(--accent) 14%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));font-size:12px;font-weight:700}
+  .rad-banner button{border:0;background:transparent;color:var(--text);font-size:14px;cursor:pointer;padding:2px 6px}
+  .div-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 0;border-block-end:1px solid var(--line)}
+  .div-row:last-child{border-block-end:0}
+  .cmp-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-block:8px}
+  .cmp-btn{padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+  .cmp-btn.on{border-color:#38BDF8;background:color-mix(in srgb,#38BDF8 15%,var(--bg));color:#38BDF8}
   .favrow{display:flex;align-items:center;gap:8px;padding:9px 8px;border-block-end:1px solid var(--line);border-radius:10px}
   .favrow.cur{background:color-mix(in srgb,var(--text) 12%,transparent)}
   .favrow:last-child{border-block-end:0}
@@ -869,7 +904,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '140 · صف أرقام الجلسة مضغوط، الفريمات بحجمها القديم، السعر ثابت من غير الكروس هير';
+window.__PREVIEW_ROUND__ = '141 · دمج r140 + محفظتي + أجندة التوزيعات + رادار الفرص + مقارنة % + حاسبة المخاطرة + إصلاح سيولة المستثمرين';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1488,11 +1523,12 @@ function hueOf(tk){
   for(let i = 0; i < String(tk).length; i++) h = (h * 31 + String(tk).charCodeAt(i)) % 360;
   return h;
 }
+const NO_LOGO = new Set(['AALR','ACAMD','ADCI','ADRI','AJWA','ALEX','ALUM','AMIA','AMPI','APPC','APSW','AREH','ASPI','BQDC','CAED','CCRS','DCRC','EALR','EAST','ECAP','EGBE','EGCH','EGREF','EGWA','EHDR','EITP','ELNA','ELSH','EOSB','EPCO','EXPA','FIRE','FTNS','GIHD','GMCI','GPIM','GRCA','GROV','GSSC','GTHE','IBCT','ICFC','ICID','IEEC','INFI','ISMA','KORA','KWIN','MISR','MMAT','MOED','MOSC','NCGC','NDRL','NEDA','NFCI','NHPS','NIPH','NMIN','OCAP','PACH','POCO','PRDC','QNBE','RAKT','ROTO','RREI','RTVC','SCEM','SCFM','SCTS','SEIG','SMFR','SNFI','SPRK','SUCE','TORA','TOUR','TRTO','UBEE','UEFM','UTOP','WCDF','WKOL','YAYT','EGX30','EGX70','EGX100','SHARIA']);
 function logoHtml(tk, txt){
   const ini = (txt || tk || '').slice(0, 4);
   const h = hueOf(tk);
-  return '<span class="circ mono" style="background:hsl(' + h + ' 42% 42%)">' + ini +
-    '<img src="../v2/assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" /></span>';
+  const img = (tk && !NO_LOGO.has(tk)) ? ('<img src="../v2/assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" />') : '';
+  return '<span class="circ mono" style="background:hsl(' + h + ' 42% 42%)">' + ini + img + '</span>';
 }
 const GMARK = {
   'GC=F':['drop','#C9A227'], 'SI=F':['drop','#93A1AE'], 'BZ=F':['drop','#3B6E8F'], 'CL=F':['drop','#555B63'],
@@ -1534,6 +1570,13 @@ function rowHtml(r){
     '<span class="px">' + price + pill + '</span>' +
     '</a>';
 }
+const RADAR_PRESETS = {
+  value: { ar:'💎 قيمة وتوزيعات', en:'💎 Value & Dividends', sub_ar:'مكرر ≤ 9 · عائد ≥ 6% · رابحة', sub_en:'P/E ≤ 9 · Yield ≥ 6% · Profitable' },
+  surge: { ar:'🔥 سيولة وزخم صاعد', en:'🔥 High Liquidity Surge', sub_ar:'أعلى تداولات مع صعود', sub_en:'Top turnover & green' },
+  hi52:  { ar:'🚀 قرب قمة 52 أسبوع', en:'🚀 Near 52W High', sub_ar:'في نطاق 10% من قمة السنة', sub_en:'Within 10% of 52W high' },
+  lo52:  { ar:'🏷️ قرب قاع 52 أسبوع', en:'🏷️ Near 52W Low', sub_ar:'في نطاق 15% من قاع السنة', sub_en:'Within 15% of 52W low' },
+  cash:  { ar:'✓ رابحة بدون صافي ديون', en:'✓ Profitable Net-Cash', sub_ar:'صافي أرباح موجب وكاش > ديون', sub_en:'Net profit > 0 & net cash' }
+};
 function filtered(){
   let list = S.symbols.slice();
   if(S.chip === 'active') list = list.filter(r => r.status !== 'suspended');
@@ -1545,6 +1588,19 @@ function filtered(){
   }
   if(S.scrDir === 'up') list = list.filter(r => ((S.quotes[r.ticker] || {}).change_pct || 0) > 0);
   if(S.scrDir === 'down') list = list.filter(r => ((S.quotes[r.ticker] || {}).change_pct || 0) < 0);
+  if(S.scrPreset){
+    list = list.filter(r => {
+      if(r.status === 'suspended') return false;
+      const q = S.quotes[r.ticker] || {};
+      const fd = (S.fund && S.fund[r.ticker]) || {};
+      if(S.scrPreset === 'value') return fd.pe > 0 && fd.pe <= 9 && (fd.dividend_yield || 0) >= 6 && (fd.net_income_ttm || 0) > 0;
+      if(S.scrPreset === 'surge') return ((q.value || 0) > 0 || (q.volume || 0) > 0) && (q.change_pct || 0) > 0;
+      if(S.scrPreset === 'hi52') return q.last != null && fd.high_52w > 0 && q.last >= fd.high_52w * 0.90;
+      if(S.scrPreset === 'lo52') return q.last != null && fd.low_52w > 0 && q.last <= fd.low_52w * 1.15;
+      if(S.scrPreset === 'cash') return (fd.net_income_ttm || 0) > 0 && ((fd.net_debt != null && fd.net_debt < 0) || fd.total_debt === 0);
+      return true;
+    });
+  }
   if(S.q){
     const q = S.q.trim().toLowerCase();
     list = list.filter(r => (r.ticker||'').toLowerCase().includes(q) ||
@@ -1553,7 +1609,9 @@ function filtered(){
   const ch = (r) => { const q = S.quotes[r.ticker] || {}; return q.change_pct == null ? -1e9 : q.change_pct; };
   const bars = (r) => (S.quotes[r.ticker] || {}).bars || 0;
   const tv = (r) => { const q = S.quotes[r.ticker] || {}; return (q.value || 0) || (q.volume || 0) || 0; };
-  if(S.sort === 'change') list.sort((a,b) => ch(b) - ch(a));
+  const dy = (r) => ((S.fund && S.fund[r.ticker]) || {}).dividend_yield || 0;
+  if(S.scrPreset === 'value' && S.sort === 'default') list.sort((a,b) => dy(b) - dy(a));
+  else if(S.sort === 'change') list.sort((a,b) => ch(b) - ch(a));
   else if(S.sort === 'bars') list.sort((a,b) => bars(b) - bars(a));
   else if(S.sort === 'traded') list.sort((a,b) => tv(b) - tv(a));
   else list.sort((a,b) => (a.status === 'suspended' ? 1 : 0) - (b.status === 'suspended' ? 1 : 0));
@@ -1630,7 +1688,7 @@ function setHomeChart(code){
   const d = hchartData(code);
   const nm = document.getElementById('hname'); if(nm) nm.textContent = d.label;
   const ch = document.getElementById('hchg');
-  if(ch){ ch.textContent = (d.chg == null ? '—' : pct(d.chg)); ch.className = 'pill ' + cls(d.chg); }
+  if(ch){ ch.textContent = (d.chg == null ? '—' : pct(d.chg)); ch.className = 'pill num ' + cls(d.chg); }
   const more = document.getElementById('hmore'); if(more) more.setAttribute('href', d.href);
   setInflChip();
   document.querySelectorAll('[data-hc]').forEach(b => b.classList.toggle('on', b.getAttribute('data-hc') === code));
@@ -1641,7 +1699,7 @@ function setHomeChart(code){
   if(ix){
     const el = document.getElementById('hlast');
     if(el && ix.value != null) el.textContent = fmt(ix.value);
-    if(ch && ix.change_pct != null){ ch.textContent = pct(ix.change_pct); ch.className = 'pill ' + cls(ix.change_pct); }
+    if(ch && ix.change_pct != null){ ch.textContent = pct(ix.change_pct); ch.className = 'pill num ' + cls(ix.change_pct); }
   }
 }
 function wireHomeCards(){
@@ -2091,7 +2149,7 @@ function newsWhen(it){
   const d = (typeof it.ts === 'number') ? new Date(it.ts * 1000) : new Date(it.ts);
   if(isNaN(d.getTime())) return '';
   const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
-  return '<span class="num">' + d.getDate() + '</span> ' + t('month' + (d.getMonth() + 1)) + ' · <span class="num">' + hh + ':' + mm + '</span>';
+  return '<span class="ltr">' + day + '</span> ' + mLbl + ' · <span class="ltr">' + hh + ':' + mm + '</span>';
 }
 function srcName(it){ return (LANG === 'ar' && it.source_ar) ? it.source_ar : (it.source || ''); }
 function itemTitle(it){ return (LANG === 'ar' && it.title_ar) ? it.title_ar : (it.title || ''); }
@@ -2765,27 +2823,57 @@ function screenHome(){
     '<div class="hrest">' + investmentsHtml() + '<div id="secWrap">' + sectionHtml() + '</div></div></div>';
   wireTape(); wireNews(); wireInvestments(); wireSections(); wireHomeCards(); setHomeChart(hchartCode());
 }
-/* a screener that actually filters, instead of dropping the user on the plain list */
+/* a screener that actually filters + 1-tap Opportunity Radar presets */
 function openScreener(){
   const ar = (LANG === 'ar');
-  const opt = (k, label) => '<option value="' + k + '">' + label + '</option>';
+  const opt = (k, label, sel) => '<option value="' + k + '"' + (sel === k ? ' selected' : '') + '>' + label + '</option>';
+  const radHtml = Object.keys(RADAR_PRESETS).map(k => {
+    const p = RADAR_PRESETS[k];
+    return '<button type="button" class="rad-btn' + (S.scrPreset === k ? ' on' : '') + '" data-rad="' + k + '">' +
+      '<b>' + (ar ? p.ar : p.en) + '</b><span>' + (ar ? p.sub_ar : p.sub_en) + '</span></button>';
+  }).join('');
   document.body.insertAdjacentHTML('beforeend', sheetHtml(
-    '<h3>' + (ar ? 'فاحص الأسهم' : 'Stock Screener') + '</h3>' +
+    '<h3>' + (ar ? 'فاحص الأسهم ورادار الفرص' : 'Stock Screener & Radar') + '</h3>' +
+    '<div class="favhead" style="margin-top:4px">' + (ar ? 'رادار الفرص السريع (ضغطة واحدة)' : 'Quick Opportunity Radar (1-tap)') + '</div>' +
+    '<div class="rad-grid">' + radHtml + '</div>' +
+    '<div class="favhead">' + (ar ? 'فلتر مخصص' : 'Custom Filter') + '</div>' +
     '<div class="kv"><span>' + (ar ? 'المؤشر' : 'Index') + '</span><select id="scrIdx" class="cc-sel">' +
-      opt('all', ar ? 'كل الأسهم' : 'All stocks') + opt('EGX30', 'EGX30') + opt('EGX70', 'EGX70') + opt('EGX100', 'EGX100') +
+      opt('all', ar ? 'كل الأسهم' : 'All stocks', S.scrIdx || 'all') + opt('EGX30', 'EGX30', S.scrIdx) + opt('EGX70', 'EGX70', S.scrIdx) + opt('EGX100', 'EGX100', S.scrIdx) +
     '</select></div>' +
     '<div class="kv"><span>' + (ar ? 'الترتيب' : 'Sort by') + '</span><select id="scrSort" class="cc-sel">' +
-      opt('change', ar ? 'أعلى تغير' : 'Biggest change') + opt('traded', ar ? 'الأكثر تداولاً' : 'Most traded') + opt('bars', ar ? 'أطول تاريخ' : 'Longest history') +
+      opt('change', ar ? 'أعلى تغير' : 'Biggest change', S.sort) + opt('traded', ar ? 'الأكثر تداولاً' : 'Most traded', S.sort) + opt('bars', ar ? 'أطول تاريخ' : 'Longest history', S.sort) +
     '</select></div>' +
     '<div class="kv"><span>' + (ar ? 'الاتجاه' : 'Direction') + '</span><select id="scrDir" class="cc-sel">' +
-      opt('all', ar ? 'الكل' : 'All') + opt('up', ar ? 'رابح بس' : 'Gainers only') + opt('down', ar ? 'خاسر بس' : 'Losers only') +
+      opt('all', ar ? 'الكل' : 'All', S.scrDir || 'all') + opt('up', ar ? 'رابح بس' : 'Gainers only', S.scrDir) + opt('down', ar ? 'خاسر بس' : 'Losers only', S.scrDir) +
     '</select></div>' +
-    '<div class="row2"><button class="btn primary" id="scrGo">' + (ar ? 'اعرض النتائج' : 'Show results') + '</button></div>'
+    '<div class="row2">' +
+      '<button class="btn" id="scrReset">' + (ar ? 'مسح الفلاتر' : 'Reset') + '</button>' +
+      '<button class="btn primary" id="scrGo">' + (ar ? 'اعرض النتائج' : 'Show results') + '</button>' +
+    '</div>'
   ));
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
   if(!sh) return;
+  sh.querySelectorAll('[data-rad]').forEach(b => b.onclick = () => {
+    const k = b.getAttribute('data-rad');
+    S.scrPreset = k;
+    S.scrIdx = 'all';
+    S.scrDir = 'all';
+    S.chip = 'all';
+    S.sort = (k === 'surge') ? 'traded' : (k === 'hi52' ? 'change' : 'default');
+    closeSheet();
+    location.hash = '#/list';
+    screenList();
+  });
+  const rst = sh.querySelector('#scrReset');
+  if(rst) rst.onclick = () => {
+    S.scrPreset = null; S.scrIdx = 'all'; S.scrDir = 'all'; S.sort = 'default'; S.chip = 'all';
+    closeSheet();
+    location.hash = '#/list';
+    screenList();
+  };
   const go = sh.querySelector('#scrGo');
   if(go) go.onclick = () => {
+    S.scrPreset = null;
     S.scrIdx = sh.querySelector('#scrIdx').value;
     S.scrDir = sh.querySelector('#scrDir').value;
     S.sort = sh.querySelector('#scrSort').value;
@@ -2796,10 +2884,13 @@ function openScreener(){
   };
 }
 function screenList(){
-  const backList = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a><b>' + t('stocks') + '</b></div>';
+  const ar = (LANG === 'ar');
+  const backList = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a><b>' + t('stocks') + '</b>' +
+    '<button class="btn" id="listRadarBtn" style="margin-inline-start:auto;flex:0 0 auto;padding:5px 10px;font-size:11.5px">' + (ar ? '⚡ رادار الفرص' : '⚡ Radar') + '</button></div>';
   setActive('egx');
   const mineMode = (S.chip === 'mine');
   const mineN = getList().length;
+  const rows = filtered();
   const chipsTop = mineMode
     ? '<div class="chips"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a>' +
       '<span class="chip on">' + t('my_list') + ' ' + num(mineN) + '</span></div>'
@@ -2807,20 +2898,315 @@ function screenList(){
       '<a class="chip" href="#/mine">' + t('my_list') + ' ' + num(mineN) + '</a>' +
       '<span class="chip ' + (S.chip==='active'?'on':'') + '" data-chip="active">' + t('active') + '</span>' +
       '<span class="chip ' + (S.chip==='suspended'?'on':'') + '" data-chip="suspended">' + t('suspended') + '</span></div>';
+  let activeBanner = '';
+  if(S.scrPreset && RADAR_PRESETS[S.scrPreset]){
+    const p = RADAR_PRESETS[S.scrPreset];
+    activeBanner = '<div class="rad-banner"><span>' + (ar ? p.ar : p.en) + ' · <span class="num">' + rows.length + '</span></span>' +
+      '<button id="radClear" aria-label="clear">✕</button></div>';
+  } else if((S.scrIdx && S.scrIdx !== 'all') || (S.scrDir && S.scrDir !== 'all')){
+    const parts = [];
+    if(S.scrIdx && S.scrIdx !== 'all') parts.push(S.scrIdx);
+    if(S.scrDir === 'up') parts.push(ar ? 'رابح بس' : 'Gainers');
+    if(S.scrDir === 'down') parts.push(ar ? 'خاسر بس' : 'Losers');
+    activeBanner = '<div class="rad-banner"><span>' + parts.join(' · ') + ' · <span class="num">' + rows.length + '</span></span>' +
+      '<button id="radClear" aria-label="clear">✕</button></div>';
+  }
   $('#view').innerHTML = backList + sessionLine() +
-    '<div class="search"><input id="q" placeholder="' + t('search') + '" value="' + S.q.replace(/"/g,'') + '"><span class="dim" style="font-size:11px">' + num(mineMode ? mineN : S.symbols.length) + ' ' + t('stocks') + '</span></div>' +
-    chipsTop +
+    '<div class="search"><input id="q" placeholder="' + t('search') + '" value="' + S.q.replace(/"/g,'') + '"><span class="dim" style="font-size:11px">' + num(rows.length) + ' ' + t('stocks') + '</span></div>' +
+    chipsTop + activeBanner +
     '<div class="chips">' +
       '<span class="chip ' + (S.sort==='default'?'on':'') + '" data-sort="default">' + t('sort_default') + '</span>' +
       '<span class="chip ' + (S.sort==='change'?'on':'') + '" data-sort="change">' + t('sort_change') + '</span>' +
       '<span class="chip ' + (S.sort==='bars'?'on':'') + '" data-sort="bars">' + t('sort_bars') + '</span>' +
       '<span class="chip ' + (S.sort==='traded'?'on':'') + '" data-sort="traded">' + t('most_traded') + '</span>' +
     '</div>' +
-    (filtered().length ? '<div class="rowlist">' + filtered().map(rowHtml).join('') + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
+    (rows.length ? '<div class="rowlist">' + rows.map(rowHtml).join('') + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const qi = $('#q');
   qi.oninput = (e) => { S.q = e.target.value; const p = e.target.selectionStart; screenList(); const n = $('#q'); n.focus(); n.setSelectionRange(p,p); };
   document.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { S.chip = c.dataset.chip; screenList(); });
   document.querySelectorAll('[data-sort]').forEach(c => c.onclick = () => { S.sort = c.dataset.sort; screenList(); });
+  const lrb = document.getElementById('listRadarBtn');
+  if(lrb) lrb.onclick = openScreener;
+  const rc = document.getElementById('radClear');
+  if(rc) rc.onclick = () => { S.scrPreset = null; S.scrIdx = 'all'; S.scrDir = 'all'; screenList(); };
+}
+
+/* ============ Feature 1: My Portfolio + Sector Allocation + Averaging Calculator ============ */
+function screenPortfolio(){
+  setActive('egx');
+  const ar = (LANG === 'ar');
+  const st = invStats();
+  const closed = closedPositions();
+  const plPct = st.cost > 0 ? (st.pl / st.cost * 100) : 0;
+  const egp = t('egp_unit');
+  const head = '<div class="stockhead">' +
+    '<a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+    '<b>' + (ar ? 'محفظتي' : 'My Portfolio') + '</b>' +
+    '<button class="btn primary" id="pfAddBtn" style="margin-inline-start:auto;flex:0 0 auto;padding:6px 12px;font-size:12px">' + (ar ? '+ إضافة مركز' : '+ Add Position') + '</button>' +
+  '</div>';
+
+  /* Sector Allocation Breakdown */
+  let secHtml = '';
+  if(st.open.length && st.value > 0){
+    const secMap = {};
+    st.open.forEach(p => {
+      const q = qOf(p.ticker), last = (q.last != null ? q.last : p.avg);
+      const val = last * p.qty;
+      const fd = (S.fund && S.fund[p.ticker]) || {};
+      const sec = (ar ? (fd.sector_ar || fd.sector) : (fd.sector || fd.sector_ar)) || (ar ? 'قطاعات أخرى' : 'Other');
+      secMap[sec] = (secMap[sec] || 0) + val;
+    });
+    const PAL = ['#22C55E','#38BDF8','#A855F7','#F59E0B','#EC4899','#14B8A6','#6366F1'];
+    const entries = Object.entries(secMap).sort((a, b) => b[1] - a[1]);
+    secHtml = '<div class="card" style="margin-block-end:10px">' +
+      '<div style="font-size:12px;font-weight:700">' + (ar ? 'توزيع المحفظة حسب القطاع' : 'Sector Allocation') + '</div>' +
+      '<div class="pf-secbar">' + entries.map((e, i) => '<div style="flex:' + e[1] + ';background:' + PAL[i % PAL.length] + '"></div>').join('') + '</div>' +
+      '<div class="pf-secleg">' + entries.map((e, i) =>
+        '<span><i class="pf-secdot" style="background:' + PAL[i % PAL.length] + '"></i>' + esc(e[0]) + ' <b class="num">' + (e[1] / st.value * 100).toFixed(1) + '%</b></span>'
+      ).join('') + '</div></div>';
+  }
+
+  /* Open Positions */
+  let posHtml = '';
+  if(!st.open.length){
+    posHtml = '<div class="card" style="text-align:center;padding:22px 14px;margin-block-end:10px">' +
+      '<div style="font-size:28px;margin-bottom:6px">💼</div>' +
+      '<div style="font-weight:700;margin-bottom:4px">' + (ar ? 'محفظتك فاضية حالياً' : 'Your portfolio is empty') + '</div>' +
+      '<div class="dim" style="font-size:12px;margin-bottom:12px">' + (ar ? 'سجّل أسهمك ومتوسط شرائك لمتابعة الربح والخسارة وتوزيع القطاعات لحظياً.' : 'Add your EGX holdings to track live P/L and sector allocation.') + '</div>' +
+      '<button class="btn primary" id="pfAddBtn2">' + (ar ? '+ إضافة أول مركز' : '+ Add First Position') + '</button>' +
+    '</div>';
+  } else {
+    posHtml = '<div class="card" style="margin-block-end:10px">' +
+      '<div style="font-size:12px;font-weight:700;margin-bottom:4px">' + (ar ? 'المراكز المفتوحة' : 'Open Positions') + ' (<span class="num">' + st.open.length + '</span>)</div>' +
+      st.open.map(p => {
+        const q = qOf(p.ticker), last = (q.last != null ? q.last : p.avg);
+        const val = last * p.qty, pl = (last - p.avg) * p.qty;
+        const pctPl = p.avg ? ((last - p.avg) / p.avg * 100) : 0;
+        const c = cls(pl);
+        return '<div class="pf-row">' +
+          '<a href="#/stock/' + encodeURIComponent(p.ticker) + '" style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">' +
+            logoHtml(p.ticker, p.ticker) +
+            '<div style="min-width:0">' +
+              '<div style="font-weight:700;font-size:13.5px"><span class="ltr">' + esc(p.ticker) + '</span> <span class="dim" style="font-weight:500;font-size:11px">' + esc(symName(p.ticker)).slice(0, 22) + '</span></div>' +
+              '<div class="dim" style="font-size:11px"><span class="num">' + fmt(p.qty, 0) + '</span> × <span class="num">' + fmt(p.avg) + '</span> · ' + (ar ? 'آخر سعر ' : 'Last ') + '<span class="num">' + fmt(last) + '</span></div>' +
+            '</div>' +
+          '</a>' +
+          '<div style="text-align:end;flex:0 0 auto">' +
+            '<div class="num" style="font-weight:800;font-size:13.5px">' + money(val) + '</div>' +
+            '<div class="' + c + '" style="font-size:11.5px;font-weight:700"><span class="num">' + (pl >= 0 ? '+' : '') + money(pl) + ' (' + (pctPl >= 0 ? '+' : '') + pctPl.toFixed(1) + '%)</span></div>' +
+            '<div style="display:flex;gap:5px;justify-content:flex-end;margin-top:5px">' +
+              '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfavg="' + p.qty + ':' + p.avg + ':' + last + '">' + (ar ? 'تعديل متوسط' : 'Average') + '</button>' +
+              '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfsell="' + p.id + '">' + t('sell') + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }
+
+  /* Averaging Calculator (حاسبة متوسط السعر) */
+  const firstP = st.open[0] || { qty: 1000, avg: 10 };
+  const firstLast = (st.open[0] && qOf(st.open[0].ticker).last) ? qOf(st.open[0].ticker).last : 8.5;
+  const avgCalcHtml = '<div class="card" id="avgCalcCard" style="margin-block-end:10px">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">' +
+      '<b style="font-size:13.5px">' + (ar ? '🧮 حاسبة متوسط السعر (التعديل)' : '🧮 Averaging Calculator') + '</b>' +
+      '<span class="dim" style="font-size:11px">' + (ar ? 'فورية' : 'Live') + '</span>' +
+    '</div>' +
+    '<div class="calc-grid">' +
+      '<div class="calc-fld"><label>' + (ar ? 'الكمية الحالية' : 'Current Shares') + '</label><input type="number" id="avgQ1" value="' + firstP.qty + '" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'متوسط الشراء الحالي' : 'Current Avg Price') + '</label><input type="number" id="avgP1" value="' + firstP.avg + '" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'الكمية الجديدة' : 'New Buy Shares') + '</label><input type="number" id="avgQ2" value="' + firstP.qty + '" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'سعر الشراء الجديد' : 'New Buy Price') + '</label><input type="number" id="avgP2" value="' + Number(firstLast).toFixed(2) + '" min="0" step="any"></div>' +
+    '</div>' +
+    '<div class="calc-out" id="avgCalcOut"></div>' +
+  '</div>';
+
+  /* Closed Trades summary */
+  const closedHtml = closed.length ? ('<div class="card" style="margin-block-end:10px">' +
+    '<div style="font-size:12px;font-weight:700;margin-bottom:4px">' + (ar ? 'الصفقات المغلقة' : 'Closed Trades') + ' (<span class="num">' + closed.length + '</span>)</div>' +
+    closed.slice(-5).reverse().map(p => {
+      const rpl = (p.sold - p.avg) * p.qty;
+      return '<div class="kv"><span><b class="ltr">' + esc(p.ticker) + '</b> · <span class="num">' + fmt(p.qty, 0) + '</span> @ <span class="num">' + fmt(p.avg) + ' → ' + fmt(p.sold) + '</span></span>' +
+        '<b class="num ' + cls(rpl) + '">' + (rpl >= 0 ? '+' : '') + money(rpl) + '</b></div>';
+    }).join('') + '</div>') : '';
+
+  $('#view').innerHTML = head +
+    '<div class="pf-hero">' +
+      '<div class="pf-kpi full">' +
+        '<span class="k">' + (ar ? 'إجمالي قيمة المحفظة' : 'Total Portfolio Value') + '</span>' +
+        '<span class="v"><span class="num">' + money(st.value) + '</span> <span style="font-size:13px;font-weight:600;opacity:.75">' + egp + '</span></span>' +
+        '<span class="s ' + cls(st.pl) + '">' + (ar ? 'صافي الربح/الخسارة: ' : 'Total P/L: ') + '<span class="num">' + (st.pl >= 0 ? '+' : '') + money(st.pl) + ' (' + (plPct >= 0 ? '+' : '') + plPct.toFixed(2) + '%)</span></span>' +
+      '</div>' +
+      '<div class="pf-kpi"><span class="k">' + (ar ? 'إجمالي التكلفة' : 'Total Cost') + '</span><span class="v num">' + money(st.cost) + '</span></div>' +
+      '<div class="pf-kpi"><span class="k">' + (ar ? 'ربح اليوم' : "Today's P/L") + '</span><span class="v num ' + cls(st.day) + '">' + (st.day >= 0 ? '+' : '') + money(st.day) + '</span></div>' +
+      '<div class="pf-kpi"><span class="k">' + (ar ? 'أرباح محققة' : 'Realised P/L') + '</span><span class="v num ' + cls(st.realised) + '">' + (st.realised >= 0 ? '+' : '') + money(st.realised) + '</span></div>' +
+      '<div class="pf-kpi"><span class="k">' + (ar ? 'المراكز المفتوحة' : 'Open Positions') + '</span><span class="v num">' + st.open.length + '</span></div>' +
+    '</div>' +
+    secHtml + posHtml + avgCalcHtml + closedHtml;
+
+  const updAvg = () => {
+    const q1 = Math.max(0, parseFloat((document.getElementById('avgQ1') || {}).value) || 0);
+    const p1 = Math.max(0, parseFloat((document.getElementById('avgP1') || {}).value) || 0);
+    const q2 = Math.max(0, parseFloat((document.getElementById('avgQ2') || {}).value) || 0);
+    const p2 = Math.max(0, parseFloat((document.getElementById('avgP2') || {}).value) || 0);
+    const totQ = q1 + q2, totCost = q1 * p1 + q2 * p2, newAvg = totQ > 0 ? (totCost / totQ) : 0;
+    const diffPct = p1 > 0 && newAvg > 0 ? ((newAvg - p1) / p1 * 100) : 0;
+    const out = document.getElementById('avgCalcOut');
+    if(!out) return;
+    out.innerHTML =
+      '<div class="calc-box hi"><div class="k">' + (ar ? 'متوسط السعر الجديد' : 'New Avg Price') + '</div><div class="v"><span class="num">' + fmt(newAvg) + '</span> ' + egp + '</div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'التغير في المتوسط' : 'Avg Change') + '</div><div class="v num ' + (diffPct <= 0 ? 'up' : 'down') + '">' + (diffPct >= 0 ? '+' : '') + diffPct.toFixed(2) + '%</div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'إجمالي الأسهم' : 'Total Shares') + '</div><div class="v num">' + fmt(totQ, 0) + '</div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'إجمالي التكلفة' : 'Total Cost') + '</div><div class="v num">' + money(totCost) + '</div></div>';
+  };
+  ['avgQ1','avgP1','avgQ2','avgP2'].forEach(id => { const el = document.getElementById(id); if(el) el.oninput = updAvg; });
+  updAvg();
+  ['pfAddBtn','pfAddBtn2'].forEach(id => { const el = document.getElementById(id); if(el) el.onclick = () => openAddPos(); });
+  document.querySelectorAll('[data-pfsell]').forEach(b => b.onclick = () => openSell(b.getAttribute('data-pfsell')));
+  document.querySelectorAll('[data-pfavg]').forEach(b => b.onclick = () => {
+    const parts = b.getAttribute('data-pfavg').split(':');
+    const q1 = document.getElementById('avgQ1'), p1 = document.getElementById('avgP1'), q2 = document.getElementById('avgQ2'), p2 = document.getElementById('avgP2');
+    if(q1) q1.value = parts[0]; if(p1) p1.value = parts[1]; if(q2) q2.value = parts[0]; if(p2) p2.value = Number(parts[2] || parts[1]).toFixed(2);
+    updAvg();
+    const card = document.getElementById('avgCalcCard'); if(card) card.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+}
+
+/* ============ Feature 2: Full EGX Dividends Calendar (#/dividends) ============ */
+let DIV_FILT = 'all', DIV_Q = '';
+function screenDividends(){
+  setActive('egx');
+  const ar = (LANG === 'ar');
+  const flat = [];
+  Object.keys(S.divs || {}).forEach(tk => {
+    const arr = S.divs[tk];
+    if(!Array.isArray(arr)) return;
+    const px = (S.quotes[tk] || {}).last;
+    arr.forEach(h => {
+      if(!h || h.coupon == null) return;
+      const isCash = (h.type || 'cash') !== 'stock';
+      const curCode = String(h.currency || (isCash ? 'EGP' : 'SHARES')).toUpperCase();
+      const isEgp = isCash && curCode === 'EGP';
+      const yld = (isEgp && px && h.coupon) ? (h.coupon / px * 100) : null;
+      const sortDt = String(h.payout_start || h.last_cum_date || (h.year ? (h.year + '-01-01') : ''));
+      flat.push({ tk, nm: symName(tk), h, isCash, curCode, isEgp, yld, sortDt });
+    });
+  });
+  let list = flat.slice();
+  if(DIV_FILT === 'egp') list = list.filter(x => x.isEgp);
+  else if(DIV_FILT === 'usd') list = list.filter(x => x.isCash && x.curCode === 'USD');
+  else if(DIV_FILT === 'stock') list = list.filter(x => !x.isCash);
+  else if(DIV_FILT === 'yield') list = list.filter(x => x.yld != null && x.yld > 0);
+  if(DIV_Q){
+    const q = DIV_Q.trim().toLowerCase();
+    list = list.filter(x => x.tk.toLowerCase().includes(q) || x.nm.toLowerCase().includes(q));
+  }
+  if(DIV_FILT === 'yield') list.sort((a, b) => (b.yld || 0) - (a.yld || 0));
+  else list.sort((a, b) => b.sortDt.localeCompare(a.sortDt) || ((b.h.year || 0) - (a.h.year || 0)));
+
+  const chips = [
+    ['all', ar ? 'الكل' : 'All'],
+    ['yield', ar ? 'الأعلى عائداً' : 'Top Yield'],
+    ['egp', ar ? 'نقدي EGP' : 'Cash EGP'],
+    ['usd', ar ? 'بالدولار USD' : 'USD'],
+    ['stock', ar ? 'أسهم مجانية' : 'Stock Div']
+  ];
+  const rowsHtml = list.slice(0, 100).map(x => {
+    const h = x.h;
+    const stockQty = (() => {
+      const v = Number(h.coupon);
+      return isFinite(v) ? ((v < 1) ? v.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') : String(v)) : String(h.coupon);
+    })();
+    const couponTxt = x.isCash
+      ? (fmt(h.coupon) + ' ' + (x.isEgp ? t('egp_unit') : (x.curCode === 'USD' ? (ar ? 'دولار' : 'USD') : x.curCode)))
+      : (stockQty + (ar ? ' سهم/سهم' : ' sh/sh'));
+    const badgeCol = !x.isCash ? '#818CF8' : (x.curCode === 'USD' ? '#38BDF8' : '#22C55E');
+    const badgeLbl = !x.isCash ? (ar ? 'أسهم' : 'Stock') : x.curCode;
+    const meta = [
+      h.last_cum_date ? (ar ? 'نهاية الحق ' : 'Cum ') + divDate(h.last_cum_date) : '',
+      h.payout_start ? (ar ? 'الصرف ' : 'Pay ') + divDate(h.payout_start) : ''
+    ].filter(Boolean).join(' · ');
+    return '<div class="div-row">' +
+      '<a href="#/stock/' + encodeURIComponent(x.tk) + '" style="display:flex;align-items:flex-start;gap:9px;min-width:0;flex:1">' +
+        logoHtml(x.tk, x.tk) +
+        '<div style="min-width:0">' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+            '<b class="ltr" style="font-size:13.5px">' + esc(x.tk) + '</b>' +
+            '<span class="pill" style="font-size:9.5px;font-weight:700;padding:1px 6px;background:color-mix(in srgb,' + badgeCol + ' 18%,transparent);color:' + badgeCol + '">' + esc(badgeLbl) + '</span>' +
+            (h.year ? '<span class="dim num" style="font-size:10.5px">' + h.year + '</span>' : '') +
+          '</div>' +
+          '<div class="dim" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.nm) + '</div>' +
+          (meta ? '<div class="dim" style="font-size:10.5px;margin-top:2px">' + esc(meta) + '</div>' : '') +
+        '</div>' +
+      '</a>' +
+      '<div style="text-align:end;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px">' +
+        '<b class="num" style="font-size:13px">' + couponTxt + '</b>' +
+        (x.yld != null ? '<span class="pill up num" style="font-size:10.5px;padding:1px 6px">' + x.yld.toFixed(2) + '%</span>' : '') +
+        (h.source_url ? '<a href="' + esc(h.source_url) + '" target="_blank" rel="noopener" style="font-size:10.5px;color:var(--accent);font-weight:600">' + (ar ? 'الإفصاح ↗' : 'Disclosure ↗') + '</a>' : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  $('#view').innerHTML =
+    '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+      '<b>' + (ar ? 'أجندة توزيعات البورصة' : 'EGX Dividends Calendar') + '</b>' +
+      '<span class="pill flat num" style="margin-inline-start:auto">' + flat.length + '</span></div>' +
+    '<div class="search"><input id="divQ" placeholder="' + (ar ? 'ابحث برمز أو اسم الشركة...' : 'Search ticker or company...') + '" value="' + esc(DIV_Q) + '"><span class="dim num" style="font-size:11px">' + list.length + '</span></div>' +
+    '<div class="chips">' + chips.map(c => '<span class="chip ' + (DIV_FILT === c[0] ? 'on' : '') + '" data-df="' + c[0] + '">' + c[1] + '</span>').join('') + '</div>' +
+    (list.length ? '<div class="card">' + rowsHtml + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
+  const dq = document.getElementById('divQ');
+  if(dq) dq.oninput = (e) => { DIV_Q = e.target.value; const p = e.target.selectionStart; screenDividends(); const n = document.getElementById('divQ'); if(n){ n.focus(); n.setSelectionRange(p, p); } };
+  document.querySelectorAll('[data-df]').forEach(b => b.onclick = () => { DIV_FILT = b.getAttribute('data-df'); screenDividends(); });
+}
+
+/* ============ Feature 5: Risk & Position Size Calculator ============ */
+function openRiskCalc(tk){
+  const ar = (LANG === 'ar');
+  const q = tk ? (S.quotes[tk] || {}) : {};
+  const entryDef = (q.last != null && q.last > 0) ? Number(q.last) : 10;
+  const slDef = Number((entryDef * 0.95).toFixed(2));
+  const tpDef = Number((entryDef * 1.12).toFixed(2));
+  const egp = t('egp_unit');
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(
+    '<h3>' + (ar ? '⚖️ حاسبة المخاطرة وحجم الصفقة' : '⚖️ Risk & Position Size Calculator') + (tk ? ' · <span class="ltr">' + esc(tk) + '</span>' : '') + '</h3>' +
+    '<div class="dim" style="font-size:11.5px;margin-bottom:8px">' + (ar ? 'احسب العدد المثالي للأسهم ونسبة العائد للمخاطرة قبل الدخول في أي صفقة.' : 'Calculate optimal share count and Risk:Reward before entering a trade.') + '</div>' +
+    '<div class="calc-grid">' +
+      '<div class="calc-fld"><label>' + (ar ? 'رأس المال (' + egp + ')' : 'Capital (EGP)') + '</label><input type="number" id="rkCap" value="100000" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'نسبة المخاطرة %' : 'Risk %') + '</label><input type="number" id="rkPct" value="2" min="0.1" max="100" step="0.1"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'سعر الدخول' : 'Entry Price') + '</label><input type="number" id="rkEn" value="' + entryDef.toFixed(2) + '" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'وقف الخسارة (SL)' : 'Stop Loss') + '</label><input type="number" id="rkSl" value="' + slDef + '" min="0" step="any"></div>' +
+      '<div class="calc-fld" style="grid-column:1 / -1"><label>' + (ar ? 'الهدف السعري (Target)' : 'Target Price') + '</label><input type="number" id="rkTp" value="' + tpDef + '" min="0" step="any"></div>' +
+    '</div>' +
+    '<div class="calc-out" id="rkOut"></div>' +
+    '<div class="row2" style="margin-top:12px"><button class="btn primary" id="rkClose">' + t('close') + '</button></div>'
+  ));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
+  if(!sh) return;
+  const upd = () => {
+    const cap = Math.max(0, parseFloat(sh.querySelector('#rkCap').value) || 0);
+    const rpct = Math.max(0, parseFloat(sh.querySelector('#rkPct').value) || 0);
+    const en = Math.max(0, parseFloat(sh.querySelector('#rkEn').value) || 0);
+    const sl = Math.max(0, parseFloat(sh.querySelector('#rkSl').value) || 0);
+    const tp = Math.max(0, parseFloat(sh.querySelector('#rkTp').value) || 0);
+    const maxRisk = cap * (rpct / 100);
+    const riskPerSh = Math.abs(en - sl);
+    const rewardPerSh = Math.abs(tp - en);
+    const shares = (riskPerSh > 0 && en > 0) ? Math.floor(maxRisk / riskPerSh) : 0;
+    const posVal = shares * en;
+    const capUse = cap > 0 ? (posVal / cap * 100) : 0;
+    const expProfit = shares * rewardPerSh;
+    const rr = riskPerSh > 0 ? (rewardPerSh / riskPerSh) : 0;
+    const rrCls = rr >= 2 ? 'up' : (rr >= 1 ? '' : 'down');
+    sh.querySelector('#rkOut').innerHTML =
+      '<div class="calc-box hi"><div class="k">' + (ar ? 'عدد الأسهم المقترح' : 'Recommended Shares') + '</div><div class="v num">' + fmt(shares, 0) + '</div></div>' +
+      '<div class="calc-box hi"><div class="k">' + (ar ? 'العائد للمخاطرة (R:R)' : 'Risk : Reward') + '</div><div class="v num ' + rrCls + '">1 : ' + rr.toFixed(2) + '</div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'قيمة الصفقة' : 'Position Size') + '</div><div class="v"><span class="num">' + money(posVal) + '</span> <span class="dim" style="font-size:11px">(<span class="num">' + capUse.toFixed(0) + '%</span>)</span></div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'أقصى خسارة مسموحة' : 'Max Risk') + '</div><div class="v num down">-' + money(maxRisk) + ' ' + egp + '</div></div>' +
+      '<div class="calc-box" style="grid-column:1 / -1"><div class="k">' + (ar ? 'الربح المتوقع عند الهدف' : 'Expected Profit at Target') + '</div><div class="v num up">+' + money(expProfit) + ' ' + egp + '</div></div>';
+  };
+  ['#rkCap','#rkPct','#rkEn','#rkSl','#rkTp'].forEach(sel => { const el = sh.querySelector(sel); if(el) el.oninput = upd; });
+  upd();
+  const cb = sh.querySelector('#rkClose'); if(cb) cb.onclick = closeSheet;
 }
 /* ============ stock screen + per-stock analysis workspace ============ */
 const ANA_KEY = 'ac-ana-v1';
@@ -3455,6 +3841,10 @@ function execVoiceCommand(text){
   }
 
   /* App-wide navigation commands */
+  if(/(محفظة|محفظتي|محفظه|portfolio|مراكزي)/.test(q)){ closeSheet(); location.hash = '#/portfolio'; return { ok:true, msg: ar ? 'فتح محفظتي' : 'Opening My Portfolio' }; }
+  if(/(توزيع|توزيعات|كوبون|كوبونات|dividend)/.test(q)){ closeSheet(); location.hash = '#/dividends'; return { ok:true, msg: ar ? 'فتح أجندة التوزيعات' : 'Opening Dividends Calendar' }; }
+  if(/(مخاطرة|مخاطره|حجم الصفقة|حاسبة|risk|position size)/.test(q)){ closeSheet(); openRiskCalc(STK && STK.tk ? STK.tk : null); return { ok:true, msg: ar ? 'فتح حاسبة المخاطرة' : 'Opening Risk Calculator' }; }
+  if(/(رادار|فاحص|فرص|screener|radar)/.test(q)){ closeSheet(); openScreener(); return { ok:true, msg: ar ? 'فتح رادار الفرص وفاحص الأسهم' : 'Opening Opportunity Radar' }; }
   if(/(سيولة|سيوله|مستثمر|مؤسسات|overview|liquidity)/.test(q)){ closeSheet(); location.hash = '#/overview'; return { ok:true, msg: ar ? 'فتح سيولة السوق والمستثمرين' : 'Opening Market Overview' }; }
   if(/(حرارية|حراريه|heatmap|خريطة|خريطه)/.test(q)){ closeSheet(); location.hash = '#/heatmap'; return { ok:true, msg: ar ? 'فتح الخريطة الحرارية' : 'Opening Heatmap' }; }
   if(/(اخبار|أخبار|news)/.test(q)){ closeSheet(); location.hash = '#/news'; return { ok:true, msg: ar ? 'فتح الأخبار' : 'Opening News' }; }
@@ -3929,9 +4319,11 @@ function stkLogoHtml(tk, cls){
   const ini = raw.length <= 6 ? raw : raw.slice(0, 5);
   const fsz = ini.length >= 6 ? 'font-size:9.5px' : (ini.length === 5 ? 'font-size:10.5px' : '');
   const h = hueOf(raw);
+  const img = (raw && !NO_LOGO.has(raw))
+    ? '<img src="../v2/assets/logos/' + tk + '.png" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />'
+    : '';
   return '<div class="' + cls + '" style="position:relative;background:hsl(' + h + ' 42% 34%)">' +
-    '<span style="' + fsz + '">' + ini + '</span>' +
-    '<img src="../v2/assets/logos/' + tk + '.png" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />' +
+    '<span style="' + fsz + '">' + ini + '</span>' + img +
   '</div>';
 }
 function heartSvg(on){
@@ -4543,7 +4935,7 @@ async function drawStock(tk, keepRange){
         const growthBits = [];
         if(fd.ni_yoy_fq != null && isFinite(fd.ni_yoy_fq)){
           const c = fd.ni_yoy_fq >= 0 ? 'up' : 'down';
-          growthBits.push('<span class="' + c + '">' + (fd.ni_yoy_fq >= 0 ? '+' : '') + fd.ni_yoy_fq.toFixed(1) + '% ' + (ar ? 'سنوياً' : 'YoY') + '</span>');
+          growthBits.push('<span class="' + c + '"><span class="num">' + (fd.ni_yoy_fq >= 0 ? '+' : '') + fd.ni_yoy_fq.toFixed(1) + '%</span> ' + (ar ? 'سنوياً' : 'YoY') + '</span>');
         }
         if(fd.ni_qoq_fq != null && isFinite(fd.ni_qoq_fq)){
           const c = fd.ni_qoq_fq >= 0 ? 'up' : 'down';
@@ -4753,6 +5145,37 @@ async function drawStock(tk, keepRange){
 
   /* overlays: on the price pane, driven by Settings or active Analyze preset */
   const LEG = [];
+  if(STK && STK.cmp && STK.cmp.path){
+    try {
+      STK.cmpCache = STK.cmpCache || {};
+      let cRaw = STK.cmpCache[STK.cmp.path];
+      if(!cRaw){ cRaw = await jget(STK.cmp.path); if(cRaw) STK.cmpCache[STK.cmp.path] = cRaw; }
+      if(cRaw && Array.isArray(cRaw.t) && Array.isArray(cRaw.c) && cRaw.t.length){
+        const byDay = {};
+        for(let i = 0; i < cRaw.t.length; i++){
+          const tv = cRaw.t[i], cv = cRaw.c[i];
+          if(cv == null || !isFinite(cv)) continue;
+          const ds = (typeof tv === 'number') ? new Date(tv * 1000).toISOString().slice(0, 10) : String(tv).slice(0, 10);
+          byDay[ds] = cv;
+        }
+        const cPts = [];
+        let lastVal = null;
+        for(let i = 0; i < bars.length; i++){
+          const bt = bars[i].time;
+          const ds = (typeof bt === 'number') ? new Date(bt * 1000).toISOString().slice(0, 10) : String(bt).slice(0, 10);
+          if(byDay[ds] != null) lastVal = byDay[ds];
+          if(lastVal != null) cPts.push({ time: bt, value: lastVal });
+        }
+        if(cPts.length >= 2){
+          try { main.priceScale('right').applyOptions({ mode: 2 }); } catch(e){}
+          const cSer = addSeriesCompat(main, 'LineSeries', { color:'#38BDF8', lineWidth:2, priceLineVisible:false, lastValueVisible:true });
+          cSer.setData(cPts);
+          const pctDiff = ((cPts[cPts.length - 1].value - cPts[0].value) / (cPts[0].value || 1)) * 100;
+          LEG.push({ label:'⇄ ' + STK.cmp.label + ' (' + (pctDiff >= 0 ? '+' : '') + pctDiff.toFixed(1) + '%)', color:'#38BDF8', val: cPts[cPts.length - 1].value });
+        }
+      }
+    } catch(e){}
+  }
   const IST = indStyleGet();
   [[IND.ema50, IND.ema1, 'ema50', 'EMA ' + IND.ema1], [IND.ema200, IND.ema2, 'ema200', 'EMA ' + IND.ema2]].forEach(x => {
     if(!x[0]) return;
@@ -4955,6 +5378,14 @@ function stkFsMark(){ const b = document.getElementById('fsBtn'); if(b) b.innerH
 function stkSetFs(on, tk, noPush){
   if(on === stkFsOn()) return;
   if(on){
+    try {
+      const det = document.getElementById('thDetails');
+      if(det && det.style.display === 'none'){
+        det.style.display = '';
+        ['thNews','thDiv','thPos','thComp'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = 'none'; });
+        document.querySelectorAll('[data-thtab]').forEach(x => x.classList.toggle('on', x.getAttribute('data-thtab') === 'details'));
+      }
+    } catch(e){}
     if(!STK.simpleTf) STK.simpleTf = ANA.tf;
     document.body.classList.add('chartfs');
     if(!noPush){ try { history.pushState({ chartfs:1 }, ''); } catch(e){} }
@@ -8127,8 +8558,12 @@ function openSettings(){
     code: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
     conv: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>',
     scr: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
-    pct: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="15" x2="15" y2="9"/><circle cx="9.5" cy="9.5" r=".7" fill="currentColor"/><circle cx="14.5" cy="14.5" r=".7" fill="currentColor"/></svg>'
+    pct: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="15" x2="15" y2="9"/><circle cx="9.5" cy="9.5" r=".7" fill="currentColor"/><circle cx="14.5" cy="14.5" r=".7" fill="currentColor"/></svg>',
+    port: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>',
+    div: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>',
+    risk: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>'
   };
+  const portCnt = openPositions().length;
   const item = (id, icon, label, badgeHtml, isNew) =>
     '<button class="mn-item" id="' + id + '">' +
       '<span class="mn-il"><span class="mn-ico">' + icon + '</span><span>' + label + (isNew ? '<span class="mn-new">NEW</span>' : '') + '</span></span>' +
@@ -8153,12 +8588,14 @@ function openSettings(){
       '</div>' +
       '<div class="mn-sec">' + (ar ? 'المتابعة' : 'Track') + '</div>' +
       '<div class="mn-list">' +
+        item('mnPort', ico.port, ar ? 'محفظتي (Portfolio)' : 'My Portfolio', portCnt ? String(portCnt) : '', true) +
         item('mnAlerts', ico.bell, ar ? 'التنبيهات والإشعارات' : 'Alerts', unreadCnt ? '<span class="mn-badge gold">' + unreadCnt + '</span>' : '') +
         item('mnSaved', ico.save, ar ? 'قائمتي المحفوظة' : 'Saved Items', wlCnt ? String(wlCnt) : '') +
         item('mnInd', ico.ind, ar ? 'مؤشرات (Indicators)' : 'Indicators', indSummary(d) + (cCount ? ' · +' + cCount : '')) +
       '</div>' +
       '<div class="mn-sec">' + (ar ? 'الأسواق الحية' : 'Live Markets') + '</div>' +
       '<div class="mn-list">' +
+        item('mnDivs', ico.div, ar ? 'أجندة التوزيعات (Dividends)' : 'Dividends Calendar', 'EGX', true) +
         item('mnCrypto', ico.btc, ar ? 'العملات الرقمية والعالمية' : 'Cryptocurrency & Global', '') +
         item('mnTrending', ico.trend, ar ? 'الأسهم الأكثر تداولاً' : 'Trending Stocks', '') +
         item('mnOverview', ico.liq, ar ? 'سيولة السوق والمستثمرين' : 'Market Liquidity & Investors', '') +
@@ -8166,10 +8603,11 @@ function openSettings(){
       '</div>' +
       '<div class="mn-sec">' + (ar ? 'الأدوات' : 'Tools') + '</div>' +
       '<div class="mn-list">' +
-        item('mnPine', ico.code, ar ? 'مؤشر برمجي مخصص (Pine)' : 'Custom Pine Indicator', cCount ? String(cCount) : '', true) +
+        item('mnRisk', ico.risk, ar ? 'حاسبة المخاطرة وحجم الصفقة' : 'Risk & Position Calculator', 'R:R', true) +
+        item('mnScreener', ico.scr, ar ? 'فاحص الأسهم ورادار الفرص' : 'Screener & Radar', '⚡') +
+        item('mnPine', ico.code, ar ? 'مؤشر برمجي مخصص (Pine)' : 'Custom Pine Indicator', cCount ? String(cCount) : '') +
         item('mnHm', ico.hm, ar ? 'الخريطة الحرارية (Heatmap)' : 'Heatmap', 'EGX') +
         item('mnConv', ico.conv, ar ? 'محوّل العملات والذهب' : 'Currency Converter', '') +
-        item('mnScreener', ico.scr, ar ? 'فاحص الأسهم' : 'Stock Screener', '') +
         item('mnInfl', ico.pct, ar ? 'مراقب التضخم المصري' : 'Egypt Inflation Monitor', '') +
       '</div>' +
       '<div class="row2" style="margin-block-start:10px"><button class="btn primary" id="setClose">' + t('close') + '</button></div>' +
@@ -8181,13 +8619,16 @@ function openSettings(){
   on('mnGearBtn', () => { closeSheet(); openAppSettings(); });
   on('mnCardHm', () => { closeSheet(); location.hash = '#/heatmap'; });
   on('mnCardPine', () => { closeSheet(); openPineEditor(null, STK && STK.tk ? STK.tk : null); });
+  on('mnPort', () => { closeSheet(); location.hash = '#/portfolio'; });
   on('mnAlerts', () => { closeSheet(); openNotifSheet(); });
   on('mnSaved', () => { closeSheet(); location.hash = '#/mine'; });
   on('mnInd', () => { closeSheet(); openIndSheet(STK && STK.tk ? STK.tk : null); });
+  on('mnDivs', () => { closeSheet(); location.hash = '#/dividends'; });
   on('mnCrypto', () => { closeSheet(); location.hash = '#/global'; });
   on('mnTrending', () => { closeSheet(); HOME_SEC = 'active'; location.hash = '#/egx'; route(); });
   on('mnOverview', () => { closeSheet(); location.hash = '#/overview'; });
   on('mnNews', () => { closeSheet(); location.hash = '#/news'; });
+  on('mnRisk', () => { closeSheet(); openRiskCalc(STK && STK.tk ? STK.tk : null); });
   on('mnPine', () => { closeSheet(); openPineEditor(null, STK && STK.tk ? STK.tk : null); });
   on('mnHm', () => { closeSheet(); location.hash = '#/heatmap'; });
   on('mnConv', () => { closeSheet(); openCurrencyConverter(); });
@@ -8643,6 +9084,8 @@ function route(){
   if(!READY) return;   /* the boot animation owns the screen until the first data load lands */
   try { window.scrollTo(0, 0); } catch(e){}
   const h = location.hash || '#/egx';
+  const wt = document.getElementById('wnToast');
+  if(wt && h !== '#/egx' && h !== '#' && h !== '#/') wt.remove();
   const isDetail = /^#\/(stock|i|g)\//.test(h);
   document.body.classList.toggle('on-detail', isDetail);
   try { setInflChip(); } catch(e){}
@@ -8650,6 +9093,8 @@ function route(){
   const m = h.match(/^#\/stock\/(.+)$/);
   if(m) return screenStock(decodeURIComponent(m[1]));
   if(h.startsWith('#/overview')) return screenOverview();
+  if(h.startsWith('#/portfolio')) return screenPortfolio();
+  if(h.startsWith('#/dividends')) return screenDividends();
   if(h.startsWith('#/heatmap')) return screenHeatmap();
   if(h.startsWith('#/list')){ if(S.chip === 'mine') S.chip = 'all'; return screenList(); }
   if(h.startsWith('#/mine')){ S.chip = 'mine'; return screenList(); }
@@ -9010,6 +9455,65 @@ function fsRailBuild(tk){
   };
 }
 
+function openCompareSheet(tk){
+  const ar = (LANG === 'ar');
+  const cur = (STK && STK.cmp) ? STK.cmp.tk : '';
+  const quicks = [
+    { tk:'EGX30', label:'EGX30', path:'../data/s/EGX30.json' },
+    { tk:'EGX70', label:'EGX70', path:'../data/s/EGX70.json' },
+    { tk:'GC=F',  label:(ar ? 'الذهب (GC=F)' : 'Gold (GC=F)'), path:'../data/global/s/GCF.json' },
+    { tk:'BTC-USD', label:(ar ? 'بيتكوين (BTC)' : 'Bitcoin (BTC)'), path:'../data/global/s/BTC-USD.json' }
+  ];
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(
+    '<h3>' + (ar ? '⇄ مقارنة الأداء النسبي (%)' : '⇄ Compare Performance (%)') + '</h3>' +
+    '<div class="dim" style="font-size:11.5px;margin-bottom:6px">' + (ar ? 'قارن حركة السهم كنسبة مئوية مع المؤشر أو الذهب أو أي سهم آخر على نفس الشارت.' : 'Overlay another symbol in percentage mode on the chart.') + '</div>' +
+    '<div class="cmp-quick">' + quicks.map(q =>
+      '<button type="button" class="cmp-btn' + (cur === q.tk ? ' on' : '') + '" data-cmpq="' + esc(q.tk) + '"><span>' + esc(q.label) + '</span><span>⇄</span></button>'
+    ).join('') + '</div>' +
+    '<div class="search" style="margin-block:8px"><input id="cmpSearch" placeholder="' + (ar ? 'أو ابحث عن أي سهم في البورصة...' : 'Or search any EGX ticker...') + '"></div>' +
+    '<div id="cmpList" style="max-height:200px;overflow:auto"></div>' +
+    '<div class="row2" style="margin-top:10px">' +
+      (cur ? '<button class="btn" id="cmpClear" style="border-color:var(--down);color:var(--down)">' + (ar ? 'إزالة المقارنة' : 'Clear Compare') + '</button>' : '') +
+      '<button class="btn primary" id="cmpClose">' + t('close') + '</button>' +
+    '</div>'
+  ));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
+  if(!sh) return;
+  const pickCmp = (obj) => {
+    STK.cmp = obj;
+    closeSheet();
+    drawStock(tk, false);
+    fsTopBuild(tk);
+  };
+  sh.querySelectorAll('[data-cmpq]').forEach(b => b.onclick = () => {
+    const k = b.getAttribute('data-cmpq');
+    const q = quicks.find(x => x.tk === k);
+    if(q) pickCmp(q);
+  });
+  const clr = sh.querySelector('#cmpClear');
+  if(clr) clr.onclick = () => pickCmp(null);
+  const clsB = sh.querySelector('#cmpClose');
+  if(clsB) clsB.onclick = closeSheet;
+  const inp = sh.querySelector('#cmpSearch');
+  const box = sh.querySelector('#cmpList');
+  const renderList = () => {
+    const q = norm(inp.value);
+    const items = (S.symbols || []).filter(r => r.status !== 'suspended' && r.ticker !== tk &&
+      (!q || norm(r.ticker).includes(q) || norm(r.name_ar).includes(q) || norm(r.name_en).includes(q))).slice(0, 12);
+    box.innerHTML = items.map(r =>
+      '<button type="button" class="kv" data-cmps="' + esc(r.ticker) + '" style="width:100%;background:transparent;border:0;border-block-end:1px solid var(--line);color:inherit;cursor:pointer;text-align:start">' +
+        '<span><b class="ltr">' + esc(r.ticker) + '</b> · ' + esc(symName(r.ticker)).slice(0, 26) + '</span>' +
+        '<span class="dim">⇄</span>' +
+      '</button>'
+    ).join('');
+    box.querySelectorAll('[data-cmps]').forEach(b => b.onclick = () => {
+      const t2 = b.getAttribute('data-cmps');
+      pickCmp({ tk: t2, label: t2, path: '../data/s/' + t2 + '.json' });
+    });
+  };
+  if(inp && box){ inp.oninput = renderList; renderList(); }
+}
+
 function fsTopBuild(tk){
   const bar = document.getElementById('fstop'); if(!bar) return;
   const ar = (LANG === 'ar');
@@ -9032,12 +9536,13 @@ function fsTopBuild(tk){
     mid += '<button class="fc ico' + (activeCt === k ? ' on' : '') + '" data-fsct="' + k + '" title="' + ctLabel(k) + '">' + ctGlyph(k, 16) + '</button>';
   });
   mid += '<button class="fc ico" data-fsopen="ct" aria-label="' + t('ct_title') + '">▾</button><span class="dv"></span>';
-  mid += '<button class="fc ico" data-fsopen="ind" title="' + t('ind_title') + '" style="font-style:italic;font-weight:700">ƒx ' + (ar ? 'مؤشرات' : 'Ind') + '</button><span class="dv"></span>';
+  mid += '<button class="fc ico" data-fsopen="ind" title="' + t('ind_title') + '" style="font-style:italic;font-weight:800;min-width:28px">ƒx</button>';
+  mid += '<button class="fc' + (STK && STK.cmp ? ' on' : ' ico') + '" data-fsopen="cmp" title="' + (ar ? 'مقارنة %' : 'Compare %') + '"' + (STK && STK.cmp ? ' style="border-color:#38BDF8;color:#38BDF8"' : ' style="min-width:28px;font-weight:700"') + '>' + (STK && STK.cmp ? ('⇄ ' + esc(STK.cmp.tk)) : '⇄') + '</button><span class="dv"></span>';
   mid += '<button class="fc ico" data-fsundo="1" title="' + t('undo') + '">↶</button>';
   mid += '<button class="fc ico" data-fsredo="1" title="' + t('redo') + '">↷</button><span class="dv"></span>';
   mid += '<button class="fc" data-fsact="shot" title="' + (ar ? 'صورة للشارت' : 'Screenshot') + '">⤓ ' + (ar ? 'صورة' : 'Shot') + '</button>';
-  mid += '<button class="fc" data-fsact="fit" title="' + t('reset_view') + '">⇔ ' + (ar ? 'ضبط العرض' : 'Fit') + '</button>';
-  mid += '<button class="fc" data-fsopen="set" title="' + t('settings') + '">⚙ ' + (ar ? 'ألوان' : 'Colors') + '</button>';
+  mid += '<button class="fc" data-fsact="fit" title="' + t('reset_view') + '">⇔ ' + (ar ? 'ضبط' : 'Fit') + '</button>';
+  mid += '<button class="fc" data-fsopen="set" title="' + t('settings') + '">⚙</button>';
   bar.innerHTML = '<div class="mid">' + mid + '</div>';
   bar.querySelectorAll('[data-fstf]').forEach(b => b.onclick = () => {
     ANA.tf = b.getAttribute('data-fstf'); STK.proTf = ANA.tf; anaSet(tk, ANA);
@@ -9056,6 +9561,7 @@ function fsTopBuild(tk){
     if(w === 'tf') openTfSheet(k => { ANA.tf = k; STK.proTf = k; anaSet(tk, ANA); drawStock(tk, false); fsTopBuild(tk); });
     if(w === 'ct') openCtSheet(tk);
     if(w === 'ind') openIndSheet(tk);
+    if(w === 'cmp') openCompareSheet(tk);
     if(w === 'set') openColors();
   });
   bar.querySelectorAll('[data-fsact]').forEach(b => b.onclick = () => {
@@ -9070,19 +9576,66 @@ function fsShot(tk){
     const wrap = document.querySelector('.chartwrap'); if(!wrap) return;
     const wr = wrap.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
+    const hdrH = Math.round(48 * dpr);
     const cv = document.createElement('canvas');
-    cv.width = Math.round(wr.width * dpr); cv.height = Math.round(wr.height * dpr);
+    cv.width = Math.round(wr.width * dpr); cv.height = Math.round(wr.height * dpr) + hdrH;
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = (stkFsOn() ? '#000000' : C().chartBg);
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    ctx.fillStyle = (stkFsOn() ? (isDark ? '#000000' : '#FFFFFF') : C().chartBg);
     ctx.fillRect(0, 0, cv.width, cv.height);
-    const css = getComputedStyle(document.body);
-    ctx.fillStyle = css.getPropertyValue('--text') || '#fff';
-    ctx.font = (12 * dpr) + 'px system-ui,sans-serif';
-    ctx.fillText(tk + '  ' + tfLabel(ANA.tf), 12 * dpr, 20 * dpr);
+
+    /* Branded Share-Ready Top Banner */
+    ctx.fillStyle = isDark ? '#07080B' : '#F3F4F6';
+    ctx.fillRect(0, 0, cv.width, hdrH);
+    ctx.fillStyle = isDark ? '#1E2532' : '#D1D5DB';
+    ctx.fillRect(0, hdrH - Math.max(1, dpr), cv.width, Math.max(1, dpr));
+
+    /* AlfaChart emerald pill */
+    const padX = 12 * dpr;
+    ctx.fillStyle = '#10B981';
+    ctx.fillRect(padX, 10 * dpr, 4 * dpr, 28 * dpr);
+    ctx.fillStyle = isDark ? '#F9FAFB' : '#111827';
+    ctx.font = '700 ' + Math.round(13.5 * dpr) + 'px system-ui,sans-serif';
+    const px = STK && STK.lastQuote != null ? fmt(STK.lastQuote) : '';
+    const cp = STK && STK.lastChgPct != null ? pct(STK.lastChgPct) : '';
+    const headLeft = tk + ' · ' + tfLabel(ANA.tf) + (px ? ('  ' + px) : '');
+    ctx.fillText(headLeft, padX + 10 * dpr, 24 * dpr);
+    if(cp){
+      const lw = ctx.measureText(headLeft + '  ').width;
+      ctx.fillStyle = (STK.lastChgPct >= 0) ? '#22C55E' : '#EF4444';
+      ctx.fillText(cp, padX + 10 * dpr + lw, 24 * dpr);
+    }
+    ctx.fillStyle = isDark ? '#9CA3AF' : '#6B7280';
+    ctx.font = '500 ' + Math.round(10 * dpr) + 'px system-ui,sans-serif';
+    const AP = (typeof anaPresetGet === 'function') ? anaPresetGet() : {};
+    const tag = (ANA && ANA.on && AP.mode === 'ai') ? ('AI ' + String(AP.school || 'SMC').toUpperCase()) : (STK && STK.cmp ? ('vs ' + STK.cmp.tk) : 'EGX');
+    const dt = (S.meta && S.meta.session_date) ? S.meta.session_date : new Date().toISOString().slice(0, 10);
+    ctx.fillText((STK && STK.nm ? String(STK.nm).slice(0, 28) + ' · ' : '') + tag + ' · ' + dt, padX + 10 * dpr, 39 * dpr);
+
+    /* Right side AlfaChart brand mark */
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#10B981';
+    ctx.font = '800 ' + Math.round(12.5 * dpr) + 'px system-ui,sans-serif';
+    ctx.fillText('AlfaChart', cv.width - padX, 24 * dpr);
+    ctx.fillStyle = isDark ? '#6B7280' : '#9CA3AF';
+    ctx.font = '500 ' + Math.round(9.5 * dpr) + 'px system-ui,sans-serif';
+    ctx.fillText('alfachart · egx', cv.width - padX, 38 * dpr);
+    ctx.textAlign = 'left';
+
+    /* Draw chart canvases below header */
     wrap.querySelectorAll('canvas').forEach(c2 => {
       const r = c2.getBoundingClientRect();
-      try { ctx.drawImage(c2, (r.left - wr.left) * dpr, (r.top - wr.top) * dpr, r.width * dpr, r.height * dpr); } catch(e){}
+      try { ctx.drawImage(c2, (r.left - wr.left) * dpr, hdrH + (r.top - wr.top) * dpr, r.width * dpr, r.height * dpr); } catch(e){}
     });
+
+    /* Subtle bottom-left watermark */
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
+    ctx.font = '700 ' + Math.round(11 * dpr) + 'px system-ui,sans-serif';
+    ctx.fillText('AlfaChart · EGX', padX, cv.height - 10 * dpr);
+    ctx.restore();
+
     const dataUrl = cv.toDataURL('image/png');
     const fname = 'AlfaChart-' + tk + '-' + ANA.tf + '.png';
     if(window.AlfaAndroid && typeof window.AlfaAndroid.savePng === 'function'){

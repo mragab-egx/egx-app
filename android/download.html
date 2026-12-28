@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>تحميل AlfaChart v2.0 للأندرويد</title>
+<title>تحميل AlfaChart v2.1 للأندرويد</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#07080B;color:#F3F4F6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -23,29 +23,29 @@
 <body>
   <div class="card">
     <img class="ico" src="../icon-192.png" alt="AlfaChart" />
-    <h1>AlfaChart v2.0</h1>
-    <div class="sub">تطبيق البورصة المصرية والأسواق العالمية للأندرويد — التحليل الفني الذكي AI &amp; Custom والمايك الصوتي</div>
+    <h1>AlfaChart v2.1</h1>
+    <div class="sub">محفظتي وحاسبة التعديل + أجندة التوزيعات + رادار الفرص + مقارنة % على الشارت + حاسبة المخاطرة + Pine Script v5 + التحليل الذكي والمايك الصوتي</div>
     <div class="meta">
-      <div class="m"><div class="mk">الإصدار</div><div class="mv">v2.0.0</div></div>
+      <div class="m"><div class="mk">الإصدار</div><div class="mv">v2.1.0</div></div>
       <div class="m"><div class="mk">التوافق</div><div class="mv">Android 7 – 15</div></div>
     </div>
-    <a class="btn" id="dlBtn" href="AlfaChart-v2.0.apk" download="AlfaChart-v2.0.apk">⬇ تحميل التطبيق (APK)</a>
-    <div class="note" id="st">اضغط على الزر لتحميل ملف التثبيت مباشرة ثم افتحه واضغط تثبيت (Install).</div>
+    <a class="btn" id="dlBtn" href="AlfaChart-v2.1.apk" download="AlfaChart-v2.1.apk">⬇ تحميل التطبيق (APK)</a>
+    <div class="note" id="st">اضغط على الزر لتحميل ملف التثبيت مباشرة ثم افتحه واضغط تثبيت (Install) — يتحدث فوق النسخة السابقة بدون مسح بياناتك.</div>
   </div>
 <script>
 document.getElementById('dlBtn').addEventListener('click', async function(ev){
   const st = document.getElementById('st');
   try {
     st.textContent = 'جاري تجهيز ملف التحميل...';
-    const r = await fetch('AlfaChart-v2.0.apk', { cache: 'no-store' });
+    const r = await fetch('AlfaChart-v2.1.apk', { cache: 'no-store' });
     if(!r.ok) return;
     ev.preventDefault();
     const blob = await r.blob();
     const u = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = u; a.download = 'AlfaChart-v2.0.apk';
+    a.href = u; a.download = 'AlfaChart-v2.1.apk';
     document.body.appendChild(a); a.click(); a.remove();
-    st.textContent = '✓ بدأ تحميل AlfaChart-v2.0.apk (' + (blob.size/1048576).toFixed(2) + ' MB)';
+    st.textContent = '✓ بدأ تحميل AlfaChart-v2.1.apk (' + (blob.size/1048576).toFixed(2) + ' MB)';
     setTimeout(() => URL.revokeObjectURL(u), 30000);
   } catch(e){}
 });

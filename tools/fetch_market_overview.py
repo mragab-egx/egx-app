@@ -96,7 +96,7 @@ def parse_investor_paragraph(para):
     indiv_net = None
     inst_net = None
 
-    # Scan remaining clauses (and tail after first match) for الأفراد and المؤسسات
+    # Scan remaining clauses after the total amount for الأفراد and المؤسسات
     rest_text = p[m_tot.end():]
     sub_clauses = re.split(r'[،,]', rest_text)
     for cl in sub_clauses:
@@ -114,7 +114,7 @@ def parse_investor_paragraph(para):
         if val is None:
             continue
         # Check explicit buy/sell cue inside this clause; otherwise inherit head_sign
-        cl_sell = any(k in cl for k in ('صافي بيع', 'بيع', 'بضغط', 'مبيعات'))
+        cl_sell = any(k in cl for k in ('صافي بيع', 'بيع', 'بضغط', 'بدفع من المؤسسات', 'مبيعات'))
         cl_buy = any(k in cl for k in ('صافي شراء', 'شراء', 'بدعم', 'مشتريات'))
         if cl_sell and not cl_buy:
             sign = -1
@@ -137,9 +137,9 @@ def parse_hapi_close_report(paragraphs, title='', url='', ts=None):
     # Must be an EGX closing report (not opening session "استهلت" and not Saudi/other exchange)
     if 'البورصة المصرية' not in full_text:
         return None
-    if 'استهلت' in full_text[:300] and 'ختام' not in full_text[:400]:
+    if 'استهلت' in full_text[:300] and 'ختام' not in full_text[:400] and 'اختتمت' not in full_text[:400]:
         return None
-    if 'ختام' not in full_text[:500] and 'أغلقت' not in full_text[:500] and 'أغلق' not in full_text[:500]:
+    if not any(k in full_text[:500] for k in ('ختام', 'اختتمت', 'أغلقت', 'أغلق')):
         return None
 
     res = {}
