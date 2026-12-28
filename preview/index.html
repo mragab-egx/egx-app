@@ -844,7 +844,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '133 · صور المقال من المصدر مسموحة (واحدة أو أكتر) بفلتر: مفيش إعلانات ولا لوجوهات ولا صور من بره جسم المقال';
+window.__PREVIEW_ROUND__ = '134 · Pine: دعم type (تعريف الحقول، Type.new، قراءة وكتابة الحقول، أنواع جوه أنواع)';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6195,6 +6195,7 @@ const PINE_PREC = { 'or':1, 'and':2, '==':3, '!=':3, '<':4, '<=':4, '>':4, '>=':
 function pineParse(code){
   const lines = pineLines(code);
   let pos = 0;
+  const declaredTypes = {};
 
   function peekLine(){ return lines[pos]; }
 
@@ -6228,11 +6229,27 @@ function pineParse(code){
       return args;
     }
     function postfix(node){
-      while(isOp('[')){
-        i++;
-        const n = expr(0);
-        expect(']');
-        node = { k:'hist', a:node, n:n, line:line };
+      while(true){
+        if(isOp('[')){
+          i++;
+          const n = expr(0);
+          expect(']');
+          node = { k:'hist', a:node, n:n, line:line };
+          continue;
+        }
+        if(isOp('.')){
+          i++;
+          const nm = take();
+          if(!nm || nm.t !== 'id') throw pineErr(line, 'متوقع اسم حقل بعد «.»');
+          if(isOp('(')){
+            i++;
+            node = { k:'method', obj:node, name:nm.v, args: argsList(), line:line };
+          } else {
+            node = { k:'member', obj:node, name:nm.v, line:line };
+          }
+          continue;
+        }
+        break;
       }
       return node;
     }
@@ -6368,6 +6385,36 @@ function pineParse(code){
         out.push({ k:'while', cond: parseExpr(L.toks.slice(1), L.line), body: child(L.indent), line: L.line });
         continue;
       }
+      if(t0 && t0.t === 'id' && declaredTypes[t0.v] && t1 && t1.t === 'id' && L.toks[2] && L.toks[2].t === 'op' && (L.toks[2].v === '=' || L.toks[2].v === ':=')){
+        out.push({ k:'assign', name: t1.v, expr: parseExpr(L.toks.slice(3), L.line), line: L.line });
+        continue;
+      }
+      if(t0 && t0.t === 'id' && t0.v === 'type' && t1 && t1.t === 'id'){
+        const FIELD_TYPES = ['string','int','float','bool','color','line','label','box','table','array','map','matrix','varip','var','series','simple','const','input'];
+        const tname = t1.v;
+        const fields = [];
+        while(pos < lines.length && lines[pos].indent > L.indent){
+          const fl = lines[pos];
+          pos++;
+          const toks = fl.toks;
+          let k = 0;
+          while(k < toks.length && toks[k].t === 'id' && FIELD_TYPES.indexOf(toks[k].v) >= 0){
+            k++;
+            if(toks[k] && toks[k].v === '<'){ while(k < toks.length && toks[k].v !== '>') k++; k++; }
+            if(toks[k] && toks[k].v === '[' && toks[k+1] && toks[k+1].v === ']') k += 2;
+          }
+          const fnm = toks[k];
+          if(!fnm || fnm.t !== 'id') throw pineErr(fl.line, 'حقل غير مفهوم جوه type ' + tname);
+          let fdef = null;
+          if(toks[k+1] && toks[k+1].t === 'op' && (toks[k+1].v === '=' || toks[k+1].v === ':=')){
+            fdef = parseExpr(toks.slice(k+2), fl.line);
+          }
+          fields.push({ name: fnm.v, def: fdef, line: fl.line });
+        }
+        declaredTypes[tname] = true;
+        out.push({ k:'type', name: tname, fields: fields, line: L.line });
+        continue;
+      }
       const TYPE_WORDS = ['string','int','float','bool','color','line','label','box','table','array','map','matrix','varip','var','series','simple','const','input'];
       if(t0 && t0.t === 'id' && TYPE_WORDS.indexOf(t0.v) >= 0 && L.toks.some(tk => tk.t === 'op' && tk.v === ',')){
         let depth = 0, start = 0;
@@ -6404,6 +6451,7 @@ function pineParse(code){
             if(L.toks[base] && L.toks[base].v === '[' && L.toks[base + 1] && L.toks[base + 1].v === ']') base += 2;
             continue;
           }
+          if(tk.t === 'id' && declaredTypes[tk.v]){ base++; continue; }
           break;
         }
         const nm = L.toks[base], eq = L.toks[base + 1];
@@ -6423,6 +6471,22 @@ function pineParse(code){
         const rhs = parseExpr(L.toks.slice(2), L.line);
         out.push({ k:'assign', name: t0.v, expr: { k:'bin', op: op, a: { k:'id', name: t0.v, line: L.line }, b: rhs, line: L.line }, line: L.line });
         continue;
+      }
+      if(t0 && t0.t === 'id'){
+        let eqAt = -1, d0 = 0;
+        for(let k = 0; k < L.toks.length; k++){
+          const tk = L.toks[k];
+          if(tk.t === 'op' && (tk.v === '(' || tk.v === '[')) d0++;
+          else if(tk.t === 'op' && (tk.v === ')' || tk.v === ']')) d0--;
+          else if(d0 === 0 && tk.t === 'op' && (tk.v === '=' || tk.v === ':=')){ eqAt = k; break; }
+        }
+        if(eqAt > 1){
+          const lhsToks = L.toks.slice(0, eqAt);
+          if(lhsToks.some(tk => tk.t === 'op' && tk.v === '.')){
+            out.push({ k:'massign', target: parseExpr(lhsToks, L.line), expr: parseExpr(L.toks.slice(eqAt + 1), L.line), line: L.line });
+            continue;
+          }
+        }
       }
       if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && (t1.v === '=' || t1.v === ':=')){
         const rhs = L.toks.slice(2);
@@ -6552,6 +6616,7 @@ function pineRun(code, bars, opts){
   const L = (msg) => msg;
   const col = (b) => b.close;
   let env = {};
+  const types = {};
   const plots = [];
   const warnings = [];
   let overlay = true;
@@ -6912,6 +6977,22 @@ function pineRun(code, bars, opts){
     }
   }
   function callFn(name, args, line){
+    if(name && name.indexOf('.') > 0){
+      const seg = name.split('.');
+      const meth = seg[seg.length - 1];
+      const tn = seg.slice(0, -1).join('.');
+      if(meth === 'new' && types[tn]){
+        const fields = {};
+        const defs = types[tn];
+        defs.forEach(f => { fields[f.name] = f.def ? evalNode(f.def) : null; });
+        let slot = 0;
+        (args || []).forEach(a => {
+          if(a.name){ fields[a.name] = evalNode(a.val); return; }
+          if(defs[slot]){ fields[defs[slot].name] = evalNode(a.val); slot++; }
+        });
+        return { __obj: tn, fields: fields };
+      }
+    }
     if(/^array\./.test(name)) return arrayFn(name, args, line);
     if(funcs[name]){
       const f = funcs[name];
@@ -7074,6 +7155,18 @@ function pineRun(code, bars, opts){
       case 'arr': return { list: node.items.map(x => evalNode(x)) };
       case 'id': {
         if(env[node.name] !== undefined) return env[node.name];
+        if(node.name.indexOf('.') > 0){
+          const parts = node.name.split('.');
+          const head = env[parts[0]];
+          if(head && head.__obj && head.fields){
+            let v = head;
+            for(let pi = 1; pi < parts.length; pi++){
+              if(v && v.__obj && v.fields) v = v.fields[parts[pi]];
+              else { v = null; break; }
+            }
+            return v === undefined ? null : v;
+          }
+        }
         if(src[node.name] !== undefined) return scalarMode ? src[node.name][N - 1] : src[node.name];
         if(/^(color|plot|shape|location|size|display|format|scale|barmerge|xloc|yloc|extend|font|text|alert|strategy|position|math|order|session|dayofweek|currency|adjustment|backadjustment|settlement|dividends|earnings|splits)\./.test(node.name)) return node.name;
         if(node.name === 'hour' || node.name === 'minute' || node.name === 'second' || node.name === 'dayofmonth' || node.name === 'month' || node.name === 'year' || node.name === 'dayofweek'){
@@ -7172,6 +7265,28 @@ function pineRun(code, bars, opts){
         }
         return out;
       }
+      case 'member': {
+        const ob = evalNode(node.obj);
+        if(ob && ob.__obj && ob.fields) return ob.fields[node.name] !== undefined ? ob.fields[node.name] : null;
+        if(node.name === 'length' && ob && ob.list) return ob.list.length;
+        throw pineErr(node.line, 'الحقل «' + node.name + '» مش موجود على القيمة دي');
+      }
+      case 'method': {
+        if(node.name === 'new'){
+          const tn = (node.obj && node.obj.k === 'id') ? node.obj.name : null;
+          const def = tn ? types[tn] : null;
+          const fields = {};
+          const defs = def || [];
+          defs.forEach(f => { fields[f.name] = f.def ? evalNode(f.def) : null; });
+          let slot = 0;
+          (node.args || []).forEach(a => {
+            if(a.name){ fields[a.name] = evalNode(a.val); return; }
+            if(defs[slot]){ fields[defs[slot].name] = evalNode(a.val); slot++; }
+          });
+          return { __obj: tn || 'object', fields: fields };
+        }
+        throw pineErr(node.line, 'الدالة «' + node.name + '» مش مدعومة على الكائن');
+      }
       case 'call': return callFn(node.name, node.args, node.line);
       default: throw pineErr(node.line, 'تعبير غير مدعوم');
     }
@@ -7188,7 +7303,31 @@ function pineRun(code, bars, opts){
   }
   function runStatements(stmts){
     stmts.forEach(st => {
-      if(st.k === 'assign'){ env[st.name] = evalNode(st.expr); lastValue = env[st.name]; return; }
+      if(st.k === 'type'){ types[st.name] = st.fields; return; }
+      if(st.k === 'massign'){
+        const tg = st.target;
+        const ob = (tg && tg.k === 'member') ? evalNode(tg.obj) : null;
+        const v = evalNode(st.expr);
+        if(ob && ob.__obj && ob.fields){ ob.fields[tg.name] = v; lastValue = v; return; }
+        throw pineErr(st.line, 'التعيين على حقل محتاج كائن متعرّف بـ type');
+      }
+      if(st.k === 'assign'){
+        if(st.name.indexOf('.') > 0){
+          const parts = st.name.split('.');
+          const head = env[parts[0]];
+          if(head && head.__obj && head.fields){
+            let ob = head;
+            for(let pi = 1; pi < parts.length - 1; pi++){ ob = (ob && ob.__obj && ob.fields) ? ob.fields[parts[pi]] : null; }
+            if(ob && ob.__obj && ob.fields){
+              const v = evalNode(st.expr);
+              ob.fields[parts[parts.length - 1]] = v;
+              lastValue = v;
+              return;
+            }
+          }
+        }
+        env[st.name] = evalNode(st.expr); lastValue = env[st.name]; return;
+      }
       if(st.k === 'multi'){
         const v = evalNode(st.expr);
         const vals = (v && v.multi) ? v.multi : ((v && v.list) ? v.list : null);
@@ -7255,6 +7394,9 @@ function pineRun(code, bars, opts){
         names.forEach(nm => {
           const tv = afterThen[nm] !== undefined ? afterThen[nm] : before[nm];
           const ev = afterElse[nm] !== undefined ? afterElse[nm] : before[nm];
+          /* a user-type object is mutated in place, so both branches hold the same
+             reference: keep it whole instead of turning it into a per-bar array */
+          if((tv && tv.__obj) || (ev && ev.__obj)){ merged[nm] = (tv && tv.__obj) ? tv : ev; return; }
           if(!isSeries(cond)){
             merged[nm] = cond ? tv : ev;
           } else {
