@@ -968,7 +968,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '188 · الشريط بيمشي على الشاشة اللي قدامك';
+window.__PREVIEW_ROUND__ = '189 · لون الشارت على تغير اليوم وعمود أسعار أضيق';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1759,7 +1759,7 @@ function setHomeChart(code){
   /* an index shows the official level everywhere on the screen, never the last point of its series */
   const ix = (S.indices || []).find(x => x.code === code);
   window.__hlOverride = (ix && ix.value != null) ? fmt(ix.value) : null;
-  areaChartInto('hchart', d.path, 'hlast');
+  areaChartInto('hchart', d.path, 'hlast', d.chg);
   if(ix){
     const el = document.getElementById('hlast');
     if(el && ix.value != null) el.textContent = fmt(ix.value);
@@ -2555,10 +2555,10 @@ function niceStep(raw){
 }
 let AGID = 0;
 /* own SVG area chart: even price ticks, month labels across the whole range, no third-party mark */
-function areaChartSVG(d, W, H, dec){
+function areaChartSVG(d, W, H, dec, dayUp){
   const c = d.c || [], tt = d.t || [], n = c.length;
   if(n < 2 || !W || !H) return '';
-  const padR = 52, padT = 8, padB = 30, padL = 2;
+  const padR = 44, padT = 8, padB = 30, padL = 2;
   const pw = Math.max(20, W - padR - padL), ph = Math.max(20, H - padT - padB);
   let lo = Infinity, hi = -Infinity;
   for(let i = 0; i < n; i++){ if(c[i] < lo) lo = c[i]; if(c[i] > hi) hi = c[i]; }
@@ -2581,7 +2581,7 @@ function areaChartSVG(d, W, H, dec){
   ticks.forEach(v => {
     const y = yOf(v);
     grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
-    ylab += '<text x="' + (W - 4) + '" y="' + (y + 3.8).toFixed(1) + '" text-anchor="end" font-size="11" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 0 : dec) + '</text>';
+    ylab += '<text x="' + (W - 3) + '" y="' + (y + 3.6).toFixed(1) + '" text-anchor="end" font-size="10.5" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 0 : dec) + '</text>';
   });
   let line = '';
   for(let i = 0; i < n; i++) line += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ' ' + yOf(c[i]).toFixed(1) + ' ';
@@ -2611,7 +2611,7 @@ function areaChartSVG(d, W, H, dec){
   if(yLast !== yFirst) xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yLast + '</text>';
   const gid = 'ag' + (++AGID);
   /* the card follows the period it shows, exactly like the full charts */
-  const perUp = (c.length > 1) ? (c[n - 1] >= c[0]) : true;
+  const perUp = (dayUp === true || dayUp === false) ? dayUp : ((c.length > 1) ? (c[n - 1] >= c[0]) : true);
   const col = perUp ? 'var(--up)' : 'var(--down)';
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img">' +
     '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
@@ -2705,7 +2705,7 @@ function idxFsToggle(code){
   if(b) b.textContent = document.body.classList.contains('idxfs') ? '\u2715' : '\u26f6';
   setTimeout(() => renderIdxChart(code), 40);
 }
-function areaChartInto(id, path, labelId){
+function areaChartInto(id, path, labelId, chg){
   const box = document.getElementById(id); if(!box) return;
   jget(path).then(d => {
     if(!box.isConnected) return;
@@ -2725,7 +2725,7 @@ function areaChartInto(id, path, labelId){
     try {
       if(d.c && d.c.length > 180){ dd = { t: d.t.slice(-180), c: d.c.slice(-180) }; }
     } catch(e){}
-    box.innerHTML = areaChartSVG(dd, box.clientWidth || 320, box.clientHeight || 168);
+    box.innerHTML = areaChartSVG(dd, box.clientWidth || 320, box.clientHeight || 150, null, (chg == null ? null : chg >= 0));
     if(labelId && d.c.length){ const lab = document.getElementById(labelId); if(lab) lab.textContent = (window.__hlOverride != null ? window.__hlOverride : fmt(d.c[d.c.length - 1])); }
   });
 }
@@ -4892,7 +4892,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   }
   const mode = simpleModeGet();
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
-  const H = 224, padL = 6, padR = 48, padT = 20;
+  const H = 224, padL = 6, padR = 44, padT = 20;
   /* the read-out is clipped to the plot box: from the first candle to the price axis, nothing outside */
   if(tip){ tip.style.left = (padL + 2) + 'px'; tip.style.right = (padR + 2) + 'px'; }
   /* volume lives in a thin strip under the plot: it takes its height from the plot, never the card */
@@ -4931,7 +4931,8 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   const lastV = vals[vals.length - 1];
   const up = (lastV >= base);
   /* the colour follows the displayed period: first point of the range against the last one */
-  const perUp = (vals.length > 1) ? (lastV >= vals[0]) : up;
+  /* the line and the fade carry today's change, the number in the header, on every timeframe */
+  const perUp = (up === true || up === false) ? up : ((vals.length > 1) ? (lastV >= vals[0]) : true);
   const lineCol = perUp ? 'var(--up)' : 'var(--down)';
   const refY = yAt(base).toFixed(1);
   const clampX = (x) => Math.max(28, Math.min(W - 28, x));
