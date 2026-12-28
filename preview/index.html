@@ -819,7 +819,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '93 · مفيش ملخص مكرر تحت العنوان في كروت الأخبار';
+window.__PREVIEW_ROUND__ = '94 · آخر نقطة في الشارت = سعر آخر تداول اللحظي';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1297,6 +1297,13 @@ async function loadLive(){
     if(st) st.textContent = sessionStamp();
     return d;
   } catch(e){ return null; }
+}
+function liveQuoteFor(tk, isIdx){
+  const L = S.live;
+  if(!L || !tk) return null;
+  const box = isIdx ? L.idx : L.egx;
+  const row = box && box[tk];
+  return (row && row.c != null && isFinite(row.c)) ? row.c : null;
 }
 function sessionState(mk){
   const open = mktOpen(mk || 'egx');
@@ -2372,6 +2379,15 @@ function areaChartInto(id, path, labelId){
   jget(path).then(d => {
     if(!box.isConnected) return;
     if(!d || !d.t || !d.t.length){ box.innerHTML = '<div class="empty">' + t('chart_pending') + '</div>'; return; }
+    try {
+      const m2 = String(path).match(/data\/s\/([A-Z0-9]+)\.json$/);
+      const g2 = String(path).match(/global\/s\/([A-Za-z0-9]+)\.json$/);
+      let lv = null;
+      if(m2) lv = liveQuoteFor(m2[1], true);
+      else if(g2){ const sym = (typeof GLOBAL_SYM_FOR_FILE === 'object' && GLOBAL_SYM_FOR_FILE[g2[1]]) || (g2[1] === 'GCF' ? 'GC=F' : null); if(sym && S.live && S.live.global && S.live.global[sym]) lv = S.live.global[sym].last; }
+      if(lv != null && d.c && d.c.length){ d.c[d.c.length - 1] = lv; window.__hlOverride = lv; }
+      else window.__hlOverride = null;
+    } catch(e){}
     box.innerHTML = areaChartSVG(d, box.clientWidth || 320, box.clientHeight || 168);
     if(labelId && d.c.length){ const lab = document.getElementById(labelId); if(lab) lab.textContent = (window.__hlOverride != null ? window.__hlOverride : fmt(d.c[d.c.length - 1])); }
   });
@@ -4328,6 +4344,17 @@ async function drawStock(tk, keepRange){
       const res = find(['مقاومة', 'resistance']), sup = find(['دعم', 'support']);
       const pick = [trend, res, sup].filter(Boolean);
       qr.innerHTML = pick.length ? pick.map(x => '<div>' + x + '</div>').join('') : '';
+    }
+  } catch(e){}
+  /* the session is still open: the last point on the chart is the live print, not the last close */
+  try {
+    const _lv = liveQuoteFor(tk, !!(STK && STK.isIdx));
+    if(_lv != null && bars.length){
+      const lb = bars[bars.length - 1];
+      lb.close = _lv;
+      if(lb.high == null || _lv > lb.high) lb.high = _lv;
+      if(lb.low == null || _lv < lb.low) lb.low = _lv;
+      lb.live = true;
     }
   } catch(e){}
   if(!proMode){
