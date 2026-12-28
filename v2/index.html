@@ -908,7 +908,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '142 · صف أرقام الجلسة سطر رفيع، بادج الجلسة بلون وحجم أصغر، لوجو بديل واضح';
+window.__PREVIEW_ROUND__ = '143 · شارت داخلي: شبكة وأرقام محور وتواريخ وتظليل أزرق تحت الخط';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4649,7 +4649,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   }
   const mode = simpleModeGet();
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
-  const H = 224, padL = 8, padR = 8, padT = 28, padB = 28;
+  const H = 224, padL = 8, padR = 56, padT = 12, padB = 30;
   const vals = bars.map(b => b.close);
   let hi = -Infinity, lo = Infinity, hiI = 0, loI = 0;
   for(let i = 0; i < bars.length; i++){
@@ -4668,7 +4668,9 @@ function renderSimpleChart(bars, refPrice, isIntraday){
           xAt: xAt, yAt: yAt };
   const lastV = vals[vals.length - 1];
   const up = (lastV >= base);
-  const lineCol = up ? 'var(--up)' : 'var(--down)';
+  /* the internal chart keeps the classic blue line with a soft fill under it */
+  const BLUE = '#3B82F6';
+  const lineCol = (mode === 'candles') ? (up ? 'var(--up)' : 'var(--down)') : BLUE;
   const refY = yAt(base).toFixed(1);
   const clampX = (x) => Math.max(28, Math.min(W - 28, x));
   const hiX = clampX(xAt(hiI)).toFixed(1), hiY = Math.max(14, yAt(hi) - 10).toFixed(1);
@@ -4696,12 +4698,58 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     bodySvg = '<polyline fill="none" stroke="' + lineCol + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>';
   }
 
+  /* four or five readable price steps, so the level can be read straight off the chart */
+  const niceStep = (sp, target) => {
+    const raw = sp / Math.max(1, target);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+    const q = raw / mag;
+    const m = (q <= 1 ? 1 : q <= 2 ? 2 : q <= 2.5 ? 2.5 : q <= 5 ? 5 : 10);
+    return m * mag;
+  };
+  const step = niceStep(span, 4);
+  const gridLines = [];
+  const gridLabels = [];
+  for(let v = Math.ceil(minV / step) * step; v <= maxV + 1e-9; v += step){
+    if(!isFinite(v)) break;
+    const y = yAt(v);
+    if(y < padT - 2 || y > H - padB + 2) continue;
+    gridLines.push('<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>');
+    gridLabels.push('<text x="' + (W - padR + 6) + '" y="' + (y + 3.4).toFixed(1) + '" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums">' + fmt(v) + '</text>');
+  }
+  /* dates along the bottom: month name for daily bars, clock for intraday */
+  const MNAMES = (LANG === 'ar') ? MONTHS_AR : MONTHS_EN;
+  const dateLbl = (b) => {
+    if(!b || b.time == null) return '';
+    if(isIntraday && typeof b.time === 'number'){
+      const dt = new Date(b.time * 1000);
+      return String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+    }
+    const dt = (typeof b.time === 'number') ? new Date(b.time * 1000) : new Date(String(b.time) + 'T00:00:00Z');
+    if(isNaN(dt.getTime())) return '';
+    return MNAMES[dt.getMonth()] + (bars.length > 60 ? ' ' + String(dt.getFullYear()).slice(2) : '');
+  };
+  const tickCount = Math.max(2, Math.min(4, Math.floor((W - padL - padR) / 78)));
+  const xLabels = [];
+  for(let k = 0; k < tickCount; k++){
+    const i = Math.round(k * (bars.length - 1) / Math.max(1, tickCount - 1));
+    const b = bars[i]; if(!b) continue;
+    const lbl = dateLbl(b); if(!lbl) continue;
+    const x = Math.min(W - padR - 12, Math.max(padL + 12, xAt(i)));
+    xLabels.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--dim)" font-size="9.5">' + lbl + '</text>');
+  }
+  const areaPath = (mode === 'candles') ? '' :
+    (function(){
+      const pts = bars.map((b, i) => xAt(i).toFixed(1) + ',' + yAt(b.close).toFixed(1)).join(' L ');
+      return '<path d="M ' + xAt(0).toFixed(1) + ',' + (H - padB) + ' L ' + pts + ' L ' + xAt(bars.length - 1).toFixed(1) + ',' + (H - padB) + ' Z" fill="url(#scGrad)"/>';
+    })();
+  const grad = (mode === 'candles') ? '' :
+    '<defs><linearGradient id="scGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + BLUE + '" stop-opacity="0.30"/><stop offset="100%" stop-color="' + BLUE + '" stop-opacity="0.02"/></linearGradient></defs>';
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-  svg.innerHTML =
-    '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + refY + '" y2="' + refY + '" stroke="currentColor" stroke-opacity="0.28" stroke-dasharray="4 4" stroke-width="1"/>' +
-    bodySvg +
-    '<text x="' + hiX + '" y="' + hiY + '" text-anchor="middle" fill="var(--dim)" font-size="12" font-weight="600" style="font-variant-numeric:tabular-nums">' + fmt(hi) + '</text>' +
-    '<text x="' + loX + '" y="' + loY + '" text-anchor="middle" fill="var(--dim)" font-size="12" font-weight="600" style="font-variant-numeric:tabular-nums">' + fmt(lo) + '</text>' +
+  svg.innerHTML = grad +
+    gridLines.join('') +
+    '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + refY + '" y2="' + refY + '" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="4 4" stroke-width="1"/>' +
+    areaPath + bodySvg +
+    gridLabels.join('') + xLabels.join('') +
     '<line id="scLine" x1="0" x2="0" y1="' + padT + '" y2="' + (H - padB) + '" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3" stroke-width="1" style="display:none"/>' +
     '<circle id="scDot" cx="0" cy="0" r="4.5" fill="' + lineCol + '" stroke="var(--bg)" stroke-width="2" style="display:none"/>';
   simDrawSel();
