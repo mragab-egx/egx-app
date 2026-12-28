@@ -168,6 +168,7 @@ def extract_article(url):
 
     clean = re.sub(r'(?is)<(script|style|noscript|svg|iframe|form|nav|footer|aside)[^>]*>.*?</\1>', ' ', page)
     seg = clean
+    in_article = False
     for pat in (
         r'(?is)<article[^>]*>(.*?)</article>',
         r'(?is)<div[^>]+class=["\'][^"\']*(?:entry-content|post-content|article-body|story-body|ArticleBody|wysiwyg)[^"\']*["\'][^>]*>(.*?)</div>',
@@ -175,6 +176,7 @@ def extract_article(url):
         mm = re.search(pat, clean)
         if mm and len(mm.group(1)) > 500:
             seg = mm.group(1)
+            in_article = True
             break
     paras, seen = [], set()
     for raw in re.findall(r'(?is)<p[^>]*>(.*?)</p>', seg):
@@ -187,15 +189,13 @@ def extract_article(url):
         paras.append(t)
         if len(paras) >= 24 or sum(len(x) for x in paras) > 12000:
             break
-    if not images:
-        # No og:image: accept at most ONE picture, and only one that sits inside the
-        # article body before the first paragraph. Ads, logos, avatars and tiny
-        # thumbnails are never the story's picture, so they are dropped.
+    if in_article:
+        # Pictures from the article body itself are welcome, one or many. A page that
+        # never matched an article container gets no body pictures at all, so a sidebar
+        # or a promo tile can never become the story's picture.
         BAD_IMG = ('logo', 'avatar', 'icon', 'emoji', 'sprite', 'advert', 'ads/', 'adserver',
                    'doubleclick', 'sponsor', 'banner', 'promo', 'thumb', 'pixel', '1x1', 'placeholder')
-        cut = seg.lower().find('<p')
-        head = seg[:cut] if cut > 0 else seg[:3000]
-        for m in re.finditer(r'(?is)<img([^>]+)>', head):
+        for m in re.finditer(r'(?is)<img([^>]+)>', seg):
             tag = m.group(1)
             src = re.search(r'(?:data-src|src)=["\']([^"\']+)', tag)
             if not src:
@@ -211,9 +211,11 @@ def extract_article(url):
                 continue
             if hm and int(hm.group(1)) < 150:
                 continue
-            images.append(u)
-            break
-    return paras, images[:1], meta_desc
+            if u not in images:
+                images.append(u)
+            if len(images) >= 5:
+                break
+    return paras, images[:5], meta_desc
 
 
 STATS = []                       # per-feed counts for this run
@@ -368,6 +370,8 @@ def enrich_articles(items, max_n=35):
             it["summary"] = mdesc
         if imgs and need_img:
             it["image"] = imgs[0]
+            if len(imgs) > 1:
+                it["images"] = imgs[1:5]
         print("enriched", it.get("source"), "body", len(it.get("body") or []), "img", bool(it.get("image")), (it.get("title") or "")[:36])
 
 

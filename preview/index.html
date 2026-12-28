@@ -844,7 +844,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '132 · صفحة الخبر: صورة واحدة بس (صورة الخبر نفسها) ومفيش صور إعلانات أو بورتريهات جوه النص';
+window.__PREVIEW_ROUND__ = '133 · صور المقال من المصدر مسموحة (واحدة أو أكتر) بفلتر: مفيش إعلانات ولا لوجوهات ولا صور من بره جسم المقال';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2255,7 +2255,7 @@ function screenStory(tab, i){
   const url = esc(it.url || '#');
   const body = itemBody(it);
   const summary = itemSummary(it);
-  const extraImgs = [];   /* only the article's own lead image is trusted; page-scraped extras were ads and unrelated portraits */
+  const extraImgs = (it.images && it.images.length) ? it.images.slice(0, 4) : [];   /* article-body pictures only: the fetcher never stores ads, logos or sidebar images */
   let inner;
   if(body && body.length){
     inner = body.map((p, idx) =>
