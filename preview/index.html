@@ -338,7 +338,16 @@
 
 
   /* Thndr-style clean Stock & Index head + Minimal Simple Chart */
-  .th{margin-block-end:6px}
+  /* header is a card, the same family as the home cards: same surface, border, radius */
+  .th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 11px;margin-block-end:10px}
+  .th-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block-start:12px;padding-block-start:10px;border-block-start:1px dashed var(--line)}
+  .th-stats.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .th-stats .liq-col{padding:2px 4px;border-inline-start:0}
+  .th-stats .liq-v{font-size:clamp(13px,4vw,17px)}
+  .th-stats:not(.cols4) .liq-col:nth-child(3n+2),.th-stats:not(.cols4) .liq-col:nth-child(3n+3){border-inline-start:1px dashed var(--line)}
+  .th-stats:not(.cols4) .liq-col:nth-child(n+4){margin-block-start:8px;padding-block-start:8px;border-block-start:1px dashed var(--line)}
+  .th-stats.cols4 .liq-col + .liq-col{border-inline-start:1px dashed var(--line)}
+  .th-chg .pill{font-size:12.5px;padding:2px 8px}
   .th-top{display:flex;align-items:center;gap:4px;min-width:0}
   /* one back control everywhere: 40px touch area, 20px glyph, optically flush to the page edge,
      vertically centred with the page title in both directions */
@@ -835,7 +844,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '130 · شارت Pro على الموبايل: صف أدوات واحد، مفيش تداخل مع السعر، سهم الشريط مش على محور الوقت';
+window.__PREVIEW_ROUND__ = '131 · صفحة السهم والمؤشر بقت كارت زي الرئيسية: سعر وتغير شيب وصف أعمدة لأرقام اليوم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -920,7 +929,7 @@ const DICT = {
        no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_color:'لون الخط', ind_width:'سُمك الخط', back:'رجوع', last_price:'سعر آخر تداول', more:'المزيد', my_price_alerts:'تنبيهاتي السعرية', session_alerts:'تنبيهات الجلسة', session_alerts_note:'من ملف الجلسة — للقراءة فقط', no_alerts_tk:'مفيش تنبيهات على السهم ده', suspended_no_trade:'موقوف — مفيش تداول', suspended_no_trade_sub:'مفيش سلسلة أسعار منشورة للاسم ده. مش معناه إنه اتشال — لسه في القايمة وهيرجع يظهر لو رجع يتداول.', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', draw_text:'النص', draw_title:'أدوات الرسم', draw_hint:'دوس على الأداة تستخدمها، والنجمة تحطها في الشريط السريع', ctype_candles:'شموع', ctype_line:'خط', ct_title:'شكل الشارت', g_minutes:'دقائق', g_hours:'ساعات', g_days:'أيام', g_candles:'شموع', g_lines:'خطوط', g_area:'مساحة', ct_candles:'شموع', ct_line:'خط', ct_bars:'أعمدة', ct_hollow:'شموع مفرغة', ct_volcandles:'شموع الحجم', ct_linemark:'خط بعلامات', ct_stepline:'خط متدرج', ct_area:'مساحة', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
        daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', rng_15m:'١٥د', intra_delayed:'شموع ١٥ دقيقة — متأخرة ~١٥ دقيقة عن الجلسة', egx_today:'البورصة المصرية النهاردة', view_all:'اعرض الكل', turnover:'قيمة التداول', mkt_vol:'حجم التداول', shares_unit:'الأسهم', mkt_breadth:'حركة السوق', egp_unit:'ج.م', pro_chart:'الشارت الاحترافي', tf15:'15 دقيقة', tf30:'30 دقيقة', tf60:'1 ساعة', tf240:'4 ساعات', tfD:'1 يوم', tfW:'1 أسبوع', tfM:'1 شهر', rotate_chart:'تدوير عرضي', undo:'تراجع', redo:'إعادة', reset_view:'إعادة ضبط العرض', mkt_overview:'نظرة عامة على السوق', gainers_losers:'الرابحين و الخاسرين', gl_sub:'توزيع الأسهم اللي كسبت و خسرت في آخر جلسة تداول', gainer_lbl:'رابح', unchanged_lbl:'ثابت', loser_lbl:'خاسر', trades_lbl:'التداولات', trades_unit:'معاملات', active_lbl:'الأسهم النشطة', active_unit:'سهم', inv_total:'إجمالى نشاط المستثمرين', inv_total_sub:'حركة البيع والشراء من الأفراد والمؤسسات', inv_indiv:'الأفراد', inv_inst:'المؤسسات', inv_nat_sub:'حركة البيع والشراء حسب الجنسية', nat_eg:'مصريين', nat_ar:'عرب', nat_fg:'أجانب', buy_lbl:'شراء', sell_lbl:'بيع', net_lbl:'الصافي', inv_pending_note:'بيانات البيع والشراء حسب الجنسية (مصريين / عرب / أجانب) بتنشرها البورصة المصرية رسمياً فقط بدون API مجاني مفتوح — ومش بنكتب أرقام تقديرية. أول ما يتوفر مصدر رسمي هتظهر تلقائياً هنا.', open_egx_official:'شوف التقرير الرسمي على موقع البورصة ↗', ctm_title:'نوع التخطيط', ctm_line:'رسم بياني خطي', ctm_line_d:'الرسم البياني الخطي هو وسيلة سريعة لتصور اتجاه السهم على المدى الطويل.', ctm_candles:'شموع يابانية', ctm_candles_d:'الشموع اليابانية تسمح لك بتحليل أدق النقاط في تسعير السهم.', ctm_pro:'الرسم البياني المتقدم', ctm_pro_d:'الرسوم البيانية المتقدمة تتيح لك المؤشرات وأدوات الرسم وأنواع رسوم بيانية أكثر.', notif_title:'الإشعارات وأخبار أسهمك', notif_alerts:'التنبيهات السعرية', notif_news:'أخبار الأسهم المتابَعة', notif_empty_alerts:'مفيش تنبيهات سعرية مضافة حالياً — تقدر تضيف تنبيه من صفحة أي سهم.', notif_empty_news:'مفيش أخبار خاصة بأسهم قائمتك دلوقتي — ضيف أسهم لقائمتك بالقلب عشان تتابع أخبارها هنا.', co_news_title:'أخبار الشركة', co_news_none:'لا توجد أخبار خاصة بهذا السهم في التحديث الحالي — أحدث أخبار السوق:', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
-       last_candle:'آخر شمعة', bars:'عدد الشموع', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
+       last_candle:'آخر شمعة', bars:'عدد الشموع', open_lbl:'فتح', high_lbl:'أعلى', low_lbl:'أدنى', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
        levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي',
        news:'الأخبار', news_all:'كل الأخبار ›', index:'مؤشر', composition:'التركيب', weights_asof:'الأوزان المعلنة',
        alerts:'التنبيهات', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_color:'لون الخط', ind_width:'سُمك الخط', back:'رجوع', last_price:'سعر آخر تداول', more:'المزيد', my_price_alerts:'تنبيهاتي السعرية', session_alerts:'تنبيهات الجلسة', session_alerts_note:'من ملف الجلسة — للقراءة فقط', no_alerts_tk:'مفيش تنبيهات على السهم ده', suspended_no_trade:'موقوف — مفيش تداول', suspended_no_trade_sub:'مفيش سلسلة أسعار منشورة للاسم ده. مش معناه إنه اتشال — لسه في القايمة وهيرجع يظهر لو رجع يتداول.', ana_on:'شغال', ana_off:'مقفول', analysis:'التحليل', ana_summary:'ملخص التحليل', ana_vol:'السيولة', ind_vwap:'VWAP', ind_atr:'ATR', story_unreadable:'الخبر ده مش بيتقرا جوه التطبيق — موقع المصدر مش بيسمح بسحب نصه. افتحه على موقع المصدر من الزرار تحت.', open_original:'افتح الخبر على موقع المصدر', source:'المصدر', change:'التغير', prev_month:'الشهر السابق',
@@ -952,7 +961,7 @@ const DICT = {
        no_verified:'no figure', inflation:'Inflation', month1:'Jan', month2:'Feb', month3:'Mar', month4:'Apr', month5:'May', month6:'Jun', month7:'Jul', month8:'Aug', month9:'Sep', month10:'Oct', month11:'Nov', month12:'Dec', settings:'Settings', data_move:'My data', ind_title:'Indicators', ind_hint:'What you pick here applies to every chart', ind_color:'Line colour', ind_width:'Line width', back:'Back', last_price:'Last price', more:'More', my_price_alerts:'My price alerts', session_alerts:'Session alerts', session_alerts_note:'from the session file, read only', no_alerts_tk:'No alerts on this ticker yet', suspended_no_trade:'Suspended — no trading', suspended_no_trade_sub:'No published price series for this name. It has not been removed — it stays in the lists and returns if it trades again.', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP is approximate on Daily, Weekly and Monthly; exact on intraday', ind_vwap_daily:'VWAP is approximate on this timeframe', ind_moved:'Indicators are set in Settings › Indicators', ind_group_chart:'Chart indicators', ind_group_ours:'Our indicators', ind_none_ours:'Nothing of ours yet — new ones land here', ind_none_on:'none on', copy_data:'Copy my data', import_data:'Import', import_go:'Import now', copied:'Copied to clipboard', copied_manual:'Copy the text in the box', import_ok:'Imported', imp_bad:'That text is not from this app', names:'names', total:'total', language:'Language', theme:'Theme', light:'Light', dark:'Dark', theme_sys:'System', colors:'Colors', colors_open:'Customise', tf_title:'Timeframe', draw_text:'Text', draw_title:'Drawing tools', draw_hint:'Tap a tool to use it, star it to keep it in the quick bar', ctype_candles:'Candles', ctype_line:'Line', ct_title:'Chart type', g_minutes:'Minutes', g_hours:'Hours', g_days:'Days', g_candles:'Candles', g_lines:'Lines', g_area:'Area', ct_candles:'Candles', ct_line:'Line', ct_bars:'Bars', ct_hollow:'Hollow candles', ct_volcandles:'Volume candles', ct_linemark:'Line with markers', ct_stepline:'Stepped line', ct_area:'Area', news_eg:'Egyptian market news', news_global:'Global news', more_global:'All global news ›',
        daily:'Daily', weekly:'Weekly', monthly:'Monthly', hourly:'1h', quarter:'15m', rng_15m:'15m', intra_delayed:'15m candles — delayed ~15 min from live session', egx_today:'EGX Today', view_all:'View all', turnover:'Turnover', mkt_vol:'Volume', shares_unit:'Shares', mkt_breadth:'Active', egp_unit:'EGP', pro_chart:'Pro chart', tf15:'15m', tf30:'30m', tf60:'1h', tf240:'4h', tfD:'1D', tfW:'1W', tfM:'1M', rotate_chart:'Landscape view', undo:'Undo', redo:'Redo', reset_view:'Reset view', mkt_overview:'Market Overview', gainers_losers:'Gainers & Losers', gl_sub:'Distribution of advancing and declining stocks in the last session', gainer_lbl:'Gainers', unchanged_lbl:'Unchanged', loser_lbl:'Losers', trades_lbl:'Trades', trades_unit:'Deals', active_lbl:'Active Stocks', active_unit:'Stocks', inv_total:'Total Investor Activity', inv_total_sub:'Buying and selling by individuals and institutions', inv_indiv:'Individuals', inv_inst:'Institutions', inv_nat_sub:'Buying and selling by nationality', nat_eg:'Egyptians', nat_ar:'Arabs', nat_fg:'Foreigners', buy_lbl:'Buy', sell_lbl:'Sell', net_lbl:'Net', inv_pending_note:'Buy/sell breakdown by nationality (Egyptians / Arabs / Foreigners) is published exclusively on the official EGX site with no free open API — nothing here is estimated. It will populate automatically once an official feed is connected.', open_egx_official:'View official EGX report ↗', ctm_title:'Chart Type', ctm_line:'Line Chart', ctm_line_d:'A quick way to visualise a stock’s price direction over time.', ctm_candles:'Japanese Candlesticks', ctm_candles_d:'Detailed open, high, low and close candles for sharper price analysis.', ctm_pro:'Advanced Chart', ctm_pro_d:'Full-screen chart with indicators, drawing tools and more chart types.', notif_title:'Notifications & Watchlist News', notif_alerts:'Price Alerts', notif_news:'Followed Stocks News', notif_empty_alerts:'No price alerts set yet — add one from any stock page.', notif_empty_news:'No news matching your watchlist right now — tap the heart on stocks to follow their news here.', co_news_title:'Company News', co_news_none:'No ticker-specific headlines in the current feed — latest market news:', pro:'Analysis', analysis:'Analysis', simple:'Simple', ana_settings:'Analysis settings', ana_summary:'Analysis summary', ana_sr:'Support / resistance', ana_ema:'EMA averages', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'Liquidity', ana_fib:'Fibonacci', ana_ema1:'Short EMA', ana_ema2:'Long EMA', ana_fast:'MACD fast', ana_slow:'MACD slow', ana_sig:'Signal line', ana_rsiP:'RSI period', ana_look:'S/R lookback', ana_save:'Save', ana_reset:'Defaults', no_intraday:'Intraday data is not available for this ticker yet', ana_on:'On', ana_off:'Off',
        summary:'Summary', levels:'Levels', discs:'Disclosures', fundamentals:'Fundamentals',
-       last_candle:'Last candle', bars:'Bars', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
+       last_candle:'Last candle', bars:'Bars', open_lbl:'Open', high_lbl:'High', low_lbl:'Low', prev_close:'Prev close', status:'Status', not_found:'Ticker not found',
        levels_soon:'No disclosures yet — section is ready for data', chart_lib:'Chart library not loaded', chart_loading:'Loading chart…', chart_pending:'Chart series not published yet — it appears after the next data refresh',
        news:'News', news_all:'All news ›', index:'Index', composition:'Composition', weights_asof:'Weights published',
        alerts:'Alerts', open_original:'Open on the publisher site', source:'Source', change:'Change', prev_month:'Previous month',
@@ -2044,6 +2053,32 @@ function newsItems(tab){
   return list.filter(it => it.title_ar && /[\u0600-\u06FF]/.test(it.title_ar));   /* Arabic tab stays Arabic — never a half-translated mix */
 }
 function storyHref(tab, i){ return '#/story/' + tab + '/' + i; }
+/* today's numbers as a column row, the same grid the home cards use */
+function thStatsHtml(isIdx){
+  const cell = (k, id, u) => '<div class="liq-col"><div class="liq-k">' + k + '</div><div class="liq-v" id="' + id + '">—</div>' + (u ? '<div class="liq-u">' + u + '</div>' : '') + '</div>';
+  let h = cell(t('open_lbl'), 'thO') + cell(t('high_lbl'), 'thH') + cell(t('low_lbl'), 'thL') + cell(t('prev_close'), 'thP');
+  if(!isIdx) h += cell(t('mkt_vol'), 'thV', t('shares_unit')) + cell(t('turnover'), 'thVal', t('egp_unit'));
+  return h;
+}
+/* the daily series arrives with the chart, so the row fills itself as soon as it is there */
+function thStatsFill(q, tries){
+  const raw = (typeof STK !== 'undefined' && STK) ? STK.cache['daily'] : null;
+  const ok = raw && raw.t && raw.t.length;
+  if(!ok){
+    if((tries || 0) > 0) setTimeout(() => thStatsFill(q, tries - 1), 150);
+    return;
+  }
+  const i = raw.t.length - 1;
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  const pick = (a) => (a && a[i] != null && !isNaN(a[i])) ? a[i] : null;
+  const o = pick(raw.o), h = pick(raw.h), l = pick(raw.l), v = pick(raw.v);
+  set('thO', o != null ? fmt(o) : '—');
+  set('thH', h != null ? fmt(h) : '—');
+  set('thL', l != null ? fmt(l) : '—');
+  set('thP', (q && q.prev_close != null) ? fmt(q.prev_close) : '—');
+  set('thV', (q && q.volume != null) ? fmtCompactNum(q.volume) : (v != null ? fmtCompactNum(v) : '—'));
+  set('thVal', (q && q.value != null) ? fmtCompactNum(q.value) : '—');
+}
 function itemBody(it){
   if(LANG === 'ar' && it.body_ar && it.body_ar.length) return it.body_ar;
   if(it.body && it.body.length) return it.body;
@@ -3877,11 +3912,15 @@ function screenStock(tk){
           '<div class="th-lbl">' + t('last_price') + '</div>' +
           (dead ? '<div class="th-price"><span class="num" style="font-size:var(--f16)">' + t('suspended_tag') + '</span></div>'
                 : '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(q.last) + '</span>' + curTxt + '</div>' +
-                  '<div class="th-chg ' + chgCls + '" id="thChgLine"><span class="num">' + chgArrow + ' ' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + ' (' + pct(q.change_pct) + ')</span>' + curTail + '</div>' +
+                  '<div class="th-chg ' + chgCls + '" id="thChgLine">' +
+                    '<span class="pill ' + chgCls + '"><span class="num">' + pct(q.change_pct) + '</span></span>' +
+                    '<span class="num" style="opacity:.72">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + curTail + '</span>' +
+                  '</div>' +
                   '') +
         '</div>' +
         stkLogoHtml(tk, 'th-logo-wrap') +
       '</div>' +
+      '<div class="th-stats' + (idxRec ? ' cols4' : '') + '">' + thStatsHtml(idxRec) + '</div>' +
       '<div class="th-mktrow">' + thAnaControlsHtml() + mktPill + '</div>' +
       alertNoticeHtml(tk) +
     '</div>';
@@ -3900,6 +3939,7 @@ function screenStock(tk){
                   '<div id="thPos" style="display:none">' + thPosHtml(tk) + '</div>') +
     (idxRec ? '<div id="thComp" style="display:none">' + membersHtml(tk) + '</div>' : '');
   wireTfBar(tk);
+  thStatsFill(q, 40);
   wireRng(tk);
   wireThTabs(tk);
   wireThAnaControls(tk);
