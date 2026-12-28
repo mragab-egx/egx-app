@@ -23,7 +23,10 @@ def call(method, path, data=None, headers=None):
             return json.load(r)
     except urllib.error.HTTPError as e:
         body = e.read().decode('utf-8', 'ignore')[:400]
-        raise SystemExit('HTTP %s on %s %s: %s' % (e.code, method, path, body))
+        dbg = ''
+        if data:
+            dbg = ' | ctype=%s | head=%r' % (req.get_header('Content-type'), data[:90])
+        raise SystemExit('HTTP %s on %s %s: %s%s' % (e.code, method, path, body, dbg))
 
 
 def kv_namespace():
@@ -40,6 +43,7 @@ def kv_namespace():
 def upload(ns_id):
     script = open(os.path.join(HERE, 'quotes-worker.js'), 'rb').read()
     meta = {'main_module': 'quotes-worker.js',
+            'compatibility_date': '2026-12-01',
             'bindings': [{'type': 'kv_namespace', 'name': 'QUOTES', 'namespace_id': ns_id}]}
     boundary = '----alfa' + uuid.uuid4().hex
     parts = []
@@ -56,7 +60,7 @@ def upload(ns_id):
 
 
 def schedule():
-    body = json.dumps({'crons': ['*/15 8-12 * * SUN-THU']}).encode()
+    body = json.dumps([{'cron': '*/15 8-12 * * SUN-THU'}]).encode()
     return call('PUT', '/accounts/%s/workers/scripts/%s/schedules' % (ACCT, NAME), data=body,
                 headers={'Content-Type': 'application/json'})
 

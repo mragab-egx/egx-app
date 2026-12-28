@@ -422,6 +422,10 @@
   .th-chg{font-size:13.5px;font-weight:600;margin-block-start:5px;display:inline-flex;align-items:center;gap:4px}
   .th-logo-wrap{width:50px;height:50px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;border:1px solid var(--line);background:var(--card)}
   .th-logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+  .th-tabsrow{display:flex;align-items:center;gap:8px;margin-block-start:16px}
+  .th-tabsrow .th-tabs{margin-block-start:0;flex:1 1 auto;min-width:0}
+  .th-tabsrow .th-anagrp{flex:0 0 auto}
+  .th-tabsrow .th-anabtn{padding:8px 14px;font-size:12.5px}
   .th-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-block-start:16px}
   .th-tabs::-webkit-scrollbar{display:none}
   .thtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;transition:background .15s,color .15s}
@@ -797,7 +801,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '80 · الووركر شغال: أسعار الجلسة كل دقيقتين مع تأخير ١٥ دقيقة';
+window.__PREVIEW_ROUND__ = '81 · تحليل جوه صف التابات · الذهب والمؤشرات من الووركر';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1249,6 +1253,21 @@ async function loadLive(){
       q.last = row.c;
       if(row.chg != null) q.change_pct = row.chg;
       if(row.vol != null) q.volume = row.vol;
+    });
+    /* the global tape (gold, oil, world indices) and the EGX index cards read the same source */
+    const gBySym = d.global || {};
+    (S.global || []).forEach(g => {
+      const row = gBySym[g.symbol];
+      if(!row || row.last == null) return;
+      g.last = row.last;
+      if(row.change_pct != null) g.change_pct = row.change_pct;
+    });
+    const iByCode = d.idx || {};
+    (S.indices || []).forEach(x => {
+      const row = iByCode[x.code];
+      if(!row || row.c == null) return;
+      x.value = row.c;
+      if(row.chg != null) x.change_pct = row.chg;
     });
     document.querySelectorAll('[data-sl]').forEach(el => { el.lastChild.nodeValue = slText(el.getAttribute('data-sl')); });
     const st = document.getElementById('thSessionStamp');
@@ -3032,7 +3051,10 @@ function openAnaSheet(tk){
 
   const html =
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-end:4px">' +
-      '<h3 style="margin:0">' + (ar ? 'التحليل الفني (Analyze)' : 'Technical Analyze') + '</h3>' +
+      '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
+        '<button class="backbtn" id="anaBack" type="button" aria-label="' + t('back') + '" style="flex:0 0 auto">' + backChevSvg() + '</button>' +
+        '<h3 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (ar ? 'التحليل الفني (Analyze)' : 'Technical Analyze') + '</h3>' +
+      '</div>' +
       '<button class="btn" id="anaResetBtn" style="flex:0 0 auto;padding:5px 10px;font-size:11px">' + (ar ? 'الافتراضي' : 'Reset Default') + '</button>' +
     '</div>' +
     '<div class="ana-mtabs">' +
@@ -3048,6 +3070,9 @@ function openAnaSheet(tk){
 
   document.body.insertAdjacentHTML('beforeend', sheetHtml(html));
   const sh = document.querySelector('#sheetModal .sheet');
+  /* this sheet carries its own back arrow on the title line, so the floating one goes away */
+  const _shd = sh.querySelector('.sheethead'); if(_shd) _shd.style.display = 'none';
+  const _ab = sh.querySelector('#anaBack'); if(_ab) _ab.onclick = () => closeSheet();
   sh.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => {
     cur.mode = b.getAttribute('data-amode');
     sh.querySelectorAll('[data-amode]').forEach(x => x.classList.toggle('on', x === b));
@@ -3759,8 +3784,8 @@ function screenStock(tk){
         '</div>' +
         stkLogoHtml(tk, 'th-logo-wrap') +
       '</div>' +
-      '<div class="th-tabs">' + tabsHtml + '</div>' +
-      '<div class="th-mktrow">' + mktPill + thAnaControlsHtml() + '</div>' +
+      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml + '</div>' + thAnaControlsHtml() + '</div>' +
+      '<div class="th-mktrow">' + mktPill + '</div>' +
       alertNoticeHtml(tk) +
     '</div>';
   const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
@@ -6406,8 +6431,8 @@ async function screenGlobalDetail(sym){
         '</div>' +
         '<div class="th-logo-wrap">' + gmark(sym) + '</div>' +
       '</div>' +
-      '<div class="th-tabs">' + tabsHtml + '</div>' +
-      '<div class="th-mktrow">' + mktPill + thAnaControlsHtml() + '</div>' +
+      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml + '</div>' + thAnaControlsHtml() + '</div>' +
+      '<div class="th-mktrow">' + mktPill + '</div>' +
     '</div>';
   const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +

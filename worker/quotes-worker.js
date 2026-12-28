@@ -24,7 +24,9 @@ const GLOBAL = [
   ['GC=F', 'commodity'], ['SI=F', 'commodity'], ['BZ=F', 'commodity'], ['CL=F', 'commodity'],
   ['DX-Y.NYB', 'fx'], ['EGP=X', 'fx'], ['BTC-USD', 'crypto'], ['ETH-USD', 'crypto'],
 ];
-const EGX_INDICES = ['EGX30', 'EGX70EWI', 'EGX100EWI', 'SHARIAH'];
+// TradingView's Egypt scanner has no Sharia index symbol (six candidates all return zero),
+// so the worker asks only for the three indices that actually exist.
+const EGX_INDICES = ['EGX30', 'EGX70EWI', 'EGX100EWI'];
 
 const json = (obj, status = 200, maxAge = 0) =>
   new Response(JSON.stringify(obj), {
