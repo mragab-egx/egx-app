@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '110 · خطوة ٣: ألوان #hex + تعريفات بأنواع + color.new + str.tostring + تفكيك النتائج';
+window.__PREVIEW_ROUND__ = '111 · خطوة ٣: ألوان #hex + تعريفات بأنواع + color.new + str.tostring + تفكيك النتائج';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6432,14 +6432,17 @@ function pineRun(code, bars, opts){
     return out;
   }
 
+  const defSrc = (x, len, d) => (len === undefined ? { a: asArr(d), p: Math.max(1, Math.round(numify(x) || 1)) } : { a: asArr(x), p: Math.max(1, Math.round(numify(len) || 1)) });
   const ta = {
     sma(x, len){
+      const D = defSrc(x, len, src.close); x = D.a; len = D.p;
       const a = asArr(x), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
       let s = 0;
       for(let i = 0; i < N; i++){ s += (a[i] == null ? 0 : a[i]); if(i >= p) s -= (a[i - p] == null ? 0 : a[i - p]); if(i >= p - 1) out[i] = s / p; }
       return out;
     },
     ema(x, len){
+      const Dema = defSrc(x, len, src.close); x = Dema.a; len = Dema.p;
       const a = asArr(x), p = Math.max(1, Math.round(len)), k = 2 / (p + 1), out = new Array(N).fill(null);
       let prev = null;
       for(let i = 0; i < N; i++){
@@ -6471,6 +6474,7 @@ function pineRun(code, bars, opts){
       return out;
     },
     stdev(x, len){
+      const Dstdev = defSrc(x, len, src.close); x = Dstdev.a; len = Dstdev.p;
       const a = asArr(x), p = Math.max(1, Math.round(len)), m = ta.sma(a, p), out = new Array(N).fill(null);
       for(let i = p - 1; i < N; i++){
         let sq = 0;
@@ -6480,16 +6484,19 @@ function pineRun(code, bars, opts){
       return out;
     },
     highest(x, len){
+      const Dh = defSrc(x, len, src.high); x = Dh.a; len = Dh.p;
       const a = asArr(x), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
       for(let i = p - 1; i < N; i++){ let mx = -Infinity; for(let j = i - p + 1; j <= i; j++) if(a[j] != null && a[j] > mx) mx = a[j]; out[i] = isFinite(mx) ? mx : null; }
       return out;
     },
     lowest(x, len){
+      const Dl = defSrc(x, len, src.low); x = Dl.a; len = Dl.p;
       const a = asArr(x), p = Math.max(1, Math.round(len)), out = new Array(N).fill(null);
       for(let i = p - 1; i < N; i++){ let mn = Infinity; for(let j = i - p + 1; j <= i; j++) if(a[j] != null && a[j] < mn) mn = a[j]; out[i] = isFinite(mn) ? mn : null; }
       return out;
     },
     rsi(x, len){
+      const Drsi = defSrc(x, len, src.close); x = Drsi.a; len = Drsi.p;
       const a = asArr(x), p = Math.max(2, Math.round(len)), out = new Array(N).fill(null);
       let g = 0, l = 0;
       for(let i = 1; i < N; i++){
@@ -6623,9 +6630,9 @@ function pineRun(code, bars, opts){
     'fill':'تظليل بين خطين', 'alertcondition':'تنبيه', 'label.new':'الملصقات', 'line.new':'الخطوط',
     'table.new':'الجداول', 'request.security':'فريم زمني تاني', 'strategy':'الاستراتيجيات',
     'input.source':'مصدر إدخال', 'array.new_float':'المصفوفات', 'ta.pivothigh':'ta.pivothigh',
-    'ta.pivotlow':'ta.pivotlow', 'ta.supertrend':'ta.supertrend', 'ta.linreg':'ta.linreg',
-    'ta.correlation':'ta.correlation', 'ta.percentile_linear_interpolation':'ta.percentile',
-    'ta.bb':'ta.bb', 'ta.macd':'ta.macd', 'ta.kc':'ta.kc', 'ta.dmi':'ta.dmi', 'ta.hma':'ta.hma',
+    'ta.pivotlow':'ta.pivotlow', 'ta.linreg':'ta.linreg',
+    'ta.correlation':'ta.correlation', 'ta.percentile_linear_interpolation':'ta.percentile', 'ta.stoch':'ta.stoch',
+    'ta.hma':'ta.hma',
     'ta.vwma':'ta.vwma', 'ta.sar':'ta.sar', 'ta.stoch':'ta.stoch'
   };
 
@@ -6889,7 +6896,7 @@ function pineRun(code, bars, opts){
             else if(a.name === 'title') title = String(evalNode(a.val) || 'Plot');
             else if(!a.name){
               const v = evalNode(a.val);
-              if(typeof v === 'string'){ if(/^color\./.test(v) || /^#/.test(v)) color = pineColor(v); else title = v; }
+              if(typeof v === 'string'){ if(/^color\./.test(v) || /^#/.test(v) || /^rgba?\(/.test(v)) color = pineColor(v); else title = v; }
             }
           });
           plots.push({ name: title, color: color, width: width, values: asArr(vals), overlay: overlay });
