@@ -549,10 +549,16 @@
   /* Minimalist Simple Line Chart (no box, no grid, high/low peak tags, touch scrub) */
   .simplewrap{position:relative;margin-block:10px 6px;min-height:228px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   #simpleChart{width:100%;height:228px;display:block;overflow:visible}
-  #simpleTip{position:absolute;top:-2px;left:8px;right:8px;font-size:9.5px;font-weight:600;color:var(--dim);
-             background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:8px;
-             padding:1px 7px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;overflow:hidden;
-             text-overflow:ellipsis;text-align:center;line-height:1.5}
+  #simpleTip{position:absolute;top:-6px;inset-inline-start:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);
+             display:flex;align-items:center;gap:5px;font-size:9px;font-weight:600;color:var(--dim);line-height:1;
+             background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:7px;
+             padding:3px 6px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;overflow:hidden;
+             font-variant-numeric:tabular-nums}
+  #simpleTip.on{opacity:1}
+  #simpleTip .tp-d{font-weight:700;color:var(--text);font-size:9px}
+  #simpleTip .tp-k{color:var(--dim);font-size:9px;margin-inline-end:1px}
+  #simpleTip .tp-v{color:var(--text);font-size:9px;margin-inline-end:2px}
+  #simpleTip .tp-sep{opacity:.5;font-size:9px}
   #simpleTip.on{opacity:1}
   .sim-readout{display:none;flex-wrap:wrap;gap:2px 10px;margin-block-start:6px;padding:6px 9px;border:1px solid color-mix(in srgb,#818CF8 55%,var(--line));background:color-mix(in srgb,#818CF8 10%,transparent);border-radius:9px;font-size:11.5px;line-height:1.55;color:var(--txt);font-variant-numeric:tabular-nums}
   .sim-readout.on{display:flex}
@@ -575,6 +581,14 @@
   .ctopt.on{border-color:var(--accent);background:var(--accent);color:#fff}
   .rngbar .rngchips::-webkit-scrollbar{display:none}
   .rngbar::-webkit-scrollbar{display:none}
+  @media (max-width:430px){
+    .rngbar{gap:5px}
+    .rngrow{gap:3px}
+    .rngbar .rngchips{gap:3px;overflow-x:auto;padding-inline:0}
+    .rngbar .tf{font-size:11px;padding:6px 6px;min-height:32px;letter-spacing:0}
+    .ctbtn{min-width:32px;height:32px;padding:0 4px}
+    .ctbtn::after{inset:-6px -2px}
+  }
   .rngbar .tf{flex:0 0 auto;font-size:12.5px;min-height:36px;padding:7px 11px;white-space:nowrap;background:transparent;color:var(--dim);border:1px solid var(--line)}
   .rngbar .tf.on{background:color-mix(in srgb,var(--text) 15%,var(--bg));border-color:transparent;color:var(--text);font-weight:700}
   .qrbox{margin-block-start:14px;font-size:var(--f12);line-height:1.65;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -915,7 +929,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '146 · تحديث تلقائي للنسخة (service worker + فحص إصدار)، لوجوهات الدايرة مظبوطة، التوست مش فوق الهيدر، مفيش ساعة 00:00، فلتر الأخبار مبيلزقش كود السهم من غير ما يكون مكتوب كود';
+window.__PREVIEW_ROUND__ = '147 · شارت الرئيسية وشارت المؤشر بنفس المقياس (آخر شهر، محور من غير صفر أو أرقام سالبة)، بوكس الشمعة سطر واحد صغير على قد المحتوى، شريط الفريمات داخل الشاشة على 390';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2445,18 +2459,27 @@ function areaChartSVG(d, W, H, dec){
   const pw = Math.max(20, W - padR - padL), ph = Math.max(20, H - padT - padB);
   let lo = Infinity, hi = -Infinity;
   for(let i = 0; i < n; i++){ if(c[i] < lo) lo = c[i]; if(c[i] > hi) hi = c[i]; }
+  const lo0 = lo, hi0 = hi;
   const span0 = (hi - lo) || Math.max(1, Math.abs(hi) * 0.01);
-  const step = niceStep(span0 / 4);
-  lo = Math.floor((lo - span0 * 0.08) / step) * step;
-  hi = Math.ceil((hi + span0 * 0.08) / step) * step;
+  /* the axis hugs the series: a small margin above and below, never a zero line and never a negative step */
+  lo = lo - span0 * 0.12;
+  hi = hi + span0 * 0.12;
   const yOf = v => padT + ph - ((v - lo) / (hi - lo || 1)) * ph;
   const xOf = i => padL + (i / (n - 1)) * pw;
+  let step = niceStep((hi - lo) / 4);
+  const ticksOf = (st) => { const out = []; for(let k = Math.ceil(lo / st); k * st <= hi + st * 0.001; k++) out.push(k * st); return out; };
+  let ticks = ticksOf(step), guard = 0;
+  while((ticks.length < 3 || ticks.length > 6) && guard++ < 8){
+    step = (ticks.length < 3) ? step / 2 : step * 2;
+    ticks = ticksOf(step);
+  }
+  if(lo0 > 0) ticks = ticks.filter(v => v > 0);      /* a positive series never shows a step below zero */
   let grid = '', ylab = '';
-  for(let v = lo; v <= hi + step * 0.001; v += step){
+  ticks.forEach(v => {
     const y = yOf(v);
     grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
     ylab += '<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 0 : dec) + '</text>';
-  }
+  });
   let line = '';
   for(let i = 0; i < n; i++) line += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ' ' + yOf(c[i]).toFixed(1) + ' ';
   const area = line + 'L' + xOf(n - 1).toFixed(1) + ' ' + (padT + ph) + ' L' + padL + ' ' + (padT + ph) + ' Z';
@@ -2590,7 +2613,13 @@ function areaChartInto(id, path, labelId){
       if(lv != null && d.c && d.c.length){ d.c[d.c.length - 1] = lv; window.__hlOverride = lv; }
       else window.__hlOverride = null;
     } catch(e){}
-    box.innerHTML = areaChartSVG(d, box.clientWidth || 320, box.clientHeight || 168);
+    /* the card and the inner chart must show the same window and the same scale:
+       the last month of sessions, not the whole multi-year series */
+    let dd = d;
+    try {
+      if(d.c && d.c.length > 24){ dd = { t: d.t.slice(-24), c: d.c.slice(-24) }; }
+    } catch(e){}
+    box.innerHTML = areaChartSVG(dd, box.clientWidth || 320, box.clientHeight || 168);
     if(labelId && d.c.length){ const lab = document.getElementById(labelId); if(lab) lab.textContent = (window.__hlOverride != null ? window.__hlOverride : fmt(d.c[d.c.length - 1])); }
   });
 }
@@ -4636,9 +4665,12 @@ function simShowTip(i, clientX, clientY){
   const ar = (LANG === 'ar');
   const o = b.open != null ? b.open : b.close, c = b.close;
   const h = b.high != null ? b.high : Math.max(o, c), l = b.low != null ? b.low : Math.min(o, c);
-  tip.innerHTML = '<div style="font-weight:700;margin-block-end:2px">' + simDateOf(b) + '</div>' +
-    '<div>' + (ar ? 'فتح ' : 'O ') + fmt(o) + ' · ' + (ar ? 'إغلاق ' : 'C ') + fmt(c) + '</div>' +
-    '<div>' + (ar ? 'أعلى ' : 'H ') + fmt(h) + ' · ' + (ar ? 'أدنى ' : 'L ') + fmt(l) + '</div>';
+  /* one line, one size, one gap — the box is exactly as wide as its content */
+  const sep = '<span class="tp-sep">·</span>';
+  const part = (k, v) => '<span class="tp-k">' + k + '</span><span class="tp-v">' + v + '</span>';
+  tip.innerHTML = '<span class="tp-d">' + simDateOf(b) + '</span>' + sep +
+    part(ar ? 'فتح' : 'O', fmt(o)) + part(ar ? 'إغلاق' : 'C', fmt(c)) +
+    part(ar ? 'أعلى' : 'H', fmt(h)) + part(ar ? 'أدنى' : 'L', fmt(l));
   tip.style.display = 'block';
   const wrap = document.getElementById('simpleWrap');
   const r = wrap ? wrap.getBoundingClientRect() : { left: 0, top: 0, width: 340 };
