@@ -779,6 +779,15 @@
     nav.bottom a.on{color:var(--accent)}
     header{min-height:48px;height:auto}
   }
+  /* phones: the fullscreen tool row wraps onto a second line instead of pushing
+     the rotate / shot / fit / colours buttons off the screen edge */
+  @media (max-width:520px){
+    body.chartfs #fstop{height:auto;min-height:64px;align-items:flex-start;padding-block:3px}
+    body.chartfs #fstop .mid{flex-wrap:wrap;overflow:visible;align-content:flex-start;row-gap:2px;max-height:62px}
+    body.chartfs .chartcol{padding-top:calc(34px + var(--sat) + 64px)}
+    body.chartfs #fsrail{top:calc(100px + var(--sat))}
+    body.chartfs #fsFavBar{top:calc(106px + var(--sat))}
+  }
 </style>
 <script>/* theme before first paint: no light flash */
 try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ac-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'));}catch(e){}
@@ -788,7 +797,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '78 · شريط الشارت بيلف سطرين · فاحص أسهم حقيقي · الأكثر تداولاً بالفلوس';
+window.__PREVIEW_ROUND__ = '79 · شريط أدوات الشارت كله ظاهر على الموبايل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
