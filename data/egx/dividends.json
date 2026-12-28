@@ -1,0 +1,139 @@
+{
+ "ADRI": [
+  {
+   "year": 2023,
+   "coupon": 0.0800047128,
+   "coupon_no": null,
+   "last_cum_date": "2023-09-14",
+   "payout_start": "2023-09-14",
+   "type": "stock",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=242507",
+   "disclosed_at": "2023-08-31"
+  }
+ ],
+ "ABUK": [
+  {
+   "year": 2024,
+   "coupon": 7.5,
+   "coupon_no": "46",
+   "last_cum_date": "2024-10-21",
+   "payout_start": "2024-10-24",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=259837",
+   "disclosed_at": "2024-09-30"
+  },
+  {
+   "year": 2023,
+   "coupon": 7.0,
+   "coupon_no": "45",
+   "last_cum_date": "2023-10-23",
+   "payout_start": "2023-10-26",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=243670",
+   "disclosed_at": "2023-10-03"
+  }
+ ],
+ "ACGC": [
+  {
+   "year": 2024,
+   "coupon": 0.25,
+   "coupon_no": "23",
+   "last_cum_date": "2024-01-21",
+   "payout_start": "2024-01-24",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=247640",
+   "disclosed_at": "2024-01-04"
+  }
+ ],
+ "REAC": [
+  {
+   "year": 2024,
+   "coupon": 0.07142855654,
+   "coupon_no": null,
+   "last_cum_date": "2024-06-27",
+   "payout_start": "2024-06-27",
+   "type": "stock",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=255131",
+   "disclosed_at": "2024-06-13"
+  }
+ ],
+ "ADCI": [
+  {
+   "year": 2025,
+   "coupon": 8.333,
+   "coupon_no": "28",
+   "last_cum_date": "2025-10-27",
+   "payout_start": "2025-10-30",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=277619",
+   "disclosed_at": "2025-10-15"
+  },
+  {
+   "year": 2024,
+   "coupon": 8.35,
+   "coupon_no": "27",
+   "last_cum_date": "2024-10-27",
+   "payout_start": "2024-10-30",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=260255",
+   "disclosed_at": "2024-10-10"
+  }
+ ],
+ "AFMC": [
+  {
+   "year": 2024,
+   "coupon": 0.75,
+   "coupon_no": "27",
+   "last_cum_date": "2024-11-04",
+   "payout_start": "2024-11-07",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=260711",
+   "disclosed_at": "2024-10-20"
+  }
+ ],
+ "ALCN": [
+  {
+   "year": 2024,
+   "coupon": null,
+   "coupon_no": "31",
+   "last_cum_date": "2024-11-25",
+   "payout_start": "2024-11-28",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=261765",
+   "disclosed_at": "2024-11-13"
+  },
+  {
+   "year": 2024,
+   "coupon": 1.72,
+   "coupon_no": "32",
+   "last_cum_date": "2024-11-25",
+   "payout_start": "2024-11-28",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=261768",
+   "disclosed_at": "2024-11-13"
+  }
+ ],
+ "AMOC": [
+  {
+   "year": 2026,
+   "coupon": 0.4,
+   "coupon_no": "22",
+   "last_cum_date": "2026-04-19",
+   "payout_start": "2026-04-22",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=285422",
+   "disclosed_at": "2026-03-29"
+  }
+ ]
+}
