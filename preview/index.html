@@ -673,7 +673,7 @@
   #fsrail .lbl{display:none}
 
   /* Floating '<' rail collapse handle anchored beside left rail */
-  body.chartfs #fsRailTab{display:grid;place-items:center;position:fixed;left:44px;bottom:calc(16px + var(--sab));z-index:319;
+  body.chartfs #fsRailTab{display:grid;place-items:center;position:fixed;left:44px;top:50%;bottom:auto;transform:translateY(-50%);z-index:319;
     width:18px;height:40px;border-radius:0 8px 8px 0;border:1px solid #262A34;border-left:0;background:#1A1D24;color:#D1D5DB;cursor:pointer;padding:0;transition:left .18s ease}
   body.chartfs.fs-tools-off #fsRailTab{left:0}
   body.chartfs.fs-tools-off #fsRailTab svg{transform:rotate(180deg)}
@@ -760,17 +760,17 @@
     body.chartfs #fshead .fs-tk{font-size:12.5px}
     body.chartfs #fshead .fs-nm{font-size:10px;max-width:45vw}
     body.chartfs #fshead .fs-x{width:30px;height:30px;font-size:17px}
-    body.chartfs #fstop{inset-block-start:calc(34px + var(--sat));height:auto;min-height:34px;padding-inline:calc(6px + var(--sal)) calc(6px + var(--sar));padding-block:2px}
-    body.chartfs #fstop .mid{flex-wrap:wrap;overflow:visible;align-content:flex-start;row-gap:2px;max-height:66px}
+    body.chartfs #fstop{inset-block-start:calc(34px + var(--sat));height:38px;min-height:38px;padding-inline:calc(6px + var(--sal)) calc(6px + var(--sar));padding-block:0;align-items:center}
+    body.chartfs #fstop .mid{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-content:center}
     body.chartfs #fstop .fc{min-height:26px;padding:2px 6px;font-size:11px}
-    body.chartfs #fsrail{top:calc(102px + var(--sat));left:var(--sal);width:40px;padding:4px 3px calc(6px + var(--sab));gap:2px}
+    body.chartfs #fsrail{top:calc(72px + var(--sat));left:var(--sal);width:40px;padding:4px 3px calc(6px + var(--sab));gap:2px}
     body.chartfs #fsrail button{width:30px;height:28px}
-    body.chartfs #fsRailTab{left:calc(40px + var(--sal));bottom:calc(10px + var(--sab));height:32px;width:16px}
+    body.chartfs #fsRailTab{left:calc(40px + var(--sal));top:50%;bottom:auto;height:32px;width:16px}
     body.chartfs.fs-tools-off #fsRailTab{left:var(--sal)}
-    body.chartfs .chartcol{padding:calc(102px + var(--sat)) var(--sar) var(--sab) calc(40px + var(--sal))}
+    body.chartfs .chartcol{padding:calc(34px + var(--sat) + 38px) var(--sar) var(--sab) calc(40px + var(--sal))}
     body.chartfs.fs-tools-off .chartcol{padding-left:var(--sal)}
-    body.chartfs #fsFavBar{top:calc(108px + var(--sat))}
-    body.chartfs #legend{font-size:9.5px;line-height:1.25;gap:1px;top:calc(34px + var(--sat) + 68px);left:6px}
+    body.chartfs #fsFavBar{display:none}
+    body.chartfs #legend{font-size:9.5px;line-height:1.25;gap:1px;top:4px;left:6px}
     body.chartfs #legend .lgi{font-size:9.5px}
     body.chartfs .pane{height:48px!important;min-height:44px}
     body.chartfs #chart{height:auto!important;min-height:110px}
@@ -816,11 +816,15 @@
   /* phones: the fullscreen tool row wraps onto a second line instead of pushing
      the rotate / shot / fit / colours buttons off the screen edge */
   @media (max-width:520px){
-    body.chartfs #fstop{height:auto;min-height:64px;align-items:flex-start;padding-block:3px}
-    body.chartfs #fstop .mid{flex-wrap:wrap;overflow:visible;align-content:flex-start;row-gap:2px;max-height:62px}
-    body.chartfs .chartcol{padding-top:calc(34px + var(--sat) + 64px)}
-    body.chartfs #fsrail{top:calc(100px + var(--sat))}
-    body.chartfs #fsFavBar{top:calc(106px + var(--sat))}
+    body.chartfs #fstop{height:38px;min-height:38px;align-items:center;padding-block:0}
+    body.chartfs #fstop .mid{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-content:center}
+    body.chartfs #fstop .fc{min-height:28px;padding:3px 7px;font-size:11px}
+    body.chartfs .chartcol{padding-top:calc(46px + var(--sat) + 38px)}
+    body.chartfs #fsrail{top:calc(84px + var(--sat))}
+    body.chartfs #fsFavBar{top:calc(46px + var(--sat) + 38px + 6px)}
+    body.chartfs #legend{top:8px;left:6px}
+    .sessionline{flex-wrap:nowrap;min-width:0}
+    .sessionline > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   }
 </style>
 <script>/* theme before first paint: no light flash */
@@ -831,7 +835,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '129 · التوزيعات: عملة كل كوبون + ملف كامل 226 صف بقيمة';
+window.__PREVIEW_ROUND__ = '130 · شارت Pro على الموبايل: صف أدوات واحد، مفيش تداخل مع السعر، سهم الشريط مش على محور الوقت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2984,7 +2988,7 @@ function thAnaControlsHtml(){
   return '<div class="th-anagrp">' +
     '<button class="th-anabtn' + (on ? ' on' : '') + '" id="thAnaBtn" type="button">' +
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>' +
-      '<span>' + (ar ? 'تحليل (Analyze)' : 'Analyze') + '</span>' +
+      '<span>' + (ar ? 'تحليل' : 'Analyze') + '</span>' +
     '</button>' +
     '<button class="th-anacfg" id="thAnaCfg" type="button" title="' + (ar ? 'إعدادات التحليل' : 'Analyze Settings') + '" aria-label="Analyze Settings">&#9881;</button>' +
   '</div>';
@@ -8664,7 +8668,6 @@ function fsTopBuild(tk){
   mid += '<button class="fc ico" data-fsopen="ind" title="' + t('ind_title') + '" style="font-style:italic;font-weight:700">ƒx ' + (ar ? 'مؤشرات' : 'Ind') + '</button><span class="dv"></span>';
   mid += '<button class="fc ico" data-fsundo="1" title="' + t('undo') + '">↶</button>';
   mid += '<button class="fc ico" data-fsredo="1" title="' + t('redo') + '">↷</button><span class="dv"></span>';
-  mid += '<button class="fc" data-fsact="rot" title="' + t('rotate_chart') + '">↻ ' + (ar ? 'تدوير عرضي' : 'Rotate') + '</button>';
   mid += '<button class="fc" data-fsact="shot" title="' + (ar ? 'صورة للشارت' : 'Screenshot') + '">⤓ ' + (ar ? 'صورة' : 'Shot') + '</button>';
   mid += '<button class="fc" data-fsact="fit" title="' + t('reset_view') + '">⇔ ' + (ar ? 'ضبط العرض' : 'Fit') + '</button>';
   mid += '<button class="fc" data-fsopen="set" title="' + t('settings') + '">⚙ ' + (ar ? 'ألوان' : 'Colors') + '</button>';
