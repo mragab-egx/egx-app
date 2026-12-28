@@ -422,10 +422,17 @@
   .th-chg{font-size:13.5px;font-weight:600;margin-block-start:5px;display:inline-flex;align-items:center;gap:4px}
   .th-logo-wrap{width:50px;height:50px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;border:1px solid var(--line);background:var(--card)}
   .th-logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
-  .th-tabsrow{display:flex;align-items:center;gap:8px;margin-block-start:16px}
-  .th-tabsrow .th-tabs{margin-block-start:0;flex:1 1 auto;min-width:0}
-  .th-tabsrow .th-anagrp{flex:0 0 auto}
-  .th-tabsrow .th-anabtn{padding:8px 14px;font-size:12.5px}
+  .th-tabsrow{display:flex;align-items:center;gap:10px;margin-block-start:16px}
+  .th-tabsrow .th-tabs{margin-block-start:0;flex:1 1 auto;min-width:0;padding-inline:1px;gap:6px;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 10px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 10px),transparent 100%)}
+  .th-tabsrow .th-anagrp{flex:0 0 auto;padding-inline-start:9px;border-inline-start:1px solid var(--line)}
+  .th-tabsrow .th-anabtn{padding:8px 13px;font-size:12.5px}
+  @media (max-width:480px){
+    .th-tabsrow .thtab{padding:8px 13px;font-size:12.5px}
+    .th-tabsrow .th-anabtn{padding:8px 11px}
+    .th-tabsrow .th-anabtn span{display:none}
+  }
   .th-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-block-start:16px}
   .th-tabs::-webkit-scrollbar{display:none}
   .thtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;transition:background .15s,color .15s}
@@ -801,7 +808,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '81 · تحليل جوه صف التابات · الذهب والمؤشرات من الووركر';
+window.__PREVIEW_ROUND__ = '82 · صف تابات مرتاح وسطر تحديث واحد';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3780,7 +3787,7 @@ function screenStock(tk){
           (dead ? '<div class="th-price"><span class="num" style="font-size:var(--f16)">' + t('suspended_tag') + '</span></div>'
                 : '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(q.last) + '</span>' + curTxt + '</div>' +
                   '<div class="th-chg ' + chgCls + '" id="thChgLine"><span class="num">' + chgArrow + ' ' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + ' (' + pct(q.change_pct) + ')</span>' + curTail + '</div>' +
-                  '<div class="dim" id="thSessionStamp" style="font-size:10.5px;margin-block-start:2px">' + sessionStamp() + '</div>') +
+                  '') +
         '</div>' +
         stkLogoHtml(tk, 'th-logo-wrap') +
       '</div>' +
