@@ -935,7 +935,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '162 · سهم الرجوع جوه هيدر الشيت: ٤٤×٤٤، جوه safe-area، مش مقصوص ولا في شريط لوحده';
+window.__PREVIEW_ROUND__ = '163 · المنيو بهيكل جديد: بحث · متابعة · أدوات · أخبار · متقدم (مطوي) · الإعدادات، و«جديد» بدل NEW';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8743,6 +8743,7 @@ function openSettings(){
   const wlCnt = getList().length;
   const unreadCnt = (typeof getUnreadWatchlistNews === 'function') ? getUnreadWatchlistNews().length : 0;
   const ico = {
+    search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
     gear: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
     save: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
@@ -8763,9 +8764,10 @@ function openSettings(){
   const portCnt = openPositions().length;
   const item = (id, icon, label, badgeHtml, isNew) =>
     '<button class="mn-item" id="' + id + '">' +
-      '<span class="mn-il"><span class="mn-ico">' + icon + '</span><span>' + label + (isNew ? '<span class="mn-new">NEW</span>' : '') + '</span></span>' +
+      '<span class="mn-il"><span class="mn-ico">' + icon + '</span><span>' + label + (isNew ? '<span class="mn-new">' + (ar ? 'جديد' : 'NEW') + '</span>' : '') + '</span></span>' +
       (badgeHtml ? '<span class="mn-badge">' + badgeHtml + '</span>' : '') +
     '</button>';
+  const cntBadge = (n2, one, many) => (n2 ? '<span class="mn-badge">' + n2 + ' ' + (n2 === 1 ? one : many) + '</span>' : '');
 
   document.body.insertAdjacentHTML('beforeend', sheetHtml(
     '<div class="mn-sheet">' +
@@ -8779,33 +8781,46 @@ function openSettings(){
           '<button class="mn-icbtn" id="mnGearBtn" title="' + (ar ? 'إعدادات التطبيق' : 'App Settings') + '" aria-label="Settings">' + ico.gear + '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="mn-cards">' +
-        '<button class="mn-card" id="mnCardHm"><span>' + (ar ? 'الخريطة الحرارية' : 'Market Heatmap') + '</span><span class="mn-card-sub">' + (ar ? 'خريطة قطاعات البورصة EGX' : 'EGX Sectors Map') + '</span></button>' +
-        '<button class="mn-card" id="mnCardPine"><span>' + (ar ? 'إضافة مؤشر برمجي' : 'Custom Indicator') + '</span><span class="mn-card-sub">' + (ar ? 'كود Pine Script / JS' : 'Pine Script / JS Code') + '</span></button>' +
+      /* ١) بحث أول عنصر */
+      '<div class="mn-list" style="margin-block-start:2px">' +
+        item('mnSearch', ico.search, ar ? 'دوّر على سهم أو مؤشر' : 'Search a stock or index', '') +
       '</div>' +
+      /* ٢) المتابعة */
       '<div class="mn-sec">' + (ar ? 'المتابعة' : 'Track') + '</div>' +
       '<div class="mn-list">' +
-        item('mnPort', ico.port, ar ? 'محفظتي (Portfolio)' : 'My Portfolio', portCnt ? String(portCnt) : '', true) +
+        item('mnPort', ico.port, ar ? 'محفظتي (Portfolio)' : 'My Portfolio', cntBadge(portCnt, ar ? 'مركز' : 'position', ar ? 'مراكز' : 'positions'), true) +
+        item('mnSaved', ico.save, ar ? 'قائمتي المحفوظة' : 'Saved Items', cntBadge(wlCnt, ar ? 'سهم' : 'stock', ar ? 'أسهم' : 'stocks')) +
         item('mnAlerts', ico.bell, ar ? 'التنبيهات والإشعارات' : 'Alerts', unreadCnt ? '<span class="mn-badge gold">' + unreadCnt + '</span>' : '') +
-        item('mnSaved', ico.save, ar ? 'قائمتي المحفوظة' : 'Saved Items', wlCnt ? String(wlCnt) : '') +
+      '</div>' +
+      /* ٣) أدوات */
+      '<div class="mn-sec">' + (ar ? 'أدوات' : 'Tools') + '</div>' +
+      '<div class="mn-list">' +
         item('mnInd', ico.ind, ar ? 'مؤشرات (Indicators)' : 'Indicators', indSummary(d) + (cCount ? ' · +' + cCount : '')) +
-      '</div>' +
-      '<div class="mn-sec">' + (ar ? 'الأسواق الحية' : 'Live Markets') + '</div>' +
-      '<div class="mn-list">' +
-        item('mnDivs', ico.div, ar ? 'أجندة التوزيعات (Dividends)' : 'Dividends Calendar', 'EGX', true) +
-        item('mnCrypto', ico.btc, ar ? 'العملات الرقمية والعالمية' : 'Cryptocurrency & Global', '') +
-        item('mnTrending', ico.trend, ar ? 'الأسهم الأكثر تداولاً' : 'Trending Stocks', '') +
-        item('mnOverview', ico.liq, ar ? 'سيولة السوق والمستثمرين' : 'Market Liquidity & Investors', '') +
-        item('mnNews', ico.news, ar ? 'الأخبار والتحليلات' : 'Analysis & News', '') +
-      '</div>' +
-      '<div class="mn-sec">' + (ar ? 'الأدوات' : 'Tools') + '</div>' +
-      '<div class="mn-list">' +
-        item('mnRisk', ico.risk, ar ? 'حاسبة المخاطرة وحجم الصفقة' : 'Risk & Position Calculator', 'R:R', true) +
-        item('mnScreener', ico.scr, ar ? 'فاحص الأسهم ورادار الفرص' : 'Screener & Radar', '⚡') +
-        item('mnPine', ico.code, ar ? 'مؤشر برمجي مخصص (Pine)' : 'Custom Pine Indicator', cCount ? String(cCount) : '') +
-        item('mnHm', ico.hm, ar ? 'الخريطة الحرارية (Heatmap)' : 'Heatmap', 'EGX') +
+        item('mnHm', ico.hm, ar ? 'الخريطة الحرارية' : 'Heatmap', 'EGX') +
+        item('mnDivs', ico.div, ar ? 'أجندة التوزيعات' : 'Dividends Calendar', 'EGX', true) +
+        item('mnCrypto', ico.btc, ar ? 'العملات والعالمية' : 'Currencies & Global', '') +
         item('mnConv', ico.conv, ar ? 'محوّل العملات والذهب' : 'Currency Converter', '') +
+        item('mnScreener', ico.scr, ar ? 'رادار الفرص وفاحص الأسهم' : 'Screener & Radar', '⚡') +
+        item('mnRisk', ico.risk, ar ? 'حاسبة المخاطرة وحجم الصفقة' : 'Risk & Position Calculator', 'R:R') +
+      '</div>' +
+      /* ٤) الأخبار */
+      '<div class="mn-sec">' + (ar ? 'الأخبار' : 'News') + '</div>' +
+      '<div class="mn-list">' +
+        item('mnNews', ico.news, ar ? 'الأخبار والتحليلات' : 'News & Analysis', '') +
+        item('mnOverview', ico.liq, ar ? 'سيولة السوق والمستثمرين' : 'Market Liquidity', '') +
+        item('mnTrending', ico.trend, ar ? 'الأسهم الأكثر تداولاً' : 'Most Traded', '') +
+      '</div>' +
+      /* ٥) متقدم (مطوي) */
+      '<div class="mn-sec" id="mnAdvTog" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between">' +
+        '<span>' + (ar ? 'متقدم' : 'Advanced') + '</span><span id="mnAdvCaret" style="opacity:.6">▾</span></div>' +
+      '<div class="mn-list" id="mnAdvList" style="display:none">' +
+        item('mnPine', ico.code, ar ? 'إضافة مؤشر برمجي (Pine Script / JS)' : 'Custom Pine / JS Indicator', cCount ? String(cCount) : '') +
         item('mnInfl', ico.pct, ar ? 'مراقب التضخم المصري' : 'Egypt Inflation Monitor', '') +
+      '</div>' +
+      /* ٦) الإعدادات عنصر صريح */
+      '<div class="mn-sec">' + (ar ? 'الإعدادات' : 'Settings') + '</div>' +
+      '<div class="mn-list">' +
+        item('mnSettings', ico.gear, ar ? 'إعدادات التطبيق' : 'App Settings', '') +
       '</div>' +
       '<div class="row2" style="margin-block-start:10px"><button class="btn primary" id="setClose">' + t('close') + '</button></div>' +
     '</div>'
@@ -8828,6 +8843,15 @@ function openSettings(){
   on('mnRisk', () => { closeSheet(); openRiskCalc(STK && STK.tk ? STK.tk : null); });
   on('mnPine', () => { closeSheet(); openPineEditor(null, STK && STK.tk ? STK.tk : null); });
   on('mnHm', () => { closeSheet(); location.hash = '#/heatmap'; });
+  on('mnSearch', () => { closeSheet(); setTimeout(openSearch, 120); });
+  on('mnSettings', () => { closeSheet(); openAppSettings(); });
+  on('mnAdvTog', () => {
+    const l = document.getElementById('mnAdvList'), c = document.getElementById('mnAdvCaret');
+    if(!l) return;
+    const open = l.style.display === 'none';
+    l.style.display = open ? '' : 'none';
+    if(c) c.textContent = open ? '▴' : '▾';
+  });
   on('mnConv', () => { closeSheet(); openCurrencyConverter(); });
   on('mnScreener', () => { closeSheet(); openScreener(); });
   on('mnInfl', () => { closeSheet(); location.hash = '#/inflation'; });
