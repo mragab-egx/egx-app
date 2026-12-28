@@ -819,7 +819,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '92 · تنظيف كامل لنص الفيد: مفيش تاج مقطوع ولا بويلربليت';
+window.__PREVIEW_ROUND__ = '93 · مفيش ملخص مكرر تحت العنوان في كروت الأخبار';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2043,7 +2043,10 @@ function itemSummary(it){
   return (b && b[0]) ? cleanNewsText(b[0]) : '';
 }
 function newsCard(it, tab, i){
-  const snip = itemSummary(it);
+  const rawSnip = itemSummary(it);
+  const ttl = String(itemTitle(it) || '');
+  /* a summary that just repeats the headline is noise */
+  const snip = (rawSnip && ttl && rawSnip.slice(0, 40) === ttl.slice(0, 40)) ? '' : rawSnip;
   const img = it.image ? '<img class="ncard-thumb" src="' + esc(it.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
   return '<a class="ncard" href="' + storyHref(tab, i) + '">' +
     '<div class="ncard-rich">' +
