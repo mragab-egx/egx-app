@@ -552,14 +552,13 @@
   #simpleTip{position:absolute;top:-6px;inset-inline-start:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);
              display:flex;align-items:center;gap:5px;font-size:9px;font-weight:600;color:var(--dim);line-height:1;
              background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:7px;
-             padding:3px 6px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;overflow:hidden;
+             padding:3px 6px;box-sizing:border-box;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;overflow:hidden;
              font-variant-numeric:tabular-nums}
   #simpleTip.on{opacity:1}
   #simpleTip .tp-d{font-weight:700;color:var(--text);font-size:9px}
   #simpleTip .tp-k{color:var(--dim);font-size:9px;margin-inline-end:1px}
   #simpleTip .tp-v{color:var(--text);font-size:9px;margin-inline-end:2px}
   #simpleTip .tp-sep{opacity:.5;font-size:9px}
-  #simpleTip.on{opacity:1}
   .sim-readout{display:none;flex-wrap:wrap;gap:2px 10px;margin-block-start:6px;padding:6px 9px;border:1px solid color-mix(in srgb,#818CF8 55%,var(--line));background:color-mix(in srgb,#818CF8 10%,transparent);border-radius:9px;font-size:11.5px;line-height:1.55;color:var(--txt);font-variant-numeric:tabular-nums}
   .sim-readout.on{display:flex}
   .sim-readout b{font-weight:700}
@@ -941,7 +940,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '148 · شريط أدوات الشارت بيلف سطرين على 390 فمفيش زرار متقطع، ومؤشر مفعّل مستحيل يفضل مخفي (RSI رجع يظهر)';
+window.__PREVIEW_ROUND__ = '149 · بوكس الشمعة سطر واحد موحّد ٩px على قد المحتوى ومش بيقطع أي نص';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4678,17 +4677,31 @@ function simShowTip(i, clientX, clientY){
   const o = b.open != null ? b.open : b.close, c = b.close;
   const h = b.high != null ? b.high : Math.max(o, c), l = b.low != null ? b.low : Math.min(o, c);
   /* one line, one size, one gap — the box is exactly as wide as its content */
-  const sep = '<span class="tp-sep">·</span>';
-  const part = (k, v) => '<span class="tp-k">' + k + '</span><span class="tp-v">' + v + '</span>';
-  tip.innerHTML = '<span class="tp-d">' + simDateOf(b) + '</span>' + sep +
-    part(ar ? 'فتح' : 'O', fmt(o)) + part(ar ? 'إغلاق' : 'C', fmt(c)) +
-    part(ar ? 'أعلى' : 'H', fmt(h)) + part(ar ? 'أدنى' : 'L', fmt(l));
+  tip.innerHTML = tipLineHtml(simDateOf(b), [
+    [ar ? 'فتح' : 'O', fmt(o)], [ar ? 'إغلاق' : 'C', fmt(c)],
+    [ar ? 'أعلى' : 'H', fmt(h)], [ar ? 'أدنى' : 'L', fmt(l)]
+  ]);
+  fitTipBox(tip);
   tip.style.display = 'block';
   const wrap = document.getElementById('simpleWrap');
   const r = wrap ? wrap.getBoundingClientRect() : { left: 0, top: 0, width: 340 };
   const x = Math.max(4, Math.min(r.width - 120, (clientX || r.left) - r.left + 8));
   tip.style.left = x + 'px';
   tip.style.top = '6px';
+}
+/* the candle box: one line, one size for the date and every value, one gap between parts */
+function tipLineHtml(dateTxt, pairs){
+  const sep = '<span class="tp-sep">·</span>';
+  return '<span class="tp-d">' + dateTxt + '</span>' + sep +
+    pairs.map(p => '<span class="tp-k">' + p[0] + '</span><span class="tp-v">' + p[1] + '</span>').join('');
+}
+function fitTipBox(tip){
+  try {
+    const set = (v) => { tip.style.fontSize = v + 'px'; [].forEach.call(tip.children, c => { c.style.fontSize = v + 'px'; }); };
+    let fs = 9, guard = 0;
+    set(fs);
+    while(tip.scrollWidth > tip.clientWidth + 1 && fs > 7 && guard++ < 8){ fs -= 0.5; set(fs); }
+  } catch(e){}
 }
 function simHideTip(){ const tip = document.getElementById('simpleTip'); if(tip){ tip.style.display = 'none'; tip.innerHTML = ''; } }
 window.__simSelect = simSelect; window.__simClear = simClearSel;
@@ -4840,10 +4853,12 @@ function renderSimpleChart(bars, refPrice, isIntraday){
       const _h = b.high != null ? b.high : Math.max(_o, b.close);
       const _l = b.low != null ? b.low : Math.min(_o, b.close);
       const arT = (LANG === 'ar');
-      tip.textContent = fmtScrubDate(b.time) + ' · ' +
-        (arT ? 'فتح ' : 'O ') + fmt(_o) + ' · ' + (arT ? 'إغلاق ' : 'C ') + fmt(b.close) + ' · ' +
-        (arT ? 'أعلى ' : 'H ') + fmt(_h) + ' · ' + (arT ? 'أدنى ' : 'L ') + fmt(_l);
+      tip.innerHTML = tipLineHtml(fmtScrubDate(b.time), [
+        [arT ? 'فتح' : 'O', fmt(_o)], [arT ? 'إغلاق' : 'C', fmt(b.close)],
+        [arT ? 'أعلى' : 'H', fmt(_h)], [arT ? 'أدنى' : 'L', fmt(_l)]
+      ]);
       tip.classList.add('on');
+      fitTipBox(tip);
     }
     /* the header price stays the session close; the scrub only drives the chart tooltip */
     if(false) priceEl.textContent = fmt(b.close);
