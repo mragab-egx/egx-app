@@ -10,12 +10,15 @@ session via open RSS `https://hapijournal.com/category/سوق-مال/feed/` and 
 Merges cleanly into `data/egx/overview.json` and `data/meta.json` (`market_liquidity`).
 Never fabricates or estimates missing numbers.
 """
+import datetime as dt
 import html as html_lib
 import json
 import os
 import re
 import urllib.request
 import xml.etree.ElementTree as ET
+
+TZ = dt.timezone(dt.timedelta(hours=2))
 
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
 HAPI_RSS = 'https://hapijournal.com/category/%D8%B3%D9%88%D9%82-%D9%85%D8%A7%D9%84/feed/'
@@ -244,6 +247,18 @@ def main():
     if not parsed:
         print('No EGX close report found; keeping existing overview.json')
         return
+
+    # Never attach an older session's close report to a newer session date: the news feed
+    # keeps yesterday's article around, and overview.json is rebuilt for the new date first.
+    try:
+        rts = parsed.get('report_ts')
+        if rts and ov.get('date'):
+            rdate = dt.datetime.fromtimestamp(int(rts), TZ).date().isoformat()
+            if rdate != ov['date']:
+                print('Close report belongs to', rdate, 'but the session is', ov['date'], '- keeping existing values')
+                return
+    except Exception as e:
+        print('report date check skipped:', e)
 
     if parsed.get('trades'):
         ov['trades'] = parsed['trades']
