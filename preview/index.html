@@ -935,7 +935,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '163 · المنيو بهيكل جديد: بحث · متابعة · أدوات · أخبار · متقدم (مطوي) · الإعدادات، و«جديد» بدل NEW';
+window.__PREVIEW_ROUND__ = '164 · المحفظة: وزن كل مركز، حذف مركز بتأكيد، ترتيب المراكز، وقت آخر تحديث وتنويه التأخير';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1859,6 +1859,39 @@ function invStats(){
   return {open, value, cost, day, week, weekKnown, realised, pl: value - cost};
 }
 function money(x){ return fmt(x); }
+/* ---- portfolio view helpers: order, weight, delete, quote stamp ---- */
+const PF_SORT_KEY = 'ac-pf-sort';
+function pfSortGet(){ try { return localStorage.getItem(PF_SORT_KEY) || 'pl'; } catch(e){ return 'pl'; } }
+function pfSortSet(v){ try { localStorage.setItem(PF_SORT_KEY, v); } catch(e){} }
+function pfValOf(p){ const q = qOf(p.ticker), last = (q.last != null ? q.last : p.avg); return last * p.qty; }
+function sortPositions(arr){
+  const mode = pfSortGet();
+  const rows = arr.map(p => { const q = qOf(p.ticker), last = (q.last != null ? q.last : p.avg); return { p:p, val:last * p.qty, pl:(last - p.avg) * p.qty }; });
+  if(mode === 'pl') rows.sort((a,b) => b.pl - a.pl);
+  else if(mode === 'loss') rows.sort((a,b) => a.pl - b.pl);
+  else if(mode === 'weight') rows.sort((a,b) => b.val - a.val);
+  else if(mode === 'name') rows.sort((a,b) => String(a.p.ticker).localeCompare(String(b.p.ticker)));
+  return rows.map(x => x.p);
+}
+function pfDelPos(id){
+  const pos = getPort().find(x => String(x.id) === String(id));
+  if(!pos) return false;
+  const ar = (LANG === 'ar');
+  if(!confirm((ar ? 'تحذف مركز ' : 'Delete ') + pos.ticker + ' — ' + fmt(pos.qty, 0) + (ar ? ' سهم نهائي؟' : ' shares?'))) return false;
+  const next = getPort().filter(x => String(x.id) !== String(id));
+  if(next.length === getPort().length) return false;
+  setPort(next);
+  return !getPort().some(x => String(x.id) === String(id));   /* only true when it really is gone */
+}
+function quotesStamp(){
+  const m = S.meta || {};
+  const raw = m.updated_at || m.updated || m.generated_at || m.ts || null;
+  let dt = null;
+  try { dt = raw ? new Date(raw) : new Date(); } catch(e){ dt = new Date(); }
+  if(!dt || isNaN(dt.getTime())) dt = new Date();
+  const hh = String(dt.getHours()).padStart(2, '0'), mm = String(dt.getMinutes()).padStart(2, '0');
+  return { hh: hh, mm: mm };
+}
 function sumLineHtml(){
   const st = invStats();
   if(!st.open.length) return '';
@@ -3046,11 +3079,18 @@ function screenPortfolio(){
     '</div>';
   } else {
     posHtml = '<div class="card" style="margin-block-end:10px">' +
-      '<div style="font-size:12px;font-weight:700;margin-bottom:4px">' + (ar ? 'المراكز المفتوحة' : 'Open Positions') + ' (<span class="num">' + st.open.length + '</span>)</div>' +
-      st.open.map(p => {
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
+        '<div style="font-size:12px;font-weight:700">' + (ar ? 'المراكز المفتوحة' : 'Open Positions') + ' (<span class="num">' + st.open.length + '</span>)</div>' +
+        '<select id="pfSort" class="cc-sel" style="font-size:11px;padding:4px 6px;max-width:150px" aria-label="' + (ar ? 'ترتيب المراكز' : 'Sort positions') + '">' +
+          ['pl','loss','weight','name'].map(k => '<option value="' + k + '"' + (pfSortGet() === k ? ' selected' : '') + '>' +
+            ({pl: ar ? 'أكبر ربح' : 'Top gain', loss: ar ? 'أكبر خسارة' : 'Top loss', weight: ar ? 'أكبر وزن' : 'Top weight', name: ar ? 'أبجدي' : 'A-Z'})[k] + '</option>').join('') +
+        '</select>' +
+      '</div>' +
+      sortPositions(st.open).map(p => {
         const q = qOf(p.ticker), last = (q.last != null ? q.last : p.avg);
         const val = last * p.qty, pl = (last - p.avg) * p.qty;
         const pctPl = p.avg ? ((last - p.avg) / p.avg * 100) : 0;
+        const wt = st.value > 0 ? (val / st.value * 100) : 0;
         const c = cls(pl);
         return '<div class="pf-row">' +
           '<a href="#/stock/' + encodeURIComponent(p.ticker) + '" style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">' +
@@ -3063,9 +3103,11 @@ function screenPortfolio(){
           '<div style="text-align:end;flex:0 0 auto">' +
             '<div class="num" style="font-weight:800;font-size:13.5px">' + money(val) + '</div>' +
             '<div class="' + c + '" style="font-size:11.5px;font-weight:700"><span class="num">' + (pl >= 0 ? '+' : '') + money(pl) + ' (' + (pctPl >= 0 ? '+' : '') + pctPl.toFixed(1) + '%)</span></div>' +
+            '<div class="dim" style="font-size:10.5px">' + (ar ? 'وزن ' : 'weight ') + '<span class="num">' + wt.toFixed(1) + '%</span></div>' +
             '<div style="display:flex;gap:5px;justify-content:flex-end;margin-top:5px">' +
               '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfavg="' + p.qty + ':' + p.avg + ':' + last + '">' + (ar ? 'تعديل متوسط' : 'Average') + '</button>' +
               '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfsell="' + p.id + '">' + t('sell') + '</button>' +
+              '<button class="btn" style="padding:3px 8px;font-size:10.5px;color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,var(--line))" data-pfdel="' + p.id + '">' + (ar ? 'حذف' : 'Delete') + '</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -3099,7 +3141,11 @@ function screenPortfolio(){
         '<b class="num ' + cls(rpl) + '">' + (rpl >= 0 ? '+' : '') + money(rpl) + '</b></div>';
     }).join('') + '</div>') : '';
 
+  const qs = quotesStamp();
   $('#view').innerHTML = head +
+    '<div class="dim" style="font-size:10.5px;margin:-2px 0 8px;display:flex;gap:6px;align-items:center">' +
+      '<span>' + (ar ? 'آخر تحديث ' : 'Updated ') + '<span class="num">' + qs.hh + ':' + qs.mm + '</span></span>' +
+      '<span style="opacity:.5">·</span><span>' + (ar ? 'الأسعار متأخرة ~١٥ دقيقة' : 'Quotes delayed ~15 min') + '</span></div>' +
     '<div class="pf-hero">' +
       '<div class="pf-kpi full">' +
         '<span class="k">' + (ar ? 'إجمالي قيمة المحفظة' : 'Total Portfolio Value') + '</span>' +
@@ -3132,6 +3178,11 @@ function screenPortfolio(){
   updAvg();
   ['pfAddBtn','pfAddBtn2'].forEach(id => { const el = document.getElementById(id); if(el) el.onclick = () => openAddPos(); });
   document.querySelectorAll('[data-pfsell]').forEach(b => b.onclick = () => openSell(b.getAttribute('data-pfsell')));
+  document.querySelectorAll('[data-pfdel]').forEach(b => b.onclick = () => {
+    if(pfDelPos(b.getAttribute('data-pfdel'))) route();
+  });
+  const sortSel = document.getElementById('pfSort');
+  if(sortSel) sortSel.onchange = () => { pfSortSet(sortSel.value); route(); };
   document.querySelectorAll('[data-pfavg]').forEach(b => b.onclick = () => {
     const parts = b.getAttribute('data-pfavg').split(':');
     const q1 = document.getElementById('avgQ1'), p1 = document.getElementById('avgP1'), q2 = document.getElementById('avgQ2'), p2 = document.getElementById('avgP2');
