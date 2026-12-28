@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '102 · بيانات التحديد فوق جوه الشريط بين الخطين';
+window.__PREVIEW_ROUND__ = '103 · بيانات التحديد فوق جوه الشريط بين الخطين';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4046,11 +4046,22 @@ function simDrawSel(){
     { t: (ar ? 'المدة ' : 'span ') + days + (ar ? ' يوم' : 'd') + '  ·  ' + (up ? '+' : '') + chg.toFixed(2) + '%', c: '#E5E7EB' },
     { t: (ar ? 'أعلى ' : 'H ') + fmt(hi) + ' · ' + (ar ? 'أدنى ' : 'L ') + fmt(lo), c: '#E5E7EB' }
   ];
-  const maxChars = Math.max.apply(null, lines.map(l => l.t.length));
-  const need = Math.round(maxChars * (FS * 0.52) + 18);
   const bandW = Math.max(1, x1 - x0);
-  let boxW = Math.min(need, Math.max(96, bandW - 12), W - 12);
-  let boxH = lines.length * LH + 10;
+  let fs = FS, lh = LH, textW = 0;
+  const measure = () => {
+    try {
+      const cv = (window.__simCv || (window.__simCv = document.createElement('canvas')));
+      const ctx = cv.getContext('2d');
+      ctx.font = '600 ' + fs + 'px system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
+      textW = Math.max.apply(null, lines.map(l => ctx.measureText(l.t).width));
+    } catch(e){ textW = Math.max.apply(null, lines.map(l => l.t.length)) * fs * 0.62; }
+    return textW;
+  };
+  measure();
+  const capW = Math.max(110, bandW - 8);
+  while(fs > 8.5 && textW + 16 > Math.min(capW, W - 8)){ fs -= 0.5; lh = fs * 1.26; measure(); }
+  let boxW = Math.min(Math.max(textW + 16, 96), Math.max(capW, textW + 16), W - 8);
+  let boxH = lines.length * lh + 10;
   let boxX = x0 + (bandW - boxW) / 2;
   if(boxX < 4) boxX = 4;
   if(boxX + boxW > W - 4) boxX = W - 4 - boxW;
@@ -4066,7 +4077,7 @@ function simDrawSel(){
   lines.forEach((l, k) => {
     const col = (k === 2) ? (up ? '#22c55e' : '#ef4444') : l.c;
     const tx = ar ? (boxX + boxW - 7) : (boxX + 7);
-    g += '<text x="' + tx.toFixed(1) + '" y="' + (boxY + 13 + k * LH).toFixed(1) + '" font-size="' + FS + '" font-weight="600" fill="' + col + '" text-anchor="' + (ar ? 'end' : 'start') + '" direction="' + (ar ? 'rtl' : 'ltr') + '" style="font-variant-numeric:tabular-nums">' + esc(l.t) + '</text>';
+    g += '<text x="' + tx.toFixed(1) + '" y="' + (boxY + lh * 0.5 + 6 + k * lh).toFixed(1) + '" font-size="' + fs + '" font-weight="600" fill="' + col + '" text-anchor="' + (ar ? 'end' : 'start') + '" direction="' + (ar ? 'rtl' : 'ltr') + '" style="font-variant-numeric:tabular-nums">' + esc(l.t) + '</text>';
   });
   g += '</g>';
   SIM.svg.insertAdjacentHTML('beforeend', g);
