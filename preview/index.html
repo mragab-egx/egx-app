@@ -356,7 +356,7 @@
 
   /* Thndr-style clean Stock & Index head + Minimal Simple Chart */
   /* header is a card, the same family as the home cards: same surface, border, radius */
-  .th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 12px 7px;margin-block-end:8px}
+  .th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 11px;margin-block-end:8px}
   /* two thin rows of session numbers, right aligned: nothing is cut and the chart keeps the space */
   .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:1px 0 2px;font-size:10px;color:var(--dim)}
   .th-sess .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;white-space:nowrap;max-width:100%}
@@ -393,6 +393,10 @@
   .susp-t{font-size:15px;font-weight:700;color:var(--text)}
   .susp-s{font-size:11px;line-height:1.6;color:var(--dim);max-width:280px}
   .th-titlewrap{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1 1 auto;gap:1px}
+  /* the asset logo rides with the name, not with the price: the price row keeps the whole width */
+  .th-idwrap{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+  .th-idwrap .th-logo-wrap{width:32px;height:32px;font-size:10px;flex:0 0 auto}
+  .th-idwrap .th-logo-wrap img{padding:2px}
   .th-tk{font-weight:600;font-size:12px;color:var(--dim);letter-spacing:.03em;line-height:1.15;align-self:flex-start}
   .th-nm{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;max-width:100%}
   .ctm-list{display:flex;flex-direction:column;gap:10px;margin-block-start:12px}
@@ -457,7 +461,7 @@
   .th-act{position:relative;width:38px;height:38px;display:grid;place-items:center;border:0;background:transparent;color:var(--text);cursor:pointer;border-radius:10px;padding:0}
   .th-act:hover{background:var(--card)}
   .th-act.fav-on{color:#FACC15}
-  .th-prow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block-start:8px}
+  .th-prow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block-start:10px}
   .th-pb{display:flex;flex-direction:column;min-width:0}
   .th-lbl{font-size:12px;color:var(--dim);font-weight:500}
   .th-price{display:flex;align-items:baseline;gap:6px;margin-block-start:3px}
@@ -484,10 +488,10 @@
   .thtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;transition:background .15s,color .15s}
   .thtab.on{background:color-mix(in srgb,var(--text) 13%,var(--bg));border-color:transparent;color:var(--text);font-weight:700}
   .thtab-cnt{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);direction:ltr}
-  .th-mktrow{gap:10px;flex-wrap:wrap}
-  .th-mktrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-start:6px;flex-wrap:nowrap}
-  .th-mktrow .th-anagrp{order:2}
-  .th-mktrow .th-mktpill{order:1;max-width:none;flex-shrink:0}
+  .th-mktrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block-start:10px;flex-wrap:wrap;row-gap:8px}
+  .th-mktrow .th-anagrp{order:1;flex:0 0 auto;padding-inline-start:0;border-inline-start:0}
+  .th-mktrow .th-mktpill{order:2;min-width:0;max-width:100%;flex:0 1 auto;overflow:hidden}
+  .th-mktrow .th-mktpill .pilltxt{overflow:hidden;text-overflow:ellipsis;min-width:0}
   .th-mktpill .pilltxt{display:flex;flex-direction:row;align-items:center;gap:4px;line-height:1.25;font-size:10.5px;font-weight:600;text-align:end;white-space:nowrap}
   .th-mktpill{align-items:center}
   .th-mktpill .dot{margin-block-start:0}
@@ -496,9 +500,9 @@
   .th-mktpill.closed{color:#E05252;background:color-mix(in srgb,#E05252 14%,var(--bg))}
   .th-mktpill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
   .th-anagrp{display:inline-flex;align-items:center;gap:5px}
-  .th-anabtn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+  .th-anabtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
   .th-anabtn:hover,.th-anabtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .th-anacfg{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--dim);display:grid;place-items:center;cursor:pointer;padding:0;font-size:14px}
+  .th-anacfg{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--dim);display:grid;place-items:center;cursor:pointer;padding:0;font-size:14px}
   .th-anacfg:hover{border-color:var(--accent);color:var(--text)}
   .fs-anabtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,#334155);background:rgba(99,102,241,.16);color:#E2E8F0;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
   .fs-anabtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -935,7 +939,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '166 · الشموع: المقياس شامل المدى، الأرقام على خطوط الشبكة، التواريخ مش مكررة، وهامش للشمعة الأولى والأخيرة';
+window.__PREVIEW_ROUND__ = '167 · بوكس صفحة الأصل: الشعار مع الاسم، سعر بعرض الكارت، وصف أدوات واحد';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4512,7 +4516,7 @@ function screenStock(tk){
   const head = '<div class="th">' +
       '<div class="th-top">' +
         '<a href="' + (idxRec ? '#/egx' : '#/list') + '" class="th-back backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
-        '<div class="th-titlewrap">' + subTkLine + '<span class="th-nm" dir="auto">' + nm + '</span></div>' +
+        '<div class="th-idwrap">' + stkLogoHtml(tk, 'th-logo-wrap') + '<div class="th-titlewrap">' + subTkLine + '<span class="th-nm" dir="auto">' + nm + '</span></div></div>' +
         '<div class="th-acts">' +
           '<button class="th-act" id="thMicBtn" aria-label="Voice Assistant"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg></button>' +
           '<button class="th-act" id="alertBtn" aria-label="' + t('alerts') + '"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' + alertCountBadge(tk) + '</button>' +
@@ -4531,7 +4535,6 @@ function screenStock(tk){
                   '</div>' +
                   '') +
         '</div>' +
-        stkLogoHtml(tk, 'th-logo-wrap') +
       '</div>' +
       thStatsHtml(idxRec) +
       '<div class="th-mktrow">' + thAnaControlsHtml() + mktPill + '</div>' +
@@ -9034,7 +9037,7 @@ async function screenGlobalDetail(sym){
   const head = '<div class="th">' +
       '<div class="th-top">' +
         '<a href="#/global" class="th-back backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
-        '<div class="th-titlewrap"><span class="th-tk ltr">' + short + '</span><span class="th-nm" dir="auto">' + nm + '</span></div>' +
+        '<div class="th-idwrap"><div class="th-logo-wrap">' + gmark(sym) + '</div><div class="th-titlewrap"><span class="th-tk ltr">' + short + '</span><span class="th-nm" dir="auto">' + nm + '</span></div></div>' +
         '<div class="th-acts">' +
           '<button class="th-act" id="thMicBtn" aria-label="Voice Assistant"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg></button>' +
         '</div>' +
@@ -9046,7 +9049,6 @@ async function screenGlobalDetail(sym){
           '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(last) + '</span></div>' +
           '<div class="th-chg ' + chgCls + '" id="thChgLine"><span class="num">' + chgArrow + ' ' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + ' (' + pct(chg) + ')</span></div>' +
         '</div>' +
-        '<div class="th-logo-wrap">' + gmark(sym) + '</div>' +
       '</div>' +
       '<div class="th-mktrow">' + thAnaControlsHtml() + mktPill + '</div>' +
     '</div>';
