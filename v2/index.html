@@ -643,7 +643,7 @@
   .scr-px{font-size:12.5px;font-weight:700}
   .scr-ch{font-size:11.5px;font-weight:700;min-width:52px;text-align:end}
   .scr-ch.up{color:var(--up)} .scr-ch.down{color:var(--down)}
-  .mn-sheet{padding:14px 16px 22px}
+  .mn-sheet{padding:calc(10px + var(--sat)) 16px calc(22px + var(--sab))}
   /* the menu keeps its way back inside its own header row, never in a strip of its own above it */
   .mn-top .mn-back{width:40px;height:40px;margin:0;flex:0 0 auto;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
   .mn-top .mn-back:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
@@ -651,7 +651,10 @@
     line-height:1.55;white-space:normal;text-align:start;letter-spacing:0}
   .mn-item:has(.mn-badge.long){flex-wrap:wrap;row-gap:0;align-items:flex-start}
   .mn-item:has(.mn-badge.long) .mn-il{align-items:center}
-  .mn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block-end:12px;border-block-end:1px solid var(--line)}
+  .mn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding-block-end:12px;border-block-end:1px solid var(--line)}
+  .mn-prof{min-width:0}
+  .mn-top .mn-back{margin-inline-start:2px}
+  .mn-top .mn-back svg{transform:scaleX(-1)}   /* the way back points into the app, not out of the screen */
   .mn-prof{display:flex;align-items:center;gap:10px;min-width:0}
   .mn-ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#0EA5E9,#12855F);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;flex:0 0 auto;box-shadow:0 2px 8px rgba(14,165,233,.3)}
   .mn-name{font-size:16px;font-weight:800;color:var(--text);line-height:1.2}
@@ -962,7 +965,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '179 · القراءة بتظهر تاني والتغير بيتحسب على الشمعة اللي قبلها';
+window.__PREVIEW_ROUND__ = '180 · هيدر القائمة: السهم جنب الاسم ومش بيشاور لبره';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8966,7 +8969,11 @@ function openSettings(){
     const bk = sh && sh.querySelector('#sheetBack');
     const mt = sh && sh.querySelector('.mn-top');
     const hd = sh && sh.querySelector('.sheethead');
-    if(bk && mt && hd){ hd.style.display = 'none'; bk.classList.add('mn-back'); mt.insertBefore(bk, mt.firstChild); }
+    if(bk && mt && hd){
+      hd.style.display = 'none'; bk.classList.add('mn-back');
+      const prof = mt.querySelector('.mn-prof');
+      if(prof) prof.appendChild(bk); else mt.insertBefore(bk, mt.firstChild);
+    }
   } catch(e){}
   const on = (id, fn) => { const el = document.getElementById(id); if(el) el.onclick = fn; };
   on('setClose', closeSheet);
