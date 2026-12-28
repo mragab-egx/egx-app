@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '100 · تاب التوزيعات بيقرأ ملف التوزيعات ويبان لينك الإفصاح';
+window.__PREVIEW_ROUND__ = '101 · تاب التوزيعات + لينك الإفصاح واضح';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5767,7 +5767,7 @@ function thDivHtml(tk){
       '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto">' +
         '<b class="num">' + couponTxt + '</b>' +
         (yld != null ? '<span class="dim num" style="font-size:11px">' + yld.toFixed(2) + '%</span>' : '') +
-        (h.source_url ? '<a class="dim" style="font-size:10.5px;text-decoration:none" href="' + esc(h.source_url) + '" target="_blank" rel="noopener">' + (ar ? 'الإفصاح ↗' : 'disclosure ↗') + '</a>' : '') +
+        (h.source_url ? '<a style="font-size:11px;font-weight:600;text-decoration:none;color:var(--accent)" href="' + esc(h.source_url) + '" target="_blank" rel="noopener">' + (ar ? 'الإفصاح ↗' : 'disclosure ↗') + '</a>' : '') +
       '</span>' +
     '</div>';
   }).join('');
