@@ -118,7 +118,7 @@
   .infline{font-size:var(--f11);color:var(--dim);margin:8px 0 12px;padding-inline:6px;line-height:1.5;clear:both}
   .infline a{display:inline-block;padding-block:3px}
   .infline a{text-decoration:underline}
-  #hchart{height:168px;direction:ltr}
+  #hchart{height:250px;direction:ltr}
   .newsitem .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;font-size:var(--f12)}
   .newsitem .src{font-size:var(--f11);color:var(--dim);margin-block-start:2px}
   .searchbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
@@ -965,7 +965,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '181 · القائمة والجرس اتبدلوا';
+window.__PREVIEW_ROUND__ = '182 · كارت المؤشرات بشكل الشارت القديم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2554,7 +2554,7 @@ function areaChartSVG(d, W, H, dec){
   ticks.forEach(v => {
     const y = yOf(v);
     grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
-    ylab += '<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 0 : dec) + '</text>';
+    ylab += '<text x="' + (W - 4) + '" y="' + (y + 3.8).toFixed(1) + '" text-anchor="end" font-size="11" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 0 : dec) + '</text>';
   });
   let line = '';
   for(let i = 0; i < n; i++) line += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ' ' + yOf(c[i]).toFixed(1) + ' ';
@@ -2570,14 +2570,14 @@ function areaChartSVG(d, W, H, dec){
   const kept = [];
   for(let k = marks.length - 1; k >= 0; k--){
     const x = xOf(marks[k].i);
-    if(!kept.length || (kept[kept.length - 1].x - x) >= 54) kept.push({ x: x, m: marks[k].m, y: marks[k].y });
+    if(!kept.length || (kept[kept.length - 1].x - x) >= 46) kept.push({ x: x, m: marks[k].m, y: marks[k].y });
   }
   kept.reverse();
   let xlab = '';
   kept.forEach((k, idx) => {
     const x = Math.min(Math.max(k.x, 20), padL + pw - 18);
     const txt = M[k.m] + (k.m === 0 ? ' ' + k.y : '');
-    xlab += '<text x="' + x.toFixed(1) + '" y="' + (H - 17) + '" text-anchor="middle" font-size="10" style="fill:var(--dim)">' + txt + '</text>';
+    xlab += '<text x="' + x.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="11" style="fill:var(--dim)">' + txt + '</text>';
   });
   const yFirst = new Date(tt[0] * 1000).getUTCFullYear(), yLast = new Date(tt[n - 1] * 1000).getUTCFullYear();
   xlab += '<text x="' + (padL + 1) + '" y="' + (H - 4) + '" text-anchor="start" font-size="10" style="fill:var(--dim);direction:ltr">' + yFirst + '</text>';
@@ -2588,9 +2588,9 @@ function areaChartSVG(d, W, H, dec){
   const col = perUp ? 'var(--up)' : 'var(--down)';
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img">' +
     '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" style="stop-color:' + col + ';stop-opacity:.26"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:0"/></linearGradient></defs>' +
+    '<stop offset="0" style="stop-color:' + col + ';stop-opacity:.34"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:.02"/></linearGradient></defs>' +
     grid + '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
-    '<path d="' + line + '" fill="none" style="stroke:' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<path d="' + line + '" fill="none" style="stroke:' + col + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
     '<circle cx="' + xOf(n - 1).toFixed(1) + '" cy="' + yOf(c[n - 1]).toFixed(1) + '" r="3" style="fill:' + col + '"/>' +
     ylab + xlab + '</svg>';
 }
@@ -2628,7 +2628,7 @@ function barChartSVG(d, W, H, dec){
   const kept = [];
   for(let k = marks.length - 1; k >= 0; k--){
     const x = padL + (marks[k].i + 0.5) * (pw / n);
-    if(!kept.length || (kept[kept.length - 1].x - x) >= 54) kept.push({ x: x, m: marks[k].m, y: marks[k].y });
+    if(!kept.length || (kept[kept.length - 1].x - x) >= 46) kept.push({ x: x, m: marks[k].m, y: marks[k].y });
   }
   kept.reverse();
   let xlab = '';
@@ -2696,7 +2696,7 @@ function areaChartInto(id, path, labelId){
        the last month of sessions, not the whole multi-year series */
     let dd = d;
     try {
-      if(d.c && d.c.length > 24){ dd = { t: d.t.slice(-24), c: d.c.slice(-24) }; }
+      if(d.c && d.c.length > 180){ dd = { t: d.t.slice(-180), c: d.c.slice(-180) }; }
     } catch(e){}
     box.innerHTML = areaChartSVG(dd, box.clientWidth || 320, box.clientHeight || 168);
     if(labelId && d.c.length){ const lab = document.getElementById(labelId); if(lab) lab.textContent = (window.__hlOverride != null ? window.__hlOverride : fmt(d.c[d.c.length - 1])); }
