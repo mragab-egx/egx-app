@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '126 · أخبار الشركة: مفيش خلط بين شركتين بكلمة عامة';
+window.__PREVIEW_ROUND__ = '127 · النِسب معزولة في RTL + الذهب مش «سهم» في قراية التحليل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1549,7 +1549,7 @@ function setInflChip(){
   const v = inf ? (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi)) : null;
   if(v == null && !el.__retry){ el.__retry = 1; setTimeout(() => { el.__retry = 0; try { setInflChip(); } catch(e){} }, 1200); }
   const arL = (LANG === 'ar');
-  const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ((arL ? 'تضخم ' : 'CPI ') + fmt(v, 1) + '%');
+  const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ((arL ? 'تضخم ' : 'CPI ') + num(fmt(v, 1) + '%'));
   el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">' + (arL ? 'التضخم في مصر' : 'Egyptian Inflation') + '</span>';
   el.style.display = 'inline-flex';
 }
@@ -2623,9 +2623,9 @@ function screenOverview(){
         '<div class="ov-seg r" style="flex:' + Math.max(0.5, losers) + '"></div>' +
       '</div>' +
       '<div class="ov-segstats">' +
-        '<div class="ov-stcol"><div class="ov-stnum">' + gainers + '</div><div class="ov-stpct">' + t('gainer_lbl') + ': ' + gPct + '%</div></div>' +
-        '<div class="ov-stcol c"><div class="ov-stnum">' + unchanged + '</div><div class="ov-stpct">' + t('unchanged_lbl') + ': ' + uPct + '%</div></div>' +
-        '<div class="ov-stcol r"><div class="ov-stnum">' + losers + '</div><div class="ov-stpct">' + t('loser_lbl') + ': ' + lPct + '%</div></div>' +
+        '<div class="ov-stcol"><div class="ov-stnum">' + gainers + '</div><div class="ov-stpct">' + t('gainer_lbl') + ': ' + num(gPct + '%') + '</div></div>' +
+        '<div class="ov-stcol c"><div class="ov-stnum">' + unchanged + '</div><div class="ov-stpct">' + t('unchanged_lbl') + ': ' + num(uPct + '%') + '</div></div>' +
+        '<div class="ov-stcol r"><div class="ov-stnum">' + losers + '</div><div class="ov-stpct">' + t('loser_lbl') + ': ' + num(lPct + '%') + '</div></div>' +
       '</div>' +
     '</div>' +
     pendingBanner +
@@ -3701,6 +3701,7 @@ function stkClear(){
 }
 function anaSummary(bars, cfg){
   const ar = (LANG === 'ar');
+  const noun = (typeof STK !== 'undefined' && STK.isGlobal) ? (ar ? 'الأصل' : 'The instrument') : (ar ? 'السهم' : 'Price');
   const closes = bars.map(b => b.close);
   const last = closes[closes.length - 1];
   const prev = closes.length > 1 ? closes[closes.length - 2] : last;
@@ -3722,13 +3723,13 @@ function anaSummary(bars, cfg){
     : ('Last close ' + fmt(last) + ' (' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% vs prior session).'));
   if(v1 != null && v2 != null){
     if(last > v1 && v1 > v2) out.push(ar
-      ? ('السهم فوق متوسط ' + cfg.ema1 + ' وفوق متوسط ' + cfg.ema2 + '، والاتجاه العام صاعد.')
+      ? (noun + ' فوق متوسط ' + cfg.ema1 + ' وفوق متوسط ' + cfg.ema2 + '، والاتجاه العام صاعد.')
       : ('Price is above EMA ' + cfg.ema1 + ' and EMA ' + cfg.ema2 + ' — overall trend is bullish.'));
     else if(last < v1 && v1 < v2) out.push(ar
-      ? ('السهم تحت متوسط ' + cfg.ema1 + ' وتحت متوسط ' + cfg.ema2 + '، والاتجاه العام هابط.')
+      ? (noun + ' تحت متوسط ' + cfg.ema1 + ' وتحت متوسط ' + cfg.ema2 + '، والاتجاه العام هابط.')
       : ('Price is below EMA ' + cfg.ema1 + ' and EMA ' + cfg.ema2 + ' — overall trend is bearish.'));
     else out.push(ar
-      ? ('السهم متذبذب حوالين المتوسطات: متوسط ' + cfg.ema1 + ' عند ' + fmt(v1) + ' ومتوسط ' + cfg.ema2 + ' عند ' + fmt(v2) + '، مفيش اتجاه واضح.')
+      ? (noun + ' متذبذب حوالين المتوسطات: متوسط ' + cfg.ema1 + ' عند ' + fmt(v1) + ' ومتوسط ' + cfg.ema2 + ' عند ' + fmt(v2) + '، مفيش اتجاه واضح.')
       : ('Price is consolidating near moving averages: EMA ' + cfg.ema1 + ' at ' + fmt(v1) + ' and EMA ' + cfg.ema2 + ' at ' + fmt(v2) + ' — no clear trend.'));
   }
   if(rv != null) out.push(ar
@@ -4365,7 +4366,7 @@ async function drawStock(tk, keepRange){
       const niRef = fd.net_income_ttm != null ? fd.net_income_ttm : fd.net_income_fq;
       if(niRef != null && isFinite(niRef)){
         if(niRef > 0){
-          const mg = marginCalc != null ? (' · ' + (ar ? 'هامش ' : 'Margin ') + marginCalc.toFixed(1) + '%') : '';
+          const mg = marginCalc != null ? (' · ' + (ar ? 'هامش ' : 'Margin ') + num(marginCalc.toFixed(1) + '%')) : '';
           pills.push('<span class="fin-pill ok">✓ ' + (ar ? 'شركة رابحة' : 'Profitable') + mg + '</span>');
         } else {
           pills.push('<span class="fin-pill bad">✕ ' + (ar ? 'تسجل خسائر' : 'Loss-making') + '</span>');
@@ -4385,7 +4386,7 @@ async function drawStock(tk, keepRange){
         }
       }
       if(fd.pays_dividends === true){
-        pills.push('<span class="fin-pill ok">✓ ' + (ar ? 'توزّع أرباح' : 'Pays Dividends') + (fd.dividend_yield > 0 ? ' · ' + fd.dividend_yield.toFixed(1) + '%' : '') + '</span>');
+        pills.push('<span class="fin-pill ok">✓ ' + (ar ? 'توزّع أرباح' : 'Pays Dividends') + (fd.dividend_yield > 0 ? ' · ' + num(fd.dividend_yield.toFixed(1) + '%') : '') + '</span>');
       } else if(fd.pays_dividends === false){
         pills.push('<span class="fin-pill">' + (ar ? 'لا توزّع أرباح حالياً' : 'No Current Dividend') + '</span>');
       }
@@ -4436,10 +4437,10 @@ async function drawStock(tk, keepRange){
         '</div>';
 
       const divVal = fd.pays_dividends === true
-        ? (fd.dividend_yield > 0 ? fd.dividend_yield.toFixed(2) + '%' : (ar ? 'توزّع' : 'Yes'))
+        ? (fd.dividend_yield > 0 ? num(fd.dividend_yield.toFixed(2) + '%') : (ar ? 'توزّع' : 'Yes'))
         : (fd.pays_dividends === false ? (ar ? 'لا توزّع' : 'None') : D);
       const divSub = fd.pays_dividends === true ? (ar ? 'توزّع أرباح' : 'Pays dividends') : '';
-      const niSub = marginCalc != null ? ((ar ? 'هامش صافي ' : 'Net margin ') + marginCalc.toFixed(1) + '%') : '';
+      const niSub = marginCalc != null ? ((ar ? 'هامش صافي ' : 'Net margin ') + num(marginCalc.toFixed(1) + '%')) : '';
       const epsSub = fd.eps_fq != null ? ((ar ? 'آخر ربع: ' : 'Last Q: ') + fmt(fd.eps_fq) + fCur) : '';
       const debtSub = fd.debt_to_equity != null ? ((ar ? 'الديون/الملكية: ' : 'Debt/Eq: ') + fd.debt_to_equity.toFixed(2) + 'x') : '';
       /* a net-cash line only means something when the cash figure itself is known */
