@@ -382,8 +382,12 @@
   .backbtn:active{background:var(--line)}
   .th-back{width:40px;height:40px;margin-inline-start:-10px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--text);line-height:1;cursor:pointer;border-radius:10px;flex:0 0 auto;padding:0}
   .th-back:hover{background:var(--card)}
-  .sheethead{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:44px;padding:8px 10px 2px;background:var(--card);
-    border-block-end:1px solid var(--line);position:relative;z-index:2}
+  /* the back arrow lives in the sheet header itself: 44x44, inside the safe area, never
+     clipped by the screen edge and never in a strip of its own above the header */
+  .sheethead{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex:0 0 auto;min-height:52px;
+    padding:calc(4px + var(--sat)) calc(8px + var(--sar)) 0 calc(8px + var(--sal));background:transparent;
+    border:0;position:relative;z-index:2;margin-block-end:-4px}
+  .sheethead .backbtn{width:44px;height:44px;margin:0;border-radius:12px}
   .suspcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
     min-height:180px;padding:18px 16px;border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}
   .susp-t{font-size:15px;font-weight:700;color:var(--text)}
@@ -931,7 +935,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '161 · قسم استثماراتي اتشال من بناء الرئيسية (المحفظة ليها صفحة في المنيو) والبيانات زي ما هي';
+window.__PREVIEW_ROUND__ = '162 · سهم الرجوع جوه هيدر الشيت: ٤٤×٤٤، جوه safe-area، مش مقصوص ولا في شريط لوحده';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
