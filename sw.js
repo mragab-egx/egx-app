@@ -1,7 +1,7 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
 // HTML is network-first: a new deploy must win over a cached page, otherwise a phone keeps the old build.
-const CACHE_VERSION = 'ac-2026-12-28-r191';
+const CACHE_VERSION = 'ac-2026-12-28-r192';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js'];
 

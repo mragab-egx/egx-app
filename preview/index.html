@@ -106,6 +106,7 @@
   @keyframes tapeRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){.tape .track{animation:none}}
   .homewrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .homewrap > .chartcard{margin-inline:calc(7px - var(--pad,16px))}
   .chartcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 4px;margin-block-end:10px}
   .homewrap > .sessionline{padding-inline:0;padding-block:0 8px;margin:0}
   .sech{font-size:12px;font-weight:700;margin-block:12px 2px}
@@ -374,7 +375,7 @@
   .th-stats.cols4 .liq-col + .liq-col{border-inline-start:1px dashed var(--line)}
   .th-chg .pill{font-size:12.5px;padding:2px 8px}
   .th-top{display:flex;align-items:center;gap:4px;min-width:0}
-  :root{--cardgap:7px}
+  :root{--cardgap:14px}   /* every page keeps its own air; only the big home card runs edge to edge */
   /* one back control everywhere: 40px touch area, 20px glyph, optically flush to the page edge,
      vertically centred with the page title in both directions */
   .backbtn{width:40px;height:40px;margin-inline-start:-10px;display:inline-flex;align-items:center;justify-content:center;
@@ -968,7 +969,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '191 · ضغطة التاريخ بتحط العلامة';
+window.__PREVIEW_ROUND__ = '192 · الكارت الكبير لوحده بعرض الشاشة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
