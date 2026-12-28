@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '105 · مترجم Pine جديد: سطر الخطأ + history + atr/rma/crossover + if/else';
+window.__PREVIEW_ROUND__ = '106 · مترجم Pine جديد: سطر الخطأ + history + atr/rma/crossover + if/else';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6238,6 +6238,9 @@ function pineParse(code){
         out.push({ k:'if', cond: cond, then: thenB, else: elseB, line: L.line });
         continue;
       }
+      if(t0 && t0.t === 'op' && t0.v === '['){
+        throw pineErr(L.line, 'تفكيك النتائج [a, b] = ... مش مدعوم في النسخة الحالية');
+      }
       if(t0 && t0.t === 'id' && (t0.v === 'for' || t0.v === 'while')){
         throw pineErr(L.line, 'الحلقات (' + t0.v + ') مش مدعومة في النسخة الحالية');
       }
@@ -6769,7 +6772,12 @@ function pineErrChip(list){
     '<div>' + (ar ? 'مؤشر «' : 'Indicator "') + esc(x.name) + (ar ? '» مش بيترسم — ' : '" not drawn — ') +
     (x.line ? (ar ? 'سطر ' + x.line + ': ' : 'line ' + x.line + ': ') : '') + esc(x.msg) + '</div>').join('');
   const host = document.getElementById('chart');
-  if(host && host.parentNode) host.parentNode.insertBefore(el, host);
+  const wrap = document.querySelector('.simplewrap');
+  let anchor = null;
+  if(host && host.offsetParent !== null) anchor = host;
+  else if(wrap) anchor = wrap;
+  else if(host) anchor = host;
+  if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(el, anchor);
 }
 function plotCustomIndicators(main, bars){
   const list = customIndsGet().filter(x => x.on);
