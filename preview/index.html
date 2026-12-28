@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '99 · تحديد مدة بإصبعين وتفاصيل الشمعة على الشارت';
+window.__PREVIEW_ROUND__ = '100 · تاب التوزيعات بيقرأ ملف التوزيعات ويبان لينك الإفصاح';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1174,6 +1174,8 @@ async function loadData(){
     jget('../data/egx/indices.json'), jget('../data/global/quotes.json'), jget('../data/egx/inflation.json'),
  jget('../data/egx/inflation_history.json'),
     jget('../data/news.json'), jget('../config.json'), jget('../data/alerts.json').catch(function(){ return null; })]);
+  try { S.divs = await jget('../data/egx/dividends.json'); } catch(e){ S.divs = null; }
+  S.divs = S.divs || {};
   S.meta = meta; S.overview = ov || null; S.fund = (fund && fund.items) ? fund.items : {}; S.symbols = syms || []; S.indices = idx || []; S.global = glob || []; S.inflation = inf || null; S.news = news || null;
  S.inflHist = ih || null; S.cfg = cfg || {}; S.sessAlerts = sAlert || null;
   S.quotes = {}; (quotes || []).forEach(q => S.quotes[q.ticker] = q);
@@ -5727,37 +5729,53 @@ function matchCompanyNews(items, tk, sym){
     return uniq.some(tok => hay.indexOf(tok) !== -1);
   });
 }
+function divDate(iso){
+  if(!iso) return '';
+  const ar = LANG === 'ar', M = ar ? MONTHS_AR : MONTHS_EN;
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z');
+  if(isNaN(d.getTime())) return String(iso);
+  return d.getUTCDate() + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+}
 function thDivHtml(tk){
   const ar = LANG === 'ar';
-  const fd = (S.fund && S.fund[tk]) || {};
   const px = (S.quotes[tk] || {}).last;
-  const rows = [];
-  if(Array.isArray(fd.div_hist) && fd.div_hist.length){
-    fd.div_hist.slice(0, 4).forEach(h => rows.push({
-      y: h.year || h.y || '', dps: (h.dps != null ? h.dps : h.value), date: h.pay_date || h.date || '', n: h.count || ''
-    }));
-  } else if(fd.dividend_ps != null && fd.dividend_ps > 0){
-    rows.push({ y: new Date().getFullYear(), dps: fd.dividend_ps, date: '', n: '' });
+  const all = ((S.divs || {})[tk]) || [];
+  const list = all.slice().sort((a, b) =>
+    ((b.year || 0) - (a.year || 0)) || String(b.last_cum_date || '').localeCompare(String(a.last_cum_date || '')));
+  if(!list.length){
+    return '<div class="card"><div class="empty">' + (ar ? 'مفيش توزيعات مسجّلة' : 'No dividends recorded') + '</div></div>';
   }
-  if(!rows.length){
-    return '<div class="card"><div class="empty">' + (ar ? 'مفيش توزيعات مسجّلة في الفترة دي' : 'No dividends recorded for this period') + '</div></div>';
-  }
-  const line = (r) => {
-    const yld = (px && r.dps) ? (r.dps / px * 100) : null;
-    return '<div class="kv" style="border-block-end:1px solid var(--line);align-items:flex-start">' +
-      '<span style="display:flex;flex-direction:column;gap:2px">' +
-        '<b>' + esc(String(r.y)) + (r.n ? ' · ' + esc(String(r.n)) + (ar ? ' توزيع' : ' payouts') : '') + '</b>' +
-        (r.date ? '<span class="dim" style="font-size:11px">' + esc(String(r.date)) + '</span>' : '') +
+  const rows = list.slice(0, 4).map(h => {
+    const isCash = (h.type || 'cash') !== 'stock';
+    const couponTxt = isCash
+      ? (fmt(h.coupon) + ' ' + t('egp_unit') + (ar ? ' / سهم' : ' / share'))
+      : (fmt(h.coupon) + (ar ? ' سهم لكل سهم' : ' share / share'));
+    const yld = (isCash && px && h.coupon) ? (h.coupon / px * 100) : null;
+    const meta = [
+      h.last_cum_date ? (ar ? 'آخر يوم حق ' : 'last cum ') + divDate(h.last_cum_date) : '',
+      h.payout_start ? (ar ? 'الصرف ' : 'paid ') + divDate(h.payout_start) : ''
+    ].filter(Boolean).join(' · ');
+    return '<div class="kv" style="border-block-end:1px solid var(--line);align-items:flex-start;padding-block:9px">' +
+      '<span style="display:flex;flex-direction:column;gap:3px;min-width:0">' +
+        '<b style="display:flex;align-items:center;gap:6px">' + esc(String(h.year || '')) +
+          '<span class="pill" style="font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,' + (isCash ? '#22c55e' : '#818CF8') + ' 18%,transparent);color:' + (isCash ? '#22c55e' : '#818CF8') + '">' +
+            (isCash ? (ar ? 'نقدي' : 'cash') : (ar ? 'أسهم' : 'stock')) + '</span>' +
+          (h.coupon_no ? '<span class="dim" style="font-size:10.5px">' + (ar ? 'توزيع ' : '#') + esc(String(h.coupon_no)) + '</span>' : '') +
+        '</b>' +
+        (meta ? '<span class="dim" style="font-size:11px">' + esc(meta) + '</span>' : '') +
       '</span>' +
-      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">' +
-        '<b class="num">' + fmt(r.dps) + ' ' + t('egp_unit') + '</b>' +
+      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto">' +
+        '<b class="num">' + couponTxt + '</b>' +
         (yld != null ? '<span class="dim num" style="font-size:11px">' + yld.toFixed(2) + '%</span>' : '') +
+        (h.source_url ? '<a class="dim" style="font-size:10.5px;text-decoration:none" href="' + esc(h.source_url) + '" target="_blank" rel="noopener">' + (ar ? 'الإفصاح ↗' : 'disclosure ↗') + '</a>' : '') +
       '</span>' +
     '</div>';
-  };
+  }).join('');
   return '<div class="card">' +
-    '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' + (ar ? 'التوزيعات النقدية للسهم · جنيه/سهم · العائد على سعر اليوم' : 'Cash dividends per share · EGP · yield on today’s price') + '</div>' +
-    rows.map(line).join('') + '</div>';
+    '<div class="dim" style="font-size:var(--f11);margin-block-end:4px">' +
+      (ar ? 'التوزيعات · آخر ' + Math.min(4, list.length) + ' سنة · جنيه/سهم · العائد على سعر اليوم'
+          : 'Dividends · last ' + Math.min(4, list.length) + ' · EGP/share · yield on today’s price') +
+    '</div>' + rows + '</div>';
 }
 function thPosHtml(tk){
   const ar = LANG === 'ar';
