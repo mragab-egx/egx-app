@@ -787,7 +787,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '74 · نسب محسوبة في الواجهة · كروت أخبار نضيفة · زر تنبيه جديد';
+window.__PREVIEW_ROUND__ = '75 · مؤشر واحد للحالة · وحدات لكل سعر عالمي';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2803,6 +2803,10 @@ function wireThAnaControls(tk){
 function openAnaSheet(tk){
   const ar = (LANG === 'ar');
   const P = anaPresetGet();
+  /* the chart's indicator state is the single source of truth for both tabs */
+  const _ind = indGet();
+  P.ema50 = !!_ind.ema50; P.ema200 = !!_ind.ema200;
+  P.ema1 = _ind.ema1 || P.ema1; P.ema2 = _ind.ema2 || P.ema2;
   const srTfs = [
     ['auto', ar ? 'نفس الشارت' : 'Current TF'],
     ['60', ar ? 'ساعة' : '1H'],
@@ -2990,8 +2994,14 @@ function openAnaSheet(tk){
     closeSheet();
     openAnaSheet(tk);
   };
+  const syncInd = () => {
+    const _i = indGet();
+    _i.ema50 = !!cur.ema50; _i.ema200 = !!cur.ema200; _i.ema1 = cur.ema1; _i.ema2 = cur.ema2;
+    indSet(_i);
+  };
   document.getElementById('anaSaveOnly').onclick = () => {
     collect();
+    syncInd();
     closeSheet();
     if(tk && ANA && ANA.on) drawStock(tk, true);
   };
@@ -4142,7 +4152,7 @@ async function drawStock(tk, keepRange){
         macd: !!AP.macd, macdF: AP.macdF || 12, macdS: AP.macdS || 26, macdSig: AP.macdSig || 9,
         rsi: !!AP.rsi, rsiP: AP.rsiP || 14
       })
-    : (useAiAna ? Object.assign({}, IND_RAW, { ema50: true, ema1: 50, ema200: true, ema2: 200 }) : IND_RAW);
+    : IND_RAW;   /* analysis cites exactly what the chart draws */
 
   /* Multi-timeframe S/R + Fibonacci + AI School computation */
   let SR = null, FIB = null, AI_RES = null, srActualTf = AP.srTf || 'D';
@@ -4553,8 +4563,23 @@ function screenGlobal(){
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
     return '<a class="row grow growltr" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
-    '<span class="px num">' + fmt(g.last) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
+    '<span class="px num">' + fmt(g.last) + gUnitHtml(g.symbol) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
   }).join('') + '</div>';
+}
+/* every global quote carries its own currency or unit — a bare number is not a price */
+function gUnit(sym){
+  const ar = LANG === 'ar';
+  const S2 = String(sym || '').toUpperCase();
+  if(S2 === 'GC=F' || S2 === 'SI=F' || S2 === 'PL=F' || S2 === 'HG=F') return ar ? 'دولار/أونصة' : 'USD/oz';
+  if(S2 === 'CL=F' || S2 === 'BZ=F' || S2 === 'NG=F') return ar ? 'دولار/برميل' : 'USD/bbl';
+  if(/BTC|ETH|SOL|XRP|DOGE/.test(S2)) return ar ? 'دولار' : 'USD';
+  if(S2.charAt(0) === '^') return ar ? 'نقطة' : 'pts';
+  if(/=X$/.test(S2)) return '';
+  return ar ? 'دولار' : 'USD';
+}
+function gUnitHtml(sym){
+  const u = gUnit(sym);
+  return u ? '<span class="dim" style="font-size:10px;margin-inline-start:4px">' + u + '</span>' : '';
 }
 function screenInflation(){
   setActive('inflation');
@@ -4727,7 +4752,7 @@ function indBodyHtml(d){
                     : '<div class="dim" style="font-size:11px;padding:6px 0">' + t('ind_none_ours') + '</div>');
 }
 const IND_KEY = 'ac-ind-v1';
-const IND_DEFAULT = { ema50:false, ema200:false, rsi:false, macd:false, vol:true, vwap:false, atr:false,
+const IND_DEFAULT = { ema50:true, ema200:true, rsi:false, macd:false, vol:true, vwap:false, atr:false,
                       ema1:50, ema2:200, rsiP:14, macdF:12, macdS:26, macdSig:9, atrP:14 };
 function indGet(){
   let o = {};
