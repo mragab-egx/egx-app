@@ -968,7 +968,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '190 · كارت الرئيسية سنة والتواريخ بتتضغط';
+window.__PREVIEW_ROUND__ = '191 · ضغطة التاريخ بتحط العلامة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2598,7 +2598,7 @@ function areaChartSVG(d, W, H, dec, dayUp){
   const kept = [];
   for(let k = marks.length - 1; k >= 0; k--){
     const x = xOf(marks[k].i);
-    if(!kept.length || (kept[kept.length - 1].x - x) >= 46) kept.push({ x: x, m: marks[k].m, y: marks[k].y });
+    if(!kept.length || (kept[kept.length - 1].x - x) >= 46) kept.push({ i: marks[k].i, x: x, m: marks[k].m, y: marks[k].y });
   }
   kept.reverse();
   let xlab = '';
@@ -2660,7 +2660,7 @@ function barChartSVG(d, W, H, dec){
   const kept = [];
   for(let k = marks.length - 1; k >= 0; k--){
     const x = padL + (marks[k].i + 0.5) * (pw / n);
-    if(!kept.length || (kept[kept.length - 1].x - x) >= 46) kept.push({ x: x, m: marks[k].m, y: marks[k].y });
+    if(!kept.length || (kept[kept.length - 1].x - x) >= 46) kept.push({ i: marks[k].i, x: x, m: marks[k].m, y: marks[k].y });
   }
   kept.reverse();
   let xlab = '';
