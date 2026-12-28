@@ -440,7 +440,12 @@
   .thtab.on{background:color-mix(in srgb,var(--text) 13%,var(--bg));border-color:transparent;color:var(--text);font-weight:700}
   .thtab-cnt{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);direction:ltr}
   .th-mktrow{gap:10px;flex-wrap:wrap}
-  .th-mktrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-start:12px;flex-wrap:wrap}
+  .th-mktrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-block-start:12px;flex-wrap:nowrap}
+  .th-mktrow .th-anagrp{order:1}
+  .th-mktrow .th-mktpill{order:2;max-width:min(64%,240px)}
+  .th-mktpill .pilltxt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;font-size:10px;font-weight:600;text-align:end;white-space:nowrap}
+  .th-mktpill{align-items:flex-start}
+  .th-mktpill .dot{margin-block-start:4px}
   .th-mktpill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:color-mix(in srgb,var(--text) 9%,var(--bg));font-size:12px;font-weight:600;color:var(--text)}
   .th-mktpill.live{color:var(--up);background:color-mix(in srgb,var(--up) 14%,var(--bg))}
   .th-mktpill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -814,7 +819,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '84 · سطر المؤشرات ظاهر فوق الشارت ومش متغطي';
+window.__PREVIEW_ROUND__ = '85 · بيانات الجلسة جنب التحليل · سهم رجوع التنبيهات في مكانه';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1322,6 +1327,18 @@ function liveLabel(){
   if(!d) return (LANG === 'ar' ? 'الجلسة مفتوحة' : 'Market open') + tail;
   return (LANG === 'ar' ? 'الجلسة مفتوحة · البيانات من ' + d : 'Market open · data from ' + d) + tail;
 }
+/* the chip that sits next to Analyze: two short lines, right aligned, never a full-width bar */
+function pillLabel(){
+  const d = sessionDateTxt();
+  const L2 = S.live;
+  let clock = '';
+  if(L2 && L2.as_of){ const x = new Date(L2.as_of * 1000); clock = String(x.getHours()).padStart(2,'0') + ':' + String(x.getMinutes()).padStart(2,'0'); }
+  const open = (typeof sessionState === 'function') ? (sessionState('egx') !== 'closed') : true;
+  const top = (LANG === 'ar' ? (open ? 'الجلسة مفتوحة' : 'السوق مقفول') : (open ? 'Market open' : 'Closed')) + (d ? ' · ' + d : '');
+  const delay = (L2 && L2.delay_minutes != null) ? (LANG === 'ar' ? 'متأخر ~' + L2.delay_minutes + 'د' : '~' + L2.delay_minutes + 'm delay') : '';
+  const bottom = [clock ? (LANG === 'ar' ? 'آخر تحديث ' + clock : 'updated ' + clock) : '', delay].filter(Boolean).join(' · ');
+  return '<span>' + top + '</span>' + (bottom ? '<span style="opacity:.85">' + bottom + '</span>' : '');
+}
 function sessionStamp(){
   const d = sessionDateTxt();
   const base = d ? (LANG === 'ar' ? 'جلسة ' + d : 'Session ' + d) : '';
@@ -1768,7 +1785,10 @@ function alertSheet(tk){
       '<button class="btn" data-delalert="' + i + '" style="padding:4px 10px">' + (LANG === 'ar' ? 'امسح' : 'Delete') + '</button></div>';
   }
   const body =
-    '<h3>' + t('alerts') + ' · ' + tk + '</h3>' +
+    '<div style="display:flex;align-items:center;gap:8px;margin-block-end:2px">' +
+      '<button class="backbtn" id="alertBack" type="button" aria-label="' + t('back') + '" style="flex:0 0 auto">' + backChevSvg() + '</button>' +
+      '<h3 style="margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t('alerts') + ' · ' + tk + '</h3>' +
+    '</div>' +
     '<div class="dim" style="font-size:var(--f11);margin-block-end:8px">' + (LANG === 'ar' ? 'آخر سعر ' : 'Last price ') + (cur === '' ? '—' : fmt(cur)) + '</div>' +
     '<div class="sech">' + t('my_price_alerts') + '</div>' +
     '<div style="display:flex;gap:8px;align-items:center;margin-block-end:10px">' +
@@ -1783,6 +1803,8 @@ function alertSheet(tk){
   document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
   if(!sh) return;
+  const _ahd = sh.querySelector('.sheethead'); if(_ahd) _ahd.style.display = 'none';
+  const _abk = sh.querySelector('#alertBack'); if(_abk) _abk.onclick = () => closeSheet();
   let dir = 'above';
   const dirBtns = sh.querySelectorAll('[data-adir]');
   function paint(){ for(let k = 0; k < dirBtns.length; k++){ dirBtns[k].style.opacity = (dirBtns[k].getAttribute('data-adir') === dir) ? '1' : '.5'; } }
@@ -3784,8 +3806,8 @@ function screenStock(tk){
   const live = S.meta && S.meta.session_state === 'open';
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
-    ? '<span class="th-mktpill live"><span class="dot"></span>' + liveLabel() + '</span>'
-    : '<span class="th-mktpill">' + moonSvg + ' ' + t('mkt_closed') + '</span>';
+    ? '<span class="th-mktpill live"><span class="dot"></span><span class="pilltxt">' + pillLabel() + '</span></span>'
+    : '<span class="th-mktpill"><span class="pilltxt"><span>' + t('mkt_closed') + '</span><span style="opacity:.8">' + (sessionDateTxt() ? '· ' + sessionDateTxt() : '') + '</span></span></span>';
   const subTkLine = idxRec ? '<span class="th-tk">' + (LANG === 'ar' ? 'مؤشر البورصة المصرية' : 'EGX Index') + '</span>' : '<span class="th-tk ltr">' + tk + '</span>';
   const head = '<div class="th">' +
       '<div class="th-top">' +
@@ -6494,8 +6516,8 @@ async function screenGlobalDetail(sym){
   const live = mktOpen(mktKeyFor(sym));
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
-    ? '<span class="th-mktpill live"><span class="dot"></span>' + liveLabel() + '</span>'
-    : '<span class="th-mktpill">' + moonSvg + ' ' + t('mkt_closed') + '</span>';
+    ? '<span class="th-mktpill live"><span class="dot"></span><span class="pilltxt">' + pillLabel() + '</span></span>'
+    : '<span class="th-mktpill"><span class="pilltxt"><span>' + t('mkt_closed') + '</span><span style="opacity:.8">' + (sessionDateTxt() ? '· ' + sessionDateTxt() : '') + '</span></span></span>';
   const tabsHtml =
     '<button class="thtab on" data-thtab="details">' + (LANG === 'ar' ? 'التفاصيل' : 'Details') + '</button>' +
     '<button class="thtab" data-thtab="news">' + (LANG === 'ar' ? 'الأخبار' : 'News') + '</button>';
