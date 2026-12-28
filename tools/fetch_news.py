@@ -187,15 +187,33 @@ def extract_article(url):
         paras.append(t)
         if len(paras) >= 24 or sum(len(x) for x in paras) > 12000:
             break
-    if len(images) < 3:
-        for src in re.findall(r'(?is)<img[^>]+(?:data-src|src)=["\']([^"\']+)', seg):
-            if re.search(r'\.(jpe?g|png|webp)', src, re.I) and not any(b in src.lower() for b in ('logo', 'avatar', 'icon', 'emoji')):
-                u = _abs(src, url)
-                if u.startswith("http") and u not in images:
-                    images.append(u)
-            if len(images) >= 3:
-                break
-    return paras, images[:3], meta_desc
+    if not images:
+        # No og:image: accept at most ONE picture, and only one that sits inside the
+        # article body before the first paragraph. Ads, logos, avatars and tiny
+        # thumbnails are never the story's picture, so they are dropped.
+        BAD_IMG = ('logo', 'avatar', 'icon', 'emoji', 'sprite', 'advert', 'ads/', 'adserver',
+                   'doubleclick', 'sponsor', 'banner', 'promo', 'thumb', 'pixel', '1x1', 'placeholder')
+        cut = seg.lower().find('<p')
+        head = seg[:cut] if cut > 0 else seg[:3000]
+        for m in re.finditer(r'(?is)<img([^>]+)>', head):
+            tag = m.group(1)
+            src = re.search(r'(?:data-src|src)=["\']([^"\']+)', tag)
+            if not src:
+                continue
+            u = _abs(src.group(1), url)
+            if not re.search(r'\.(jpe?g|png|webp)', u, re.I) or not u.startswith("http"):
+                continue
+            if any(b in u.lower() for b in BAD_IMG):
+                continue
+            wm = re.search(r'width=["\']?(\d+)', tag)
+            hm = re.search(r'height=["\']?(\d+)', tag)
+            if wm and int(wm.group(1)) < 200:
+                continue
+            if hm and int(hm.group(1)) < 150:
+                continue
+            images.append(u)
+            break
+    return paras, images[:1], meta_desc
 
 
 STATS = []                       # per-feed counts for this run
@@ -350,8 +368,6 @@ def enrich_articles(items, max_n=35):
             it["summary"] = mdesc
         if imgs and need_img:
             it["image"] = imgs[0]
-            if len(imgs) > 1:
-                it["images"] = imgs
         print("enriched", it.get("source"), "body", len(it.get("body") or []), "img", bool(it.get("image")), (it.get("title") or "")[:36])
 
 

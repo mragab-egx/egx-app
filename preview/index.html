@@ -844,7 +844,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '131 · صفحة السهم والمؤشر بقت كارت زي الرئيسية: سعر وتغير شيب وصف أعمدة لأرقام اليوم';
+window.__PREVIEW_ROUND__ = '132 · صفحة الخبر: صورة واحدة بس (صورة الخبر نفسها) ومفيش صور إعلانات أو بورتريهات جوه النص';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2255,7 +2255,7 @@ function screenStory(tab, i){
   const url = esc(it.url || '#');
   const body = itemBody(it);
   const summary = itemSummary(it);
-  const extraImgs = (it.images && it.images.length > 1) ? it.images.slice(1) : [];
+  const extraImgs = [];   /* only the article's own lead image is trusted; page-scraped extras were ads and unrelated portraits */
   let inner;
   if(body && body.length){
     inner = body.map((p, idx) =>
