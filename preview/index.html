@@ -787,7 +787,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '73 · الفيد العالمي: ٢٥ خبر مرتبين بالأحدث';
+window.__PREVIEW_ROUND__ = '74 · نسب محسوبة في الواجهة · كروت أخبار نضيفة · زر تنبيه جديد';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -891,7 +891,7 @@ const DICT = {
        market:'Egypt', global:'Global Markets', inflation:'Inflation',
        eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Session',
        all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
-       search:'Search ticker or name', stocks:'stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
+       search:'Search ticker or name', stocks:'Stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
        indices:'Indices', holdings:'My investments', disclosures:'Top disclosures', most_traded:'Most traded', all_stocks:'All stocks',
        egx_stocks:'EGX Stocks', my_list:'My list',
        no_holdings:'No positions recorded yet', add_pos:'Add position', avg_price:'Average buy price', qty:'Quantity', save:'Save', cancel:'Cancel',
@@ -1623,6 +1623,28 @@ function sessAlertsHtml(){
   if(list.length > 20) h += '<div class="dim" style="font-size:10px;margin-block-start:4px">' + (LANG === 'ar' ? 'وأيضاً ' : 'and ') + (list.length - 20) + (LANG === 'ar' ? ' غيرها' : ' more') + '</div>';
   return h;
 }
+/* a way to create an alert without hunting for a stock page first */
+function newAlertPicker(){
+  const ar = LANG === 'ar';
+  const seen = {}, list = [];
+  (S.symbols || []).forEach(x => {
+    const tk = x && (x.t || x.ticker || x.sym);
+    if(tk && !seen[tk]){ seen[tk] = 1; list.push(tk); }
+  });
+  const body = '<h3>' + (ar ? 'تنبيه جديد — اختار السهم' : 'New alert — pick a stock') + '</h3>' +
+    '<div class="dim" style="font-size:var(--f11);margin-block-end:8px">' + (ar ? 'اختار السهم وبعدها حدد السعر فوق أو تحت.' : 'Pick the ticker, then set the price above or below.') + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+      list.slice(0, 60).map(tk => '<button class="chip" data-pickalert="' + esc(tk) + '">' + esc(tk) + '</button>').join('') +
+    '</div>';
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
+  if(!sh) return;
+  sh.querySelectorAll('[data-pickalert]').forEach(b => b.onclick = () => {
+    const tk = b.getAttribute('data-pickalert');
+    closeSheet();
+    alertSheet(tk);
+  });
+}
 function alertSheet(tk){
   const lv = curLast(tk);
   const cur = (lv != null) ? lv : '';
@@ -1850,11 +1872,19 @@ function itemBody(it){
   if(it.body && it.body.length) return it.body;
   return null;
 }
+/* feed descriptions often carry the outlet's own furniture; strip it before it reaches a card */
+const NEWS_JUNK = /(بويلربليت|boilerplate|subscribe|sign up|newsletter|read more|اقرأ المزيد|اشترك|النشرة البريدية|جميع الحقوق محفوظة|all rights reserved|copyright|تابعونا|follow us|جريدة البورصة|EnterpriseAM|enterprise)/i;
+function cleanNewsText(x){
+  let out = String(x || '');
+  out = out.split(/\n+/).filter(line => !NEWS_JUNK.test(line)).join(' ');
+  out = out.replace(/\s+/g, ' ').trim();
+  return out.length < 25 ? '' : out;
+}
 function itemSummary(it){
-  if(LANG === 'ar' && it.summary_ar) return String(it.summary_ar);
-  if(it.summary) return String(it.summary);
+  if(LANG === 'ar' && it.summary_ar) return cleanNewsText(it.summary_ar);
+  if(it.summary) return cleanNewsText(it.summary);
   const b = itemBody(it);
-  return (b && b[0]) ? String(b[0]) : '';
+  return (b && b[0]) ? cleanNewsText(b[0]) : '';
 }
 function newsCard(it, tab, i){
   const snip = itemSummary(it);
@@ -2510,7 +2540,7 @@ const ANA_PRESET_DEF = {
 };
 const AI_SCHOOLS = [
   ['smc', 'SMC', 'Smart Money', 'هيكل السوق BOS/CHoCH · Order Blocks · FVG · السيولة', 'BOS/CHoCH · Order Blocks · FVG · Liquidity'],
-  ['gann', 'Gann (جان)', 'W.D. Gann', 'مربع التسعة (45°/90°/180°/360°) وزوايا السعر', 'Square of 9 (45°/90°/180°/360°) & Gann angles'],
+  ['gann', 'Gann', 'W.D. Gann', 'مربع التسعة (45°/90°/180°/360°) وزوايا السعر', 'Square of 9 (45°/90°/180°/360°) & Gann angles'],
   ['ict', 'ICT', 'Inner Circle', 'منطقة الدخول المثالية OTE (62%-79%) ومناطق السيولة', 'OTE Zone (62%-79%) · PDH/PDL · Liquidity Pools'],
   ['wyckoff', 'Wyckoff', 'وايكوف', 'تحديد التجميع والتصريف (Creek / Ice / Spring)', 'Accumulation / Distribution · Creek & Ice'],
   ['elliott', 'Elliott Wave', 'موجات إليوت', 'تحديد الموجة الدافعة والتصحيح وأهداف 1.618', 'Impulse / Correction pivots & 1.618 targets'],
@@ -3935,6 +3965,12 @@ async function drawStock(tk, keepRange){
       const ar = LANG === 'ar';
       const fCur = (fd.currency && fd.currency !== 'EGP') ? (' ' + fd.currency) : (' ' + t('egp_unit'));
       const egp = ' ' + t('egp_unit');
+      /* ratios are recomputed here from the raw numbers; the file's own ratios are only a fallback */
+      const niTtm = (fd.net_income_ttm != null && isFinite(fd.net_income_ttm)) ? fd.net_income_ttm : null;
+      const revTtm = (fd.revenue_ttm != null && isFinite(fd.revenue_ttm) && fd.revenue_ttm !== 0) ? fd.revenue_ttm : null;
+      const marginCalc = (niTtm != null && revTtm != null) ? (niTtm / revTtm * 100) : null;
+      const pxLast = dailyBars.length ? dailyBars[dailyBars.length - 1].close : null;
+      const peCalc = (pxLast != null && fd.eps != null && fd.eps > 0) ? (pxLast / fd.eps) : null;
       const fmtMoney = (v, unit) => (v == null || !isFinite(v)) ? D : ((v < 0 ? '-' : '') + fmtCompactNum(Math.abs(v)) + (unit || fCur));
       const secTxt = ar ? (fd.sector_ar || fd.sector || D) : (fd.sector || D);
       const indTxt = ar ? (fd.industry_ar || fd.industry || D) : (fd.industry || D);
@@ -3944,14 +3980,14 @@ async function drawStock(tk, keepRange){
       const niRef = fd.net_income_ttm != null ? fd.net_income_ttm : fd.net_income_fq;
       if(niRef != null && isFinite(niRef)){
         if(niRef > 0){
-          const mg = fd.net_margin != null ? (' · ' + (ar ? 'هامش ' : 'Margin ') + fd.net_margin.toFixed(1) + '%') : '';
+          const mg = marginCalc != null ? (' · ' + (ar ? 'هامش ' : 'Margin ') + marginCalc.toFixed(1) + '%') : '';
           pills.push('<span class="fin-pill ok">✓ ' + (ar ? 'شركة رابحة' : 'Profitable') + mg + '</span>');
         } else {
           pills.push('<span class="fin-pill bad">✕ ' + (ar ? 'تسجل خسائر' : 'Loss-making') + '</span>');
         }
       }
       if(fd.total_debt != null && isFinite(fd.total_debt)){
-        if(fd.total_debt <= 0 || (fd.net_debt != null && fd.net_debt < 0)){
+        if((fd.cash != null && isFinite(fd.cash)) && fd.total_debt <= 0){
           pills.push('<span class="fin-pill ok">✓ ' + (ar ? 'فائض نقدي (بدون صافي ديون)' : 'Net Cash (No Net Debt)') + '</span>');
         } else if(fd.debt_to_equity != null && fd.debt_to_equity <= 0.5){
           pills.push('<span class="fin-pill ok">' + (ar ? 'ديون منخفضة' : 'Low Debt') + ' · ' + fd.debt_to_equity.toFixed(2) + 'x</span>');
@@ -4018,12 +4054,15 @@ async function drawStock(tk, keepRange){
         ? (fd.dividend_yield > 0 ? fd.dividend_yield.toFixed(2) + '%' : (ar ? 'توزّع' : 'Yes'))
         : (fd.pays_dividends === false ? (ar ? 'لا توزّع' : 'None') : D);
       const divSub = fd.pays_dividends === true ? (ar ? 'توزّع أرباح' : 'Pays dividends') : '';
-      const niSub = fd.net_margin != null ? ((ar ? 'هامش صافي ' : 'Net margin ') + fd.net_margin.toFixed(1) + '%') : '';
+      const niSub = marginCalc != null ? ((ar ? 'هامش صافي ' : 'Net margin ') + marginCalc.toFixed(1) + '%') : '';
       const epsSub = fd.eps_fq != null ? ((ar ? 'آخر ربع: ' : 'Last Q: ') + fmt(fd.eps_fq) + fCur) : '';
       const debtSub = fd.debt_to_equity != null ? ((ar ? 'الديون/الملكية: ' : 'Debt/Eq: ') + fd.debt_to_equity.toFixed(2) + 'x') : '';
-      const cashSub = (fd.net_debt != null && fd.net_debt < 0)
-        ? (ar ? 'فائض نقدي صافي ' : 'Net cash ') + fmtCompactNum(Math.abs(fd.net_debt))
-        : (fd.net_debt != null ? (ar ? 'صافي دين ' : 'Net debt ') + fmtCompactNum(fd.net_debt) : '');
+      /* a net-cash line only means something when the cash figure itself is known */
+      const cashKnown = (fd.cash != null && isFinite(fd.cash));
+      const cashSub = !cashKnown ? ''
+        : ((fd.net_debt != null && fd.net_debt < 0)
+            ? (ar ? 'فائض نقدي صافي ' : 'Net cash ') + fmtCompactNum(Math.abs(fd.net_debt))
+            : (fd.net_debt != null ? (ar ? 'صافي دين ' : 'Net debt ') + fmtCompactNum(fd.net_debt) : ''));
       const niCls = niRef != null ? (niRef >= 0 ? 'up' : 'down') : '';
 
       cb2.innerHTML =
@@ -4035,14 +4074,15 @@ async function drawStock(tk, keepRange){
             '<span class="fin-sub">' + (ar ? 'آخر 12 شهر' : 'TTM') + '</span>' +
           '</div>' +
           '<div class="fin-grid">' +
-            cell(ar ? 'مكرر الربحية (P/E)' : 'P/E Ratio', fd.pe != null ? '<span class="ltr">' + fmt(fd.pe) + 'x</span>' : D) +
+            cell(ar ? 'مكرر الربحية (P/E)' : 'P/E Ratio', (peCalc != null || fd.pe != null) ? '<span class="ltr">' + fmt(peCalc != null ? peCalc : fd.pe) + 'x</span>' : D,
+                 peCalc != null ? (ar ? 'السعر ÷ ربحية السهم' : 'price ÷ EPS') : '') +
             cell(ar ? 'ربحية السهم (EPS)' : 'EPS (TTM)', fd.eps != null ? '<span class="ltr">' + fmt(fd.eps) + '</span>' + fCur : D, epsSub) +
             cell(ar ? 'القيمة السوقية' : 'Market Cap', fmtMoney(fd.market_cap, egp)) +
             cell(ar ? 'توزيع الأرباح' : 'Dividend Yield', divVal, divSub, fd.pays_dividends === true ? 'up' : '') +
             cell(ar ? 'صافي الربح (سنوي)' : 'Net Income (TTM)', fmtMoney(fd.net_income_ttm), niSub, niCls) +
             cell(ar ? 'الإيرادات (سنوي)' : 'Revenue (TTM)', fmtMoney(fd.revenue_ttm)) +
             cell(ar ? 'إجمالي الديون' : 'Total Debt', fmtMoney(fd.total_debt), debtSub) +
-            cell(ar ? 'النقدية والسيولة' : 'Cash & Liquidity', fmtMoney(fd.cash), cashSub) +
+            cell(ar ? 'النقدية والسيولة' : 'Cash & Liquidity', cashKnown ? fmtMoney(fd.cash) : (ar ? 'غير متاح' : 'n/a'), cashSub) +
             cell(ar ? 'العائد على الملكية (ROE)' : 'ROE', fd.roe != null ? '<span class="ltr">' + fd.roe.toFixed(1) + '%</span>' : D) +
             cell(ar ? 'القيمة الدفترية (P/B)' : 'P/B Ratio', fd.pb != null ? '<span class="ltr">' + fmt(fd.pb) + 'x</span>' : D) +
             cell(ar ? 'نطاق 52 أسبوع' : '52W Range', (lo != null && hi != null) ? '<span class="ltr">' + fmt(lo) + ' – ' + fmt(hi) + '</span>' : D, egp.trim()) +
@@ -5958,7 +5998,7 @@ function openAppSettings(){
   document.body.insertAdjacentHTML('beforeend', sheetHtml(
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-block-end:6px">' +
       '<h3 style="margin:0">' + (ar ? 'إعدادات التطبيق' : 'App Settings') + '</h3>' +
-      '<button class="btn" id="asBack" style="flex:0 0 auto;padding:5px 12px;font-size:12px">' + (ar ? '← المينيو' : '← Menu') + '</button>' +
+      '<button class="btn" id="asBack" style="flex:0 0 auto;padding:5px 12px;font-size:12px">' + (ar ? '← القائمة الرئيسية' : '← Menu') + '</button>' +
     '</div>' +
     '<div class="kv"><span>' + t('language') + '</span><span>' +
       '<button class="btn" style="flex:0 0 auto;padding:6px 12px;' + (LANG === 'ar' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : '') + '" data-lang="ar">العربية</button> ' +
@@ -5971,6 +6011,7 @@ function openAppSettings(){
     '<div class="kv"><span>' + t('data_move') + '</span><span style="display:flex;gap:6px">' +
       '<button class="btn" id="expBtn" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('copy_data') + '</button>' +
       '<button class="btn" id="impBtn" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('import_data') + '</button></span></div>' +
+    '<div class="dim" style="font-size:11px;margin-block-start:2px">' + (LANG === 'ar' ? 'قائمتك وتنبيهاتك وإعداداتك بتتخزن على الجهاز ده بس. «انسخ بياناتي» بيطلعها نص تنسخه وتحتفظ بيه، و«استيراد» بيرجّعها على جهاز تاني.' : 'Your watchlist, alerts and settings live on this device only. Copy my data gives you a text backup, Import restores it on another device.') + '</div>' +
     '<div id="impBox" style="display:none;margin-block-start:6px"><textarea id="impText" rows="4" dir="ltr" style="width:100%;font-size:11px;border-radius:8px;padding:6px;background:var(--card);color:inherit;border:1px solid var(--line)"></textarea>' +
       '<button class="btn primary" id="impGo" style="margin-block-start:6px">' + t('import_go') + '</button></div>' +
     '<div id="impRes" class="dim" style="font-size:11px;margin-block-start:6px"></div>' +
@@ -6050,7 +6091,7 @@ function openSettings(){
       '<div class="mn-top">' +
         '<div class="mn-prof">' +
           '<div class="mn-ava">AC</div>' +
-          '<div><div class="mn-name">AlfaChart</div><div class="mn-tag">' + (ar ? 'المينيو الرئيسي' : 'Main Menu') + '</div></div>' +
+          '<div><div class="mn-name">AlfaChart</div><div class="mn-tag">' + (ar ? 'القائمة الرئيسية' : 'Main Menu') + '</div></div>' +
         '</div>' +
         '<div class="mn-topacts">' +
           '<button class="mn-icbtn" id="mnLangBtn" title="AR / EN">' + (ar ? 'EN' : 'ع') + '</button>' +
@@ -6314,7 +6355,7 @@ function screenHeatmap(){
       '<button class="chip' + (HM_FILTER === 'egx30' ? ' on' : '') + '" data-hmf="egx30">EGX30</button>' +
       '<button class="chip' + (HM_FILTER === 'egx70' ? ' on' : '') + '" data-hmf="egx70">EGX70</button>' +
       '<button class="chip' + (HM_SIZE === 'mcap' ? ' on' : '') + '" data-hms="mcap">' + (ar ? 'حسب القيمة السوقية' : 'By Market Cap') + '</button>' +
-      '<button class="chip' + (HM_SIZE === 'eq' ? ' on' : '') + '" data-hms="eq">' + (ar ? 'حجم متساوي' : 'Equal Size') + '</button>' +
+      '<button class="chip' + (HM_SIZE === 'eq' ? ' on' : '') + '" data-hms="eq">' + (ar ? 'أحجام متساوية' : 'Equal size') + '</button>' +
     '</div>' +
     secsHtml +
   '</div>';
@@ -6455,10 +6496,13 @@ function openNotifSheet(){
       (ar ? 'تتابع حالياً ' + favCount + ' سهم في قائمتك — أي خبر يخصها بيظهر بإشعار مميز فوراً.' : 'Monitoring ' + favCount + ' stocks in your watchlist — matching news triggers an instant alert.') +
     '</div>' +
     pushBtn +
+    '<button class="btn primary" id="newAlertBtn" style="width:100%;margin-block-end:10px">' + (ar ? '+ تنبيه جديد' : '+ New alert') + '</button>' +
     '<div class="favhead">' + t('notif_alerts') + ' (' + als.length + ')</div>' + alHtml +
     '<div class="favhead" style="margin-block-start:14px">' + t('notif_news') + ' (' + wnews.length + ')</div>' + wnHtml;
   document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
   const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
+  const nab = sh.querySelector('#newAlertBtn');
+  if(nab) nab.onclick = () => { closeSheet(); newAlertPicker(); };
   sh.querySelectorAll('[data-notif-link]').forEach(a => a.onclick = () => {
     const k = a.getAttribute('data-wnkey');
     if(k) wnMarkSeen([k]);
