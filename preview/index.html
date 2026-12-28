@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '127 · النِسب معزولة في RTL + الذهب مش «سهم» في قراية التحليل';
+window.__PREVIEW_ROUND__ = '128 · التوزيعات: عملة كل كوبون + ملف كامل 226 صف بقيمة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5773,22 +5773,26 @@ function thDivHtml(tk){
   }
   const rows = list.slice(0, 4).map(h => {
     const isCash = (h.type || 'cash') !== 'stock';
+    const curCode = String(h.currency || (isCash ? 'EGP' : 'shares')).toUpperCase();
+    const isEgp = curCode === 'EGP';
     const stockQty = (() => {
       const v = Number(h.coupon);
       if(!isFinite(v)) return String(h.coupon);
       return (v < 1) ? v.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') : String(v);
     })();
     const couponTxt = isCash
-      ? (fmt(h.coupon) + ' ' + t('egp_unit') + (ar ? ' / سهم' : ' / share'))
+      ? (fmt(h.coupon) + ' ' + (isEgp ? t('egp_unit') : (curCode === 'USD' ? (ar ? 'دولار' : 'USD') : curCode)) + (ar ? ' / سهم' : ' / share'))
       : (stockQty + (ar ? ' سهم لكل سهم' : ' share / share'));
-    const yld = (isCash && px && h.coupon) ? (h.coupon / px * 100) : null;
+    /* a dollar coupon against an EGP price is not a yield */
+    const yld = (isCash && isEgp && px && h.coupon) ? (h.coupon / px * 100) : null;
     const meta = [
       h.last_cum_date ? (ar ? 'آخر يوم حق ' : 'last cum ') + divDate(h.last_cum_date) : '',
       h.payout_start ? (ar ? 'الصرف ' : 'paid ') + divDate(h.payout_start) : ''
     ].filter(Boolean).join(' · ');
+    const curBadge = (isCash && !isEgp) ? ('<span class="pill" style="font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,#3B82F6 18%,transparent);color:#3B82F6">' + esc(curCode) + '</span>') : '';
     return '<div class="kv" style="border-block-end:1px solid var(--line);align-items:flex-start;padding-block:9px">' +
       '<span style="display:flex;flex-direction:column;gap:3px;min-width:0">' +
-        '<b style="display:flex;align-items:center;gap:6px">' + esc(String(h.year || '')) +
+        '<b style="display:flex;align-items:center;gap:6px">' + esc(String(h.year || '')) + curBadge +
           '<span class="pill" style="font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,' + (isCash ? '#22c55e' : '#818CF8') + ' 18%,transparent);color:' + (isCash ? '#22c55e' : '#818CF8') + '">' +
             (isCash ? (ar ? 'نقدي' : 'cash') : (ar ? 'أسهم' : 'stock')) + '</span>' +
           (h.coupon_no ? '<span class="dim" style="font-size:10.5px">' + (ar ? 'توزيع ' : '#') + esc(String(h.coupon_no)) + '</span>' : '') +
