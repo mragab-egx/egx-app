@@ -1,5 +1,5 @@
 {
- "updated": 1798468094,
+ "updated": 1798469029,
  "sources": [
   {
    "tab": "eg",
@@ -106,7 +106,7 @@
    "source": "Bloomberg",
    "url": "https://feeds.bloomberg.com/markets/news.rss",
    "fetched": 20,
-   "kept": 7,
+   "kept": 8,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -116,7 +116,7 @@
    "source": "Bloomberg",
    "url": "https://feeds.bloomberg.com/economics/news.rss",
    "fetched": 9,
-   "kept": 3,
+   "kept": 2,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
