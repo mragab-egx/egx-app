@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '113 · خطوة ٣: ألوان #hex + تعريفات بأنواع + color.new + str.tostring + تفكيك النتائج';
+window.__PREVIEW_ROUND__ = '114 · التوزيعات: ملف كامل 112 سهم + أسهم مجانية بعدد الأسهم مش جنيه';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5758,7 +5758,7 @@ function divDate(iso){
 function thDivHtml(tk){
   const ar = LANG === 'ar';
   const px = (S.quotes[tk] || {}).last;
-  const all = ((S.divs || {})[tk]) || [];
+  const all = (((S.divs || {})[tk]) || []).filter(h => h && h.coupon != null);
   const list = all.slice().sort((a, b) =>
     ((b.year || 0) - (a.year || 0)) || String(b.last_cum_date || '').localeCompare(String(a.last_cum_date || '')));
   if(!list.length){
@@ -5766,9 +5766,14 @@ function thDivHtml(tk){
   }
   const rows = list.slice(0, 4).map(h => {
     const isCash = (h.type || 'cash') !== 'stock';
+    const stockQty = (() => {
+      const v = Number(h.coupon);
+      if(!isFinite(v)) return String(h.coupon);
+      return (v < 1) ? v.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') : String(v);
+    })();
     const couponTxt = isCash
       ? (fmt(h.coupon) + ' ' + t('egp_unit') + (ar ? ' / سهم' : ' / share'))
-      : (fmt(h.coupon) + (ar ? ' سهم لكل سهم' : ' share / share'));
+      : (stockQty + (ar ? ' سهم لكل سهم' : ' share / share'));
     const yld = (isCash && px && h.coupon) ? (h.coupon / px * 100) : null;
     const meta = [
       h.last_cum_date ? (ar ? 'آخر يوم حق ' : 'last cum ') + divDate(h.last_cum_date) : '',
