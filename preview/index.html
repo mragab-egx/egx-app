@@ -2075,7 +2075,8 @@ function thStatsFill(q, tries){
   set('thO', o != null ? fmt(o) : '—');
   set('thH', h != null ? fmt(h) : '—');
   set('thL', l != null ? fmt(l) : '—');
-  set('thP', (q && q.prev_close != null) ? fmt(q.prev_close) : '—');
+  const prevC = (i > 0 && raw.c && raw.c[i-1] != null && !isNaN(raw.c[i-1])) ? raw.c[i-1] : null;
+  set('thP', (q && q.prev_close != null) ? fmt(q.prev_close) : (prevC != null ? fmt(prevC) : '—'));
   set('thV', (q && q.volume != null) ? fmtCompactNum(q.volume) : (v != null ? fmtCompactNum(v) : '—'));
   set('thVal', (q && q.value != null) ? fmtCompactNum(q.value) : '—');
 }
