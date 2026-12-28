@@ -515,6 +515,12 @@
   #simpleChart{width:100%;height:228px;display:block;overflow:visible}
   #simpleTip{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--dim);background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:999px;padding:2px 10px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap}
   #simpleTip.on{opacity:1}
+  .sim-readout{display:none;flex-wrap:wrap;gap:2px 10px;margin-block-start:6px;padding:6px 9px;border:1px solid color-mix(in srgb,#818CF8 55%,var(--line));background:color-mix(in srgb,#818CF8 10%,transparent);border-radius:9px;font-size:11.5px;line-height:1.55;color:var(--txt);font-variant-numeric:tabular-nums}
+  .sim-readout.on{display:flex}
+  .sim-readout b{font-weight:700}
+  .sim-readout .sr-dates{font-weight:600}
+  .sim-readout .sr-up{color:#22c55e;font-weight:700}
+  .sim-readout .sr-dn{color:#ef4444;font-weight:700}
   body:not(.chartfs) .chartwrap{display:none}
   body.chartfs .simplewrap{display:none}
 
@@ -825,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '97 · تحديد مدة بإصبعين وتفاصيل الشمعة على الشارت';
+window.__PREVIEW_ROUND__ = '98 · تحديد مدة بإصبعين وتفاصيل الشمعة على الشارت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4009,13 +4015,26 @@ function simDateOf(b){
   if(!d || isNaN(d.getTime())) return '';
   return d.getUTCDate() + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
 }
+function simReadoutEl(){
+  const wrap = document.querySelector('.simplewrap');
+  if(!wrap) return null;
+  let el = wrap.querySelector('#simReadout');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'simReadout';
+    el.className = 'sim-readout';
+    wrap.appendChild(el);
+  }
+  return el;
+}
 function simDrawSel(){
-  if(!SIM || !SIM.svg) return;
+  const ro = simReadoutEl();
+  if(!SIM || !SIM.svg){ if(ro) ro.classList.remove('on'); return; }
   const old = SIM.svg.querySelector('#simSel'); if(old) old.remove();
-  if(!SIM_SEL) return;
+  if(!SIM_SEL){ if(ro) ro.classList.remove('on'); return; }
   const { xAt, W, padT, H, padB } = SIM;
   const i0 = Math.min(SIM_SEL.i0, SIM_SEL.i1), i1 = Math.max(SIM_SEL.i0, SIM_SEL.i1);
-  if(i1 - i0 < 1) return;
+  if(i1 - i0 < 1){ if(ro) ro.classList.remove('on'); return; }
   const b0 = SIM.bars[i0], b1 = SIM.bars[i1];
   const x0 = xAt(i0), x1 = xAt(i1);
   const sel = SIM.bars.slice(i0, i1 + 1);
@@ -4026,29 +4045,27 @@ function simDrawSel(){
   const ar = (LANG === 'ar');
   const d0 = simDateOf(b0), d1 = simDateOf(b1);
   const days = (typeof b0.time === 'number' && typeof b1.time === 'number') ? Math.max(1, Math.round((b1.time - b0.time) / 86400)) : (i1 - i0);
-  const rows = [
-    (ar ? 'من ' : 'from ') + d0 + (ar ? ' إلى ' : ' to ') + d1,
-    (ar ? 'المدة: ' : 'range: ') + days + (ar ? ' يوم' : ' days'),
-    (ar ? 'التغير: ' : 'change: ') + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%' + ' (' + (c1 - c0 >= 0 ? '+' : '') + fmt(c1 - c0) + ')',
-    (ar ? 'أعلى ' : 'high ') + fmt(hi) + ' · ' + (ar ? 'أدنى ' : 'low ') + fmt(lo)
-  ];
-  const top = padT - 24 < 4 ? 6 : padT - 24;
-  const boxW = Math.min(W - 12, 232);
-  const bandMid = (x0 + x1) / 2;
-  const boxX = (bandMid > W / 2) ? 6 : Math.max(6, W - boxW - 6);
-  let g = '<g id="simSel">' +
+  SIM.svg.insertAdjacentHTML('beforeend',
+    '<g id="simSel">' +
     '<rect x="' + x0.toFixed(1) + '" y="' + padT + '" width="' + Math.max(1, x1 - x0).toFixed(1) + '" height="' + (H - padT - padB) + '" fill="rgba(99,102,241,.16)" stroke="none"/>' +
     '<line x1="' + x0.toFixed(1) + '" y1="' + padT + '" x2="' + x0.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="4 3"/>' +
     '<line x1="' + x1.toFixed(1) + '" y1="' + padT + '" x2="' + x1.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-    '<rect x="' + boxX.toFixed(1) + '" y="' + top + '" width="' + boxW + '" height="' + (rows.length * 13 + 8) + '" rx="6" fill="rgba(12,16,23,.92)" stroke="#818CF8" stroke-width="1"/>';
-  rows.forEach((r, k) => {
-    const tx = ar ? (boxX + boxW - 6) : (boxX + 6);
-    g += '<text x="' + tx.toFixed(1) + '" y="' + (top + 14 + k * 13) + '" font-size="9.5" fill="#E5E7EB" text-anchor="' + (ar ? 'end' : 'start') + '" direction="' + (ar ? 'rtl' : 'ltr') + '">' + esc(r) + '</text>';
-  });
-  g += '</g>';
-  SIM.svg.insertAdjacentHTML('beforeend', g);
+    '</g>');
+  if(ro){
+    const up = chg >= 0;
+    ro.innerHTML =
+      '<span class="sr-dates">' + (ar ? 'من ' : '') + esc(d0) + ' <b>' + (ar ? '←' : '→') + '</b> ' + esc(d1) + '</span>' +
+      '<span>' + (ar ? 'المدة ' : 'span ') + '<b>' + days + '</b> ' + (ar ? 'يوم' : 'd') + '</span>' +
+      '<span class="' + (up ? 'sr-up' : 'sr-dn') + '">' + (up ? '+' : '') + chg.toFixed(2) + '% (' + (c1 - c0 >= 0 ? '+' : '') + fmt(c1 - c0) + ')</span>' +
+      '<span>' + (ar ? 'أعلى ' : 'H ') + fmt(hi) + ' · ' + (ar ? 'أدنى ' : 'L ') + fmt(lo) + '</span>';
+    ro.classList.add('on');
+  }
 }
-function simClearSel(){ SIM_SEL = null; if(SIM && SIM.svg){ const o = SIM.svg.querySelector('#simSel'); if(o) o.remove(); } }
+function simClearSel(){
+  SIM_SEL = null;
+  if(SIM && SIM.svg){ const o = SIM.svg.querySelector('#simSel'); if(o) o.remove(); }
+  const ro = document.querySelector('#simReadout'); if(ro) ro.classList.remove('on');
+}
 function simSelect(a, b){ if(!SIM) return; SIM_SEL = { i0: a, i1: b }; simDrawSel(); }
 function simShowTip(i, clientX, clientY){
   if(!SIM) return;
