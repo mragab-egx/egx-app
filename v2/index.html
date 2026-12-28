@@ -931,7 +931,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '160 · قسم استثماراتي متخفي من الرئيسية (الكود والبيانات زي ما هم) وسطر الكارت بقى بيعرض نفس السعر اللي القيمة محسوبة منه';
+window.__PREVIEW_ROUND__ = '161 · قسم استثماراتي اتشال من بناء الرئيسية (المحفظة ليها صفحة في المنيو) والبيانات زي ما هي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2885,7 +2885,7 @@ function screenHome(){
       liquidityCardHtml() +
     '</div>' +
     '<div class="hnews">' + newsHtml() + '</div>' +
-    '<div class="hrest"><div id="invSection" style="display:none">' + investmentsHtml() + '</div><div id="secWrap">' + sectionHtml() + '</div></div></div>';
+    '<div class="hrest"><div id="secWrap">' + sectionHtml() + '</div></div></div>';
   wireTape(); wireNews(); wireInvestments(); wireSections(); wireHomeCards(); setHomeChart(hchartCode());
 }
 /* a screener that actually filters + 1-tap Opportunity Radar presets */
