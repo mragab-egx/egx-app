@@ -968,7 +968,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '189 · لون الشارت على تغير اليوم وعمود أسعار أضيق';
+window.__PREVIEW_ROUND__ = '190 · كارت الرئيسية سنة والتواريخ بتتضغط';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2555,6 +2555,7 @@ function niceStep(raw){
 }
 let AGID = 0;
 /* own SVG area chart: even price ticks, month labels across the whole range, no third-party mark */
+let LAST_AREA = null;
 function areaChartSVG(d, W, H, dec, dayUp){
   const c = d.c || [], tt = d.t || [], n = c.length;
   if(n < 2 || !W || !H) return '';
@@ -2604,11 +2605,15 @@ function areaChartSVG(d, W, H, dec, dayUp){
   kept.forEach((k, idx) => {
     const x = Math.min(Math.max(k.x, 20), padL + pw - 18);
     const txt = M[k.m] + (k.m === 0 ? ' ' + k.y : '');
-    xlab += '<text x="' + x.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="11" style="fill:var(--dim)">' + txt + '</text>';
+    /* every month is a button: a transparent 40x26 target behind the word, not just the glyphs */
+    xlab += '<g class="xlab" data-i="' + k.i + '" style="cursor:pointer">' +
+      '<rect x="' + (x - 20).toFixed(1) + '" y="' + (H - 30) + '" width="40" height="26" fill="transparent"/>' +
+      '<text x="' + x.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="11" style="fill:var(--dim)">' + txt + '</text></g>';
   });
   const yFirst = new Date(tt[0] * 1000).getUTCFullYear(), yLast = new Date(tt[n - 1] * 1000).getUTCFullYear();
   xlab += '<text x="' + (padL + 1) + '" y="' + (H - 4) + '" text-anchor="start" font-size="10" style="fill:var(--dim);direction:ltr">' + yFirst + '</text>';
   if(yLast !== yFirst) xlab += '<text x="' + (padL + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + yLast + '</text>';
+  LAST_AREA = { xOf: xOf, yOf: yOf, c: c, tt: tt, padT: padT, ph: ph, n: n };
   const gid = 'ag' + (++AGID);
   /* the card follows the period it shows, exactly like the full charts */
   const perUp = (dayUp === true || dayUp === false) ? dayUp : ((c.length > 1) ? (c[n - 1] >= c[0]) : true);
@@ -2723,9 +2728,35 @@ function areaChartInto(id, path, labelId, chg){
        the last month of sessions, not the whole multi-year series */
     let dd = d;
     try {
-      if(d.c && d.c.length > 180){ dd = { t: d.t.slice(-180), c: d.c.slice(-180) }; }
+      if(d.c && d.c.length > 250){ dd = { t: d.t.slice(-250), c: d.c.slice(-250) }; }
     } catch(e){}
     box.innerHTML = areaChartSVG(dd, box.clientWidth || 320, box.clientHeight || 150, null, (chg == null ? null : chg >= 0));
+    const sv = box.querySelector('svg');
+    if(sv && !sv.__pick){
+      sv.__pick = true;
+      sv.addEventListener('click', ev => {
+        const g = ev.target.closest && ev.target.closest('.xlab'); if(!g) return;
+        const i = parseInt(g.getAttribute('data-i'), 10);
+        const m = LAST_AREA; if(!m || !(i >= 0)) return;
+        const NS = 'http://www.w3.org/2000/svg';
+        const old = sv.querySelector('#hpick'); if(old) old.remove();
+        const gg = document.createElementNS(NS, 'g'); gg.setAttribute('id', 'hpick');
+        const ln = document.createElementNS(NS, 'line');
+        const xx = m.xOf(i);
+        ln.setAttribute('x1', xx.toFixed(1)); ln.setAttribute('x2', xx.toFixed(1));
+        ln.setAttribute('y1', m.padT); ln.setAttribute('y2', (m.padT + m.ph).toFixed(1));
+        ln.setAttribute('stroke', 'var(--dim)'); ln.setAttribute('stroke-width', '1'); ln.setAttribute('stroke-dasharray', '3 3');
+        const ci = document.createElementNS(NS, 'circle');
+        ci.setAttribute('cx', xx.toFixed(1)); ci.setAttribute('cy', m.yOf(m.c[i]).toFixed(1)); ci.setAttribute('r', '3.5'); ci.setAttribute('fill', 'var(--text)');
+        gg.appendChild(ln); gg.appendChild(ci); sv.appendChild(gg);
+        const lab = labelId ? document.getElementById(labelId) : null;
+        if(lab && m.tt && m.tt[i] != null){
+          const dt = new Date(m.tt[i] * 1000);
+          lab.textContent = fmt(m.c[i]);
+          lab.title = (dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1) + '/' + dt.getUTCFullYear());
+        }
+      });
+    }
     if(labelId && d.c.length){ const lab = document.getElementById(labelId); if(lab) lab.textContent = (window.__hlOverride != null ? window.__hlOverride : fmt(d.c[d.c.length - 1])); }
   });
 }
