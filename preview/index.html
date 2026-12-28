@@ -160,9 +160,12 @@
     .hnews{display:flex;flex-direction:column;min-height:0;padding-block-start:32px}
     .hnews .newsblock{flex:1;display:flex;flex-direction:column;min-height:0;margin-block-end:0}
     .hnews #newsbody{flex:1;min-height:0;display:flex}
-    .hnews .newsrail{flex:1;align-items:stretch}
-    .hnews .ncard{height:auto}
-    .hnews .ncard .nt{-webkit-line-clamp:9}
+    /* on desktop the rail becomes a vertical list, so the tall column fills with headlines
+       instead of one card stretched over empty space */
+    .hnews .newsrail{flex:1;flex-direction:column;overflow-x:hidden;overflow-y:auto;align-items:stretch;scroll-snap-type:none}
+    .hnews .ncard{flex:0 0 auto;min-height:0}
+    .hnews .ndots{display:none}
+    .hnews .ncard .nt{-webkit-line-clamp:4}
   }
   .invtiles{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block-end:4px}
   .invempty{display:flex;align-items:center;gap:8px;font-size:var(--f12);color:var(--dim);padding:2px 0 10px}
@@ -861,7 +864,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '138 · الهوم على الديسكتوب: بادج الجلسة فوق كارت الأخبار والعمود بيملا الشاشة';
+window.__PREVIEW_ROUND__ = '139 · الهوم ديسكتوب: عمود الأخبار قايمة رأسية بتملا الطول';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
