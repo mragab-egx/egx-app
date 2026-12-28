@@ -935,7 +935,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '165 · رجوع شكل الشارت: الأرقام جوه الرسمة، بدون عمود جانبي ولا خط فاصل';
+window.__PREVIEW_ROUND__ = '166 · الشموع: المقياس شامل المدى، الأرقام على خطوط الشبكة، التواريخ مش مكررة، وهامش للشمعة الأولى والأخيرة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4809,10 +4809,19 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     if(lv < lo){ lo = lv; loI = i; }
   }
   const base = (refPrice != null && isFinite(refPrice)) ? refPrice : vals[0];
-  const minV = Math.min(lo, base);
-  const maxV = Math.max(hi, base);
-  const span = (maxV - minV) || (maxV * 0.01) || 1;
-  const xAt = (i) => padL + (i / (bars.length - 1)) * (W - padL - padR);
+  let minV = Math.min(lo, base);
+  let maxV = Math.max(hi, base);
+  /* a little air above and below, then snap to the tick grid: every number sits on a grid line
+     and no candle, wick or fill is ever drawn outside the plot */
+  const rawSpan = (maxV - minV) || (maxV * 0.01) || 1;
+  const yStep = niceStep(rawSpan / 4);
+  minV = Math.floor((minV - rawSpan * 0.08) / yStep) * yStep;
+  maxV = Math.ceil((maxV + rawSpan * 0.08) / yStep) * yStep;
+  const span = (maxV - minV) || 1;
+  /* half a candle of air at each end so the first and last candle never touch the edge */
+  const slotW0 = (W - padL - padR) / Math.max(1, bars.length);
+  const edgeX = Math.min(Math.max(6, slotW0 * 0.9), 12);
+  const xAt = (i) => padL + edgeX + (bars.length > 1 ? (i / (bars.length - 1)) : 0) * Math.max(10, (W - padL - padR - edgeX * 2));
   const yAt = (v) => padT + (1 - (v - minV) / span) * (H - padT - padB);
   SIM = { bars: bars, svg: svg, W: W, H: H, padL: padL, padR: padR, padT: padT, padB: padB, minV: minV, span: span,
           xAt: xAt, yAt: yAt };
@@ -4896,10 +4905,13 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   };
   const tickCount = Math.max(2, Math.min(4, Math.floor((W - padL - padR) / 78)));
   const xLabels = [];
+  const seenLbl = {};
   for(let k = 0; k < tickCount; k++){
     const i = Math.round(k * (bars.length - 1) / Math.max(1, tickCount - 1));
     const b = bars[i]; if(!b) continue;
     const lbl = dateLbl(b); if(!lbl) continue;
+    if(seenLbl[lbl]) continue;                       /* «ديسمبر» مرتين مش ليبلين */
+    seenLbl[lbl] = 1;
     const x = Math.min(W - padR - 12, Math.max(padL + 12, xAt(i)));
     xLabels.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--dim)" font-size="9.5">' + lbl + '</text>');
   }
