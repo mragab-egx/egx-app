@@ -356,12 +356,12 @@
 
   /* Thndr-style clean Stock & Index head + Minimal Simple Chart */
   /* header is a card, the same family as the home cards: same surface, border, radius */
-  .th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 11px;margin-block-end:10px}
-  /* one thin line of session numbers: the chart keeps the space */
-  .th-sess{display:flex;flex-wrap:nowrap;gap:0 12px;align-items:baseline;padding:1px 0 4px;font-size:10px;
-           color:var(--dim);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-  .th-sess::-webkit-scrollbar{display:none}
-  .th-sess .sv{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;flex:0 0 auto}
+  .th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 12px 7px;margin-block-end:8px}
+  /* two thin rows of session numbers, right aligned: nothing is cut and the chart keeps the space */
+  .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:1px 0 2px;font-size:10px;color:var(--dim)}
+  .th-sess .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;white-space:nowrap;max-width:100%}
+  @media (max-width:400px){ .th-sess .srow{gap:7px} .th-sess .sv b{font-size:10px} .th-sess .sv i{font-size:8.5px} }
+  .th-sess .sv{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
   .th-sess .sv i{font-style:normal;opacity:.75;font-size:9px}
   .th-sess .sv b{font-weight:700;color:var(--text);font-size:10.5px;font-variant-numeric:tabular-nums}
   .th-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block-start:12px;padding-block-start:10px;border-block-start:1px dashed var(--line)}
@@ -453,7 +453,7 @@
   .th-act{position:relative;width:38px;height:38px;display:grid;place-items:center;border:0;background:transparent;color:var(--text);cursor:pointer;border-radius:10px;padding:0}
   .th-act:hover{background:var(--card)}
   .th-act.fav-on{color:#FACC15}
-  .th-prow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block-start:14px}
+  .th-prow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block-start:8px}
   .th-pb{display:flex;flex-direction:column;min-width:0}
   .th-lbl{font-size:12px;color:var(--dim);font-weight:500}
   .th-price{display:flex;align-items:baseline;gap:6px;margin-block-start:3px}
@@ -462,7 +462,7 @@
   .th-chg{font-size:13.5px;font-weight:600;margin-block-start:5px;display:inline-flex;align-items:center;gap:4px}
   .th-logo-wrap{width:50px;height:50px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;border:1px solid var(--line);background:var(--card)}
   .th-logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
-  .th-tabsrow{display:flex;align-items:center;gap:10px;margin-block-start:16px}
+  .th-tabsrow{display:flex;align-items:center;gap:10px;margin-block-start:8px}
   .th-tabsrow .th-tabs{margin-block-start:0;flex:1 1 auto;min-width:0;padding-inline:1px;gap:6px;
     -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 10px),transparent 100%);
     mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 10px),transparent 100%)}
@@ -473,13 +473,13 @@
     .th-tabsrow .th-anabtn{padding:8px 11px}
     .th-tabsrow .th-anabtn span{display:none}
   }
-  .th-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-block-start:16px}
+  .th-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-block-start:0}
   .th-tabs::-webkit-scrollbar{display:none}
   .thtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;transition:background .15s,color .15s}
   .thtab.on{background:color-mix(in srgb,var(--text) 13%,var(--bg));border-color:transparent;color:var(--text);font-weight:700}
   .thtab-cnt{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);direction:ltr}
   .th-mktrow{gap:10px;flex-wrap:wrap}
-  .th-mktrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-block-start:12px;flex-wrap:nowrap}
+  .th-mktrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-block-start:6px;flex-wrap:nowrap}
   .th-mktrow .th-anagrp{order:2}
   .th-mktrow .th-mktpill{order:1;max-width:none;flex-shrink:0}
   .th-mktpill .pilltxt{display:flex;flex-direction:row;align-items:center;gap:4px;line-height:1.25;font-size:10.5px;font-weight:600;text-align:end;white-space:nowrap}
@@ -547,7 +547,10 @@
   /* Minimalist Simple Line Chart (no box, no grid, high/low peak tags, touch scrub) */
   .simplewrap{position:relative;margin-block:10px 6px;min-height:228px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   #simpleChart{width:100%;height:228px;display:block;overflow:visible}
-  #simpleTip{position:absolute;top:0;left:8px;right:8px;font-size:11px;font-weight:600;color:var(--dim);background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:3px 8px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:normal;text-align:center;line-height:1.45}
+  #simpleTip{position:absolute;top:-2px;left:8px;right:8px;font-size:9.5px;font-weight:600;color:var(--dim);
+             background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:8px;
+             padding:1px 7px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;overflow:hidden;
+             text-overflow:ellipsis;text-align:center;line-height:1.5}
   #simpleTip.on{opacity:1}
   .sim-readout{display:none;flex-wrap:wrap;gap:2px 10px;margin-block-start:6px;padding:6px 9px;border:1px solid color-mix(in srgb,#818CF8 55%,var(--line));background:color-mix(in srgb,#818CF8 10%,transparent);border-radius:9px;font-size:11.5px;line-height:1.55;color:var(--txt);font-variant-numeric:tabular-nums}
   .sim-readout.on{display:flex}
@@ -813,6 +816,7 @@
   body.chartfs .chartwrap{flex:1 1 auto;min-height:0;border:0;border-radius:0;background:#000;display:flex;flex-direction:column}
   html[data-theme="light"] body.chartfs .chartwrap{background:#fff}
   body.chartfs #chart{flex:1 1 auto;height:auto;min-height:0;position:relative;inset:auto}
+  #vwapNote{font-size:10px;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
   body.chartfs #anaBox, body.chartfs #quickRead, body.chartfs #coBlock, body.chartfs .rngbar, body.chartfs .axends, body.chartfs #vwapNote{display:none}
   body.chartfs .pane{flex:0 0 auto;border-block-start-color:#1C1F26}
   html[data-theme="light"] body.chartfs .pane{border-block-start-color:var(--line)}
@@ -908,7 +912,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '144 · شارت داخلي: ٤–٥ خطوات سعر على المحور';
+window.__PREVIEW_ROUND__ = '145 · كارت السهم أقصر، أرقام الجلسة سطرين، بوكس الشموع صغير، الكابشن بيلف';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2216,7 +2220,9 @@ function thStatsFill(q, tries){
     bits.push([ar ? 'حجم' : 'Vol', volNow != null ? fmtCompactNum(volNow) : '—']);
     bits.push([ar ? 'قيمة' : 'Value', valNow != null ? fmtCompactNum(valNow) : '—']);
   }
-  el.innerHTML = bits.map(b => '<span class="sv"><i>' + b[0] + '</i><b class="num">' + b[1] + '</b></span>').join('');
+  const rowOf = (arr) => '<div class="srow">' + arr.map(b => '<span class="sv"><i>' + b[0] + '</i><b class="num">' + b[1] + '</b></span>').join('') + '</div>';
+  /* row 1: the session's four prices · row 2: volume and value */
+  el.innerHTML = rowOf(bits.slice(0, 4)) + (bits.length > 4 ? rowOf(bits.slice(4)) : '');
 }
 function itemBody(it){
   if(LANG === 'ar' && it.body_ar && it.body_ar.length) return it.body_ar;
@@ -4649,7 +4655,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   }
   const mode = simpleModeGet();
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
-  const H = 224, padL = 8, padR = 56, padT = 12, padB = 30;
+  const H = 224, padL = 8, padR = 56, padT = 20, padB = 30;
   const vals = bars.map(b => b.close);
   let hi = -Infinity, lo = Infinity, hiI = 0, loI = 0;
   for(let i = 0; i < bars.length; i++){
