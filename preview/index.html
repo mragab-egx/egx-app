@@ -825,7 +825,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '95 · الإشعار أصغر ولونين: أصفر للمتابعة وأزرق للعام';
+window.__PREVIEW_ROUND__ = '96 · تحديد مدة بإصبعين وتفاصيل الشمعة على الشارت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3996,6 +3996,80 @@ function sliceLastSessions(bars, nSessions){
   }
   return bars.slice();
 }
+
+/* ---- two-finger range selection + single-tap candle details on the simple chart ---- */
+let SIM = null, SIM_SEL = null, SIM_TIP = null;
+function simDateOf(b){
+  if(!b) return '';
+  if(typeof b.time === 'number'){ const d = new Date(b.time * 1000); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  if(b.time && b.time.year) return b.time.year + '-' + String(b.time.month).padStart(2,'0') + '-' + String(b.time.day).padStart(2,'0');
+  return '';
+}
+function simDrawSel(){
+  if(!SIM || !SIM.svg) return;
+  const old = SIM.svg.querySelector('#simSel'); if(old) old.remove();
+  if(!SIM_SEL) return;
+  const { xAt, W, padT, H, padB } = SIM;
+  const i0 = Math.min(SIM_SEL.i0, SIM_SEL.i1), i1 = Math.max(SIM_SEL.i0, SIM_SEL.i1);
+  if(i1 - i0 < 1) return;
+  const b0 = SIM.bars[i0], b1 = SIM.bars[i1];
+  const x0 = xAt(i0), x1 = xAt(i1);
+  const sel = SIM.bars.slice(i0, i1 + 1);
+  const hi = Math.max.apply(null, sel.map(b => (b.high != null ? b.high : b.close)));
+  const lo = Math.min.apply(null, sel.map(b => (b.low != null ? b.low : b.close)));
+  const c0 = b0.close, c1 = b1.close;
+  const chg = c0 ? ((c1 - c0) / c0 * 100) : 0;
+  const ar = (LANG === 'ar');
+  const d0 = simDateOf(b0), d1 = simDateOf(b1);
+  const days = (typeof b0.time === 'number' && typeof b1.time === 'number') ? Math.max(1, Math.round((b1.time - b0.time) / 86400)) : (i1 - i0);
+  const rows = [
+    (ar ? 'من ' : 'from ') + d0 + (ar ? ' إلى ' : ' to ') + d1,
+    (ar ? 'المدة: ' : 'range: ') + days + (ar ? ' يوم' : ' days'),
+    (ar ? 'التغير: ' : 'change: ') + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%' + ' (' + (c1 - c0 >= 0 ? '+' : '') + fmt(c1 - c0) + ')',
+    (ar ? 'أعلى ' : 'high ') + fmt(hi) + ' · ' + (ar ? 'أدنى ' : 'low ') + fmt(lo)
+  ];
+  const top = padT - 24 < 4 ? 6 : padT - 24;
+  const boxW = Math.min(W - 12, 232);
+  const boxX = Math.max(6, Math.min(W - boxW - 6, x0 - 10));
+  let g = '<g id="simSel">' +
+    '<rect x="' + x0.toFixed(1) + '" y="' + padT + '" width="' + Math.max(1, x1 - x0).toFixed(1) + '" height="' + (H - padT - padB) + '" fill="rgba(99,102,241,.16)" stroke="none"/>' +
+    '<line x1="' + x0.toFixed(1) + '" y1="' + padT + '" x2="' + x0.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+    '<line x1="' + x1.toFixed(1) + '" y1="' + padT + '" x2="' + x1.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+    '<rect x="' + boxX.toFixed(1) + '" y="' + top + '" width="' + boxW + '" height="' + (rows.length * 13 + 8) + '" rx="6" fill="rgba(12,16,23,.92)" stroke="#818CF8" stroke-width="1"/>';
+  rows.forEach((r, k) => {
+    g += '<text x="' + (boxX + 6).toFixed(1) + '" y="' + (top + 14 + k * 13) + '" font-size="9.5" fill="#E5E7EB" direction="' + (ar ? 'rtl' : 'ltr') + '" text-anchor="' + (ar ? 'end' : 'start') + '">' + (ar ? '' : '') + '</text>';
+  });
+  /* the text needs its own anchor point per direction, so write it again properly */
+  g = g.replace(/<text[^>]*><\/text>/g, '');
+  rows.forEach((r, k) => {
+    const tx = ar ? (boxX + boxW - 6) : (boxX + 6);
+    g += '<text x="' + tx.toFixed(1) + '" y="' + (top + 14 + k * 13) + '" font-size="9.5" fill="#E5E7EB" text-anchor="' + (ar ? 'end' : 'start') + '" direction="' + (ar ? 'rtl' : 'ltr') + '">' + esc(r) + '</text>';
+  });
+  g += '</g>';
+  SIM.svg.insertAdjacentHTML('beforeend', g);
+}
+function simClearSel(){ SIM_SEL = null; if(SIM && SIM.svg){ const o = SIM.svg.querySelector('#simSel'); if(o) o.remove(); } }
+function simSelect(a, b){ if(!SIM) return; SIM_SEL = { i0: a, i1: b }; simDrawSel(); }
+function simShowTip(i, clientX, clientY){
+  if(!SIM) return;
+  const b = SIM.bars[Math.max(0, Math.min(SIM.bars.length - 1, i))];
+  const tip = document.getElementById('simpleTip');
+  if(!b || !tip) return;
+  const ar = (LANG === 'ar');
+  const o = b.open != null ? b.open : b.close, c = b.close;
+  const h = b.high != null ? b.high : Math.max(o, c), l = b.low != null ? b.low : Math.min(o, c);
+  tip.innerHTML = '<div style="font-weight:700;margin-block-end:2px">' + simDateOf(b) + '</div>' +
+    '<div>' + (ar ? 'فتح ' : 'O ') + fmt(o) + ' · ' + (ar ? 'إغلاق ' : 'C ') + fmt(c) + '</div>' +
+    '<div>' + (ar ? 'أعلى ' : 'H ') + fmt(h) + ' · ' + (ar ? 'أدنى ' : 'L ') + fmt(l) + '</div>';
+  tip.style.display = 'block';
+  const wrap = document.getElementById('simpleWrap');
+  const r = wrap ? wrap.getBoundingClientRect() : { left: 0, top: 0, width: 340 };
+  const x = Math.max(4, Math.min(r.width - 120, (clientX || r.left) - r.left + 8));
+  tip.style.left = x + 'px';
+  tip.style.top = '6px';
+}
+function simHideTip(){ const tip = document.getElementById('simpleTip'); if(tip){ tip.style.display = 'none'; tip.innerHTML = ''; } }
+window.__simSelect = simSelect; window.__simClear = simClearSel;
 function renderSimpleChart(bars, refPrice, isIntraday){
   const svg = document.getElementById('simpleChart');
   const wrap = document.getElementById('simpleWrap');
@@ -4022,6 +4096,8 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   const span = (maxV - minV) || (maxV * 0.01) || 1;
   const xAt = (i) => padL + (i / (bars.length - 1)) * (W - padL - padR);
   const yAt = (v) => padT + (1 - (v - minV) / span) * (H - padT - padB);
+  SIM = { bars: bars, svg: svg, W: W, H: H, padL: padL, padR: padR, padT: padT, padB: padB, minV: minV, span: span,
+          xAt: xAt, yAt: yAt };
   const lastV = vals[vals.length - 1];
   const up = (lastV >= base);
   const lineCol = up ? 'var(--up)' : 'var(--down)';
@@ -4060,6 +4136,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     '<text x="' + loX + '" y="' + loY + '" text-anchor="middle" fill="var(--dim)" font-size="12" font-weight="600" style="font-variant-numeric:tabular-nums">' + fmt(lo) + '</text>' +
     '<line id="scLine" x1="0" x2="0" y1="' + padT + '" y2="' + (H - padB) + '" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3" stroke-width="1" style="display:none"/>' +
     '<circle id="scDot" cx="0" cy="0" r="4.5" fill="' + lineCol + '" stroke="var(--bg)" stroke-width="2" style="display:none"/>';
+  simDrawSel();
 
   const priceEl = document.getElementById('thPriceNum');
   const chgEl = document.getElementById('thChgLine');
@@ -4089,8 +4166,13 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     if(scLine){ scLine.setAttribute('x1', cx); scLine.setAttribute('x2', cx); scLine.style.display = ''; }
     if(scDot){ scDot.setAttribute('cx', cx); scDot.setAttribute('cy', cy); scDot.style.display = (mode === 'candles' ? 'none' : ''); }
     if(tip){
-      const ohlc = (mode === 'candles' && b.open != null) ? (' · O ' + fmt(b.open) + ' H ' + fmt(b.high) + ' L ' + fmt(b.low)) : '';
-      tip.textContent = fmtScrubDate(b.time) + ohlc;
+      const _o = b.open != null ? b.open : b.close;
+      const _h = b.high != null ? b.high : Math.max(_o, b.close);
+      const _l = b.low != null ? b.low : Math.min(_o, b.close);
+      const arT = (LANG === 'ar');
+      tip.textContent = fmtScrubDate(b.time) + ' · ' +
+        (arT ? 'فتح ' : 'O ') + fmt(_o) + ' · ' + (arT ? 'إغلاق ' : 'C ') + fmt(b.close) + ' · ' +
+        (arT ? 'أعلى ' : 'H ') + fmt(_h) + ' · ' + (arT ? 'أدنى ' : 'L ') + fmt(_l);
       tip.classList.add('on');
     }
     if(priceEl) priceEl.textContent = fmt(b.close);
@@ -4109,11 +4191,43 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     if(priceEl && origPrice) priceEl.textContent = origPrice;
     if(chgEl && origChgHtml){ chgEl.className = origChgCls; chgEl.innerHTML = origChgHtml; }
   };
-  wrap.onpointerdown = (e) => { scrubbing = true; showAt(e.clientX); };
-  wrap.onpointermove = (e) => { if(scrubbing || e.pointerType === 'mouse') showAt(e.clientX); };
-  wrap.onpointerup = reset;
-  wrap.onpointercancel = reset;
-  wrap.onpointerleave = reset;
+  /* two fingers pick a range; one finger keeps the candle it touched on screen */
+  const idxAtX = (clientX) => {
+    const r = svg.getBoundingClientRect();
+    const rel = Math.max(0, Math.min(1, (clientX - r.left - padL) / Math.max(1, r.width - padL - padR)));
+    return Math.round(rel * (bars.length - 1));
+  };
+  let twoFingers = false;
+  if(!wrap.__twoFinger){
+    wrap.__twoFinger = 1;
+    wrap.addEventListener('touchstart', (e) => {
+      if(e.touches && e.touches.length === 2){
+        twoFingers = true;
+        reset();
+        simSelect(idxAtX(e.touches[0].clientX), idxAtX(e.touches[1].clientX));
+        e.preventDefault();
+      }
+    }, { passive: false });
+    wrap.addEventListener('touchmove', (e) => {
+      if(e.touches && e.touches.length === 2){
+        twoFingers = true;
+        simSelect(idxAtX(e.touches[0].clientX), idxAtX(e.touches[1].clientX));
+        e.preventDefault();
+      }
+    }, { passive: false });
+    wrap.addEventListener('touchend', (e) => {
+      if(twoFingers && (!e.touches || e.touches.length === 0)) twoFingers = false;
+    });
+  }
+  wrap.onpointerdown = (e) => {
+    if(twoFingers) return;
+    if(SIM_SEL){ simClearSel(); reset(); return; }   /* a tap anywhere clears the range */
+    scrubbing = true; showAt(e.clientX);
+  };
+  wrap.onpointermove = (e) => { if(twoFingers) return; if(scrubbing || e.pointerType === 'mouse') showAt(e.clientX); };
+  wrap.onpointerup = () => { scrubbing = false; };   /* the last candle stays readable until the next tap */
+  wrap.onpointercancel = () => { scrubbing = false; };
+  wrap.onpointerleave = (e) => { if(e.pointerType === 'mouse') reset(); };
 }
 function numOr0(x){ return (x == null || !isFinite(x)) ? null : x; }
 async function drawStock(tk, keepRange){
