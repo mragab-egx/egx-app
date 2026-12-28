@@ -819,7 +819,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '91 · الأخبار من غير HTML · أسعار تحت الجنيه بـ3 خانات';
+window.__PREVIEW_ROUND__ = '92 · تنظيف كامل لنص الفيد: مفيش تاج مقطوع ولا بويلربليت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2025,12 +2025,12 @@ function itemBody(it){
   return null;
 }
 /* feed descriptions often carry the outlet's own furniture; strip it before it reaches a card */
-const NEWS_JUNK = /(بويلربليت|boilerplate|subscribe|sign up|newsletter|read more|اقرأ المزيد|اشترك|النشرة البريدية|جميع الحقوق محفوظة|all rights reserved|copyright|تابعونا|follow us|جريدة البورصة|EnterpriseAM|enterprise)/i;
+const NEWS_JUNK = /(بويلربليت|boilerplate|subscribe|sign up|newsletter|read more|اقرأ المزيد|اشترك|النشرة البريدية|جميع الحقوق محفوظة|all rights reserved|copyright|تابعونا|follow us|جريدة البورصة|EnterpriseAM|enterprise|ظهرت المقالة|أولاً على|appeared first on)/i;
 function cleanNewsText(x){
   let out = String(x || '');
   out = out.replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
            .replace(/&quot;/gi, '"').replace(/&#0?39;/gi, "'").replace(/&#8217;/g, '’');
-  out = out.replace(/<[^>]*>/g, ' ');                 /* raw feed markup is never text */
+  out = out.replace(/<\/?[a-z][^>]*>?/gi, ' ');      /* feed markup, including a tag cut mid-string, is never text */
   out = out.split(/\n+/).filter(line => !NEWS_JUNK.test(line)).join(' ');
   out = out.replace(/[A-Za-z0-9+\/=_-]{24,}/g, ' ');   /* scraped tokens and base64 runs are not a summary */
   out = out.replace(/\s+/g, ' ').trim();
