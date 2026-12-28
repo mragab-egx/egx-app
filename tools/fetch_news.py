@@ -397,3 +397,16 @@ if __name__ == "__main__":
           "img:", sum(1 for x in eg if x.get("image")),
           "| gl:", len(gl), "body:", sum(1 for x in gl if x.get("body") or x.get("summary")),
           "img:", sum(1 for x in gl if x.get("image")))
+
+    # The official EGX close report (trades + investor split) and the fundamentals are
+    # separate scrapers that nothing scheduled. Running them here means every refresh
+    # that rebuilds news.json also refreshes those two files, so a new session date
+    # never leaves overview.json with trades/investors = null.
+    import subprocess, sys, os
+    for script in ("tools/fetch_market_overview.py", "tools/fetch_fundamentals.py"):
+        if not os.path.exists(script):
+            continue
+        try:
+            subprocess.run([sys.executable, script], check=False, timeout=900)
+        except Exception as e:
+            print("post-news fetch skipped:", script, e)

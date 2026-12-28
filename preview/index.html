@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '124 · خطوة ٥: switch + مصفوفات وحلقات + دوال بترجع أكتر من قيمة';
+window.__PREVIEW_ROUND__ = '125 · رجوع الأندرويد + بيانات السيولة في التحديث التلقائي';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -8284,6 +8284,31 @@ function route(){
   return screenHome();
 }
 window.addEventListener('hashchange', route);
+
+/* Android hardware back: the APK calls this and closes the app only when it returns 'exit'.
+   Order: top sheet → fullscreen chart → one step back in the router → exit. */
+window.__onAndroidBack = function(){
+  try {
+    const sheets = document.querySelectorAll('#sheetModal');
+    if(sheets.length){
+      const top = sheets[sheets.length - 1];
+      if(typeof closeSheet === 'function') closeSheet(); else top.remove();
+      return 'back';
+    }
+    if(typeof stkFsOn === 'function' && stkFsOn()){ stkSetFs(false); return 'back'; }
+    if(document.body.classList.contains('chartfs')){ document.body.classList.remove('chartfs'); try { stkFsMark(); } catch(e){} return 'back'; }
+    const dtb = document.getElementById('dtbar');
+    if(dtb && dtb.classList.contains('on')){ dtb.classList.remove('on'); return 'back'; }
+    const h = location.hash || '';
+    const atHome = (h === '' || h === '#' || h === '#/' || h === '#/egx');
+    if(!atHome){
+      if(history.length > 1) history.back();
+      else location.hash = '#/egx';
+      return 'back';
+    }
+  } catch(e){}
+  return 'exit';
+};
 function measureHeader(){
   const h = document.querySelector('header');
   if(h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px');
