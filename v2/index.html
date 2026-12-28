@@ -930,7 +930,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '153 · بوكس الشمعة أصغر، الشارت لآخر اليمين، شريط التابات اتشال من صفحات التفاصيل، ولون الخط بيتبع الفترة';
+window.__PREVIEW_ROUND__ = '154 · إصلاح: الشارت البسيط رجع يرسم (متغير اللون القديم كان بيكسر الرسم)';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4822,7 +4822,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
       return '<path d="M ' + xAt(0).toFixed(1) + ',' + (H - padB) + ' L ' + pts + ' L ' + xAt(bars.length - 1).toFixed(1) + ',' + (H - padB) + ' Z" fill="url(#scGrad)"/>';
     })();
   const grad = (mode === 'candles') ? '' :
-    '<defs><linearGradient id="scGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + BLUE + '" stop-opacity="0.30"/><stop offset="100%" stop-color="' + BLUE + '" stop-opacity="0.02"/></linearGradient></defs>';
+    '<defs><linearGradient id="scGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + lineCol + '" stop-opacity="0.30"/><stop offset="100%" stop-color="' + lineCol + '" stop-opacity="0.02"/></linearGradient></defs>';
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   svg.innerHTML = grad +
     gridLines.join('') +
