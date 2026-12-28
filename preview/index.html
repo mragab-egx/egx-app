@@ -152,10 +152,20 @@
   .ndot{width:5px;height:5px;border-radius:3px;background:var(--line);transition:width .15s,background .15s}
   .ndot.on{width:14px;background:var(--accent)}
   @media (min-width:1100px){
-    .homewrap{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"news top" "news rest";gap:16px;align-items:start}
+    .homewrap{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"sess top" "news rest";grid-template-rows:auto 1fr;gap:16px;align-items:stretch}
+    .homewrap > .sessionline{grid-area:sess}
     .htop{grid-area:top} .hnews{grid-area:news} .hrest{grid-area:rest}
+    /* the news column runs the full height instead of leaving a dead gap under the card */
+    .hnews{display:flex;flex-direction:column;min-height:0}
+    .hnews .newsblock{flex:1;display:flex;flex-direction:column;min-height:0;margin-block-end:0}
+    .hnews #newsbody{flex:1;min-height:0;display:flex}
+    .hnews .newsrail{flex:1;align-items:stretch}
+    .hnews .ncard{height:auto}
+    .hnews .ncard .nt{-webkit-line-clamp:9}
   }
   .invtiles{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block-end:4px}
+  .invempty{display:flex;align-items:center;gap:8px;font-size:var(--f12);color:var(--dim);padding:2px 0 10px}
+  .invempty .addbtn.sm{width:26px;height:26px;min-width:26px;font-size:16px}
   .invtiles::-webkit-scrollbar{display:none}
   .invtile{flex:0 0 auto;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);min-width:140px}
   .invtile .nm2{font-size:var(--f11);color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -224,6 +234,9 @@
   /* global rows: same visual order in both languages, icon left, name, spark, badge, value */
   .row.growltr{direction:ltr}
   .row.growltr .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:520px){
+    .row.growltr .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:var(--f11);line-height:1.25}
+  }
   .spk svg{display:block}
   .row > .meta{display:none}
   .circ{position:relative;width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
@@ -628,7 +641,7 @@
   #legend #legMini{display:none}
   #legend.collapsed #legMini{display:block;font-size:10px;line-height:1.5;direction:ltr;text-align:start}
   #legend #legMini b{font-weight:700}
-  #legend{position:absolute;top:8px;left:8px;z-index:9;font-size:11px;line-height:1.55;pointer-events:none;
+  #legend{position:absolute;top:8px;left:8px;z-index:9;font-size:11px;line-height:1.55;pointer-events:none;max-width:64%;
           background:color-mix(in srgb, var(--bg) 62%, transparent);border-radius:7px;padding:2px 5px;
           color:var(--text);text-shadow:0 0 4px var(--bg)}
   #legend .lgp{font-size:12px;font-weight:700;direction:ltr;display:inline-flex;align-items:center;gap:5px}
@@ -689,7 +702,7 @@
   html[data-theme="light"] body.chartfs #fsRailTab{background:#fff;color:#14161A;border-color:var(--line)}
 
   /* Draggable Floating Favorite Drawing Tools Pill Bar (orange-circled feature!) */
-  body.chartfs #fsFavBar{display:flex;position:fixed;top:calc(104px + var(--sat));right:68px;z-index:325;
+  body.chartfs #fsFavBar{display:flex;position:fixed;top:calc(150px + var(--sat));right:62px;z-index:325;
     align-items:center;gap:2px;padding:4px 6px;border-radius:10px;background:rgba(26,29,36,.94);color:#E5E7EB;
     border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr}
   html[data-theme="light"] body.chartfs #fsFavBar{background:rgba(255,255,255,.95);color:#14161A;border-color:var(--line);box-shadow:0 6px 20px rgba(0,0,0,.12)}
@@ -815,12 +828,13 @@
     .stockpage{grid-template-columns:1fr 336px 300px}
   }
   @media (max-height:480px) and (orientation:landscape){
-    .app{grid-template-rows:auto 1fr auto;grid-template-columns:1fr;grid-template-areas:"head" "main" "nav"}
     nav.rail{display:none}
-    main{padding-block-end:10px}
-    nav.bottom{position:static;inset-inline:auto;inset-block-end:auto;min-height:44px;display:grid;
-               grid-template-columns:repeat(3,1fr);grid-template-rows:auto;border-inline-start:0;border-block-start:1px solid var(--line)}
-    nav.bottom a{color:var(--text);font-weight:600;font-size:var(--f11);min-height:40px;padding:4px 0}
+    main{padding-block-end:calc(48px + var(--sab))}
+    /* the bar stays a horizontal row pinned to the bottom, exactly like portrait */
+    nav.bottom{position:fixed;inset-inline:0;inset-block-end:0;min-height:44px;height:44px;display:grid;
+               grid-template-columns:repeat(3,1fr);grid-template-rows:auto;border-inline-start:0;
+               border-block-start:1px solid var(--line);padding-block-end:0;z-index:60}
+    nav.bottom a{color:var(--text);font-weight:600;font-size:var(--f11);min-height:0;padding:4px 0}
     nav.bottom a.on{color:var(--accent)}
     header{min-height:48px;height:auto}
   }
@@ -846,7 +860,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '136 · الشارت على الفريم المضاء من أول رسم، شريط الأسعار كامل، قيمة التداول، اللاندسكيب، النصوص، البحث، مصدر المكونات';
+window.__PREVIEW_ROUND__ = '137 · الهوم بيملا المساحة، سطر جلسة واحد، استثماراتي المختفي، legend الشارت، أسماء عالمي';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1400,6 +1414,14 @@ function slText(st){
   const dl = (S.live && S.live.delay_minutes != null) ? (LANG === 'ar' ? 'متأخر ~' + S.live.delay_minutes + 'د' : '~' + S.live.delay_minutes + 'm') : '';
   const short = [clock ? (LANG === 'ar' ? 'تحديث ' + clock : 'upd ' + clock) : '', dl].filter(Boolean).join(' · ');
   const t2 = short ? ' · ' + short : '';
+  const wdTxt = (function(){
+    const raw = S.meta && S.meta.session_date;
+    if(!raw) return '';
+    const dd = new Date(raw + 'T00:00:00');
+    if(isNaN(dd)) return '';
+    const WD = LANG === 'ar' ? ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    return WD[dd.getDay()] + ' ';
+  })();
   if(st === 'on') return (LANG === 'ar' ? 'بيانات جلسة ' + d : 'Session ' + d) + t2;
   if(st === 'stale'){
     const age = dataAgeDays();
@@ -1407,7 +1429,7 @@ function slText(st){
                             : (LANG === 'ar' ? 'بيانات قديمة' : 'Older data');
     return pre + ' · ' + d + t2;
   }
-  return (LANG === 'ar' ? 'إغلاق ' + d : 'Close ' + d) + t2;
+  return (LANG === 'ar' ? 'إغلاق ' + wdTxt + d : 'Close ' + wdTxt + d) + t2;
 }
 function sessionLight(mk){
   const st = sessionState(mk);
@@ -1442,7 +1464,8 @@ function sessionLine(mk, noLight){
   const line = LANG === 'ar'
     ? 'إغلاق يومي · آخر إغلاق ' + wd + ' ' + md + (ageTxt ? ' · ' + ageTxt : '')
     : 'End-of-day · last close ' + wd + ' ' + md + (ageTxt ? ' · ' + ageTxt : '');
-  return '<div class="sessionline">' + (noLight ? '' : sessionLight(key)) + ' <span>' + num(line) + '</span></div>';
+  /* one line only: the badge already carries the session date, the update clock and the delay */
+  return '<div class="sessionline">' + (noLight ? '' : sessionLight(key)) + '</div>';
 }
 function setActive(sec){
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
@@ -1637,7 +1660,7 @@ function tapeHtml(){
 function tapeSlotCount(){
   const tp = document.getElementById('tape');
   const w = (tp ? tp.clientWidth : 360) - 20;
-  return Math.max(2, Math.min(6, Math.floor(w / 172)));
+  return Math.max(2, Math.min(6, Math.floor(w / 112)));
 }
 let TAPE_ROT = 0;
 function tapeSlice(){
@@ -1758,10 +1781,9 @@ function investmentsHtml(){
   const st = invStats();
   let head = '<h2>' + t('holdings') + '</h2>';
   if(!st.open.length){
-    return head + '<div class="card" style="display:flex;align-items:center;gap:12px">' +
-      '<button class="addbtn" id="addPos">+</button>' +
-      '<div><div style="font-weight:600">' + t('no_holdings') + '</div>' +
-      '<div class="dim" style="font-size:var(--f12)">' + t('add_pos') + '</div></div></div>';
+    /* nothing to show: one thin line instead of an empty card in the middle of the home screen */
+    return '<div class="invempty"><button class="addbtn sm" id="addPos">+</button>' +
+      '<span>' + t('no_holdings') + '</span><span class="dim">' + t('add_pos') + '</span></div>';
   }
   return head + '<div class="invtiles">' + st.open.map(p => invTileHtml(p, st.value)).join('') +
     '<div class="invtile" style="display:grid;place-items:center;min-width:64px"><button class="addbtn" id="addPos">+</button></div>' +
@@ -2805,7 +2827,10 @@ function priceCovered(p){
 function tickFmtCovered(arr){
   return arr.map(s => {
     const p = parseFloat(String(s).replace(/[^0-9.\-]/g, ''));
-    return (isFinite(p) && priceCovered(p)) ? '' : s;
+    if(!isFinite(p)) return s;
+    if(priceCovered(p)) return '';
+    /* the axis was printing 13.000000000000001: format every tick like a price */
+    return fmt(p);
   });
 }
 
@@ -3731,7 +3756,11 @@ function aggBars(raw, tf){
   if(cur) out.push(cur);
   return out;
 }
+let MAIN_PREC = 2;
 function addSeriesCompat(ch, kind, opts){
+  if(kind !== 'HistogramSeries' && opts && opts.priceFormat == null){
+    opts = Object.assign({}, opts, { priceFormat:{ type:'price', precision:MAIN_PREC, minMove:(MAIN_PREC === 4 ? 0.0001 : 0.01) } });
+  }
   const K = LightweightCharts[kind];
   if(ch.addSeries && K) return ch.addSeries(K, opts);
   if(kind === 'CandlestickSeries') return ch.addCandlestickSeries(opts);
@@ -4665,6 +4694,7 @@ async function drawStock(tk, keepRange){
     autoSize:true,
     crosshair:{ mode: ANA.on ? 0 : 1 }
   });
+  try { const _lp = bars.length ? bars[bars.length - 1].close : null; MAIN_PREC = (_lp != null && _lp < 1) ? 4 : 2; } catch(e){ MAIN_PREC = 2; }
   const savedCt = ctype();
   const CT = proMode ? (STK.proCt || (savedCt === 'line' ? 'candles' : savedCt)) : ((STK && STK.ct) ? STK.ct : savedCt);
   const LINE = (CT === 'line' || CT === 'linemark' || CT === 'stepline');
@@ -4824,7 +4854,8 @@ async function drawStock(tk, keepRange){
     const ch = (qq.change_pct != null) ? qq.change_pct : ((pb && pb.close) ? (lb.close - pb.close) / pb.close * 100 : 0);
     const lastShow = (qq.last != null) ? qq.last : lb.close;
     const col = (ch >= 0 ? C().up : C().down);
-    const col2 = (function(){ try { return localStorage.getItem('ac-leg-col') === '1'; } catch(e){ return false; } })();
+    /* collapsed by default so the legend never sits on top of the candles; the ⌃ button expands it */
+    const col2 = (function(){ try { return localStorage.getItem('ac-leg-col') !== '0'; } catch(e){ return true; } })();
     let lh = '<div class="lgtop"><span class="lgp" style="color:' + col + '">' + fmt(lastShow) + ' <span class="pill ' + cls(ch) + '" style="font-size:9px;padding:1px 6px;vertical-align:1px">' + num(pct(ch)) + '</span></span></div><div id="legRows">';
     const hid = lgHidden();
     LEG.forEach(x => { if(x.val == null || !isFinite(x.val)) return;
