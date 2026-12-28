@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '125 · رجوع الأندرويد + بيانات السيولة في التحديث التلقائي';
+window.__PREVIEW_ROUND__ = '126 · أخبار الشركة: مفيش خلط بين شركتين بكلمة عامة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5733,8 +5733,10 @@ function wireRng(tk){
 }
 function matchCompanyNews(items, tk, sym){
   if(!tk || !items || !items.length) return [];
-  const STOP = new Set(['شركة','الشركة','المصرية','مصر','للاستثمار','القابضة','التجاري','العربية','الدولية','العامة','للخدمات','المتحدة','جروب','مجموعة','company','holding','egypt','egyptian','group','international','general','arab','national','development','trading','for','and','co','sae']);
-  const tokens = [String(tk).toLowerCase()];
+  /* generic words carry no identity: a story about Alexandria Pharmaceuticals must not
+     land on Alexandria Container Handling just because both say «الإسكندرية» */
+  const STOP = new Set(['شركة','الشركة','المصرية','مصر','للاستثمار','للاستثمارات','القابضة','التجاري','التجارية','العربية','الدولية','العالمية','العامة','للخدمات','المتحدة','جروب','مجموعة','للصناعات','الصناعية','الوطنية','الاهلية','الأهلية','الاسكندرية','الإسكندرية','اسكندرية','القاهرة','الجيزة','الدلتا','الوجه','القناة','قناة','السويس','بورسعيد','الاسماعيلية','الشرقية','الغربية','البحيرة','المنوفية','اسيوط','أسيوط','الاقصر','الأقصر','اسوان','أسوان','سيناء','الوادي','الوادى','الشروق','النهار','اليوم','البنك','بنك','مجموعة','الاستثمار','استثمار','المالية','للتنمية','تنمية','انظمة','أنظمة','التكنولوجيا','للاغذية','للأغذية','اغذية','أغذية','الادوية','الأدوية','ادوية','أدوية','الاسمنت','الأسمنت','اسمنت','أسمنت','الحديد','حديد','والصلب','صلب','الملابس','الغزل','والنسيج','الزيوت','الصابون','الكابلات','كابلات','الالكترونيات','السيارات','سيارات','الشحن','النقل','العقارية','العقارات','عقارات','للتعمير','التعمير','المقاولات','مقاولات','الطاقة','طاقة','البترول','بترول','الغاز','غاز','company','holding','egypt','egyptian','group','international','general','arab','national','development','trading','for','and','co','sae','investment','industries','industrial','bank','financial','capital','foods','food','pharma','pharmaceutical','pharmaceuticals','cement','steel','textile','shipping','transport','real','estate','construction','energy','petroleum','gas','electric','power','united','first','middle','east','north','south','new','city','delta','canal','suez','alexandria','cairo','giza','port','said']);
+  const tokens = [];
   const addWords = (s) => {
     String(s || '').replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, ' ').split(/\s+/).forEach(w => {
       const lw = w.trim().toLowerCase();
@@ -5742,9 +5744,13 @@ function matchCompanyNews(items, tk, sym){
     });
   };
   if(sym){ addWords(sym.name_ar); addWords(sym.name_en); }
-  const uniq = [...new Set(tokens)];
+  const symTokens = [...new Set(tokens)];
+  const uniq = symTokens.length ? symTokens : [];
+  const tickerLc = String(tk).toLowerCase();
   return items.map((it, idx) => ({ it, idx })).filter(({ it }) => {
     const hay = ((it.title || '') + ' ' + (it.title_ar || '') + ' ' + ((it.body || []).slice(0, 2).join(' '))).toLowerCase();
+    /* the ticker itself is always a strong hit; without distinctive name words we stop there */
+    if(hay.indexOf(tickerLc) !== -1) return true;
     return uniq.some(tok => hay.indexOf(tok) !== -1);
   });
 }
