@@ -962,7 +962,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '175 · السعر والتغير بيتبعوا مؤشر التتبع وبيرجعوا لما تشيل إيدك';
+window.__PREVIEW_ROUND__ = '176 · اسم السهم مش مكرر في صفوف الرادار';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3001,7 +3001,7 @@ function openScreener(){
       const c = (q.change_pct == null) ? '' : (q.change_pct > 0 ? 'up' : (q.change_pct < 0 ? 'down' : ''));
       return '<button class="scr-row" data-tk="' + r.ticker + '">' +
         '<span class="scr-tk">' + r.ticker + '</span>' +
-        '<span class="scr-nm">' + (r.name || r.ticker) + '</span>' +
+        '<span class="scr-nm">' + ((r.name && r.name !== r.ticker) ? r.name : '') + '</span>' +
         '<span class="scr-px num">' + (q.last != null ? fmt(q.last) : '—') + '</span>' +
         '<span class="scr-ch ' + c + ' num">' + (q.change_pct != null ? pct(q.change_pct) : '—') + '</span>' +
       '</button>';
