@@ -726,15 +726,16 @@
     body.chartfs #fshead .fs-tk{font-size:12.5px}
     body.chartfs #fshead .fs-nm{font-size:10px;max-width:45vw}
     body.chartfs #fshead .fs-x{width:30px;height:30px;font-size:17px}
-    body.chartfs #fstop{inset-block-start:calc(34px + var(--sat));height:34px;padding-inline:calc(6px + var(--sal)) calc(6px + var(--sar))}
+    body.chartfs #fstop{inset-block-start:calc(34px + var(--sat));height:auto;min-height:34px;padding-inline:calc(6px + var(--sal)) calc(6px + var(--sar));padding-block:2px}
+    body.chartfs #fstop .mid{flex-wrap:wrap;overflow:visible;align-content:flex-start;row-gap:2px;max-height:66px}
     body.chartfs #fstop .fc{min-height:26px;padding:2px 6px;font-size:11px}
-    body.chartfs #fsrail{top:calc(68px + var(--sat));left:var(--sal);width:40px;padding:4px 3px calc(6px + var(--sab));gap:2px}
+    body.chartfs #fsrail{top:calc(102px + var(--sat));left:var(--sal);width:40px;padding:4px 3px calc(6px + var(--sab));gap:2px}
     body.chartfs #fsrail button{width:30px;height:28px}
     body.chartfs #fsRailTab{left:calc(40px + var(--sal));bottom:calc(10px + var(--sab));height:32px;width:16px}
     body.chartfs.fs-tools-off #fsRailTab{left:var(--sal)}
-    body.chartfs .chartcol{padding:calc(68px + var(--sat)) var(--sar) var(--sab) calc(40px + var(--sal))}
+    body.chartfs .chartcol{padding:calc(102px + var(--sat)) var(--sar) var(--sab) calc(40px + var(--sal))}
     body.chartfs.fs-tools-off .chartcol{padding-left:var(--sal)}
-    body.chartfs #fsFavBar{top:calc(74px + var(--sat))}
+    body.chartfs #fsFavBar{top:calc(108px + var(--sat))}
     body.chartfs #legend{font-size:9.5px;line-height:1.25;gap:1px;top:4px;left:6px}
     body.chartfs #legend .lgi{font-size:9.5px}
     body.chartfs .pane{height:48px!important;min-height:44px}
@@ -787,7 +788,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '77 · شارة الجلسة بقت بتقول تاريخ البيانات الحقيقي';
+window.__PREVIEW_ROUND__ = '78 · شريط الشارت بيلف سطرين · فاحص أسهم حقيقي · الأكثر تداولاً بالفلوس';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1392,6 +1393,12 @@ function filtered(){
   if(S.chip === 'active') list = list.filter(r => r.status !== 'suspended');
   if(S.chip === 'suspended') list = list.filter(r => r.status === 'suspended');
   if(S.chip === 'mine'){ const mine = getList(); list = list.filter(r => mine.indexOf(r.ticker) !== -1); }
+  if(S.scrIdx && S.scrIdx !== 'all'){
+    const set = new Set((((S.members || {})[S.scrIdx] || {}).members || []).map(x => x.t));
+    list = list.filter(r => set.has(r.ticker));
+  }
+  if(S.scrDir === 'up') list = list.filter(r => ((S.quotes[r.ticker] || {}).change_pct || 0) > 0);
+  if(S.scrDir === 'down') list = list.filter(r => ((S.quotes[r.ticker] || {}).change_pct || 0) < 0);
   if(S.q){
     const q = S.q.trim().toLowerCase();
     list = list.filter(r => (r.ticker||'').toLowerCase().includes(q) ||
@@ -1399,8 +1406,10 @@ function filtered(){
   }
   const ch = (r) => { const q = S.quotes[r.ticker] || {}; return q.change_pct == null ? -1e9 : q.change_pct; };
   const bars = (r) => (S.quotes[r.ticker] || {}).bars || 0;
+  const tv = (r) => { const q = S.quotes[r.ticker] || {}; return (q.value || 0) || (q.volume || 0) || 0; };
   if(S.sort === 'change') list.sort((a,b) => ch(b) - ch(a));
   else if(S.sort === 'bars') list.sort((a,b) => bars(b) - bars(a));
+  else if(S.sort === 'traded') list.sort((a,b) => tv(b) - tv(a));
   else list.sort((a,b) => (a.status === 'suspended' ? 1 : 0) - (b.status === 'suspended' ? 1 : 0));
   return list;
 }
@@ -1830,8 +1839,9 @@ function openSell(id){
 let SEC = 'egx';
 function secRows(){
   if(SEC === 'traded'){
-    return S.symbols.filter(r => r.status !== 'suspended')
-      .sort((a,b) => ((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0)).slice(0, 8);
+    const tv = (r) => { const q = S.quotes[r.ticker] || {}; return (q.value || 0) || (q.volume || 0) || 0; };
+    return S.symbols.filter(r => r.status !== 'suspended' && tv(r) > 0)
+      .sort((a,b) => tv(b) - tv(a)).slice(0, 8);
   }
   if(SEC === 'mine'){
     return getList().map(t => S.symbols.find(r => r.ticker === t)).filter(Boolean).slice(0, 12);
@@ -2525,6 +2535,36 @@ function screenHome(){
     '<div class="hrest">' + investmentsHtml() + '<div id="secWrap">' + sectionHtml() + '</div></div></div>';
   wireTape(); wireNews(); wireInvestments(); wireSections(); wireHomeCards(); setHomeChart(hchartCode());
 }
+/* a screener that actually filters, instead of dropping the user on the plain list */
+function openScreener(){
+  const ar = (LANG === 'ar');
+  const opt = (k, label) => '<option value="' + k + '">' + label + '</option>';
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(
+    '<h3>' + (ar ? 'فاحص الأسهم' : 'Stock Screener') + '</h3>' +
+    '<div class="kv"><span>' + (ar ? 'المؤشر' : 'Index') + '</span><select id="scrIdx" class="cc-sel">' +
+      opt('all', ar ? 'كل الأسهم' : 'All stocks') + opt('EGX30', 'EGX30') + opt('EGX70', 'EGX70') + opt('EGX100', 'EGX100') +
+    '</select></div>' +
+    '<div class="kv"><span>' + (ar ? 'الترتيب' : 'Sort by') + '</span><select id="scrSort" class="cc-sel">' +
+      opt('change', ar ? 'أعلى تغير' : 'Biggest change') + opt('traded', ar ? 'الأكثر تداولاً' : 'Most traded') + opt('bars', ar ? 'أطول تاريخ' : 'Longest history') +
+    '</select></div>' +
+    '<div class="kv"><span>' + (ar ? 'الاتجاه' : 'Direction') + '</span><select id="scrDir" class="cc-sel">' +
+      opt('all', ar ? 'الكل' : 'All') + opt('up', ar ? 'رابح بس' : 'Gainers only') + opt('down', ar ? 'خاسر بس' : 'Losers only') +
+    '</select></div>' +
+    '<div class="row2"><button class="btn primary" id="scrGo">' + (ar ? 'اعرض النتائج' : 'Show results') + '</button></div>'
+  ));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
+  if(!sh) return;
+  const go = sh.querySelector('#scrGo');
+  if(go) go.onclick = () => {
+    S.scrIdx = sh.querySelector('#scrIdx').value;
+    S.scrDir = sh.querySelector('#scrDir').value;
+    S.sort = sh.querySelector('#scrSort').value;
+    S.chip = 'all';
+    closeSheet();
+    location.hash = '#/list';
+    screenList();
+  };
+}
 function screenList(){
   const backList = '<div class="stockhead"><a href="#/egx" class="iconbtn">' + (LANG === 'ar' ? '→' : '←') + '</a><b>' + t('stocks') + '</b></div>';
   setActive('egx');
@@ -2544,6 +2584,7 @@ function screenList(){
       '<span class="chip ' + (S.sort==='default'?'on':'') + '" data-sort="default">' + t('sort_default') + '</span>' +
       '<span class="chip ' + (S.sort==='change'?'on':'') + '" data-sort="change">' + t('sort_change') + '</span>' +
       '<span class="chip ' + (S.sort==='bars'?'on':'') + '" data-sort="bars">' + t('sort_bars') + '</span>' +
+      '<span class="chip ' + (S.sort==='traded'?'on':'') + '" data-sort="traded">' + t('most_traded') + '</span>' +
     '</div>' +
     (filtered().length ? '<div class="rowlist">' + filtered().map(rowHtml).join('') + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const qi = $('#q');
@@ -4325,7 +4366,7 @@ async function drawStock(tk, keepRange){
     if(useAiAna && AI_RES){
       (AI_RES.lines || []).forEach(ln => {
         if(ln.price == null || !isFinite(ln.price)) return;
-        cs.createPriceLine({ price:ln.price, color:ln.color, axisLabelColor:ln.color, axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:(ln.style != null ? ln.style : 2), axisLabelVisible:true, title:ln.title });
+        cs.createPriceLine({ price:ln.price, color:ln.color, lineWidth:1, lineStyle:(ln.style != null ? ln.style : 2), axisLabelVisible:false, title:'' });
       });
       LEG.push({ label: '✦ ' + (AP.school || 'smc').toUpperCase() + ' (' + tfTag + ')', color:'#A855F7', val: bars[bars.length - 1].close });
       if(abox){
@@ -6044,7 +6085,7 @@ function openCurrencyConverter(){
     USD: ar ? 'دولار أمريكي (USD)' : 'US Dollar (USD)',
     EUR: ar ? 'يورو (EUR)' : 'Euro (EUR)',
     SAR: ar ? 'ريال سعودي (SAR)' : 'Saudi Riyal (SAR)',
-    GOLD24: ar ? 'جرام ذهب عيار 24' : 'Gold 24K (1g)',
+    GOLD24: ar ? 'جرام ذهب عيار 24' : 'Gold 24K (per gram)',
     BTC: ar ? 'بيتكوين (BTC)' : 'Bitcoin (BTC)'
   };
   const opts = Object.keys(ratesToEgp).map(k => '<option value="' + k + '">' + labels[k] + '</option>').join('');
@@ -6071,7 +6112,8 @@ function openCurrencyConverter(){
     out.innerHTML = Object.keys(ratesToEgp).filter(k => k !== from).map(k => {
       const val = inEgp / (ratesToEgp[k] || 1);
       const dec = (k === 'BTC') ? 6 : 2;
-      return '<div class="cc-line"><span>' + labels[k] + '</span><b>' + val.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + '</b></div>';
+      const unit = (k === 'GOLD24') ? (ar ? ' جرام' : ' g') : (k === 'BTC') ? ' BTC' : ' ' + k;
+      return '<div class="cc-line"><span>' + labels[k] + '</span><b>' + val.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + unit + '</b></div>';
     }).join('');
   };
   render();
@@ -6229,7 +6271,7 @@ function openSettings(){
   on('mnPine', () => { closeSheet(); openPineEditor(null, STK && STK.tk ? STK.tk : null); });
   on('mnHm', () => { closeSheet(); location.hash = '#/heatmap'; });
   on('mnConv', () => { closeSheet(); openCurrencyConverter(); });
-  on('mnScreener', () => { closeSheet(); location.hash = '#/list'; });
+  on('mnScreener', () => { closeSheet(); openScreener(); });
   on('mnInfl', () => { closeSheet(); location.hash = '#/inflation'; });
 }
 
@@ -6407,6 +6449,7 @@ function screenHeatmap(){
     if(HM_FILTER === 'egx70') return m70.has(s.ticker);
     return true;
   });
+  const hmMissing = S.symbols.length - stocks.length;
   const bySec = {};
   stocks.forEach(s => {
     const fd = (S.fund && S.fund[s.ticker]) || {};
@@ -6443,6 +6486,9 @@ function screenHeatmap(){
       '<button class="chip' + (HM_FILTER === 'egx70' ? ' on' : '') + '" data-hmf="egx70">EGX70</button>' +
       '<button class="chip' + (HM_SIZE === 'mcap' ? ' on' : '') + '" data-hms="mcap">' + (ar ? 'حسب القيمة السوقية' : 'By Market Cap') + '</button>' +
       '<button class="chip' + (HM_SIZE === 'eq' ? ' on' : '') + '" data-hms="eq">' + (ar ? 'أحجام متساوية' : 'Equal size') + '</button>' +
+    '</div>' +
+    '<div class="dim" style="font-size:11px;margin-block-end:6px">' +
+      (ar ? 'الخريطة بترسم ' + stocks.length + ' سهم ليهم سعر · ' + hmMissing + ' من غير سعر (موقوف أو من غير بيانات)' : 'Drawing ' + stocks.length + ' stocks with a price · ' + hmMissing + ' without one (suspended or no data)') +
     '</div>' +
     secsHtml +
   '</div>';
