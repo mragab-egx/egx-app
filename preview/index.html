@@ -962,7 +962,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '178 · قراءة الشارت جوه حدود الرسم، ونسخة واحدة بس';
+window.__PREVIEW_ROUND__ = '179 · القراءة بتظهر تاني والتغير بيتحسب على الشمعة اللي قبلها';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5042,16 +5042,22 @@ function renderSimpleChart(bars, refPrice, isIntraday){
         [arT ? 'فتح' : 'O', fmt(_o)], [arT ? 'إغلاق' : 'C', fmt(b.close)],
         [arT ? 'أعلى' : 'H', fmt(_h)], [arT ? 'أدنى' : 'L', fmt(_l)]
       ]);
+      tip.style.display = 'block';            /* a redraw hides it; the scrub brings it back */
       tip.classList.add('on');
       fitTipBox(tip);
     }
     /* the header price follows the finger, and goes back to the session close when it lifts */
     if(priceEl) priceEl.textContent = fmt(b.close);
-    if(chgEl && base){
-      const d2 = b.close - base, p2 = (d2 / base) * 100;
+    if(chgEl){
+      /* the read-out compares the bar to the one before it, not to a close from another month */
+      const prevB = idx > 0 ? bars[idx - 1] : null;
+      const base2 = (prevB && prevB.close) ? prevB.close : base;
+      const d2 = b.close - base2, p2 = (d2 / base2) * 100;
       const arw = p2 > 0 ? '↗' : (p2 < 0 ? '↙' : '→');
-      chgEl.className = 'th-chg ' + cls(p2);
-      chgEl.innerHTML = '<span class="num">' + arw + ' ' + (d2 >= 0 ? '+' : '-') + fmt(Math.abs(d2)) + ' (' + pct(p2) + ')</span>' + curTail;
+      if(base2){
+        chgEl.className = 'th-chg ' + cls(p2);
+        chgEl.innerHTML = '<span class="num">' + arw + ' ' + (d2 >= 0 ? '+' : '-') + fmt(Math.abs(d2)) + ' (' + pct(p2) + ')</span>' + curTail;
+      }
     }
   };
   const reset = () => {
