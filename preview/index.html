@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '107 · خطوة ٢: plotshape بإشارات ملوّنة + بانيل منفصل للمؤشرات تحت الشارت';
+window.__PREVIEW_ROUND__ = '108 · خطوة ٢: plotshape بإشارات ملوّنة + بانيل منفصل للمؤشرات تحت الشارت';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6256,11 +6256,6 @@ function pineParse(code){
       }
       if(t0 && t0.t === 'id' && t0.v === 'var' && t1 && t1.t === 'id' && L.toks[2] && L.toks[2].t === 'op' && L.toks[2].v === '='){
         out.push({ k:'assign', name: t1.v, expr: parseExpr(L.toks.slice(3), L.line), line: L.line });
-        continue;
-      }
-      if(t0 && t0.t === 'id' && (t0.v === 'indicator' || t0.v === 'study')){
-        const args = L.toks.slice(2);
-        out.push({ k:'decl', name: t0.v, toks: args, line: L.line });
         continue;
       }
       if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && t1.v === '('){
