@@ -844,7 +844,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '134 · Pine: دعم type (تعريف الحقول، Type.new، قراءة وكتابة الحقول، أنواع جوه أنواع)';
+window.__PREVIEW_ROUND__ = '135 · مطابقة الأخبار بالأسهم: اسم الشركة الكامل أو الكود بس — مفيش توسيم بكلمة مشتركة (المركز/الجديد/مصر/بورصة)';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5777,27 +5777,98 @@ function wireRng(tk){
   const ctb = document.getElementById('ctBtn');
   if(ctb) ctb.onclick = () => ctSheet(tk);
 }
+/* ---- news ↔ stock matching: the company must be NAMED — its full name, a brand word
+   that belongs to it alone, or the ticker itself. A word the name happens to share
+   with a macro story (المركز، الجديد، مصر، وزراء، بورصة …) never tags anything:
+   no clear company = the story stays general market news. ---- */
+let _NI = null, _NI_SRC = null;
+function newsIdx(){
+  if(_NI && _NI_SRC === S.symbols) return _NI;
+  const DIAC = /[\u064B-\u0652\u0670\u0640]/g;
+  const nm = (s) => String(s || '').replace(DIAC, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A').toLowerCase();
+  const ws = (s) => nm(s).replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const canon = (w) => { let x = w; for(let i = 0; i < 2; i++){ if(x.length > 4 && /^[\u0648\u0641\u0628\u0643\u0644]/.test(x)) x = x.slice(1); } if(x.length > 3 && x.indexOf('\u0627\u0644') === 0) x = x.slice(2); return x; };
+  const brand = (w) => { const c = canon(w); const ar = /[\u0600-\u06FF]/.test(c); const min = ar ? 4 : 2; return c.length >= min && !GEN.has(c) && !LOC.has(c); };
+  const GEN = new Set(['وزراء','وزير','رئيس','حكومه','مجلس','بنك','مركزي','ماليه','بترول','مخزون','استراتيجي','استراتيجيه','سلع','منتجات','بورصه','مؤشر','اسعار','سعر','سوق','اسهم','سهم','دولار','جنيه','اقتصاد','تضخم','مركبات','تراخيص','عطاء','اذون','خزانه','مليون','مليار','اجتماع','قرار','قانون','هيئه','جهاز','اداره','تطوير','استثمار','استثمارات','تمويل','خدمات','صناعه','تجاره','زراعه','نقل','شحن','طاقه','اسمنت','حديد','غزل','نسيج','ادويه','اغذيه','غذايي','غذاييه','غذائي','ملابس','سيارات','عقارات','مقاولات','كابلات','زيوت','صابون','ورق','تعبئه','مشروبات','دواجن','لحوم','اسماك','اسمده','كيماويات','الكترونيات','اتصالات','تكنولوجيا','برمجيات','مستشفيات','طبي','طبيب','مركز','جديد','عام','قابضه','مصريه','عربيه','دوليه','عالميه','متحده','اولي','اول','ثاني','وطنيه','اهليه','شركه','مجموعه','جروب','هولدنج','للصناعات','صناعيه','للخدمات','للتنميه','تنميه','للتعمير','تعمير','للاغذيه','للاستثمار','للاستثمارات','صناعات','انشاء','انشاءات','استصلاح','اراضي','استثماريه','وساطه','تامين','تامينات','لتامين','رعايه','صحيه','تعليم','فنادق','سياحه','مقاول','الومنيوم','بلاستيك','كرتون','خشب','اثاث','طباعه','نشر','اعلام','انتاج','فني','خدمي','تجاري','مالي','عقاري','صناعي','زراعي','للصناعه','الورقيه','الطبيه','معدنيه','بتروكيماويات','اسمدة','ادوية','غاز','نفط','تعدين','محاجر',
+    'medical','center','centre','pharmaceuticals','pharmaceutical','chemical','chemicals','industries','industrial','foods','food','textiles','cement','steel','construction','contracting','real','estate','development','engineering','insurance','hospital','hospitals','hotels','tourism','agriculture','agricultural','land','reclamation','trading','distribution','services','investments','investment','finance','financial','capital','paper','packaging','plastics','aluminium','cables','energy','power','petroleum','oils','soap','sugar','dairy','poultry','meat','fish','fertilizers','logistics','shipping','transport','telecom','telecommunications','technology','software','healthcare','education','entertainment','media','printing','publishing','furniture','wood','glass','ceramics','mining','drilling','building','materials','import','export','trade','for','and','the','of','to','in','at','by','with','from','index','market','stock','exchange','bank','banks','group','holding','company','co','sae','plc'].map(w => canon(nm(w))));
+  const LOC = new Set(['اسكندريه','قاهره','جيزه','دلتا','وجه','قناه','سويس','بورسعيد','اسماعيليه','شرقيه','غربيه','بحيره','منوفيه','اسيوط','اقصر','اسوان','سيناء','وادي','شروق','نهار','يوم','مصر','عين','شمس','حلوان','اكتوبر','عاشر','رمضان','مدينه','نصر','زمالك','معادي','جديده','طنطا','منصوره','زقازيق','دمياط','كفر','شيخ','بني','سويف','منيا','قليوب','فيوم','بدر','العلمين','ساحل','شمال','جنوب','شرق','غرب','وسط','دقي','مهندسين','سموحه','سيدي','جابر','برج','عرب','عالمين','نوبيع','غردقه','امارات','سعوديه','كويت','قطر','بحرين','عمان','اردن','سوريا','ليبيا','سودان','عراق','هند','صين','تركيا','امريكا','بريطانيا','فرنسا','المانيا','ايطاليا','اليابان','كوريا','روسيا','افريقيا','اسيا','اوروبا','خليج','مصري',
+    'egypt','egyptian','alexandria','cairo','giza','misr','delta','canal','suez','arab','international','global','national','general','united','first','middle','east','north','south','new','city','holding','group','company','co','sae','plc'].map(w => canon(nm(w))));
+  /* every word that appears in some company's name, with how many companies use it */
+  const wordCount = new Map();
+  (S.symbols || []).forEach(s => {
+    const set = new Set([].concat(ws(s.name_ar), ws(s.name_en)).map(canon));
+    set.forEach(w => wordCount.set(w, (wordCount.get(w) || 0) + 1));
+  });
+  const rows = (S.symbols || []).map(s => {
+    const arWords = ws(s.name_ar);
+    const arW = arWords.filter(w => !LOC.has(canon(w)));
+    const enWords = ws(s.name_en);
+    const coreAr = arWords.filter(brand).join(' ');
+    const coreEn = enWords.filter(brand).join(' ');
+    return {
+      ticker: s.ticker,
+      arFull: nm(s.name_ar).replace(/\s+/g, ' ').trim(),
+      arNoLoc: arW.join(' '),
+      arHasBrand: arW.some(brand),
+      enFull: nm(s.name_en).replace(/\b(co|company|s\.?a\.?e\.?|plc|holding|group)\b\.?/g, ' ').replace(/\s+/g, ' ').trim(),
+      core: coreAr || coreEn,
+      arWords: arWords,
+      enWords: enWords
+    };
+  });
+  const phraseCount = new Map();
+  rows.forEach(r => { if(r.arNoLoc) phraseCount.set(r.arNoLoc, (phraseCount.get(r.arNoLoc) || 0) + 1); });
+  const INFO = new Map();
+  rows.forEach(r => {
+    const keys = [];
+    const addPhrase = (p) => { if(p && p.indexOf(' ') !== -1 && p.length >= 6) keys.push({ type: 'phrase', v: p }); };
+    /* the full name is always a safe key */
+    addPhrase(r.arFull);
+    addPhrase(r.enFull);
+    /* the name with the city/region dropped: only if a brand word is left, or the
+       shortened form is long and belongs to a single company */
+    if(r.arNoLoc && r.arNoLoc !== r.arFull){
+      if(r.arHasBrand || (r.arNoLoc.split(' ').length >= 3 && phraseCount.get(r.arNoLoc) === 1)) addPhrase(r.arNoLoc);
+    }
+    /* a brand word (or two) that belongs to this company alone */
+    if(r.core && r.core.split(' ').length <= 3){
+      const toks = r.core.split(' ');
+      if(toks.every(t => wordCount.get(t) === 1)) keys.push({ type: 'tokens', v: toks });
+    }
+    /* a one-word name is usable only when that word is this company's alone */
+    if(r.arWords.length === 1){
+      const c = canon(r.arWords[0]);
+      if(c.length >= 4 && wordCount.get(c) === 1 && !GEN.has(c) && !LOC.has(c)) keys.push({ type: 'tokens', v: [c] });
+    }
+    INFO.set(r.ticker, keys);
+  });
+  _NI = { INFO: INFO, nm: nm, ws: ws, canon: canon, txt: new Map() };
+  _NI_SRC = S.symbols;
+  return _NI;
+}
 function matchCompanyNews(items, tk, sym){
   if(!tk || !items || !items.length) return [];
-  /* generic words carry no identity: a story about Alexandria Pharmaceuticals must not
-     land on Alexandria Container Handling just because both say «الإسكندرية» */
-  const STOP = new Set(['شركة','الشركة','المصرية','مصر','للاستثمار','للاستثمارات','القابضة','التجاري','التجارية','العربية','الدولية','العالمية','العامة','للخدمات','المتحدة','جروب','مجموعة','للصناعات','الصناعية','الوطنية','الاهلية','الأهلية','الاسكندرية','الإسكندرية','اسكندرية','القاهرة','الجيزة','الدلتا','الوجه','القناة','قناة','السويس','بورسعيد','الاسماعيلية','الشرقية','الغربية','البحيرة','المنوفية','اسيوط','أسيوط','الاقصر','الأقصر','اسوان','أسوان','سيناء','الوادي','الوادى','الشروق','النهار','اليوم','البنك','بنك','مجموعة','الاستثمار','استثمار','المالية','للتنمية','تنمية','انظمة','أنظمة','التكنولوجيا','للاغذية','للأغذية','اغذية','أغذية','الادوية','الأدوية','ادوية','أدوية','الاسمنت','الأسمنت','اسمنت','أسمنت','الحديد','حديد','والصلب','صلب','الملابس','الغزل','والنسيج','الزيوت','الصابون','الكابلات','كابلات','الالكترونيات','السيارات','سيارات','الشحن','النقل','العقارية','العقارات','عقارات','للتعمير','التعمير','المقاولات','مقاولات','الطاقة','طاقة','البترول','بترول','الغاز','غاز','company','holding','egypt','egyptian','group','international','general','arab','national','development','trading','for','and','co','sae','investment','industries','industrial','bank','financial','capital','foods','food','pharma','pharmaceutical','pharmaceuticals','cement','steel','textile','shipping','transport','real','estate','construction','energy','petroleum','gas','electric','power','united','first','middle','east','north','south','new','city','delta','canal','suez','alexandria','cairo','giza','port','said']);
-  const tokens = [];
-  const addWords = (s) => {
-    String(s || '').replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, ' ').split(/\s+/).forEach(w => {
-      const lw = w.trim().toLowerCase();
-      if(lw.length >= 4 && !STOP.has(lw)) tokens.push(lw);
-    });
-  };
-  if(sym){ addWords(sym.name_ar); addWords(sym.name_en); }
-  const symTokens = [...new Set(tokens)];
-  const uniq = symTokens.length ? symTokens : [];
-  const tickerLc = String(tk).toLowerCase();
-  return items.map((it, idx) => ({ it, idx })).filter(({ it }) => {
-    const hay = ((it.title || '') + ' ' + (it.title_ar || '') + ' ' + ((it.body || []).slice(0, 2).join(' '))).toLowerCase();
-    /* the ticker itself is always a strong hit; without distinctive name words we stop there */
-    if(hay.indexOf(tickerLc) !== -1) return true;
-    return uniq.some(tok => hay.indexOf(tok) !== -1);
+  const IX = newsIdx();
+  const keys = IX.INFO.get(tk) || [];
+  const tkRe = new RegExp('(^|[^a-z0-9])' + String(tk).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)');
+  return items.map((it, idx) => ({ it: it, idx: idx })).filter(({ it }) => {
+    let c = IX.txt.get(it);
+    if(!c){
+      const raw = (it.title || '') + ' ' + (it.title_ar || '') + ' ' + ((it.body || []).slice(0, 2).join(' ')) + ' ' + (it.summary || '');
+      c = { raw: raw, low: raw.toLowerCase(), n: IX.nm(raw).replace(/\s+/g, ' '), toks: null };
+      IX.txt.set(it, c);
+    }
+    if(tkRe.test(c.low)) return true;
+    if(!keys.length) return false;
+    for(let i = 0; i < keys.length; i++){
+      const k = keys[i];
+      if(k.type === 'phrase'){ if(c.n.indexOf(k.v) !== -1) return true; }
+      else {
+        if(!c.toks) c.toks = new Set(IX.ws(c.raw).map(IX.canon));
+        if(k.v.every(t => c.toks.has(t))) return true;
+      }
+    }
+    return false;
   });
 }
 function divDate(iso){
