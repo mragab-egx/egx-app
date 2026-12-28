@@ -908,7 +908,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '143 · شارت داخلي: شبكة وأرقام محور وتواريخ وتظليل أزرق تحت الخط';
+window.__PREVIEW_ROUND__ = '144 · شارت داخلي: ٤–٥ خطوات سعر على المحور';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4706,7 +4706,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     const m = (q <= 1 ? 1 : q <= 2 ? 2 : q <= 2.5 ? 2.5 : q <= 5 ? 5 : 10);
     return m * mag;
   };
-  const step = niceStep(span, 4);
+  const step = niceStep(span, 5);
   const gridLines = [];
   const gridLabels = [];
   for(let v = Math.ceil(minV / step) * step; v <= maxV + 1e-9; v += step){
