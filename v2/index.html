@@ -357,10 +357,13 @@
   /* Thndr-style clean Stock & Index head + Minimal Simple Chart */
   /* header is a card, the same family as the home cards: same surface, border, radius */
   .th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 11px;margin-block-end:10px}
-  .th-sess{display:flex;flex-wrap:wrap;gap:1px 12px;align-items:baseline;padding:2px 0 6px;font-size:10.5px;color:var(--dim)}
-  .th-sess .sv{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
-  .th-sess .sv i{font-style:normal;opacity:.85}
-  .th-sess .sv b{font-weight:700;color:var(--text);font-size:11.5px;font-variant-numeric:tabular-nums}
+  /* one thin line of session numbers: the chart keeps the space */
+  .th-sess{display:flex;flex-wrap:nowrap;gap:0 12px;align-items:baseline;padding:1px 0 4px;font-size:10px;
+           color:var(--dim);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+  .th-sess::-webkit-scrollbar{display:none}
+  .th-sess .sv{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;flex:0 0 auto}
+  .th-sess .sv i{font-style:normal;opacity:.75;font-size:9px}
+  .th-sess .sv b{font-weight:700;color:var(--text);font-size:10.5px;font-variant-numeric:tabular-nums}
   .th-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block-start:12px;padding-block-start:10px;border-block-start:1px dashed var(--line)}
   .th-stats.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .th-stats .liq-col{padding:2px 4px;border-inline-start:0}
@@ -482,9 +485,10 @@
   .th-mktpill .pilltxt{display:flex;flex-direction:row;align-items:center;gap:4px;line-height:1.25;font-size:10.5px;font-weight:600;text-align:end;white-space:nowrap}
   .th-mktpill{align-items:center}
   .th-mktpill .dot{margin-block-start:0}
-  .th-mktpill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--text) 9%,var(--bg));font-size:11.5px;font-weight:600;color:var(--text);white-space:nowrap}
+  .th-mktpill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--text) 9%,var(--bg));font-size:10px;font-weight:600;color:var(--text);white-space:nowrap;line-height:1.3}
   .th-mktpill.live{color:var(--up);background:color-mix(in srgb,var(--up) 14%,var(--bg))}
-  .th-mktpill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .th-mktpill.closed{color:#E05252;background:color-mix(in srgb,#E05252 14%,var(--bg))}
+  .th-mktpill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
   .th-anagrp{display:inline-flex;align-items:center;gap:5px}
   .th-anabtn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
   .th-anabtn:hover,.th-anabtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -904,7 +908,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '141 · دمج r140 + محفظتي + أجندة التوزيعات + رادار الفرص + مقارنة % + حاسبة المخاطرة + إصلاح سيولة المستثمرين';
+window.__PREVIEW_ROUND__ = '142 · صف أرقام الجلسة سطر رفيع، بادج الجلسة بلون وحجم أصغر، لوجو بديل واضح';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4326,8 +4330,9 @@ function stkLogoHtml(tk, cls){
   const img = (raw && !NO_LOGO.has(raw))
     ? '<img src="assets/logos/' + tk + '.png" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />'
     : '';
-  return '<div class="' + cls + '" style="position:relative;background:hsl(' + h + ' 42% 34%)">' +
-    '<span style="' + fsz + '">' + ini + '</span>' + img +
+  /* no logo file: the ticker itself on the company colour, never a blank circle */
+  return '<div class="' + cls + '" style="position:relative;background:hsl(' + h + ' 46% 36%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)">' +
+    '<span style="' + fsz + ';font-weight:800;letter-spacing:.3px;color:#fff">' + ini + '</span>' + img +
   '</div>';
 }
 function heartSvg(on){
@@ -4374,7 +4379,7 @@ function screenStock(tk){
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
     ? '<span class="th-mktpill live"><span class="dot"></span><span class="pilltxt">' + pillLabel() + '</span></span>'
-    : '<span class="th-mktpill"><span class="pilltxt"><span>' + t('mkt_closed') + '</span><span style="opacity:.8">' + (sessionDateTxt() ? '· ' + sessionDateTxt() : '') + '</span></span></span>';
+    : '<span class="th-mktpill closed"><span class="dot"></span><span class="pilltxt"><span>' + t('mkt_closed') + '</span>' + (sessionDateTxt() ? '<span style="opacity:.8">· ' + sessionDateTxt() + '</span>' : '') + '</span></span>';
   const subTkLine = idxRec ? '<span class="th-tk">' + (LANG === 'ar' ? 'مؤشر البورصة المصرية' : 'EGX Index') + '</span>' : '<span class="th-tk ltr">' + tk + '</span>';
   const head = '<div class="th">' +
       '<div class="th-top">' +
@@ -4400,7 +4405,7 @@ function screenStock(tk){
         '</div>' +
         stkLogoHtml(tk, 'th-logo-wrap') +
       '</div>' +
-      '<div class="th-stats' + (idxRec ? ' cols4' : '') + '">' + thStatsHtml(idxRec) + '</div>' +
+      thStatsHtml(idxRec) +
       '<div class="th-mktrow">' + thAnaControlsHtml() + mktPill + '</div>' +
       alertNoticeHtml(tk) +
     '</div>';
@@ -8749,7 +8754,7 @@ async function screenGlobalDetail(sym){
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
     ? '<span class="th-mktpill live"><span class="dot"></span><span class="pilltxt">' + pillLabel() + '</span></span>'
-    : '<span class="th-mktpill"><span class="pilltxt"><span>' + t('mkt_closed') + '</span><span style="opacity:.8">' + (sessionDateTxt() ? '· ' + sessionDateTxt() : '') + '</span></span></span>';
+    : '<span class="th-mktpill closed"><span class="dot"></span><span class="pilltxt"><span>' + t('mkt_closed') + '</span>' + (sessionDateTxt() ? '<span style="opacity:.8">· ' + sessionDateTxt() + '</span>' : '') + '</span></span>';
   const tabsHtml =
     '<button class="thtab on" data-thtab="details">' + (LANG === 'ar' ? 'التفاصيل' : 'Details') + '</button>' +
     '<button class="thtab" data-thtab="news">' + (LANG === 'ar' ? 'الأخبار' : 'News') + '</button>';
