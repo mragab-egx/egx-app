@@ -787,7 +787,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '76 · تاريخ الجلسة جنب كل سعر + ووركر تحديث كل ١٥ دقيقة';
+window.__PREVIEW_ROUND__ = '77 · شارة الجلسة بقت بتقول تاريخ البيانات الحقيقي';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1268,6 +1268,17 @@ function liveChip(){
   const hh = String(t2.getHours()).padStart(2, '0'), mm = String(t2.getMinutes()).padStart(2, '0');
   const dl = (L.delay_minutes != null) ? (LANG === 'ar' ? ' · متأخر ~' + L.delay_minutes + ' دقيقة' : ' · ~' + L.delay_minutes + ' min delayed') : '';
   return (LANG === 'ar' ? 'آخر تحديث ' : 'updated ') + hh + ':' + mm + dl;
+}
+/* a green "live" pill only when the numbers really are from today's session */
+function liveLabel(){
+  const d = sessionDateTxt();
+  const now = new Date();
+  const today = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0');
+  const lv = liveChip();
+  const tail = lv ? ' · ' + lv : '';
+  if(d && d === today) return (LANG === 'ar' ? 'بيانات جلسة ' + d : 'Session ' + d + ' data') + tail;
+  if(!d) return (LANG === 'ar' ? 'الجلسة مفتوحة' : 'Market open') + tail;
+  return (LANG === 'ar' ? 'الجلسة مفتوحة · البيانات من ' + d : 'Market open · data from ' + d) + tail;
 }
 function sessionStamp(){
   const d = sessionDateTxt();
@@ -2293,7 +2304,7 @@ function liquidityCardHtml(){
   const live = S.meta && S.meta.session_state === 'open';
   const moonSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const stHtml = live
-    ? '<span style="color:var(--up);display:inline-flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span>' + t('live_now') + '</span>'
+    ? '<span style="color:var(--up);display:inline-flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span>' + liveLabel() + '</span>'
     : '<span style="display:inline-flex;align-items:center;gap:4px">' + moonSvg + ' ' + t('mkt_closed') + '</span>';
   const dtTxt = fmtSessDateLong(liq.date || (S.meta && S.meta.session_date));
   return '<div class="liqcard" id="mktLiq">' +
@@ -2347,7 +2358,7 @@ function screenOverview(){
   const live = S.meta && S.meta.session_state === 'open';
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const stHtml = live
-    ? '<span style="color:var(--up);display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span>' + t('live_now') + '</span>'
+    ? '<span style="color:var(--up);display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span>' + liveLabel() + '</span>'
     : '<span style="display:inline-flex;align-items:center;gap:6px">' + moonSvg + ' ' + t('mkt_closed') + '</span>';
   const dtTxt = fmtSessDateLong(ov.date || liq.date || (S.meta && S.meta.session_date));
 
@@ -3675,7 +3686,7 @@ function screenStock(tk){
   const live = S.meta && S.meta.session_state === 'open';
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
-    ? '<span class="th-mktpill live"><span class="dot"></span>' + t('live_now') + '</span>'
+    ? '<span class="th-mktpill live"><span class="dot"></span>' + liveLabel() + '</span>'
     : '<span class="th-mktpill">' + moonSvg + ' ' + t('mkt_closed') + '</span>';
   const subTkLine = idxRec ? '<span class="th-tk">' + (LANG === 'ar' ? 'مؤشر البورصة المصرية' : 'EGX Index') + '</span>' : '<span class="th-tk ltr">' + tk + '</span>';
   const head = '<div class="th">' +
@@ -6323,7 +6334,7 @@ async function screenGlobalDetail(sym){
   const live = mktOpen(mktKeyFor(sym));
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
-    ? '<span class="th-mktpill live"><span class="dot"></span>' + t('live_now') + '</span>'
+    ? '<span class="th-mktpill live"><span class="dot"></span>' + liveLabel() + '</span>'
     : '<span class="th-mktpill">' + moonSvg + ' ' + t('mkt_closed') + '</span>';
   const tabsHtml =
     '<button class="thtab on" data-thtab="details">' + (LANG === 'ar' ? 'التفاصيل' : 'Details') + '</button>' +

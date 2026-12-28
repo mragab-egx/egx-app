@@ -1,6 +1,7 @@
 name = "egx-quotes"
 main = "quotes-worker.js"
 compatibility_date = "2026-12-01"
+account_id = "4950f4d49e143316a3a257ea5051f5cf"
 workers_dev = true
 
 # 08:00–12:45 UTC = 10:00–14:45 Cairo, Sunday–Thursday only.
@@ -8,6 +9,8 @@ workers_dev = true
 [triggers]
 crons = ["*/15 8-12 * * SUN-THU"]
 
+# Create it with: npx wrangler kv namespace create QUOTES
+# (or let worker/deploy.py create it through the API)
 [[kv_namespaces]]
 binding = "QUOTES"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
