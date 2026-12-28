@@ -930,7 +930,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '157 · الخط الفاصل بين الرسم والأرقام بقى ظاهر في الشارت الخطي كمان';
+window.__PREVIEW_ROUND__ = '158 · أرقام محور الشارت جوه عمودها على اليمين (كانت RTL فبتطلع بره الشاشة)';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4800,7 +4800,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     const y = yAt(v);
     if(y < padT - 2 || y > H - padB + 2) continue;
     gridLines.push('<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>');
-    gridLabels.push('<text x="' + (W - 2) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums">' + fmt(v) + '</text>');
+    gridLabels.push('<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" direction="ltr" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums;direction:ltr">' + fmt(v) + '</text>');
   }
   /* dates along the bottom: month name for daily bars, clock for intraday */
   const MNAMES = (LANG === 'ar') ? MONTHS_AR : MONTHS_EN;
