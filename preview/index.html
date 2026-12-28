@@ -118,7 +118,7 @@
   .infline{font-size:var(--f11);color:var(--dim);margin:8px 0 12px;padding-inline:6px;line-height:1.5;clear:both}
   .infline a{display:inline-block;padding-block:3px}
   .infline a{text-decoration:underline}
-  #hchart{height:250px;direction:ltr}
+  #hchart{height:150px;direction:ltr}
   .newsitem .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;font-size:var(--f12)}
   .newsitem .src{font-size:var(--f11);color:var(--dim);margin-block-start:2px}
   .searchbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
@@ -968,7 +968,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '186 · صفحة الذهب على قالب المؤشرات';
+window.__PREVIEW_ROUND__ = '188 · الشريط بيمشي على الشاشة اللي قدامك';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1816,6 +1816,9 @@ function renderTapePage(){
   tr.className = 'track';
   const row = pool.map(tapeSlotHtml).join('');
   tr.innerHTML = row + row;
+  /* the screen rebuilds this row on every visit, so the old drift has to stop with the old row */
+  if(TAPE_RAF){ try { cancelAnimationFrame(TAPE_RAF); } catch(e){} TAPE_RAF = 0; }
+  TAPE_XOK = false; TAPE_PAUSE = false;
   tapeMarqueeStart();
 }
 let TAPE_RAF = 0, TAPE_PAUSE = false, TAPE_RESUME2 = 0, TAPE_X = 0, TAPE_XOK = false;
