@@ -831,7 +831,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '114 · التوزيعات: ملف كامل 112 سهم + أسهم مجانية بعدد الأسهم مش جنيه';
+window.__PREVIEW_ROUND__ = '115 · خطوة ٤: مصفوفات array.* وحلقات for/while/for..in شغالة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6099,7 +6099,7 @@ function pineLexLine(src, lineNo){
       toks.push({ t:'id', v: src.slice(i, j), line: lineNo }); i = j; continue;
     }
     const two = src.substr(i, 2);
-    if(two === ':=' || two === '>=' || two === '<=' || two === '==' || two === '!=' || two === '=>'){
+    if(two === ':=' || two === '>=' || two === '<=' || two === '==' || two === '!=' || two === '=>' || two === '+=' || two === '-=' || two === '*=' || two === '/=' || two === '%='){
       toks.push({ t:'op', v: two, line: lineNo }); i += 2; continue;
     }
     if('+-*/%<>?:=(),[]'.indexOf(c) >= 0){ toks.push({ t:'op', v:c, line:lineNo }); i++; continue; }
@@ -6196,6 +6196,11 @@ function pineParse(code){
         if(tk.v === 'na' && !(peek() && peek().t === 'op' && peek().v === '(')) return { k:'na' };
         if(tk.v === 'true') return { k:'num', v:1 };
         if(tk.v === 'false') return { k:'num', v:0 };
+        if(isOp('<') && /^(array|matrix|map)\./.test(tk.v)){
+          while(i < toks.length && toks[i].v !== '>') i++;
+          i++;
+          if(isOp('(')){ i++; return postfix({ k:'call', name: tk.v, args: argsList(), line: tk.line }); }
+        }
         if(isOp('(')){ i++; return postfix({ k:'call', name: tk.v, args: argsList(), line: tk.line }); }
         return postfix({ k:'id', name: tk.v, line: tk.line });
       }
@@ -6261,8 +6266,33 @@ function pineParse(code){
         out.push({ k:'multi', names: names, expr: parseExpr(L.toks.slice(j + 2), L.line), line: L.line });
         continue;
       }
-      if(t0 && t0.t === 'id' && (t0.v === 'for' || t0.v === 'while')){
-        throw pineErr(L.line, 'الحلقات (' + t0.v + ') مش مدعومة في النسخة الحالية');
+      if(t0 && t0.t === 'id' && t0.v === 'for'){
+        const rest = L.toks.slice(1);
+        if(rest[0] && rest[0].t === 'id' && rest[1] && rest[1].v === 'in'){
+          const inExpr = parseExpr(rest.slice(2), L.line);
+          out.push({ k:'forin', name: rest[0].v, list: inExpr, body: child(L.indent), line: L.line });
+          continue;
+        }
+        if(!rest[0] || rest[0].t !== 'id' || !rest[1] || rest[1].v !== '='){
+          throw pineErr(L.line, 'صيغة for غير مفهومة — المتوقع for i = a to b');
+        }
+        let depth = 0, toAt = -1, byAt = -1;
+        for(let k = 2; k < rest.length; k++){
+          if(rest[k].v === '(') depth++;
+          else if(rest[k].v === ')') depth--;
+          else if(depth === 0 && rest[k].t === 'id' && rest[k].v === 'to' && toAt < 0) toAt = k;
+          else if(depth === 0 && rest[k].t === 'id' && rest[k].v === 'by' && byAt < 0) byAt = k;
+        }
+        if(toAt < 0) throw pineErr(L.line, 'صيغة for غير مفهومة — مفيش to');
+        const fromE = parseExpr(rest.slice(2, toAt), L.line);
+        const toE = parseExpr(rest.slice(toAt + 1, byAt < 0 ? rest.length : byAt), L.line);
+        const byE = byAt >= 0 ? parseExpr(rest.slice(byAt + 1), L.line) : null;
+        out.push({ k:'for', name: rest[0].v, from: fromE, to: toE, by: byE, body: child(L.indent), line: L.line });
+        continue;
+      }
+      if(t0 && t0.t === 'id' && t0.v === 'while'){
+        out.push({ k:'while', cond: parseExpr(L.toks.slice(1), L.line), body: child(L.indent), line: L.line });
+        continue;
       }
       const TYPE_WORDS = ['string','int','float','bool','color','line','label','box','table','array','map','matrix','varip','var','series','simple','const','input'];
       if(t0 && t0.t === 'id' && TYPE_WORDS.indexOf(t0.v) >= 0){
@@ -6289,6 +6319,12 @@ function pineParse(code){
           }
           continue;
         }
+      }
+      if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && /^(\+=|-=|\*=|\/=|%=)$/.test(t1.v)){
+        const op = t1.v[0];
+        const rhs = parseExpr(L.toks.slice(2), L.line);
+        out.push({ k:'assign', name: t0.v, expr: { k:'bin', op: op, a: { k:'id', name: t0.v, line: L.line }, b: rhs, line: L.line }, line: L.line });
+        continue;
       }
       if(t0 && t0.t === 'id' && t1 && t1.t === 'op' && (t1.v === '=' || t1.v === ':=')){
         const rhs = L.toks.slice(2);
@@ -6382,6 +6418,7 @@ function pineRun(code, bars, opts){
   const plots = [];
   const warnings = [];
   let overlay = true;
+  let scalarMode = false;
 
   const series = (f) => bars.map(f);
   const asArr = (x) => Array.isArray(x) ? x : new Array(N).fill(x);
@@ -6641,7 +6678,56 @@ function pineRun(code, bars, opts){
     'ta.vwma':'ta.vwma', 'ta.sar':'ta.sar', 'ta.stoch':'ta.stoch'
   };
 
+  const asList = (v) => (v && v.__arr) ? v.__arr : (Array.isArray(v) ? v : []);
+  function arrayFn(nm, args, line){
+    const A = args.filter(a => !a.name).map(a => evalNode(a.val));
+    const op = nm.replace(/^array\./, '');
+    const arrOf = (x) => { if(x && x.__arr) return x.__arr; if(Array.isArray(x) && x.__series !== true) return x; return null; };
+    if(op === 'new_float' || op === 'new_int' || op === 'new_bool' || op === 'new_string' || op === 'new_box' || op === 'new_line' || op === 'new_label' || op === 'new' || op === 'new_color'){
+      const size = A[0] == null ? 0 : Math.max(0, Math.round(numify(A[0]) || 0));
+      const init = A.length > 1 ? numify(A[1]) : (op === 'new_float' || op === 'new_int' ? 0 : null);
+      const out = [];
+      for(let i = 0; i < size; i++) out.push(init);
+      return { __arr: out };
+    }
+    const a = arrOf(A[0]);
+    if(a == null && op !== 'from') throw pineErr(line, '«' + nm + '» محتاج مصفوفة كأول وسيط');
+    switch(op){
+      case 'size': return a.length;
+      case 'get': { const i = Math.round(numify(A[1]) || 0); return (i >= 0 && i < a.length) ? a[i] : null; }
+      case 'set': { const i = Math.round(numify(A[1]) || 0); a[i] = A[2]; return A[2]; }
+      case 'push': a.push(A[1]); return a.length;
+      case 'unshift': a.unshift(A[1]); return a.length;
+      case 'pop': return a.length ? a.pop() : null;
+      case 'shift': return a.length ? a.shift() : null;
+      case 'insert': { const i = Math.round(numify(A[1]) || 0); a.splice(i, 0, A[2]); return null; }
+      case 'remove': { const i = Math.round(numify(A[1]) || 0); if(i >= 0 && i < a.length) a.splice(i, 1); return null; }
+      case 'clear': a.length = 0; return null;
+      case 'fill': { const v = numify(A[1]); for(let i = 0; i < a.length; i++) a[i] = v; return null; }
+      case 'copy': return { __arr: a.slice() };
+      case 'slice': { const f = Math.round(numify(A[1]) || 0), t = A[2] == null ? a.length : Math.round(numify(A[2])); return { __arr: a.slice(f, t) }; }
+      case 'concat': { const b2 = arrOf(A[1]) || []; return { __arr: a.concat(b2) }; }
+      case 'reverse': a.reverse(); return null;
+      case 'sort': return null;
+      case 'includes': return a.indexOf(A[1]) >= 0 ? 1 : 0;
+      case 'indexof': return a.indexOf(A[1]);
+      case 'join': return a.join(String(A[1] == null ? ',' : A[1]));
+      case 'sum': return a.reduce((x, y) => x + (numify(y) || 0), 0);
+      case 'avg': return a.length ? a.reduce((x, y) => x + (numify(y) || 0), 0) / a.length : null;
+      case 'min': { const n2 = a.filter(x => x != null).map(numify); return n2.length ? Math.min.apply(null, n2) : null; }
+      case 'max': { const n2 = a.filter(x => x != null).map(numify); return n2.length ? Math.max.apply(null, n2) : null; }
+      case 'stdev': {
+        const n2 = a.filter(x => x != null).map(numify);
+        if(n2.length < 2) return null;
+        const m = n2.reduce((x, y) => x + y, 0) / n2.length;
+        return Math.sqrt(n2.reduce((x, y) => x + (y - m) * (y - m), 0) / n2.length);
+      }
+      case 'from': return { __arr: A.slice() };
+      default: throw pineErr(line, '«' + nm + '» مش مدعومة في النسخة الحالية');
+    }
+  }
   function callFn(name, args, line){
+    if(/^array\./.test(name)) return arrayFn(name, args, line);
     if(funcs[name]){
       const f = funcs[name];
       const vals = args.filter(a => !a.name).map(a => evalNode(a.val));
@@ -6801,7 +6887,7 @@ function pineRun(code, bars, opts){
       case 'arr': return { list: node.items.map(x => evalNode(x)) };
       case 'id': {
         if(env[node.name] !== undefined) return env[node.name];
-        if(src[node.name] !== undefined) return src[node.name];
+        if(src[node.name] !== undefined) return scalarMode ? src[node.name][N - 1] : src[node.name];
         if(/^(color|plot|shape|location|size|display|format|scale|barmerge|xloc|yloc|extend|font|text|alert|strategy|position|math|order|session|dayofweek|currency|adjustment|backadjustment|settlement|dividends|earnings|splits)\./.test(node.name)) return node.name;
         if(node.name === 'ta.vwap') return ta.vwap();
         if(node.name === 'ta.tr') return ta.tr();
@@ -6822,6 +6908,16 @@ function pineRun(code, bars, opts){
       }
       case 'hist': {
         const v = evalNode(node.a), n = numify(evalNode(node.n));
+        if(scalarMode && !isSeries(v)){
+          const k = Math.round(n == null ? 0 : n);
+          const idx = N - 1 - k;
+          return idx >= 0 ? v : null;
+        }
+        if(scalarMode){
+          const k = Math.round(n == null ? 0 : n);
+          const idx = N - 1 - k;
+          return idx >= 0 ? v[idx] : null;
+        }
         return shift(asArr(v), n == null ? 0 : n);
       }
       case 'ifexpr': {
@@ -6858,6 +6954,48 @@ function pineRun(code, bars, opts){
         return;
       }
       if(st.k === 'expr'){ lastValue = evalNode(st.expr); return; }
+      if(st.k === 'for'){
+        const prevS = scalarMode; scalarMode = true;
+        try {
+          const from = Math.round(numify(evalNode(st.from)) || 0);
+          const to = Math.round(numify(evalNode(st.to)) || 0);
+          const stepRaw = st.by ? Math.abs(Math.round(numify(evalNode(st.by)) || 1)) : 1;
+          const step = stepRaw === 0 ? 1 : stepRaw;
+          const forward = to >= from;
+          let guard = 0;
+          for(let v = from; forward ? v <= to : v >= to; v += (forward ? step : -step)){
+            env[st.name] = v;
+            runStatements(st.body || []);
+            if(++guard > 20000) throw pineErr(st.line, 'حلقة for طويلة جدًا (أكتر من 20000 دورة)');
+          }
+        } finally { scalarMode = prevS; }
+        return;
+      }
+      if(st.k === 'forin'){
+        const prevS = scalarMode; scalarMode = true;
+        try {
+          const listV = evalNode(st.list);
+          const list = (listV && listV.__arr) ? listV.__arr : (Array.isArray(listV) ? listV : []);
+          let guard = 0;
+          list.forEach(v => {
+            env[st.name] = v;
+            runStatements(st.body || []);
+            if(++guard > 20000) throw pineErr(st.line, 'حلقة for..in طويلة جدًا');
+          });
+        } finally { scalarMode = prevS; }
+        return;
+      }
+      if(st.k === 'while'){
+        const prevS = scalarMode; scalarMode = true;
+        try {
+          let guard = 0;
+          while(numify(evalNode(st.cond))){
+            runStatements(st.body || []);
+            if(++guard > 20000) throw pineErr(st.line, 'حلقة while طويلة جدًا (أكتر من 20000 دورة)');
+          }
+        } finally { scalarMode = prevS; }
+        return;
+      }
       if(st.k === 'func'){ funcs[st.name] = { params: st.params, expr: st.expr, body: st.body }; return; }
       if(st.k === 'decl'){ return; }
       if(st.k === 'if'){
@@ -6943,7 +7081,8 @@ function pineRun(code, bars, opts){
           warnings.push({ line: node.line, msg: '«' + lbl + '» (' + nm + ') مش مدعوم في مكتبة الشارت الحالية — السطر اتخطى والباقي بيترسم' });
           return;
         }
-        throw pineErr(node.line, '«' + nm + '» مش مدعوم في النسخة الحالية');
+        lastValue = evalNode(node);
+        return;
       }
       throw pineErr(st.line, 'سطر غير مدعوم');
     });
