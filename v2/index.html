@@ -986,18 +986,18 @@
     nav.bottom a.on{color:var(--accent)}
     header{min-height:48px;height:auto}
   }
-  /* phones: the fullscreen tool row wraps onto a second line instead of pushing
-     the rotate / shot / fit / colours buttons off the screen edge */
+  /* phones: one tool row that slides sideways, never a second line that eats the chart */
   @media (max-width:520px){
-    body.chartfs #fstop{height:auto;min-height:72px;align-items:center;padding-block:4px}
-    body.chartfs #fstop .mid{flex-wrap:wrap;justify-content:center;overflow:visible;align-content:center;row-gap:2px;padding-inline:2px}
-    body.chartfs #fstop .fc{min-height:27px;padding:3px 6px;font-size:11px}
+    body.chartfs #fstop{height:40px;min-height:40px;align-items:center;padding-block:0;overflow:hidden}
+    body.chartfs #fstop .mid{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;align-content:center;padding-inline:2px}
+    body.chartfs #fstop .mid::-webkit-scrollbar{display:none}
+    body.chartfs #fstop .fc{min-height:26px;padding:3px 6px;font-size:10.5px}
     body.chartfs #fstop .dv{display:none}
     body.chartfs #fstop #indBtn{min-width:26px;padding-inline:4px}
-    body.chartfs .chartcol{padding-top:calc(46px + var(--sat) + 72px)}
-    body.chartfs #fsrail{top:calc(46px + var(--sat) + 72px)}
-    body.chartfs #fsFavBar{top:calc(46px + var(--sat) + 72px + 6px)}
-    body.chartfs #legend{top:calc(46px + var(--sat) + 76px);left:6px}
+    body.chartfs .chartcol{padding-top:calc(46px + var(--sat) + 40px)}
+    body.chartfs #fsrail{top:calc(46px + var(--sat) + 40px)}
+    body.chartfs #fsFavBar{top:calc(46px + var(--sat) + 40px + 6px)}
+    body.chartfs #legend{top:calc(46px + var(--sat) + 44px);left:6px}
     .sessionline{flex-wrap:nowrap;min-width:0}
     .sessionline > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   }
@@ -1010,7 +1010,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '200 · شارت Pro على الموبايل (بورتريه)';
+window.__PREVIEW_ROUND__ = '204 · شريط Pro صف واحد';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3430,12 +3430,11 @@ function screenDividends(){
   ];
   const rowsHtml = list.slice(0, 100).map(x => {
     const h = x.h;
-    const stockQty = (() => {
-      const v = Number(h.coupon);
-      return isFinite(v) ? ((v < 1) ? v.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') : String(v)) : String(h.coupon);
-    })();
+    /* one format for every coupon: two decimals, never a raw float */
+    const two = (v) => { const n2 = Number(v); return isFinite(n2) ? n2.toFixed(2) : String(v); };
+    const stockQty = two(h.coupon);
     const couponTxt = x.isCash
-      ? (fmt(h.coupon) + ' ' + (x.isEgp ? t('egp_unit') : (x.curCode === 'USD' ? (ar ? 'دولار' : 'USD') : x.curCode)))
+      ? (two(h.coupon) + ' ' + (x.isEgp ? t('egp_unit') : (x.curCode === 'USD' ? (ar ? 'دولار' : 'USD') : x.curCode)))
       : (stockQty + (ar ? ' سهم/سهم' : ' sh/sh'));
     const badgeCol = !x.isCash ? '#818CF8' : (x.curCode === 'USD' ? '#38BDF8' : '#22C55E');
     const badgeLbl = !x.isCash ? (ar ? 'أسهم' : 'Stock') : x.curCode;
@@ -3468,7 +3467,8 @@ function screenDividends(){
     '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
       '<b>' + (ar ? 'أجندة توزيعات البورصة' : 'EGX Dividends Calendar') + '</b>' +
       '<span class="pill flat num" style="margin-inline-start:auto">' + flat.length + '</span></div>' +
-    '<div class="search"><input id="divQ" placeholder="' + (ar ? 'ابحث برمز أو اسم الشركة...' : 'Search ticker or company...') + '" value="' + esc(DIV_Q) + '"><span class="dim num" style="font-size:11px">' + list.length + '</span></div>' +
+    '<div class="search"><input id="divQ" placeholder="' + (ar ? 'ابحث برمز أو اسم الشركة...' : 'Search ticker or company...') + '" value="' + esc(DIV_Q) + '">' +
+      ((DIV_Q || DIV_FILT !== 'all') ? '<span class="dim num" style="font-size:11px">' + list.length + '</span>' : '') + '</div>' +
     '<div class="chips">' + chips.map(c => '<span class="chip ' + (DIV_FILT === c[0] ? 'on' : '') + '" data-df="' + c[0] + '">' + c[1] + '</span>').join('') + '</div>' +
     (list.length ? '<div class="card">' + rowsHtml + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const dq = document.getElementById('divQ');
@@ -5013,7 +5013,8 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     if(hv > hi){ hi = hv; hiI = i; }
     if(lv < lo){ lo = lv; loI = i; }
   }
-  const base = (refPrice != null && isFinite(refPrice)) ? refPrice : vals[0];
+  const refOk = (refPrice != null && isFinite(refPrice) && refPrice > 0);
+  const base = (refOk && (!(lo > 0) || (refPrice > lo * 0.4 && refPrice < hi * 2.5))) ? refPrice : vals[0];
   let minV = Math.min(lo, base);
   let maxV = Math.max(hi, base);
   /* a little air above and below, then snap to the tick grid: every number sits on a grid line
@@ -5110,7 +5111,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     }
     const dt = (typeof b.time === 'number') ? new Date(b.time * 1000) : new Date(String(b.time) + 'T00:00:00Z');
     if(isNaN(dt.getTime())) return '';
-    return MNAMES[dt.getMonth()] + (bars.length > 60 ? ' ' + String(dt.getFullYear()).slice(2) : '');
+    return MNAMES[dt.getMonth()] + (dt.getMonth() === 0 ? ' ' + dt.getFullYear() : '');
   };
   const tickCount = Math.max(2, Math.min(4, Math.floor((W - padL - padR) / 78)));
   const xLabels = [];
@@ -5119,8 +5120,10 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     const i = Math.round(k * (bars.length - 1) / Math.max(1, tickCount - 1));
     const b = bars[i]; if(!b) continue;
     const lbl = dateLbl(b); if(!lbl) continue;
-    if(seenLbl[lbl]) continue;                       /* «ديسمبر» مرتين مش ليبلين */
-    seenLbl[lbl] = 1;
+    const dtB = (typeof b.time === 'number') ? new Date(b.time * 1000) : new Date(String(b.time) + 'T00:00:00Z');
+    const lblKey = isNaN(dtB.getTime()) ? lbl : (dtB.getFullYear() * 12 + dtB.getMonth()) + ':' + lbl;
+    if(seenLbl[lblKey]) continue;                    /* نفس الشهر مرتين مش ليبلين */
+    seenLbl[lblKey] = 1;
     const x = Math.min(W - padR - 12, Math.max(padL + 12, xAt(i)));
     xLabels.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--dim)" font-size="9.5">' + lbl + '</text>');
   }
@@ -5980,12 +5983,14 @@ function screenGlobal(){
 function gUnit(sym){
   const ar = LANG === 'ar';
   const S2 = String(sym || '').toUpperCase();
-  if(S2 === 'GC=F' || S2 === 'SI=F' || S2 === 'PL=F' || S2 === 'HG=F') return ar ? 'دولار/أونصة' : 'USD/oz';
-  if(S2 === 'CL=F' || S2 === 'BZ=F' || S2 === 'NG=F') return ar ? 'دولار/برميل' : 'USD/bbl';
-  if(/BTC|ETH|SOL|XRP|DOGE/.test(S2)) return ar ? 'دولار' : 'USD';
-  if(S2.charAt(0) === '^') return ar ? 'نقطة' : 'pts';
+  /* a yield is a percentage, an index is points, a metal is dollars an ounce: each one says its own unit */
+  if(S2 === '^TNX' || S2 === '^FVX' || S2 === '^TYX' || S2 === '^IRX') return '%';
+  if(S2 === 'GC=F' || S2 === 'SI=F' || S2 === 'PL=F' || S2 === 'HG=F' || S2 === 'XAU' || S2 === 'XAG') return ar ? '$/أونصة' : '$/oz';
+  if(S2 === 'CL=F' || S2 === 'BZ=F' || S2 === 'NG=F') return ar ? '$/برميل' : '$/bbl';
+  if(/BTC|ETH|SOL|XRP|DOGE/.test(S2)) return ar ? '$' : 'USD';
+  if(S2.charAt(0) === '^' || /\.SS$/.test(S2) || S2.indexOf('DX-') === 0) return ar ? 'نقطة' : 'pts';
   if(/=X$/.test(S2)) return '';
-  return ar ? 'دولار' : 'USD';
+  return ar ? '$' : 'USD';
 }
 function gUnitHtml(sym){
   const u = gUnit(sym);
