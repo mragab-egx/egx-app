@@ -406,7 +406,7 @@
   /* the back arrow lives in the sheet header itself: 44x44, inside the safe area, never
      clipped by the screen edge and never in a strip of its own above the header */
   .sheethead{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex:0 0 auto;min-height:52px;
-    padding:calc(4px + var(--sat)) calc(8px + var(--sar)) 0 calc(8px + var(--sal));background:transparent;
+    padding:calc(4px + var(--sat)) calc(14px + var(--sar)) 0 calc(14px + var(--sal));background:transparent;overflow:visible;
     border:0;position:relative;z-index:2;margin-block-end:-4px}
   .sheethead .backbtn{width:44px;height:44px;margin:0;border-radius:12px}
   .suspcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
@@ -652,12 +652,26 @@
   .qbar.down{background:var(--down)}
   .qlbl{font-size:10.5px;color:var(--dim);font-weight:600;direction:ltr}
   /* Sleek Investing.com-style Menu Sheet */
+  .scr-f{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;padding:6px 0}
+  .scr-f > span{font-size:12px;color:var(--dim)}
+  .scr-f .cc-sel{width:100%;box-sizing:border-box}
+  .scr-sortnote{font-size:10.5px;color:var(--dim);margin:-2px 0 4px 94px;line-height:1.5}
+  html[dir="rtl"] .scr-sortnote{margin:-2px 94px 4px 0}
+  .scr-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block-start:12px;align-items:stretch}
+  .scr-btns .btn{height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .scr-btns .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
   .scr-res{margin-block-start:12px;border-block-start:1px solid var(--line);padding-block-start:10px}
   .scr-rhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;margin-block-end:6px}
   .scr-rhead .dim{font-size:11px}
   .scr-note{font-size:11px;line-height:1.6;color:var(--dim);background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:10px;padding:8px 10px;margin-block-end:8px}
   .scr-list{display:flex;flex-direction:column}
-  .scr-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%;padding:9px 2px;border:0;border-block-end:1px solid var(--line);background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer}
+  .scr-row{display:flex;flex-direction:column;gap:3px;width:100%;padding:9px 2px;border:0;border-block-end:1px solid var(--line);background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer}
+  .scr-l1{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%}
+  .scr-l2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;font-size:10.5px;color:var(--dim);line-height:1.5}
+  .scr-why{color:var(--text);opacity:.9;font-weight:700}
+  .scr-sec{font-size:11px;color:var(--dim);font-weight:700;margin:12px 2px 4px;display:flex;align-items:center;gap:6px}
+  .scr-sec::after{content:'';flex:1;height:1px;background:var(--line)}
+  .scr-row.mute{opacity:.55}
   .scr-tk{font-size:12px;font-weight:800;color:var(--dim);min-width:44px}
   .scr-nm{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .scr-px{font-size:12.5px;font-weight:700}
@@ -841,9 +855,11 @@
   .calc-box.hi{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
   .calc-box .k{font-size:10.5px;color:var(--dim)}
   .calc-box .v{font-size:15px;font-weight:800;margin-top:2px}
-  .rad-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-block:8px 12px}
-  .rad-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--text) 4%,var(--bg));color:var(--text);cursor:pointer;text-align:start}
-  .rad-btn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+  .rad-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin-block:8px 12px;align-items:stretch}
+  .rad-grid .rad-btn:last-child:nth-child(odd){grid-column:1 / -1}
+  .rad-btn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:64px;padding:10px 30px 10px 11px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--text) 4%,var(--bg));color:var(--text);cursor:pointer;text-align:start}
+  .rad-btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--bg))}
+  .rad-btn.on::after{content:'✓';position:absolute;inset-inline-end:9px;inset-block-start:9px;width:17px;height:17px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
   .rad-btn b{font-size:12px}
   .rad-btn span{font-size:10.5px;color:var(--dim)}
   .rad-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;margin-block:8px;background:color-mix(in srgb,var(--accent) 14%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));font-size:12px;font-weight:700}
@@ -1022,7 +1038,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '224 · فريم الساعة';
+window.__PREVIEW_ROUND__ = '227 · سبب لكل سهم وفصل اللي مااتداولش';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3156,18 +3172,19 @@ function openScreener(){
     '<div class="favhead" style="margin-top:4px">' + (ar ? 'رادار الفرص السريع (ضغطة واحدة)' : 'Quick Opportunity Radar (1-tap)') + '</div>' +
     '<div class="rad-grid">' + radHtml + '</div>' +
     '<div class="favhead">' + (ar ? 'فلتر مخصص' : 'Custom Filter') + '</div>' +
-    '<div class="kv"><span>' + (ar ? 'المؤشر' : 'Index') + '</span><select id="scrIdx" class="cc-sel">' +
+    '<div class="scr-f"><span>' + (ar ? 'المؤشر' : 'Index') + '</span><select id="scrIdx" class="cc-sel">' +
       opt('all', ar ? 'كل الأسهم' : 'All stocks', S.scrIdx || 'all') + opt('EGX30', 'EGX30', S.scrIdx) + opt('EGX70', 'EGX70', S.scrIdx) + opt('EGX100', 'EGX100', S.scrIdx) +
     '</select></div>' +
-    '<div class="kv"><span>' + (ar ? 'الترتيب' : 'Sort by') + '</span><select id="scrSort" class="cc-sel">' +
+    '<div class="scr-f"><span>' + (ar ? 'الترتيب' : 'Sort by') + '</span><select id="scrSort" class="cc-sel">' +
       opt('change', ar ? 'أعلى تغير' : 'Biggest change', S.sort) + opt('traded', ar ? 'الأكثر تداولاً' : 'Most traded', S.sort) + opt('bars', ar ? 'أطول تاريخ' : 'Longest history', S.sort) +
     '</select></div>' +
-    '<div class="kv"><span>' + (ar ? 'الاتجاه' : 'Direction') + '</span><select id="scrDir" class="cc-sel">' +
+    '<div class="scr-f"><span>' + (ar ? 'الاتجاه' : 'Direction') + '</span><select id="scrDir" class="cc-sel">' +
       opt('all', ar ? 'الكل' : 'All', S.scrDir || 'all') + opt('up', ar ? 'رابح بس' : 'Gainers only', S.scrDir) + opt('down', ar ? 'خاسر بس' : 'Losers only', S.scrDir) +
     '</select></div>' +
-    '<div class="row2">' +
-      '<button class="btn" id="scrReset">' + (ar ? 'مسح الفلاتر' : 'Reset') + '</button>' +
+    '<div class="scr-sortnote" id="scrSortNote"></div>' +
+    '<div class="scr-btns">' +
       '<button class="btn primary" id="scrGo">' + (ar ? 'اعرض النتائج' : 'Show results') + '</button>' +
+      '<button class="btn ghost" id="scrReset">' + (ar ? 'مسح الفلاتر' : 'Reset') + '</button>' +
     '</div>' +
     '<div id="scrOut"></div>'
   ));
@@ -3192,27 +3209,82 @@ function openScreener(){
     if(S.scrDir === 'down') parts.push(ar ? 'خاسر بس' : 'Losers');
     const needFund = (S.scrPreset === 'value' || S.scrPreset === 'cash');
     const noFund = needFund && (!S.fund || !Object.keys(S.fund || {}).length);
-    const rowHtml2 = (r) => {
+    /* one compact number for money and share counts: 1.24B / 4.21M / 234.7K */
+    const bigN = (v) => {
+      if(v == null || !isFinite(v) || v <= 0) return '';
+      if(v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+      if(v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+      if(v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+      return String(Math.round(v));
+    };
+    /* why this row matched: the number behind the chosen filter, never a bare ticker */
+    const whyFor = (r) => {
+      const q = S.quotes[r.ticker] || {}, fd = (S.fund && S.fund[r.ticker]) || {};
+      const w = [], p = S.scrPreset;
+      if(p === 'lo52' && fd.low_52w > 0 && q.last != null) w.push((ar ? 'قاع ٥٢ أسبوع · +' : '52W low · +') + Math.round((q.last / fd.low_52w - 1) * 100) + '%');
+      if(p === 'hi52' && fd.high_52w > 0 && q.last != null) w.push((ar ? 'قمة ٥٢ أسبوع · −' : '52W high · −') + Math.abs(Math.round((q.last / fd.high_52w - 1) * 100)) + '%');
+      if(p === 'surge'){ const tv = tvOf(r.ticker); if(tv > 0) w.push((ar ? 'سيولة ' : 'Turnover ') + bigN(tv) + (ar ? ' ج.م' : ' EGP')); }
+      if(p === 'value'){ if(fd.dividend_yield) w.push((ar ? 'توزيعات ' : 'Yield ') + fd.dividend_yield.toFixed(1) + '%'); if(fd.pe) w.push((ar ? 'مكرر ' : 'P/E ') + fd.pe.toFixed(1)); }
+      if(p === 'cash') w.push(ar ? 'صافي نقد موجب' : 'Net cash positive');
+      if(S.scrDir === 'up' && (q.change_pct || 0) > 0) w.push((ar ? 'رابح +' : 'Gainer +') + q.change_pct.toFixed(2) + '%');
+      if(S.scrDir === 'down' && (q.change_pct || 0) < 0) w.push((ar ? 'خاسر ' : 'Loser ') + q.change_pct.toFixed(2) + '%');
+      return w.slice(0, 2).join(' · ');
+    };
+    const isDead = (r) => {
+      const q = S.quotes[r.ticker] || {};
+      return !((q.volume || 0) > 0) && !((tvOf(r.ticker) || 0) > 0);
+    };
+    const rowHtml2 = (r, mute) => {
       const q = S.quotes[r.ticker] || {};
       const c = (q.change_pct == null) ? '' : (q.change_pct > 0 ? 'up' : (q.change_pct < 0 ? 'down' : ''));
-      return '<button class="scr-row" data-tk="' + r.ticker + '">' +
-        '<span class="scr-tk">' + r.ticker + '</span>' +
-        '<span class="scr-nm">' + ((r.name && r.name !== r.ticker) ? r.name : '') + '</span>' +
-        '<span class="scr-px num">' + (q.last != null ? fmt(q.last) : '—') + '</span>' +
-        '<span class="scr-ch ' + c + ' num">' + (q.change_pct != null ? pct(q.change_pct) : '—') + '</span>' +
+      const why = whyFor(r), tv = tvOf(r.ticker), meta = [];
+      if(tv > 0) meta.push((ar ? 'قيمة ' : 'Value ') + bigN(tv) + (ar ? ' ج.م' : ''));
+      if((q.volume || 0) > 0) meta.push((ar ? 'حجم ' : 'Vol ') + bigN(q.volume));
+      return '<button class="scr-row' + (mute ? ' mute' : '') + '" data-tk="' + r.ticker + '">' +
+        '<span class="scr-l1">' +
+          '<span class="scr-tk">' + r.ticker + '</span>' +
+          '<span class="scr-nm">' + ((r.name && r.name !== r.ticker) ? r.name : '') + '</span>' +
+          '<span class="scr-px num">' + (q.last != null ? fmt(q.last) : '—') + '</span>' +
+          '<span class="scr-ch ' + c + ' num">' + (q.change_pct != null ? pct(q.change_pct) : '—') + '</span>' +
+        '</span>' +
+        ((why || meta.length) ? '<span class="scr-l2">' +
+          (why ? '<span class="scr-why">' + why + '</span>' : '') +
+          (meta.length ? '<span>' + meta.join(' · ') + '</span>' : '') + '</span>' : '') +
       '</button>';
     };
+    /* a stock that did not trade today is not a result: it goes below, faint, in its own group */
+    const live = rows.filter(r => !isDead(r));
+    const dead = rows.filter(isDead);
+    const summary = num(live.length) + ' ' + (ar ? 'سهم' : 'stocks') + (parts.length ? ' — ' + parts.join(' — ') : '');
     out.innerHTML = '<div class="scr-res">' +
         '<div class="scr-rhead"><b>' + (ar ? 'النتائج' : 'Results') + '</b>' +
-          '<span class="dim">' + num(rows.length) + ' ' + (ar ? 'سهم' : 'stocks') + (parts.length ? ' · ' + parts.join(' · ') : '') + '</span></div>' +
+          '<span class="dim">' + summary + '</span></div>' +
         (noFund ? '<div class="scr-note">' + (ar ? 'الشيب ده محتاج بيانات مالية (توزيعات / صافي ديون) مش موجودة في التحديث الحالي — مش بنكتب أرقام تقديرية.' : 'This chip needs financial data (dividends / net debt) that the current feed does not publish.') + '</div>' : '') +
-        (rows.length
-          ? '<div class="scr-list">' + rows.slice(0, 40).map(rowHtml2).join('') + '</div>' +
-            (rows.length > 40 ? '<div class="dim" style="font-size:11px;padding:8px 4px">+ ' + (rows.length - 40) + ' ' + (ar ? 'سهم كمان' : 'more') + '</div>' : '')
+        (live.length
+          ? '<div class="scr-list">' + live.slice(0, 40).map(r => rowHtml2(r, false)).join('') + '</div>' +
+            (live.length > 40 ? '<div class="dim" style="font-size:11px;padding:8px 4px">+ ' + (live.length - 40) + ' ' + (ar ? 'سهم كمان' : 'more') + '</div>' : '')
           : '<div class="empty">' + (ar ? 'مفيش أسهم مطابقة للفلاتر دي' : 'No stocks match these filters') + '</div>') +
+        (dead.length
+          ? '<div class="scr-sec">' + (ar ? 'مفيش تداول النهاردة' : 'No trade today') + ' · ' + num(dead.length) + '</div>' +
+            '<div class="scr-list">' + dead.slice(0, 12).map(r => rowHtml2(r, true)).join('') + '</div>' +
+            (dead.length > 12 ? '<div class="dim" style="font-size:11px;padding:8px 4px">+ ' + (dead.length - 12) + ' ' + (ar ? 'سهم كمان' : 'more') + '</div>' : '')
+          : '') +
       '</div>';
     out.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { const tk = b.getAttribute('data-tk'); closeSheet(); location.hash = '#/stock/' + tk; });
   };
+  const sortNote = () => {
+    const el = sh.querySelector('#scrSortNote'); const sel = sh.querySelector('#scrSort');
+    if(!el || !sel) return;
+    const k = sel.value;
+    const m = { change: ar ? 'الأعلى تغير الأول — النسبة محسوبة على إغلاق الجلسة السابقة' : 'Biggest change first — % vs previous close',
+                traded: ar ? 'الأعلى قيمة تداول الأول (جنيه)' : 'Highest traded value first',
+                bars: ar ? 'الأكثر صفقات الأول' : 'Most trades first',
+                default: ar ? 'ترتيب السوق: المتداول الأول' : 'Market order: traded first' };
+    el.textContent = m[k] || '';
+  };
+  const sortSel0 = sh.querySelector('#scrSort');
+  if(sortSel0) sortSel0.onchange = sortNote;
+  sortNote();
   sh.querySelectorAll('[data-rad]').forEach(b => b.onclick = () => {
     const k = b.getAttribute('data-rad');
     S.scrPreset = k;
@@ -5380,12 +5452,24 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   const tickCount = Math.max(2, Math.min(4, Math.floor((W - padL - padR) / 78)));
   const xLabels = [];
   const seenLbl = {};
+  /* on an intraday axis the clock alone lies: 14:00 of yesterday sits next to 11:00 of today,
+     so the first label of each day carries its date */
+  let lblDay = null;
   for(let k = 0; k < tickCount; k++){
     const i = Math.round(k * (bars.length - 1) / Math.max(1, tickCount - 1));
     const b = bars[i]; if(!b) continue;
-    const lbl = dateLbl(b); if(!lbl) continue;
+    let lbl = dateLbl(b); if(!lbl) continue;
     const dtB = (typeof b.time === 'number') ? new Date(b.time * 1000) : new Date(String(b.time) + 'T00:00:00Z');
-    const lblKey = isNaN(dtB.getTime()) ? lbl : (dtB.getFullYear() * 12 + dtB.getMonth()) + ':' + lbl;
+    let intraKey = null;
+    if(isIntraday && typeof b.time === 'number' && !isNaN(dtB.getTime())){
+      const dk = dtB.getFullYear() * 10000 + (dtB.getMonth() + 1) * 100 + dtB.getDate();
+      if(dk !== lblDay){
+        lbl = String(dtB.getDate()).padStart(2, '0') + '/' + String(dtB.getMonth() + 1).padStart(2, '0') + ' · ' + lbl;
+        lblDay = dk;
+      }
+      intraKey = 't' + b.time;
+    }
+    const lblKey = intraKey || (isNaN(dtB.getTime()) ? lbl : (dtB.getFullYear() * 12 + dtB.getMonth()) + ':' + lbl);
     if(seenLbl[lblKey]) continue;                    /* نفس الشهر مرتين مش ليبلين */
     seenLbl[lblKey] = 1;
     const x = Math.min(W - padR - 12, Math.max(padL + 12, xAt(i)));
