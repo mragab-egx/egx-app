@@ -1011,7 +1011,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '211 · شموع الجلسة على الشارت';
+window.__PREVIEW_ROUND__ = '212 · شارت اليوم بيعرض جلسة النهاردة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5366,7 +5366,9 @@ async function drawStock(tk, keepRange){
       const allIntra = aggBars(iraw, wantSimpleIntra ? '15' : srcKey);
       if(wantSimpleIntra){
         const sliced = sliceLastSessions(allIntra, ANA.tf === '1D' ? 1 : 5);
-        bars = (ANA.tf === '1D' && sliced.length < 5) ? allIntra.slice(-18) : sliced;
+        /* early in the session there are only a few candles: draw today's session anyway, and
+           only fall back to a slice of the previous sessions when today has barely started */
+        bars = (ANA.tf === '1D' && sliced.length < 2) ? allIntra.slice(-18) : sliced;
       } else {
         bars = allIntra;
       }
