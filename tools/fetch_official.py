@@ -85,6 +85,22 @@ def from_inbox():
     return rows, (day, files[-1])
 
 
+def from_browser():
+    """Last resort before giving up: render the table in headless Chromium, then read its CSV."""
+    try:
+        import render_market_watch as rmw
+    except Exception as e:
+        print("official: renderer not importable (%s)" % e)
+        return {}, None
+    try:
+        if rmw.main() != 0:
+            return {}, None
+    except Exception as e:
+        print("official: renderer failed (%s)" % e)
+        return {}, None
+    return from_inbox()
+
+
 def main():
     rows, src = from_api(), "beta.egx.com.eg market watch"
     if not rows:
@@ -93,8 +109,14 @@ def main():
             src = "relay: " + relayed[1]
             day = relayed[0]
         else:
-            print("official: no rows from the exchange and no relayed CSV; keeping the last file")
-            return
+            print("official: no rows from the exchange and no relayed CSV; rendering the page")
+            rows, relayed = from_browser()
+            if rows:
+                src = "rendered: " + relayed[1]
+                day = relayed[0]
+            else:
+                print("official: nothing to write; keeping the last file")
+                return
     else:
         day = datetime.datetime.now(TZ).date().isoformat()
     payload = {"date": day, "source": src,
