@@ -1,5 +1,5 @@
 {
- "updated": 1798550535,
+ "updated": 1798551018,
  "sources": [
   {
    "tab": "eg",
@@ -45,7 +45,7 @@
    "tab": "eg",
    "source": "Google News",
    "url": "https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&hl=ar&gl=EG&ceid=EG:ar",
-   "fetched": 100,
+   "fetched": 101,
    "kept": 3,
    "error": "",
    "zero_hours": 0.0,
