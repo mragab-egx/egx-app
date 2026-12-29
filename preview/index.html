@@ -1038,7 +1038,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '228 · أرقام الفاحص معزولة';
+window.__PREVIEW_ROUND__ = '229 · تاريخ الساعة مقروء';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5474,8 +5474,12 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     const lblKey = intraKey || (isNaN(dtB.getTime()) ? lbl : (dtB.getFullYear() * 12 + dtB.getMonth()) + ':' + lbl);
     if(seenLbl[lblKey]) continue;                    /* نفس الشهر مرتين مش ليبلين */
     seenLbl[lblKey] = 1;
-    const x = Math.min(W - padR - 12, Math.max(padL + 12, xAt(i)));
-    xLabels.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--dim)" font-size="9.5">' + lbl + '</text>');
+    /* a date + time label is wider, so it needs more room at both ends, and it reads
+       left-to-right: day first, then the clock */
+    const mgn = isIntraday ? 34 : 12;
+    const x = Math.min(W - padR - mgn, Math.max(padL + mgn, xAt(i)));
+    xLabels.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--dim)" font-size="9.5"' +
+      (isIntraday ? ' direction="ltr" style="unicode-bidi:isolate"' : '') + '>' + lbl + '</text>');
   }
   const areaPath = (mode === 'candles') ? '' :
     (function(){
