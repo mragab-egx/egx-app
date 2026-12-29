@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '243 · صياغة إنجليزية سليمة';
+window.__PREVIEW_ROUND__ = '244 · تغير السعر بيتطابق ولا بيتعلّم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1139,7 +1139,7 @@ document.title = 'AlfaChart';
 const DICT = {
   ar:{ brand:'ألفا شرت', nav_market:'السوق', nav_opps:'الفرص', nav_global:'عالمي', nav_inflation:'تضخم',
        market:'السوق المصري', global:'الأسواق العالمية', inflation:'التضخم',
-       eod:'بيانات نهاية يوم', live_now:'الجلسة شغالة', mkt_closed:'الجلسة مقفولة', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
+       chg_conflict:'التغير من المصدر يخالف المحسوب من الإغلاقات — راجع الإفصاح', eod:'بيانات نهاية يوم', live_now:'الجلسة شغالة', mkt_closed:'الجلسة مقفولة', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
        all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف',
        search:'ابحث بالرمز أو الاسم', stocks:'سهم', sort_default:'الترتيب الافتراضي', sort_change:'التغير', sort_bars:'عدد الشموع',
        indices:'المؤشرات', holdings:'استثماراتي', disclosures:'أهم الإفصاحات', most_traded:'الأكثر تداولاً', all_stocks:'كل الأسهم',
@@ -1171,7 +1171,7 @@ const DICT = {
        chart_by:'TradingView Lightweight Charts — رخصة Apache 2.0' },
   en:{ brand:'AlfaChart', nav_market:'Market', nav_opps:'Setups', nav_global:'Global', nav_inflation:'Inflation',
        market:'Egypt', global:'Global Markets', inflation:'Inflation',
-       eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Session',
+       chg_conflict:'Feed change disagrees with the closes-implied change — check the disclosure', eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Session',
        all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
        search:'Search ticker or name', stocks:'Stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
        indices:'Indices', holdings:'My investments', disclosures:'Top disclosures', most_traded:'Most traded', all_stocks:'All stocks',
@@ -1552,7 +1552,14 @@ async function loadLive(){
       const row = d.egx[tk], q = S.quotes[tk];
       if(!q || row.c == null) return;
       q.last = row.c;
-      if(row.chg != null) q.change_pct = row.chg;
+      /* the feed's change is the one shown; when it disagrees with what the last two closes
+         imply, the row is marked instead of quietly printing a number nobody can reconcile */
+      if(row.chg != null){
+        const derived = (q.prev_close) ? (q.last / q.prev_close - 1) * 100 : null;
+        q.chg_derived = derived;
+        q.change_pct = row.chg;
+        q.chg_conflict = (derived != null && Math.abs(derived - row.chg) > 0.25);
+      }
       if(row.vol != null) q.volume = row.vol;
       if(row.val != null) q.value = row.val;
       else if(q.volume != null && q.last != null) q.value = q.volume * q.last;
@@ -1797,7 +1804,8 @@ function rowHtml(r){
   const price = dead ? '<span class="susp">' + t('no_data') + '</span>'
     : (num(fmt(q.last)) + (q.stale ? '<span class="susp" title="' + t('eod') + '">·</span>' : ''));
   const pill = dead ? '<span class="pill flat">—</span>'
-    : '<span class="pill ' + cls(q.change_pct) + '">' + num(pct(q.change_pct)) + '</span>';
+    : '<span class="pill ' + cls(q.change_pct) + '"' + (q.chg_conflict ? ' title="' + t('chg_conflict') + '"' : '') + '>' +
+      num(pct(q.change_pct)) + (q.chg_conflict ? '<sup style="opacity:.7;font-size:9px">*</sup>' : '') + '</span>';
   const name = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
   return '<a class="row grow5' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
     logoHtml(r.ticker, r.ticker) +
@@ -1924,7 +1932,12 @@ function setHomeChart(code){
   const d = hchartData(code);
   const nm = document.getElementById('hname'); if(nm) nm.textContent = d.label;
   const ch = document.getElementById('hchg');
-  if(ch){ ch.textContent = (d.chg == null ? '—' : pct(d.chg)); ch.className = 'pill num ' + cls(d.chg); }
+  if(ch){
+    const cq = (typeof S !== 'undefined' && S.quotes && d.tk) ? S.quotes[d.tk] : null;
+    ch.textContent = (d.chg == null ? '—' : pct(d.chg)) + ((cq && cq.chg_conflict) ? ' *' : '');
+    ch.className = 'pill num ' + cls(d.chg);
+    if(cq && cq.chg_conflict) ch.title = t('chg_conflict');
+  }
   const more = document.getElementById('hmore'); if(more) more.setAttribute('href', d.href);
   setInflChip();
   document.querySelectorAll('[data-hc]').forEach(b => b.classList.toggle('on', b.getAttribute('data-hc') === code));
