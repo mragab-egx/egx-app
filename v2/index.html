@@ -369,13 +369,13 @@
   .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:1px 0 2px;font-size:10px;color:var(--dim)}
   .th-sess 
 .goba-card{margin-block-start:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#101826)}
-.goba-card .gr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-end:6px}
-.goba-card .gr-state{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.goba-card .gr-hd{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-block-end:8px;flex-wrap:nowrap}
+.goba-card .gr-state{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .goba-card .gr-state.up{background:rgba(34,197,94,.14);color:#22C55E}
 .goba-card .gr-state.dn{background:rgba(239,68,68,.14);color:#EF4444}
 .goba-card .gr-state.flat{background:rgba(245,158,11,.14);color:#F59E0B}
 .goba-card .gr-tf{font-size:11px;opacity:.7}
-.goba-card .gr-line{font-size:12px;line-height:1.6}
+.goba-card .gr-line{font-size:12px;line-height:1.75;margin-block-start:2px}
 .goba-card .gr-warn{margin:4px 0;font-size:11.5px;color:#F59E0B}
 .goba-card .gr-facts{display:flex;flex-wrap:wrap;gap:4px 10px;margin-block-start:6px;font-size:11px;opacity:.85}
 .srow .sv .u{font-style:normal;font-size:10.5px;font-weight:500;opacity:.6;margin-inline-start:2px}
@@ -1022,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '219 · بطاقة القراءة في العرض البسيط';
+window.__PREVIEW_ROUND__ = '220 · حكم واحد وفريم واحد لكل رقم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4706,9 +4706,17 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
     }
   }
 
-  const stateTxt = cur.state === 'up' ? (ar ? 'صاعد' : 'Up')
-                 : cur.state === 'down' ? (ar ? 'هابط' : 'Down') : (ar ? 'عرضي' : 'Sideways');
-  const stateCls = cur.state === 'up' ? 'up' : cur.state === 'down' ? 'dn' : 'flat';
+  /* the long trend comes from the averages, the short one from the swing structure; when they
+     disagree the card says so in one line instead of two contradicting sentences */
+  const trendState = (v1 != null && v2 != null && last > v1 && v1 > v2) ? 'up'
+                   : (v1 != null && v2 != null && last < v1 && v1 < v2) ? 'down' : 'side';
+  const w = (x) => x === 'up' ? (ar ? 'صاعد' : 'up') : x === 'down' ? (ar ? 'هابط' : 'down') : (ar ? 'عرضي' : 'sideways');
+  const stateCls = trendState === 'up' ? 'up' : trendState === 'down' ? 'dn' : 'flat';
+  const stateTxt = (trendState === cur.state)
+    ? (ar ? ('الاتجاه ' + w(trendState) + ' والهيكل ' + w(cur.state) + ' · ' + tfc)
+          : (w(trendState) + ' trend and ' + w(cur.state) + ' structure · ' + tfc))
+    : (ar ? ('الاتجاه العام ' + w(trendState) + ' — الهيكل قصير المدى ' + w(cur.state) + ' · ' + tfc)
+          : ('Long trend ' + w(trendState) + ' — short-term structure ' + w(cur.state) + ' · ' + tfc));
 
   /* the plan: entry only with the structure, never against it */
   let plan = '';
@@ -4726,10 +4734,10 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
         : '<div class="gr-line dim">' + (ar ? 'مفيش مقاومة واضحة فوق السعر على الفريم ده — الهدف يتحدد بعد أول قمة جديدة' : 'No clear resistance above on this frame yet') + tfTag + '</div>');
   } else if(cur.state === 'down'){
     plan = '<div class="gr-line">' + (ar ? 'مفيش دخول شراء — الهيكل هابط على ' + tfc : 'No long setup — structure is down on ' + tfc) + '</div>' +
-      (cur.lastH != null ? '<div class="gr-line">' + (ar ? 'الإشارة بتتقلب بإغلاق فوق ' : 'Flips on a close above ') + fmt(cur.lastH) + tfTag + '</div>' : '');
+      (cur.lastH != null ? '<div class="gr-line">' + (ar ? 'الإشارة بتتقلب بإغلاق فوق قمة الهيكل ' : 'Flips on a close above the swing high ') + fmt(cur.lastH) + tfTag + '</div>' : '');
   } else {
     plan = '<div class="gr-line">' + (ar ? 'السعر بين آخر قمة وآخر قاع — استنى إغلاق واضح' : 'Price sits between the last swing high and low — wait for a close') + tfTag + '</div>' +
-      (cur.lastH != null && cur.lastL != null ? '<div class="gr-line dim">' + (ar ? 'فوق ' : 'Above ') + fmt(cur.lastH) + ' / ' + (ar ? 'تحت ' : 'below ') + fmt(cur.lastL) + tfTag + '</div>' : '');
+      (cur.lastH != null && cur.lastL != null ? '<div class="gr-line dim">' + (ar ? 'قمة الهيكل ' : 'Swing high ') + fmt(cur.lastH) + ' / ' + (ar ? 'قاع الهيكل ' : 'swing low ') + fmt(cur.lastL) + tfTag + '</div>' : '');
   }
 
   const warn = (hi && hName && hi.state !== cur.state && hi.state !== 'side' && cur.state !== 'side')
@@ -4747,8 +4755,7 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
   if(sweep) facts.push((ar ? 'سحب سيولة ' + (sweep.dir === 'up' ? 'فوق ' : 'تحت ') : 'Sweep ') + fmt(sweep.p) + tfTag);
 
   return '<div class="goba-card">' +
-    '<div class="gr-hd"><span class="gr-state ' + stateCls + '">' + stateTxt + '</span>' +
-      '<span class="gr-tf">' + (ar ? 'القراءة على ' + tfc : 'Read on ' + tfc) + '</span></div>' +
+    '<div class="gr-hd"><span class="gr-state ' + stateCls + '">' + stateTxt + '</span></div>' +
     warn + plan +
     '<div class="gr-facts">' + facts.map(x => '<span>' + x + '</span>').join('') + '</div>' +
     '</div>';
@@ -6075,8 +6082,10 @@ async function drawStock(tk, keepRange){
     abox.innerHTML = '<div class="card" style="margin-block-start:10px"><div class="kv" style="border-block-end:0;padding-block-start:0"><b style="font-size:var(--f14)">' + t('ana_summary') + '</b>' +
       '<button class="btn" id="anaCfg" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('ana_settings') + '</button></div>' +
       '<div class="dim" style="font-size:10px;margin:-2px 0 6px">' + anaProvenance() + '</div>' +
-      gobaReadCard(bars, ANA, ANA.tf, dailyBars) +
-      '<ul class="ana-sum">' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+      (function(){
+        const card = gobaReadCard(bars, ANA, ANA.tf, dailyBars);
+        return card || ('<ul class="ana-sum">' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul>');
+      })() + '</div>';
     const cb = document.getElementById('anaCfg');
     if(cb) cb.onclick = () => anaSheet(tk);
   }
