@@ -1022,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '220 · حكم واحد وفريم واحد لكل رقم';
+window.__PREVIEW_ROUND__ = '221 · صندوق واحد مفيش تكرار';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4751,7 +4751,9 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
   if(hist != null) facts.push('MACD ' + (hist > 0 ? (ar ? 'فوق الإشارة' : 'above signal') : (ar ? 'تحت الإشارة' : 'below signal')) + tfTag);
   if(volPct != null) facts.push((ar ? 'الحجم ' : 'Volume ') + (volPct >= 0 ? '+' : '') + volPct + '% ' + (ar ? 'عن متوسط 20 جلسة' : 'vs 20-session average') + tfTag);
   if(sup.length) facts.push((ar ? 'دعم ' : 'Support ') + fmt(sup[0]) + tfTag);
-  if(res.length) facts.push((ar ? 'مقاومة ' : 'Resistance ') + fmt(res[0]) + tfTag);
+  if(res.length && !(cur.lastH != null && Math.abs(res[0] - cur.lastH) < cur.lastH * 0.001)){
+    facts.push((ar ? 'مقاومة ' : 'Resistance ') + fmt(res[0]) + tfTag);
+  }
   if(sweep) facts.push((ar ? 'سحب سيولة ' + (sweep.dir === 'up' ? 'فوق ' : 'تحت ') : 'Sweep ') + fmt(sweep.p) + tfTag);
 
   return '<div class="goba-card">' +
@@ -5721,12 +5723,18 @@ async function drawStock(tk, keepRange){
     const qr = document.getElementById('quickRead');
     if(qr){
       const cfg = Object.assign({ ema1:50, ema2:200, rsiP:14, macdF:12, macdS:26, macdSig:9, look:ANA.look || 120 }, ANA);
-      const L2 = anaSummary(dailyBars, cfg) || [];
-      const find = (kws) => L2.find(x => kws.some(k => x.indexOf(k) !== -1)) || '';
-      const trend = find(['الاتجاه', 'متوسط', 'trend', 'EMA']);
-      const res = find(['مقاومة', 'resistance']), sup = find(['دعم', 'support']);
-      const pick = [trend, res, sup].filter(Boolean);
-      qr.innerHTML = pick.length ? pick.map(x => '<div>' + x + '</div>').join('') : '';
+      /* the read card above already states the trend, the nearest support and the nearest
+         resistance with their frames; a second box repeating them was two answers to one question */
+      const hasCard = !!document.querySelector('#gobaRead .goba-card');
+      if(hasCard){ qr.innerHTML = ''; }
+      else {
+        const L2 = anaSummary(dailyBars, cfg) || [];
+        const find = (kws) => L2.find(x => kws.some(k => x.indexOf(k) !== -1)) || '';
+        const trend = find(['الاتجاه', 'متوسط', 'trend', 'EMA']);
+        const res = find(['مقاومة', 'resistance']), sup = find(['دعم', 'support']);
+        const pick = [trend, res, sup].filter(Boolean);
+        qr.innerHTML = pick.length ? pick.map(x => '<div>' + x + '</div>').join('') : '';
+      }
     }
   } catch(e){}
   /* the session is still open: the last point on the chart is the live print, not the last close */
