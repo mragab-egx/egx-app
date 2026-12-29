@@ -140,3 +140,15 @@ json.dump(dict(fetched_at=d.datetime.now(d.timezone.utc).isoformat(timespec='sec
 print('ok',len([i for i in idx if i.get('n',0)>=2]),'tv',len([i for i in idx if i.get('src')=='tv']),'missing',len(missing),missing[:40]);print(list(err.items())[:3])
 json.dump(SHAL,open('data/shal.json','w'),ensure_ascii=False,separators=(',',':'))
 print('shal',len(SHAL))
+
+# Live session snapshot for the app: prices plus today's 15m candles, written to
+# data/egx/live.json and data/egx/live_bars.json. This runs on the same 30-minute schedule as
+# the rest of the refresh (tools/fetch_live.py), so the app shows the running session without
+# needing a separate workflow.
+try:
+    import asyncio as _aio, os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'tools'))
+    import fetch_live as _fl
+    _aio.run(_fl.main())
+except Exception as _e:
+    print('live snapshot skipped:', _e)
