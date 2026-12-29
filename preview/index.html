@@ -1010,7 +1010,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '204 · شريط Pro صف واحد';
+window.__PREVIEW_ROUND__ = '205 · محور الشارت بقى محتضن الرسم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5024,8 +5024,10 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   const snapStep = (raw) => { const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p;
     return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
   const yStep = snapStep(rawSpan / 4);
-  minV = Math.floor((minV - rawSpan * 0.08) / yStep) * yStep;
-  maxV = Math.ceil((maxV + rawSpan * 0.08) / yStep) * yStep;
+  /* the scale hugs the series: snapping the ends to a 20,000 step dropped a 14k-50k index onto a
+     0-80k axis, so the ends only take a small margin and the ticks are drawn from the step */
+  minV = minV - rawSpan * 0.07;
+  maxV = maxV + rawSpan * 0.07;
   const span = (maxV - minV) || 1;
   /* half a candle of air at each end so the first and last candle never touch the edge */
   const slotW0 = (W - padL - padR) / Math.max(1, bars.length);
