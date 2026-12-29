@@ -1011,7 +1011,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '206 · وحدات الحجم والقيمة، القيمة السوقية، السكرول، عدّاد قائمتي';
+window.__PREVIEW_ROUND__ = '207 · القيمة السوقية بالمليار والمليون';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5323,12 +5323,6 @@ async function drawStock(tk, keepRange){
     if(cb2 && !STK.isIdx && !STK.isGlobal){
       const D = '\u2014';
       const fd = (S.fund && S.fund[tk]) || {};
-      const capV = fd.market_cap;
-      const capAr = (LANG === 'ar');
-      const capTxt = (capV == null || !isFinite(capV)) ? '\u2014'
-        : '<span class="ltr">' + (Math.abs(capV) >= 1e9 ? (capV/1e9).toFixed(2) : (capV/1e6).toFixed(1)) + '</span> '
-          + (Math.abs(capV) >= 1e9 ? (capAr ? 'مليار' : 'B') : (capAr ? 'مليون' : 'M')) + ' ' + fCur;
-      const capSub = S.fundAt ? ((() => { const d = new Date(S.fundAt); return isNaN(d) ? '' : (capAr ? 'آخر تحديث ' : 'as of ') + d.getDate() + '/' + (d.getMonth()+1); })()) : '';
       const idxIn = [];
       Object.keys(S.members || {}).forEach(code => {
         const m = S.members[code];
@@ -5344,6 +5338,12 @@ async function drawStock(tk, keepRange){
       }
       const ar = LANG === 'ar';
       const fCur = (fd.currency && fd.currency !== 'EGP') ? (' ' + fd.currency) : (' ' + t('egp_unit'));
+      /* market cap in words: 89.61 مليار reads better than 89.606B, and it carries the data date */
+      const capV = fd.market_cap;
+      const capTxt = (capV == null || !isFinite(capV)) ? D
+        : '<span class="ltr">' + (Math.abs(capV) >= 1e9 ? (capV/1e9).toFixed(2) : (capV/1e6).toFixed(1)) + '</span> '
+          + (Math.abs(capV) >= 1e9 ? (ar ? 'مليار' : 'B') : (ar ? 'مليون' : 'M')) + ' ' + fCur;
+      const capSub = S.fundAt ? ((() => { const dd = new Date(S.fundAt); return isNaN(dd) ? '' : (ar ? 'آخر تحديث ' : 'as of ') + dd.getDate() + '/' + (dd.getMonth()+1); })()) : '';
       const egp = ' ' + t('egp_unit');
       /* ratios are recomputed here from the raw numbers; the file's own ratios are only a fallback */
       const niTtm = (fd.net_income_ttm != null && isFinite(fd.net_income_ttm)) ? fd.net_income_ttm : null;
