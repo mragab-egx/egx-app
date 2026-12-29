@@ -248,8 +248,8 @@
   @media (max-width:520px){
     .row.growltr .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:10.5px;line-height:1.2;overflow-wrap:normal;word-break:keep-all;text-wrap:balance}
     .row.growltr{grid-template-columns:40px minmax(0,1fr) 44px auto;gap:7px}
-    .row.growltr .px{font-size:11.5px;flex-wrap:wrap;justify-content:flex-end;row-gap:1px;max-width:100%;overflow:visible}
-    .row.growltr .px > span{max-width:100%}
+    .row.growltr .px{font-size:11.5px;display:grid;grid-auto-flow:row;justify-items:end;align-items:center;gap:1px;max-width:100%;white-space:normal;overflow:visible}
+    .row.growltr .px > span{max-width:100%;white-space:nowrap}
     .row.growltr .spk svg{width:42px}
   }
   .spk svg{display:block}
@@ -1063,7 +1063,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '239 · الوحدة كاملة مش مقصوصة';
+window.__PREVIEW_ROUND__ = '240 · الوحدة تحت الرقم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
