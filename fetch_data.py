@@ -162,3 +162,11 @@ try:
     _h1.main()
 except Exception as _e:
     print('h1 history skipped:', _e)
+
+# Today's technical opportunities for the whole market, one small file the app can read
+# (tools/opps.py). Same rules the read card uses; nothing is invented on the phone.
+try:
+    import opps as _op
+    _op.main()
+except Exception as _e:
+    print('opportunities skipped:', _e)

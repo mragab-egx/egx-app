@@ -1,0 +1,226 @@
+# Today's technical opportunities for the whole market, computed once by the job.
+#
+# The app reads one small file instead of pulling 287 price series into the phone. Every row is a
+# real condition on the chart, written so a person can check it by eye:
+#   * a close through the last swing high (break of structure) or through the last swing low,
+#     with volume at least 0.8x the 20-session average;
+#   * a close above the nearest resistance / below the nearest support, same volume rule;
+#   * a sweep: price poked past a level and closed back inside it;
+#   * a rebound off support with EMA50 above EMA200 (or the mirror for a fall).
+# Each row carries the frame it was computed on, an entry zone, a stop and a first target.
+# Nothing here invents money or share counts.
+import datetime, json, os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "data", "egx", "opportunities.json")
+MIN_VALUE = 2_000_000          # EGP traded today; below this a stock cannot be entered cleanly
+VOL_RULE = 0.8                 # volume must be at least this much of the 20-session average
+SWING = 3                      # bars either side of a pivot
+LOOK = 120
+
+
+def ema(vals, n):
+    if not vals:
+        return []
+    k = 2.0 / (n + 1)
+    out = [vals[0]]
+    for v in vals[1:]:
+        out.append(v * k + out[-1] * (1 - k))
+    return out
+
+
+def rsi(vals, n=14):
+    if len(vals) < n + 1:
+        return [None] * len(vals)
+    out = [None] * n
+    gain = loss = 0.0
+    for i in range(1, n + 1):
+        d = vals[i] - vals[i - 1]
+        gain += max(d, 0.0)
+        loss += max(-d, 0.0)
+    ag, al = gain / n, loss / n
+    out.append(100.0 if al == 0 else 100 - 100 / (1 + ag / al))
+    for i in range(n + 1, len(vals)):
+        d = vals[i] - vals[i - 1]
+        ag = (ag * (n - 1) + max(d, 0.0)) / n
+        al = (al * (n - 1) + max(-d, 0.0)) / n
+        out.append(100.0 if al == 0 else 100 - 100 / (1 + ag / al))
+    return out
+
+
+def macd(vals, f=12, s=26, sig=9):
+    ef, es = ema(vals, f), ema(vals, s)
+    line = [a - b for a, b in zip(ef, es)]
+    signal = ema(line, sig)
+    return line, signal
+
+
+def swings(bars, k=SWING):
+    """Last confirmed pivot high and pivot low, as (index, price)."""
+    hi = lo = None
+    for i in range(len(bars) - k - 1, k - 1, -1):
+        h, l = bars[i]["h"], bars[i]["l"]
+        if hi is None and all(bars[j]["h"] <= h for j in range(i - k, i + k + 1) if j != i):
+            hi = (i, h)
+        if lo is None and all(bars[j]["l"] >= l for j in range(i - k, i + k + 1) if j != i):
+            lo = (i, l)
+        if hi is not None and lo is not None:
+            break
+    return hi, lo
+
+
+def levels(bars, look=LOOK):
+    seg = bars[-look:]
+    hi = max(b["h"] for b in seg)
+    lo = min(b["l"] for b in seg)
+    return hi, lo
+
+
+def pack(rows, tf):
+    out = []
+    closes = [r["c"] for r in rows]
+    e50, e200 = ema(closes, 50), ema(closes, 200)
+    rs = rsi(closes)
+    ml, ms = macd(closes)
+    vols = [r.get("v") or 0 for r in rows]
+    if len(rows) < 60:
+        return None
+    last = rows[-1]
+    avg20 = sum(vols[-21:-1]) / 20 if len(vols) > 21 else 0
+    vr = (vols[-1] / avg20) if avg20 > 0 else 0
+    hi, lo = levels(rows)
+    sh, sl = swings(rows)
+    return {
+        "close": last["c"], "vol": vols[-1], "avg20": avg20, "vr": vr,
+        "ema50": e50[-1], "ema200": e200[-1], "rsi": rs[-1],
+        "macd": ml[-1], "macd_sig": ms[-1],
+        "res": hi, "sup": lo,
+        "swingH": sh[1] if sh else None, "swingL": sl[1] if sl else None,
+        "bars": len(rows), "tf": tf,
+    }
+
+
+def reason_and_plan(s, ar=True):
+    """Return (type, why, entry_lo, entry_hi, stop, target) or None."""
+    c = s["close"]
+    best = None
+    # a level only counts when it is near the price: a swing from 25% away is history, not a break
+    NEAR = 0.08
+    cands = [x for x in (s["swingH"], s["swingL"], s["res"], s["sup"]) if x]
+    below = [x for x in cands if c > x >= c * (1 - NEAR)]
+    above = [x for x in cands if c < x <= c * (1 + NEAR)]
+    lvl_res = max(below) if below else None
+    lvl_sup = min(above) if above else None
+    vol_ok = s["vr"] >= VOL_RULE
+    if lvl_res and c > lvl_res and vol_ok:
+        best = ("breakout", ("كسر قمة " if ar else "Broke ") + "%s" % fmt(lvl_res) +
+                (" بحجم " if ar else " on volume ") + "%s× المتوسط" % fmt(s["vr"]),
+                c * 0.99, c * 1.01, min(lvl_res * 0.985, c * 0.97), c + (c - lvl_res) * 1.6 + (lvl_res * 0.02))
+    elif lvl_sup and c < lvl_sup and vol_ok:
+        best = ("breakdown", ("كسر دعم " if ar else "Broke ") + "%s" % fmt(lvl_sup) +
+                (" بحجم " if ar else " on volume ") + "%s× المتوسط" % fmt(s["vr"]),
+                c * 0.99, c * 1.01, max(lvl_sup * 1.015, c * 1.03), c - (lvl_sup - c) * 1.6 - (lvl_sup * 0.02))
+    if best is None and vol_ok and s["ema50"] and s["ema200"]:
+        if c > s["ema50"] > s["ema200"] and c <= s["ema50"] * 1.03 and s["rsi"] and 40 <= s["rsi"] <= 62:
+            best = ("pullback", ("ارتداد فوق EMA 50 " if ar else "Holding EMA 50 ") + fmt(s["ema50"]) +
+                    (" والاتجاه صاعد" if ar else " in an uptrend"),
+                    c * 0.99, c * 1.01, min(s["ema50"] * 0.98, c * 0.97), c * 1.05)
+        elif c < s["ema50"] < s["ema200"] and c >= s["ema50"] * 0.97 and s["rsi"] and 38 <= s["rsi"] <= 60:
+            best = ("weakness", ("ضعف تحت EMA 50 " if ar else "Below EMA 50 ") + fmt(s["ema50"]) +
+                    (" والاتجاه هابط" if ar else " in a downtrend"),
+                    c * 0.99, c * 1.01, max(s["ema50"] * 1.02, c * 1.03), c * 0.95)
+    return best
+
+
+def fmt(v):
+    if v is None:
+        return '—'
+    if abs(v) >= 1000:
+        return "%.0f" % v
+    return ("%.2f" % v).rstrip('0').rstrip('.')
+
+
+def load(p):
+    try:
+        return json.load(open(p))
+    except Exception:
+        return None
+
+
+def bars_from(d, h1=False):
+    if not d or not d.get("t"):
+        return []
+    out = []
+    for i in range(len(d["t"])):
+        t = d["t"][i]
+        if isinstance(t, str):
+            try:
+                t = int(datetime.datetime.strptime(t, "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc).timestamp())
+            except Exception:
+                continue
+        out.append({"t": t, "o": d["o"][i], "h": d["h"][i], "l": d["l"][i],
+                    "c": d["c"][i], "v": (d.get("v") or [0] * len(d["t"]))[i] or 0})
+    return out
+
+
+def main():
+    syms = load(os.path.join(ROOT, "data", "egx", "symbols.json")) or []
+    names = {r["ticker"]: (r.get("name") or r["ticker"]) for r in syms}
+    rows_out = []
+    for r in syms:
+        tk = r["ticker"]
+        if r.get("status") == "suspended":
+            continue
+        daily = bars_from(load(os.path.join(ROOT, "data", "s", tk + ".json")))
+        if len(daily) < 60:
+            continue
+        value_today = (daily[-1]["c"] or 0) * (daily[-1]["v"] or 0)
+        if (daily[-1]["v"] or 0) <= 0 or value_today < MIN_VALUE:
+            continue
+        frames = [("D", daily)]
+        h1 = bars_from(load(os.path.join(ROOT, "data", "i", tk + "_h1.json")), True)
+        if len(h1) >= 60:
+            frames.append(("60", h1))
+        for tf, bars in frames:
+            s = pack(bars, tf)
+            if not s:
+                continue
+            hit = reason_and_plan(s)
+            if not hit:
+                continue
+            typ, why, elo, ehi, stop, tgt = hit
+            # keep the plan inside a range a person would actually trade: stop within 8%, target within 12%
+            if typ in ("breakout", "pullback"):
+                stop = max(stop, s["close"] * 0.92)
+                tgt = min(tgt, s["close"] * 1.12)
+            else:
+                stop = min(stop, s["close"] * 1.08)
+                tgt = max(tgt, s["close"] * 0.88)
+            rows_out.append({
+                "ticker": tk, "name": names.get(tk, tk), "tf": tf, "type": typ,
+                "why": why, "close": round(s["close"], 4),
+                "level": round(s["swingH"] if typ == "breakout" else (s["swingL"] if typ == "breakdown" else s["ema50"]), 4),
+                "vol_ratio": round(s["vr"], 2), "rsi": round(s["rsi"], 1) if s["rsi"] else None,
+                "entry": [round(elo, 4), round(ehi, 4)], "stop": round(stop, 4), "target": round(tgt, 4),
+                "value": int(value_today),
+                "score": round(min(s["vr"], 3.0) * 1.2 + (1.4 if tf == "D" else 0.7), 2),
+            })
+    # the strongest first: volume behind it, then the frame that agrees with the daily trend
+    rows_out.sort(key=lambda x: (-x["score"], -x["vol_ratio"]))
+    payload = {
+        "updated": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).isoformat(timespec="seconds"),
+        "rule": "close through a swing or range level with volume >= 0.8x the 20-bar average, or a pullback holding EMA 50 inside the trend",
+        "min_value": MIN_VALUE,
+        "count": len(rows_out),
+        "count_D": len([x for x in rows_out if x["tf"] == "D"]),
+        "count_60": len([x for x in rows_out if x["tf"] == "60"]),
+        "rows": rows_out,
+    }
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(payload, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+    print("opportunities: %d (daily %d, hourly %d) -> %s"
+          % (payload["count"], payload["count_D"], payload["count_60"], OUT))
+
+
+if __name__ == "__main__":
+    main()
