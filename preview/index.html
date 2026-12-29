@@ -1022,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '222 · كارت واحد والقديم مخفي';
+window.__PREVIEW_ROUND__ = '223 · الكارت بيقرأ اليومي لو الفريم رفيع';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4665,7 +4665,12 @@ function gobaState(bars){
 }
 function gobaReadCard(bars, cfg, tf, dailyBars){
   const ar = (LANG === 'ar');
-  if(!bars || bars.length < 30) return '';
+  /* a running session has a handful of candles and no history of its own: read the daily series
+     instead, and every number then says يومي because that is where it was computed */
+  if(!bars || bars.length < 30){
+    if(dailyBars && dailyBars.length >= 30){ bars = dailyBars; tf = 'D'; }
+    else return '';
+  }
   const tfN = gobaNormTf(tf);
   const tfc = gobaTfName(tfN);
   const cur = gobaState(bars);
