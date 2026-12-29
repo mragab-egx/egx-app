@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '249 · المستويات المعدّلة شغالة';
+window.__PREVIEW_ROUND__ = '250 · معدّل بمتوسط 200 كامل';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -6062,7 +6062,7 @@ async function drawStock(tk, keepRange){
     const gs = document.getElementById('gobaRead');
     if(gs){
       try {
-        const cb = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+        const cb = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily : bars;
         gs.innerHTML = gobaReadCard(cb, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
       }
       catch(e){ gs.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
@@ -6396,7 +6396,7 @@ async function drawStock(tk, keepRange){
   const gbox = document.getElementById('gobaRead');
   if(gbox){
     try {
-      const cb2 = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+      const cb2 = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily : bars;
       gbox.innerHTML = gobaReadCard(cb2, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
     }
     catch(e){ gbox.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
@@ -6409,7 +6409,7 @@ async function drawStock(tk, keepRange){
       '<button class="btn" id="anaCfg" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('ana_settings') + '</button></div>' +
       '<div class="dim" style="font-size:10px;margin:-2px 0 6px">' + anaProvenance() + '</div>' +
       (function(){
-        const cb3 = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+        const cb3 = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily : bars;
         const card = gobaReadCard(cb3, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
         return card || ('<ul class="ana-sum">' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul>');
       })() + '</div>';
