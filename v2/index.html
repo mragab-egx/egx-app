@@ -253,7 +253,9 @@
   .circ{position:relative;width:40px;height:40px;border-radius:10px;background:var(--bg);border:1px solid var(--line);
         display:grid;place-items:center;font-size:var(--f11);font-weight:600;direction:ltr;overflow:hidden}
   .circ img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff;padding:3px;border-radius:10px}
-  .circ.mono{color:#fff;font-weight:700;letter-spacing:.02em;border-color:transparent}
+  .circ.mono{color:var(--dim);font-weight:700;letter-spacing:.02em;font-size:10px;background:color-mix(in srgb,var(--text) 9%,var(--bg));border-color:var(--line)}
+  html[dir="rtl"] .row .tk{text-align:right}
+  html[dir="ltr"] .row .tk{text-align:left}
   .circ.mark{background:transparent;border-color:var(--line)}
   .tk{font-weight:600;direction:ltr;unicode-bidi:isolate;text-align:start;display:block}
   .nm{font-size:var(--f12);color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
@@ -1050,7 +1052,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '233 · الشارة تقول آخر شمعة';
+window.__PREVIEW_ROUND__ = '234 · شريط التحديث واللوجو والاسم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1750,7 +1752,7 @@ function logoHtml(tk, txt){
   const ini = (txt || tk || '').slice(0, 4);
   const h = hueOf(tk);
   const img = (tk && !NO_LOGO.has(tk)) ? ('<img src="assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" />') : '';
-  return '<span class="circ mono" style="background:hsl(' + h + ' 42% 42%)">' + ini + img + '</span>';
+  return '<span class="circ mono">' + ini + img + '</span>';
 }
 const GMARK = {
   'GC=F':['drop','#C9A227'], 'SI=F':['drop','#93A1AE'], 'BZ=F':['drop','#3B6E8F'], 'CL=F':['drop','#555B63'],
@@ -10297,15 +10299,22 @@ try { applyColors(); } catch(e){}
       deploy activates on the next load and its old caches are deleted in activate.
    2. a version check against ../version.json reloads the page once when the deployed build differs
       from the one running; a second mismatch shows a small bar instead of looping. */
-function showUpdateBar(){
+function showUpdateBar(ver){
   try{
     if(document.getElementById('upBar')) return;
+    /* once per build: the same version never nags twice */
+    const key = 'ac-upbar-' + String(ver || '');
+    try{ if(localStorage.getItem(key)) return; }catch(e){}
     const el = document.createElement('button');
     el.id = 'upBar';
     el.textContent = LANG === 'ar' ? 'فيه تحديث جديد — اضغط للتحديث' : 'A new version is ready — tap to update';
-    el.style.cssText = 'position:fixed;inset-inline:12px;bottom:calc(66px + var(--sab));z-index:400;padding:9px 12px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)';
-    el.onclick = () => { try{ sessionStorage.removeItem('ac-auto-reload'); }catch(e){} location.reload(); };
-    document.body.appendChild(el);
+    el.style.cssText = 'position:sticky;top:calc(48px + var(--sat));z-index:55;display:block;width:calc(100% - 20px);margin:6px 10px 2px;padding:6px 10px;border-radius:9px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--text);font:inherit;font-size:11.5px;font-weight:700;text-align:center;cursor:pointer';
+    el.onclick = () => { try{ sessionStorage.removeItem('ac-auto-reload'); localStorage.setItem(key, '1'); }catch(e){} location.reload(); };
+    const host = document.getElementById('view') || document.body;
+    host.insertBefore(el, host.firstChild);
+    const bye = () => { try{ el.remove(); }catch(e){} };
+    setTimeout(bye, 10000);
+    window.addEventListener('scroll', function once(){ bye(); window.removeEventListener('scroll', once); }, { passive: true });
   }catch(e){}
 }
 try{
@@ -10346,7 +10355,7 @@ try{
       try{ sessionStorage.setItem('ac-auto-reload', '1'); }catch(e){}
       location.reload();
     } else {
-      showUpdateBar();
+      showUpdateBar(v.v);
     }
   }).catch(function(){});
 }catch(e){}
