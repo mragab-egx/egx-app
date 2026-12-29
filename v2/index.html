@@ -1022,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '217 · بطاقة القراءة تحت الشارت في صفحة السهم';
+window.__PREVIEW_ROUND__ = '218 · تشخيص بطاقة القراءة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6061,7 +6061,8 @@ async function drawStock(tk, keepRange){
   /* the read card lives on the stock page itself, not inside #anaBox (which the fullscreen chart hides) */
   const gbox = document.getElementById('gobaRead');
   if(gbox){
-    try { gbox.innerHTML = gobaReadCard(bars, ANA, ANA.tf, dailyBars); } catch(e){ gbox.innerHTML = ''; }
+    try { gbox.innerHTML = gobaReadCard(bars, ANA, ANA.tf, dailyBars); }
+    catch(e){ gbox.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
   }
   if(ANA.on && abox){
     const lines = anaSummary(bars, ANA);
