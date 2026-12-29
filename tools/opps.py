@@ -165,7 +165,7 @@ def bars_from(d, h1=False):
 
 def main():
     syms = load(os.path.join(ROOT, "data", "egx", "symbols.json")) or []
-    names = {r["ticker"]: (r.get("name") or r["ticker"]) for r in syms}
+    names = {r["ticker"]: (r.get("name_ar") or r.get("name") or r.get("name_en") or r["ticker"]) for r in syms}
     rows_out = []
     for r in syms:
         tk = r["ticker"]

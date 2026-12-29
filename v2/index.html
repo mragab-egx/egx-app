@@ -660,6 +660,18 @@
   .scr-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block-start:12px;align-items:stretch}
   .scr-btns .btn{height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
   .scr-btns .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  /* ---- opportunities tab ---- */
+  nav.bottom{grid-template-columns:repeat(4,1fr)}
+  .opp-card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-block-end:8px;color:var(--text);font:inherit;cursor:pointer}
+  .opp-card:active{background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+  .opp-hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%}
+  .opp-tf{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);white-space:nowrap}
+  .opp-why{font-size:12.5px;font-weight:700;line-height:1.5}
+  .opp-why.up{color:var(--up)} .opp-why.down{color:var(--down)}
+  .opp-plan{font-size:11px;color:var(--dim);line-height:1.6}
+  .opp-sum{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 2px 8px;font-size:12.5px}
+  .opp-sum .dim{font-size:11px}
+  .opp-chips{display:flex;gap:6px;margin:8px 0 2px}
   .scr-res{margin-block-start:12px;border-block-start:1px solid var(--line);padding-block-start:10px}
   .scr-rhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;margin-block-end:6px}
   .scr-rhead .dim{font-size:11px}
@@ -1038,7 +1050,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '229 · تاريخ الساعة مقروء';
+window.__PREVIEW_ROUND__ = '230 · تاب الفرص';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1069,6 +1081,7 @@ document.title = 'AlfaChart';
 
   <nav class="rail" id="rail">
     <a href="#/egx" data-sec="egx"><span style="font-size:18px">▦</span><span data-i18n="nav_market"></span></a>
+    <a href="#/opps" data-sec="opps"><span style="font-size:18px">⚡</span><span data-i18n="nav_opps"></span></a>
     <a href="#/global" data-sec="global"><span style="font-size:18px">◎</span><span data-i18n="nav_global"></span></a>
     <a href="#/inflation" data-sec="inflation"><span style="font-size:18px">%</span><span data-i18n="nav_inflation"></span></a>
   </nav>
@@ -1101,6 +1114,7 @@ document.title = 'AlfaChart';
 
   <nav class="bottom" id="bnav">
     <a href="#/egx" data-sec="egx"><span data-i18n="nav_market"></span></a>
+    <a href="#/opps" data-sec="opps"><span data-i18n="nav_opps"></span></a>
     <a href="#/global" data-sec="global"><span data-i18n="nav_global"></span></a>
     <a href="#/inflation" data-sec="inflation"><span data-i18n="nav_inflation"></span></a>
   </nav>
@@ -1109,7 +1123,7 @@ document.title = 'AlfaChart';
 <script>
 /* ============ i18n + direction token ============ */
 const DICT = {
-  ar:{ brand:'ألفا شرت', nav_market:'السوق', nav_global:'عالمي', nav_inflation:'تضخم',
+  ar:{ brand:'ألفا شرت', nav_market:'السوق', nav_opps:'الفرص', nav_global:'عالمي', nav_inflation:'تضخم',
        market:'السوق المصري', global:'الأسواق العالمية', inflation:'التضخم',
        eod:'بيانات نهاية يوم', live_now:'الجلسة شغالة', mkt_closed:'الجلسة مقفولة', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
        all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف',
@@ -1141,7 +1155,7 @@ const DICT = {
        members_missing:'قائمة المكونات مش منشورة في مصدرنا الحالي — القاعدة موضحة فوق.',
        no_news_ar:'الأخبار العالمية مش متاحة بالعربي دلوقتي', chart_credits:'الرسوم البيانية',
        chart_by:'TradingView Lightweight Charts — رخصة Apache 2.0' },
-  en:{ brand:'AlfaChart', nav_market:'Market', nav_global:'Global', nav_inflation:'Inflation',
+  en:{ brand:'AlfaChart', nav_market:'Market', nav_opps:'Setups', nav_global:'Global', nav_inflation:'Inflation',
        market:'Egypt', global:'Global Markets', inflation:'Inflation',
        eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Session',
        all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
@@ -1699,7 +1713,7 @@ function sessionLine(mk, noLight){
 }
 function setActive(sec){
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
-  const map = {egx:t('market'), global:t('global'), inflation:t('inflation'), stock:''};
+  const map = {egx:t('market'), opps:(LANG === 'ar' ? 'فرص اليوم' : "Today's Setups"), global:t('global'), inflation:t('inflation'), stock:''};
   $('#screenTitle').textContent = map[sec] || '';
 }
 
@@ -3322,6 +3336,77 @@ function mineCount(){
   const l = (typeof getList === 'function') ? getList() : [];
   const syms = (typeof S !== 'undefined' && S && S.symbols) ? S.symbols : [];
   return l.filter(t => syms.some(r => r.ticker === t)).length;
+}
+/* ============ opportunities: today's technical setups, computed by the job ============ */
+let OPPS = null, OPPS_TF = 'all';
+function oppTfName(tf){
+  const ar = (LANG === 'ar');
+  return tf === '60' ? (ar ? 'ساعة' : '1H') : (ar ? 'يومي' : '1D');
+}
+function oppNum(v){
+  if(v == null || !isFinite(v)) return '—';
+  return (Math.abs(v) >= 1000) ? String(Math.round(v)) : String(Math.round(v * 100) / 100);
+}
+function oppRow(o){
+  const ar = (LANG === 'ar');
+  const up = (o.type === 'breakout' || o.type === 'pullback');
+  const L = (x) => '<span class="ltr">' + x + '</span>';
+  const plan = (ar ? 'دخول ' : 'Entry ') + L(oppNum(o.entry[0]) + '–' + oppNum(o.entry[1])) +
+    (ar ? ' · وقف ' : ' · Stop ') + L(oppNum(o.stop)) +
+    (ar ? ' · هدف ' : ' · Target ') + L(oppNum(o.target));
+  return '<button class="opp-card" data-opp="' + o.ticker + '">' +
+    '<span class="opp-hd">' +
+      '<span class="scr-tk">' + o.ticker + '</span>' +
+      '<span class="scr-nm">' + ((o.name && o.name !== o.ticker) ? o.name : '') + '</span>' +
+      '<span class="scr-px num">' + L(oppNum(o.close)) + '</span>' +
+      '<span class="opp-tf">' + oppTfName(o.tf) + '</span>' +
+    '</span>' +
+    '<span class="opp-why ' + (up ? 'up' : 'down') + '">' + o.why + '</span>' +
+    '<span class="opp-plan">' + plan + '</span>' +
+  '</button>';
+}
+function oppBody(){
+  const ar = (LANG === 'ar');
+  const box = document.getElementById('oppsBody');
+  if(!box) return;
+  if(!OPPS){
+    box.innerHTML = '<div class="empty">' + (ar ? 'مفيش بيانات فرص لسه' : 'No opportunities data yet') + '</div>';
+    return;
+  }
+  const all = (OPPS.rows || []);
+  const rows = OPPS_TF === 'all' ? all : all.filter(o => o.tf === OPPS_TF);
+  const nD = all.filter(o => o.tf === 'D').length, nH = all.filter(o => o.tf === '60').length;
+  const chips = [['all', ar ? 'الكل' : 'All'], ['D', ar ? 'يومي' : '1D'], ['60', ar ? 'ساعة' : '1H']]
+    .map(x => '<button class="tf' + (OPPS_TF === x[0] ? ' on' : '') + '" data-opptf="' + x[0] + '">' + x[1] + '</button>').join('');
+  const sum = num(rows.length) + ' ' + (ar ? 'فرصة' : 'setups') +
+    (OPPS_TF === 'all' ? (ar ? ' — ' : ' — ') + num(nD) + (ar ? ' يومي · ' : ' daily · ') + num(nH) + (ar ? ' ساعة' : ' hourly') : '');
+  box.innerHTML =
+    '<div class="opp-chips">' + chips + '</div>' +
+    '<div class="opp-sum"><b>' + sum + '</b><span class="dim">' + (ar ? 'الأقوى الأول' : 'strongest first') + '</span></div>' +
+    (rows.length
+      ? rows.map(oppRow).join('')
+      : '<div class="empty">' + (ar ? 'مفيش فرصة فنية النهاردة' : 'No technical setups today') + '</div>') +
+    '<div class="dim" style="font-size:10.5px;line-height:1.6;margin:6px 2px 14px">' +
+      (ar ? 'الشرط: كسر مستوى قريب من السعر بإغلاق + حجم ≥ 0.8× متوسط 20 جلسة، أو ارتداد مع اتجاه EMA. الأرقام من إغلاقات فعلية، ومفيش توصية شراء أو بيع.'
+          : 'Rule: a close through a nearby level on at least 0.8x the 20-bar average volume, or a pullback inside the EMA trend. Real closes only; this is not a recommendation.') +
+    '</div>';
+  box.querySelectorAll('[data-opptf]').forEach(b => b.onclick = () => { OPPS_TF = b.getAttribute('data-opptf'); oppBody(); });
+  box.querySelectorAll('[data-opp]').forEach(b => b.onclick = () => { location.hash = '#/stock/' + encodeURIComponent(b.getAttribute('data-opp')); });
+}
+async function screenOpps(){
+  const ar = (LANG === 'ar');
+  setActive('opps');
+  const v = document.getElementById('view');
+  v.innerHTML = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+    '<b>' + (ar ? 'فرص اليوم الفنية' : "Today's Setups") + '</b></div>' +
+    '<div class="dim" style="font-size:11px;margin:2px 2px 4px" id="oppsUpd"></div>' +
+    '<div id="oppsBody"><div class="empty">…</div></div>';
+  if(!OPPS){
+    try { OPPS = await jget('../data/egx/opportunities.json'); } catch(e){ OPPS = null; }
+  }
+  const u = document.getElementById('oppsUpd');
+  if(u) u.textContent = (OPPS && OPPS.updated) ? (ar ? 'آخر تحديث ' : 'Updated ') + String(OPPS.updated).slice(11, 16) + (ar ? ' · من نفس محرك التحليل' : ' · same engine as the read card') : '';
+  oppBody();
 }
 function screenList(){
   const ar = (LANG === 'ar');
@@ -10090,6 +10175,7 @@ function routeInner(){
   try { updateNotifDot(); } catch(e){}
   const m = h.match(/^#\/stock\/(.+)$/);
   if(m) return screenStock(decodeURIComponent(m[1]));
+  if(h.startsWith('#/opps')) return screenOpps();
   if(h.startsWith('#/overview')) return screenOverview();
   if(h.startsWith('#/portfolio')) return screenPortfolio();
   if(h.startsWith('#/dividends')) return screenDividends();
