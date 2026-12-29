@@ -1050,7 +1050,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '232 · الشارة تقول آخر شمعة';
+window.__PREVIEW_ROUND__ = '233 · الشارة تقول آخر شمعة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1600,6 +1600,18 @@ function sessionDateTxt(){
   while((dt2.getDay() === 5 || dt2.getDay() === 6) && guard++ < 4) dt2 = new Date(dt2.getTime() - 86400000);
   return String(dt2.getDate()).padStart(2, '0') + '/' + String(dt2.getMonth() + 1).padStart(2, '0');
 }
+/* the newest 15m candle the app actually holds, in Cairo time: the price feed and the candles
+   are two different deliveries and they are not always in step */
+function lastBarClock(){
+  const b = S.liveBars || {};
+  let mx = 0;
+  for(const k in b){ const t = b[k] && b[k].t; if(t && t.length && t[t.length - 1] > mx) mx = t[t.length - 1]; }
+  if(!mx) return '';
+  const c = (typeof _cairoObj === 'function') ? _cairoObj(mx) : null;
+  if(c) return c.hh + ':' + c.mm;
+  const d = new Date(mx * 1000);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
 function liveChip(){
   const L = S.live;
   if(!L || !L.as_of) return '';
@@ -1635,7 +1647,8 @@ function pillLabel(){
   const delay = (L2 && L2.delay_minutes != null)
     ? (LANG === 'ar' ? (fresh ? 'تأخير ~' + L2.delay_minutes + ' دقيقة' : 'متأخر ~' + L2.delay_minutes + 'د') : '~' + L2.delay_minutes + 'm delay')
     : '';
-  const bottom = [clock ? (LANG === 'ar' ? 'آخر تحديث ' + clock : 'updated ' + clock) : '', delay].filter(Boolean).join(' · ');
+  const bc = lastBarClock();
+  const bottom = [bc ? (LANG === 'ar' ? 'آخر شمعة ' + bc : 'last candle ' + bc) : (clock ? (LANG === 'ar' ? 'آخر تحديث ' + clock : 'updated ' + clock) : ''), delay].filter(Boolean).join(' · ');
   return '<span>' + top + '</span>' + (bottom ? '<span style="opacity:.85">' + bottom + '</span>' : '');
 }
 function sessionStamp(){
