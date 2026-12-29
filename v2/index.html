@@ -367,7 +367,8 @@
     margin-block-end:8px;margin-inline:calc(var(--cardgap,7px) - var(--pad,16px))}
   /* two thin rows of session numbers, right aligned: nothing is cut and the chart keeps the space */
   .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:1px 0 2px;font-size:10px;color:var(--dim)}
-  .th-sess .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;max-width:100%;flex-wrap:wrap;row-gap:3px}
+  .th-sess .srow .sv .u{font-style:normal;font-size:10.5px;font-weight:500;opacity:.6;margin-inline-start:2px}
+.srow{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;max-width:100%;flex-wrap:wrap;row-gap:3px}
   @media (max-width:400px){ .th-sess .srow{gap:8px} .th-sess .sv b{font-size:10px} .th-sess .sv i{font-size:8.5px} }
   .th-sess .sv{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
   .th-sess .sv i{font-style:normal;opacity:.75;font-size:9px}
@@ -1010,7 +1011,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '205 · محور الشارت بقى محتضن الرسم';
+window.__PREVIEW_ROUND__ = '206 · وحدات الحجم والقيمة، القيمة السوقية، السكرول، عدّاد قائمتي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1358,7 +1359,7 @@ async function loadData(){
     jget('../data/news.json'), jget('../config.json'), jget('../data/alerts.json').catch(function(){ return null; })]);
   try { S.divs = await jget('../data/egx/dividends.json'); } catch(e){ S.divs = null; }
   S.divs = S.divs || {};
-  S.meta = meta; S.overview = ov || null; S.fund = (fund && fund.items) ? fund.items : {}; S.symbols = syms || []; S.indices = idx || []; S.global = glob || []; S.inflation = inf || null; S.news = news || null;
+  S.meta = meta; S.overview = ov || null; S.fund = (fund && fund.items) ? fund.items : {}; S.fundAt = (fund && fund.updated) || null; S.symbols = syms || []; S.indices = idx || []; S.global = glob || []; S.inflation = inf || null; S.news = news || null;
  S.inflHist = ih || null; S.cfg = cfg || {}; S.sessAlerts = sAlert || null;
   S.quotes = {}; (quotes || []).forEach(q => S.quotes[q.ticker] = q);
   S.members = await jget('../data/egx/members.json') || null;
@@ -2291,7 +2292,7 @@ function sectionHtml(){
   const body = rows.length ? '<div class="plainrows">' + rows.map(rowHtml).join('') + '</div>'
                            : '<div class="empty">' + (SEC === 'mine' ? t('no_list') : t('no_results')) + '</div>';
   const more = (SEC === 'mine')
-    ? '<div style="margin-block-start:10px"><a class="chip" href="#/mine">' + t('my_list') + ' ' + num(getList().filter(t => S.symbols.some(r => r.ticker === t)).length) + ' ›</a></div>'
+    ? '<div style="margin-block-start:10px"><a class="chip" href="#/mine">' + t('my_list') + ' ' + num(mineCount()) + ' ›</a></div>'
     : (SEC === 'egx' ? '<div style="margin-block-start:10px"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a></div>' : '');
   return '<div class="secheads">' + heads + '</div>' + body + more;
 }
@@ -2408,8 +2409,8 @@ function thStatsFill(q, tries){
     [ar ? 'إغلاق سابق' : 'Prev', prevC != null ? fmt(prevC) : '—']
   ];
   if(!(typeof STK !== 'undefined' && STK && STK.isIdx)){
-    bits.push([ar ? 'حجم' : 'Vol', volNow != null ? fmtCompactNum(volNow) : '—']);
-    bits.push([ar ? 'قيمة' : 'Value', valNow != null ? fmtCompactNum(valNow) : '—']);
+    bits.push([ar ? 'حجم' : 'Vol', volNow != null ? fmtCompactNum(volNow) + ' <i class="u">' + (ar ? 'سهم' : 'shares') + '</i>' : '—']);
+    bits.push([ar ? 'قيمة' : 'Value', valNow != null ? fmtCompactNum(valNow) + ' <i class="u">' + (ar ? 'ج.م' : 'EGP') + '</i>' : '—']);
   }
   const rowOf = (arr) => '<div class="srow">' + arr.map(b => '<span class="sv"><i>' + b[0] + '</i><b class="num">' + b[1] + '</b></span>').join('') + '</div>';
   /* the session's four prices live on the chart read-out now; the card keeps volume and value only */
@@ -3182,13 +3183,19 @@ function openScreener(){
     try { out.scrollIntoView({ block: 'nearest' }); } catch(e){}
   };
 }
+/* one number for «قائمتي» everywhere: the names he actually has in the list and the app can show */
+function mineCount(){
+  const l = (typeof getList === 'function') ? getList() : [];
+  const syms = (typeof S !== 'undefined' && S && S.symbols) ? S.symbols : [];
+  return l.filter(t => syms.some(r => r.ticker === t)).length;
+}
 function screenList(){
   const ar = (LANG === 'ar');
   const backList = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a><b>' + t('stocks') + '</b>' +
     '<button class="btn" id="listRadarBtn" style="margin-inline-start:auto;flex:0 0 auto;padding:5px 10px;font-size:11.5px">' + (ar ? '⚡ رادار الفرص' : '⚡ Radar') + '</button></div>';
   setActive('egx');
   const mineMode = (S.chip === 'mine');
-  const mineN = getList().filter(t => S.symbols.some(r => r.ticker === t)).length;
+  const mineN = mineCount();
   const rows = filtered();
   const chipsTop = mineMode
     ? '<div class="chips"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a>' +
@@ -5316,6 +5323,12 @@ async function drawStock(tk, keepRange){
     if(cb2 && !STK.isIdx && !STK.isGlobal){
       const D = '\u2014';
       const fd = (S.fund && S.fund[tk]) || {};
+      const capV = fd.market_cap;
+      const capAr = (LANG === 'ar');
+      const capTxt = (capV == null || !isFinite(capV)) ? '\u2014'
+        : '<span class="ltr">' + (Math.abs(capV) >= 1e9 ? (capV/1e9).toFixed(2) : (capV/1e6).toFixed(1)) + '</span> '
+          + (Math.abs(capV) >= 1e9 ? (capAr ? 'مليار' : 'B') : (capAr ? 'مليون' : 'M')) + ' ' + fCur;
+      const capSub = S.fundAt ? ((() => { const d = new Date(S.fundAt); return isNaN(d) ? '' : (capAr ? 'آخر تحديث ' : 'as of ') + d.getDate() + '/' + (d.getMonth()+1); })()) : '';
       const idxIn = [];
       Object.keys(S.members || {}).forEach(code => {
         const m = S.members[code];
@@ -5444,7 +5457,7 @@ async function drawStock(tk, keepRange){
             cell(ar ? 'مكرر الربحية (P/E)' : 'P/E Ratio', (peCalc != null || fd.pe != null) ? '<span class="ltr">' + fmt(peCalc != null ? peCalc : fd.pe) + 'x</span>' : D,
                  peCalc != null ? (ar ? 'السعر ÷ ربحية السهم' : 'price ÷ EPS') : '') +
             cell(ar ? 'ربحية السهم (EPS)' : 'EPS (TTM)', fd.eps != null ? '<span class="ltr">' + fmt(fd.eps) + '</span>' + fCur : D, epsSub) +
-            cell(ar ? 'القيمة السوقية' : 'Market Cap', fmtMoney(fd.market_cap, egp)) +
+            cell(ar ? 'القيمة السوقية' : 'Market Cap', capTxt, capSub) +
             cell(ar ? 'توزيع الأرباح' : 'Dividend Yield', divVal, divSub, fd.pays_dividends === true ? 'up' : '') +
             cell(ar ? 'صافي الربح (سنوي)' : 'Net Income (TTM)', fmtMoney(fd.net_income_ttm), niSub, niCls) +
             cell(ar ? 'الإيرادات (سنوي)' : 'Revenue (TTM)', fmtMoney(fd.revenue_ttm)) +
@@ -9019,7 +9032,7 @@ function openSettings(){
   const ar = (LANG === 'ar');
   const d = indGet();
   const cCount = customIndsGet().length;
-  const wlCnt = getList().length;
+  const wlCnt = mineCount();
   const unreadCnt = (typeof getUnreadWatchlistNews === 'function') ? getUnreadWatchlistNews().length : 0;
   const ico = {
     search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
@@ -9539,7 +9552,7 @@ function showWatchlistNewsToast(){
 }
 function openNotifSheet(){
   const ar = (LANG === 'ar');
-  const favCount = getList().length;
+  const favCount = mineCount();
   const als = alertsAll();
   const alHtml = als.length ? als.map(a => {
     const hit = alertHit(a);
@@ -9611,11 +9624,25 @@ function openNotifSheet(){
 }
 
 /* ============ router ============ */
+const SAVE_SCROLL = {};
+let CUR_HASH = null;
 function route(){
+  const hh = location.hash || '#/egx';
+  if(CUR_HASH && CUR_HASH !== hh) SAVE_SCROLL[CUR_HASH] = window.scrollY || 0;
+  CUR_HASH = hh;
+  routeInner();
+  const y = SAVE_SCROLL[hh];
+  if(y > 0){
+    const put = () => { try { window.scrollTo(0, y); } catch(e){} };
+    requestAnimationFrame(() => { put(); requestAnimationFrame(put); });
+    setTimeout(put, 140);
+  }
+}
+function routeInner(){
   if(stkFsOn()){ document.body.classList.remove('chartfs'); stkFsMark(); }
   if(!READY) return;   /* the boot animation owns the screen until the first data load lands */
-  try { window.scrollTo(0, 0); } catch(e){}
   const h = location.hash || '#/egx';
+  if(!SAVE_SCROLL[h]) { try { window.scrollTo(0, 0); } catch(e){} }
   const wt = document.getElementById('wnToast');
   if(wt && h !== '#/egx' && h !== '#' && h !== '#/') wt.remove();
   const isDetail = /^#\/(stock|i|g)\//.test(h);
