@@ -21,7 +21,7 @@ def _msg(f, p):
     return _m(json.dumps({"m": f, "p": p}, separators=(",", ":")))
 
 
-async def last_bars(sid, n=3):
+async def last_bars(sid, n=45):
     cs = "cs_" + "".join(random.choices(string.ascii_lowercase, k=12))
     async with websockets.connect("wss://data.tradingview.com/socket.io/websocket",
                                   origin="https://www.tradingview.com", open_timeout=25,
@@ -61,7 +61,7 @@ def prev_close(tk):
         return None
 
 
-async def one(tk, sem, out, today):
+async def one(tk, sem, out, bars_out, today):
     async with sem:
         try:
             bars = await last_bars(tk)
@@ -79,6 +79,16 @@ async def one(tk, sem, out, today):
         px = float(last[4])
         pc = prev_close(tk)
         vol = sum(float(v[5]) for v in rows if len(v) > 5 and v[5] is not None)
+        # today's 15m candles only, so the chart inside the stock page can run with the price
+        rows = [v for v in rows if datetime.datetime.fromtimestamp(int(v[0]), TZ).date() == today]
+        bars_out[tk] = {
+            "t": [int(v[0]) for v in rows],
+            "o": [round(float(v[1]), 4) for v in rows],
+            "h": [round(float(v[2]), 4) for v in rows],
+            "l": [round(float(v[3]), 4) for v in rows],
+            "c": [round(float(v[4]), 4) for v in rows],
+            "v": [int(float(v[5])) if len(v) > 5 and v[5] is not None else 0 for v in rows],
+        }
         out[tk] = {
             "last": round(px, 4),
             "prev_close": pc,
@@ -94,8 +104,9 @@ async def main():
     now = datetime.datetime.now(TZ)
     today = now.date()
     out = {}
+    bars_out = {}
     sem = asyncio.Semaphore(8)
-    await asyncio.gather(*(one(tk, sem, out, today) for tk in tks))
+    await asyncio.gather(*(one(tk, sem, out, bars_out, today) for tk in tks))
     prev = {}
     try:
         prev = json.load(open(OUT))
@@ -115,6 +126,10 @@ async def main():
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(payload, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+    bars_payload = {"updated": payload["updated"], "session": payload["session"],
+                    "delay_min": 15, "count": len(bars_out), "bars": bars_out}
+    json.dump(bars_payload, open(os.path.join(os.path.dirname(OUT), "live_bars.json"), "w"),
+              ensure_ascii=False, separators=(",", ":"))
     print("wrote %s: %d tickers, session=%s" % (OUT, len(out), payload["session"]))
 
 
