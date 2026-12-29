@@ -890,7 +890,7 @@
   html[data-theme="light"] body.chartfs .chartwrap{background:#fff}
   body.chartfs #chart{flex:1 1 auto;height:auto;min-height:0;position:relative;inset:auto}
   #vwapNote{font-size:10px;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
-  body.chartfs #anaBox, body.chartfs #quickRead, body.chartfs #coBlock, body.chartfs .rngbar, body.chartfs .axends, body.chartfs #vwapNote{display:none}
+  body.chartfs #gobaRead, body.chartfs #anaBox, body.chartfs #quickRead, body.chartfs #coBlock, body.chartfs .rngbar, body.chartfs .axends, body.chartfs #vwapNote{display:none}
   body.chartfs .pane{flex:0 0 auto;border-block-start-color:#1C1F26}
   html[data-theme="light"] body.chartfs .pane{border-block-start-color:var(--line)}
   .axends{display:flex;justify-content:space-between;padding:0 6px;margin-top:-2px;font-size:10px;color:var(--dim);direction:ltr}
@@ -1022,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '216 · كارت قيمة الجنيه';
+window.__PREVIEW_ROUND__ = '217 · بطاقة القراءة تحت الشارت في صفحة السهم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4951,6 +4951,7 @@ function screenStock(tk){
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
       '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10.5px;margin-block-start:4px;display:none"></div>' +
+      '<div id="gobaRead"></div>' +
       '<div id="anaBox"></div>' +
       '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
       '<div id="quickRead" class="qrbox"></div>' +
@@ -6057,6 +6058,11 @@ async function drawStock(tk, keepRange){
     }));
   }
   STK.charts = charts;
+  /* the read card lives on the stock page itself, not inside #anaBox (which the fullscreen chart hides) */
+  const gbox = document.getElementById('gobaRead');
+  if(gbox){
+    try { gbox.innerHTML = gobaReadCard(bars, ANA, ANA.tf, dailyBars); } catch(e){ gbox.innerHTML = ''; }
+  }
   if(ANA.on && abox){
     const lines = anaSummary(bars, ANA);
     abox.innerHTML = '<div class="card" style="margin-block-start:10px"><div class="kv" style="border-block-end:0;padding-block-start:0"><b style="font-size:var(--f14)">' + t('ana_summary') + '</b>' +
@@ -9594,6 +9600,7 @@ async function screenGlobalDetail(sym){
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
       '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10.5px;margin-block-start:4px;display:none"></div>' +
+      '<div id="gobaRead"></div>' +
       '<div id="anaBox"></div>' +
       '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
       '<div id="quickRead" class="qrbox"></div>' +
