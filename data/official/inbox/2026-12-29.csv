@@ -1,0 +1,447 @@
+rank,ticker,close,official_change_pct,volume,trades,name
+1,AALR,201.020,-0.35,21.09K,255,"General Company For Land Reclamation,Development & Reconstru
+Contracting & Construction Engineering"
+2,ABUK,69.900,0.13,269.85K,893,"Abou Kir Fertilizers
+Basic Resources"
+3,ACAMD,1.710,3.01,90.93M,1.529K,"Arab Co. for Asset Management And Development
+Real Estate"
+4,ACAP,6.560,0.77,168.86K,131,"A Capital Holding
+Real Estate"
+5,ACGC,13.570,1.12,116.55K,94,"Arab Cotton Ginning
+Textile & Durables"
+6,ACTF,1.950,1.04,2.26M,237,"Act Financial
+Non-bank financial services"
+7,ADCI,209.960,0.00,1.29K,48,"Arab Pharmaceuticals
+Health Care & Pharmaceuticals"
+8,ADIB,45.650,0.20,373.96K,879,"Abu Dhabi Islamic Bank- Egypt
+Banks"
+9,ADPC,2.970,0.68,621.37K,128,"The Arab Dairy Products Co. Arab Dairy - Panda
+Food, Beverages and Tobacco"
+10,AFDI,47.170,0.62,21.44K,55,"El Ahli Investment and Development
+Non-bank financial services"
+11,AFMC,121.210,1.91,29.19K,201,"Alexandria Flour Mills
+Food, Beverages and Tobacco"
+12,AIDC,0.518,0.58,13.37M,365,"Arabia for Investment and Development
+Non-bank financial services"
+13,AIFI,2.870,1.06,18.37M,416,"Atlas For Investment and Food Industries
+Real Estate"
+14,AIHC,0.795,-0.75,21.81M,382,"Arabia Investments Holding
+Non-bank financial services"
+15,AJWA,307.010,-0.13,9.65K,110,"AJWA for Food Industries company Egypt
+Food, Beverages and Tobacco"
+16,ALCN,30.250,4.06,650.69K,679,"Alexandria Containers and goods
+Shipping & Transportation Services"
+17,ALUM,18.770,0.11,26.69K,60,"Arab Aluminum
+Basic Resources"
+18,AMER,3.910,3.17,25.2M,1.962K,"Amer Group Holding
+Real Estate"
+19,AMES,32.700,1.52,720.06K,1.086K,"Alexandria New Medical Center
+Health Care & Pharmaceuticals"
+20,AMIA,14.220,0.57,632.89K,423,"Arab Moltaka Investments Co
+Non-bank financial services"
+21,AMII,8.180,0.49,925K,396,"Arabian Metal Industries And Industrial Investments
+Building Materials"
+22,AMOC,11.220,0.09,1.44M,958,"Alexandria Mineral Oils Company
+Energy & Support Services"
+23,APSW,7.470,0.00,17.21K,23,"ARAB POLVARA SPINNING & WEAVING CO.
+Textile & Durables"
+24,ARAB,0.292,2.82,816M,1.846K,"Arab Developers Holding
+Real Estate"
+25,ARCC,55.700,0.40,347.46K,1.348K,"Arabian Cement Company
+Building Materials"
+26,AREH,1.230,7.89,31.89M,982,"Egyptian Real Estate Group
+Real Estate"
+27,ASCM,47.900,0.17,140.14K,342,"ASEC Company For Mining - ASCOM
+Basic Resources"
+28,ASPI,0.314,0.64,16.49M,298,"Aspire Capital Holding For Financial Investments
+Non-bank financial services"
+29,ATLC,4.970,0.40,520.14K,197,"Al Tawfeek Leasing Company-A.T.LEASE
+Non-bank financial services"
+30,ATQA,9.200,-0.11,1.6M,610,"Misr National Steel - Ataqa
+Basic Resources"
+31,AXPH,"1,210.000",-0.23,548,71,"Alexandria Pharmaceuticals
+Health Care & Pharmaceuticals"
+32,BINV,49.500,1.10,22K,62,"B Investments Holding
+Non-bank financial services"
+33,BIOC,315.660,1.82,64.73K,832,"Glaxo Smith Kline
+Health Care & Pharmaceuticals"
+34,BONY,4.040,-1.22,2.14M,625,"Bonyan for Development and Trade
+Real Estate"
+35,BQDC,5.260,-0.38,9.34M,1.703K,"Banque Du Caire
+Banks"
+36,BTFH,2.050,0.49,24.75M,634,"Beltone Holding
+Non-bank financial services"
+37,CAED,90.010,0.14,22.85K,189,"Cairo Educational Services
+Education Services"
+38,CANA,30.400,-0.62,465.83K,275,"Suez Canal Bank S.A.E
+Banks"
+39,CCAP,5.770,-0.86,33.58M,1.308K,"QALAA For Financial Investments
+Non-bank financial services"
+40,CCRS,2.210,-0.45,2.38M,270,"Gulf Canadian Real Estate Investment Co.
+Real Estate"
+41,CEFM,112.290,0.00,2.35K,36,"Middle Egypt Flour Mills
+Food, Beverages and Tobacco"
+42,CERA,0.937,0.43,7.12M,408,"The Arab Ceramic CO.- Ceramica Remas
+Building Materials"
+43,CFGH,0.103,0.00,6.02K,3,"Concrete Fashion Group For Commercial& Industrial Investment
+Textile & Durables"
+44,CICH,10.300,0.98,71.29K,72,"CI Capital Holding For Financial Investments
+Non-bank financial services"
+45,CIEB,23.000,0.00,57.3K,224,"Credit Agricole Egypt
+Banks"
+46,CIRA,37.700,-0.89,78.26K,136,"Cairo For Investment And Real Estate Developments-CIRA Edu
+Education Services"
+47,CLHO,13.560,1.35,1.78M,776,"Cleopatra Hospital Company
+Health Care & Pharmaceuticals"
+48,CNFN,3.960,-0.50,358.53K,132,"Contact Financial Holding
+Non-bank financial services"
+49,COMI,128.000,1.19,2.19M,1.454K,"Commercial International Bank-Egypt (CIB)
+Banks"
+50,COPR,0.464,4.50,73.26M,872,"Copper For Commercial Investment & Real Estate Development
+Contracting & Construction Engineering"
+51,COSG,1.830,1.67,57.81M,2.188K,"Cairo Oils & Soap
+Food, Beverages and Tobacco"
+52,CPCI,466.240,-0.29,2.58K,94,"Cairo Pharmaceuticals
+Health Care & Pharmaceuticals"
+53,CPME,35.000,-1.04,45.85K,11,"Catalyst Partners Middle East –CPME
+Non-bank financial services"
+54,CRST,0.798,2.84,153.06M,4.496K,"Creast Mark For Contracting And Real Estate Development
+Contracting & Construction Engineering"
+55,CSAG,34.490,-0.40,33.33K,170,"Canal Shipping Agencies
+Shipping & Transportation Services"
+56,DAPH,77.400,-0.12,48.84K,269,"Development & Engineering Consultants
+Real Estate"
+57,DGTZ,1.700,0.00,23.18K,20,"Digitize for Investment And Technology
+IT , Media & Communication Services"
+58,DOMT,23.140,0.17,321.89K,234,"Arabian Food Industries DOMTY
+Food, Beverages and Tobacco"
+59,DSCW,1.390,0.72,3.18M,425,"Dice Sport & Casual Wear
+Textile & Durables"
+60,DTPP,52.810,-1.05,226.02K,479,"Delta For Printing & Packaging
+Industrial Goods , Services and Automobiles"
+61,EALR,275.050,-1.26,3.32K,68,"El Arabia for Land Reclamation
+Contracting & Construction Engineering"
+62,EASB,4.600,2.45,927.21K,264,"Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC
+Non-bank financial services"
+63,EAST,32.360,-0.15,437.02K,380,"Eastern Company
+Food, Beverages and Tobacco"
+64,EBSC,1.600,2.56,2.34M,173,"Osool ESB Securities Brokerage
+Non-bank financial services"
+65,ECAP,25.860,-0.38,15.51K,38,"El Ezz Porcelain (Gemma)
+Building Materials"
+66,EDFM,357.990,-0.35,1.24K,22,"East Delta Flour Mills
+Food, Beverages and Tobacco"
+67,EEII,1.910,0.00,2.15M,178,"El Arabia Engineering Industries
+Industrial Goods , Services and Automobiles"
+68,EFIC,143.580,0.52,41.95K,246,"Egyptian Financial & Industrial
+Basic Resources"
+69,EFID,22.570,-0.79,1.99M,2.572K,"Edita Food Industries S.A.E
+Food, Beverages and Tobacco"
+70,EFIH,24.650,-1.16,1.02M,690,"E-finance For Digital and Financial Investments
+IT , Media & Communication Services"
+71,EGAL,279.040,-0.17,73.24K,948,"Egypt Aluminum
+Basic Resources"
+72,EGAS,45.580,0.35,58.69K,186,"Natural Gas & Mining Project (Egypt Gas)
+Utilities"
+73,EGBE,0.498,-0.40,21.82K,11,"Egyptian Gulf Bank
+Banks"
+74,EGCH,9.600,0.95,665.93K,448,"Egyptian Chemical Industries (Kima)
+Basic Resources"
+75,EGREF,22.080,-0.27,120.93K,116,"Egyptians Real Estate Fund Certificates
+Non-bank financial services"
+76,EGSA,8.880,0.56,720,6,"Egyptian Satellites (NileSat)
+IT , Media & Communication Services"
+77,EGTS,12.370,-1.04,1.23M,240,"Egyptian for Tourism Resorts
+Travel & Leisure"
+78,EGX30ETF,58.500,0.00,5.07K,106,"EGX 30 INDEX ETF
+Non-bank financial services"
+79,EHDR,1.980,-0.50,980.68K,211,"Egyptians Housing Development & Reconstruction
+Real Estate"
+80,ELEC,1.560,-1.27,44.03M,2.16K,"Electro Cable Egypt
+Industrial Goods , Services and Automobiles"
+81,ELKA,1.360,0.74,1.7M,182,"El Kahera Housing
+Real Estate"
+82,ELSH,10.400,-0.95,2.28M,447,"El Shams Housing & Urbanization
+Real Estate"
+83,ELWA,1.050,5.00,1.49M,111,"El Wadi For International and Investement Development
+Travel & Leisure"
+84,EMFD,11.900,0.17,908.88K,314,"Emaar Misr for Development
+Real Estate"
+85,ENGC,33.910,-0.18,52.46K,201,"Engineering Industries (ICON)
+Contracting & Construction Engineering"
+86,EOSB,1.580,0.00,1.06K,5,"El Orouba Securities Brokerage
+Non-bank financial services"
+87,EPCO,8.400,1.33,82K,96,"Egypt for Poultry
+Food, Beverages and Tobacco"
+88,ETEL,144.020,0.36,840.67K,1.96K,"Telecom Egypt
+IT , Media & Communication Services"
+89,ETRS,11.470,-0.78,190.27K,182,"Egyptian Transport & Commercial Services Co. -EGYTRANS NOSCO
+Shipping & Transportation Services"
+90,EXPA,13.310,0.68,715.97K,220,"Export Development Bank of Egypt
+Banks"
+91,FAIT,48.580,4.03,57.99K,112,"Faisal Islamic Bank of Egypt - In EGP
+Banks"
+92,FAITA,1.020,0.00,9.27K,9,"Faisal Islamic Bank of Egypt - In US Dollars
+Banks"
+93,FCMD,8.480,0.12,218.69K,80,"Future Care for Medical Industries - FCMI
+Health Care & Pharmaceuticals"
+94,FERC,56.360,0.57,25.37K,176,"FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS
+Basic Resources"
+95,FWRY,17.870,0.39,1.82M,1.236K,"Fawry For Banking Technology And Electronic Payment
+IT , Media & Communication Services"
+96,GBCO,19.300,0.78,1.71M,778,"GB Corp
+Industrial Goods , Services and Automobiles"
+97,GDWA,0.503,0.40,4.35M,240,"Gadwa For Industrial Development
+Industrial Goods , Services and Automobiles"
+98,GGCC,0.486,0.62,8.28M,264,"Giza General Contracting
+Contracting & Construction Engineering"
+99,GGRN,0.946,5.82,10.12M,646,"Gogreen for Agricultural Investment
+Food, Beverages and Tobacco"
+100,GIHD,52.200,-1.23,287.55K,603,"Gharbia Islamic Housing Development
+Real Estate"
+101,GMCI,1.470,0.00,43K,21,"GMC GROUP FOR INDUSTRIAL COMMERCIAL & FINANCIAL INVESTMENTS
+Trade & Distributors"
+102,GOUR,12.600,0.72,1.06M,538,"Gourmet Egypt.Com Foods
+Trade & Distributors"
+103,GPIM,1.650,-0.60,3.52M,223,"GPI For Urban Growth
+Contracting & Construction Engineering"
+104,GRCA,30.790,1.38,326.2K,441,"Grand Investment Capital
+Non-bank financial services"
+105,GSSC,224.050,0.00,284,16,"General Silos & Storage
+Food, Beverages and Tobacco"
+106,GTEX,0.039,0.00,5.94K,1,"GTEX For Commercial And Industrial
+Textile & Durables"
+107,GTWL,39.910,3.99,2.06M,3.469K,"Golden Textiles & Clothes Wool
+Textile & Durables"
+108,HALN,19.000,2.65,1.75M,1.067K,"MNT Tech Holding For Financial Investments
+Non-bank financial services"
+109,HDBK,97.020,-0.53,81.87K,499,"Housing & Development Bank
+Banks"
+110,HELI,6.400,-0.62,6.98M,877,"Heliopolis Housing
+Real Estate"
+111,HRHO,24.600,-0.69,6.82M,941,"EFG Holding
+Non-bank financial services"
+112,ICFC,30.490,5.50,2.3M,2.556K,"International Company For Fertilizers & Chemicals
+Trade & Distributors"
+113,ICID,22.270,4.55,1.46M,1.085K,"International Co For Investment & Development
+Real Estate"
+114,IDRE,37.990,-0.03,56.57K,209,"Ismailia Development and Real Estate Co
+Real Estate"
+115,IEEC,0.658,4.28,48.03M,1.322K,"Industrial & Engineering Projects
+Contracting & Construction Engineering"
+116,IFAP,17.100,3.20,1.27M,882,"International Agricultural Products
+Trade & Distributors"
+117,INFI,140.000,-0.34,47.33K,243,"Ismailia National Food Industries
+Food, Beverages and Tobacco"
+118,IRON,23.910,-0.91,47.47K,116,"Egyptian Iron & Steel
+Basic Resources"
+119,ISMA,19.340,0.00,48.73K,159,"Ismailia Misr Poultry
+Food, Beverages and Tobacco"
+120,ISMQ,6.550,-0.61,650.94K,280,"Iron And Steel for Mines and Quarries
+Basic Resources"
+121,ISPH,9.620,0.73,944.69K,562,"Ibnsina Pharma
+Health Care & Pharmaceuticals"
+122,JUFO,20.750,1.47,622.29K,615,"Juhayna Food Industries
+Food, Beverages and Tobacco"
+123,KABO,9.290,5.69,6.65M,1.289K,"El Nasr Clothes & Textiles (Kabo)
+Textile & Durables"
+124,KASABF,7.740,0.13,491.85K,259,"Certificates Of Odin Egyptian Equity Investment Fund-KASAB
+Non-bank financial services"
+125,KORA,1.750,6.06,124.52M,4.31K,"KORRA
+Contracting & Construction Engineering"
+126,KRDI,0.337,3.69,215.77M,1.854K,"Al Khair River For Development Agricultural Investment&Envir
+Food, Beverages and Tobacco"
+127,KWIN,63.960,0.33,12.52K,74,"El Kahera El Watania Investment
+Non-bank financial services"
+128,KZPC,9.570,-0.83,496.56K,225,"Kafr El Zayat Pesticides
+Basic Resources"
+129,LCSW,29.500,-2.16,2.17M,2.474K,"Lecico Egypt
+Building Materials"
+130,LUTS,0.571,14.20,332.91M,7.21K,"Lotus For Agricultural Investments And Development
+Food, Beverages and Tobacco"
+131,MAAL,5.750,0.52,1.5M,393,"Egyptian Gulf Marseilia For Real Estate Investment
+Real Estate"
+132,MASR,6.050,-1.14,4.55M,1.079K,"Madinet Masr For Housing and Development
+Real Estate"
+133,MBEG,5.620,0.54,1.97M,669,"M.B Engineering
+Industrial Goods , Services and Automobiles"
+134,MBSC,316.980,0.46,51.45K,484,"Misr Beni Suef Cement
+Building Materials"
+135,MCQE,170.180,0.82,92.3K,931,"Misr Cement (Qena)
+Building Materials"
+136,MCRO,1.250,2.46,27.86M,909,"Macro Group Pharmaceuticals -Macro Capital
+Health Care & Pharmaceuticals"
+137,MENA,6.570,-1.65,489.89K,86,"Mena Touristic & Real Estate Investment
+Real Estate"
+138,MEPA,1.320,0.00,1.07M,191,"Medical Packaging Company
+Health Care & Pharmaceuticals"
+139,MFPC,35.800,0.06,326.31K,681,"Misr Fertilizers Production Company - Mopco
+Basic Resources"
+140,MFSC,32.600,1.34,20.53K,61,"Misr Duty Free Shops
+Trade & Distributors"
+141,MHOT,15.860,-1.06,541.38K,363,"Misr Hotels
+Travel & Leisure"
+142,MICH,42.200,2.58,374.72K,289,"Misr Chemical Industries
+Basic Resources"
+143,MILS,125.660,0.15,2.85K,51,"North Cairo Mills
+Food, Beverages and Tobacco"
+144,MIPH,750.000,0.00,340,27,"Minapharm Pharmaceuticals
+Health Care & Pharmaceuticals"
+145,MLIC,11.300,-0.88,2M,497,"Misr Life Insurance
+Non-bank financial services"
+146,MMAT,6.060,0.66,150.77K,52,"Marsa Marsa Alam For Tourism Development
+Travel & Leisure"
+147,MOED,0.452,1.57,11.05M,389,"The Egyptian Modern Education Systems
+Education Services"
+148,MOIL,0.685,0.29,102.49K,33,"Maridive & oil services
+Energy & Support Services"
+149,MOIN,26.320,0.73,106.63K,194,"Mohandes Insurance
+Non-bank financial services"
+150,MOSC,261.440,2.18,20.64K,111,"Misr Oils & Soap
+Food, Beverages and Tobacco"
+151,MPCI,298.990,1.42,316.45K,785,"Memphis Pharmaceuticals
+Health Care & Pharmaceuticals"
+152,MPCO,2.200,2.80,21.53M,1K,"Mansourah Poultry
+Food, Beverages and Tobacco"
+153,MPRC,30.090,1.62,453.91K,376,"Egyptian Media Production City
+IT , Media & Communication Services"
+154,MTIE,6.610,2.32,1.67M,712,"MM Group For Industry And International Trade
+Trade & Distributors"
+155,NAHO,0.125,0.00,45K,5,"Naeem Holding
+Non-bank financial services"
+156,NAPR,40.830,-0.75,13.91K,51,"National Printing
+Paper & Packaging"
+157,NARE,12.560,-0.40,945.44K,163,"Naeem Real Estate Holding Group
+Real Estate"
+158,NCCW,5.590,4.88,14.53M,1.782K,"Nasr Company for Civil Works
+Contracting & Construction Engineering"
+159,NEDA,2.350,0.00,52.36K,15,"Northern Upper Egypt Development & Agricultural Production
+Food, Beverages and Tobacco"
+160,NHPS,57.300,1.61,149.02K,374,"National Housing for Professional Syndicates
+Real Estate"
+161,NINH,13.820,0.80,997.15K,760,"Nozha International Hospital
+Health Care & Pharmaceuticals"
+162,NIPH,219.000,3.62,407.21K,1.328K,"El-Nile Co. For Pharmaceuticals And Chemical Industries
+Health Care & Pharmaceuticals"
+163,OBRI,22.170,0.05,137.91K,294,"El Obour Real Estate Investment
+Real Estate"
+164,OCDI,23.150,0.13,456.17K,314,"Six of October Development & Investment (SODIC)
+Real Estate"
+165,OCPH,174.900,-0.07,3.45K,45,"October Pharma
+Health Care & Pharmaceuticals"
+166,ODIN,2.010,1.01,2.09M,192,"ODIN Investments
+Non-bank financial services"
+167,OFH,0.725,-0.82,17.73M,528,"O B Financial Holding
+Non-bank financial services"
+168,OIH,1.560,0.00,43.6M,843,"Orascom Investment Holding
+IT , Media & Communication Services"
+169,OLFI,19.590,0.36,69.92K,213,"Obour Land For Food Industries
+Food, Beverages and Tobacco"
+170,ORAS,727.510,-1.79,239.49K,2.332K,"Orascom Construction PLC
+Contracting & Construction Engineering"
+171,ORHD,10.270,1.18,5.02M,1.178K,"Orascom Development Egypt
+Real Estate"
+172,ORWE,23.280,0.69,96.67K,322,"Oriental Weavers
+Textile & Durables"
+173,PHAR,96.470,0.49,167.9K,723,"Egyptian International Pharmaceuticals (EIPICO)
+Health Care & Pharmaceuticals"
+174,PHDC,11.100,0.73,4.98M,1.472K,"Palm Hills Development Company
+Real Estate"
+175,PHGC,0.080,0.00,70.47M,363,"Premium HealthCare Group
+Health Care & Pharmaceuticals"
+176,PHTV,328.000,0.00,119,6,"Pyramisa Hotels
+Travel & Leisure"
+177,POUL,6.330,0.80,2.84M,1.147K,"Cairo Poultry
+Food, Beverages and Tobacco"
+178,PRCL,17.260,0.29,301.9K,253,"Ceramic & Porcelain
+Building Materials"
+179,PRDC,6.400,0.16,399.85K,230,"Pioneers Properties For Urban Development - PRE Group
+Real Estate"
+180,PRMH,2.070,0.49,749.45K,93,"Prime Holding
+Non-bank financial services"
+181,QNBE,56.030,0.83,86.42K,162,"Qatar National Bank
+Banks"
+182,RACC,8.240,0.12,174.74K,153,"Raya Customer Experience
+IT , Media & Communication Services"
+183,RAKT,22.350,0.00,13.49K,33,"Rakta Paper Manufacturing
+Paper & Packaging"
+184,RAYA,6.170,0.49,1.9M,587,"Raya Holding For Financial Investments
+Non-bank financial services"
+185,RMDA,5.000,0.81,2.35M,365,"Tenth Of Ramadan Pharmaceutical Industries&Diagnostic-Rameda
+Health Care & Pharmaceuticals"
+186,ROTO,30.350,1.30,103.26K,114,"Rowad Tourism (Al Rowad)
+Travel & Leisure"
+187,RREI,2.530,0.00,1.43M,177,"Arab Real Estate Investment CO.-ALICO
+Real Estate"
+188,RTVC,2.590,1.17,299.64K,125,"Remco for Touristic Villages Construction
+Travel & Leisure"
+189,RUBX,7.100,-2.20,2.72M,1.005K,"Rubex International for Plastic and Acrylic Manufacturing
+Building Materials"
+190,SAUD,22.960,-0.26,498.48K,347,"Al Baraka Bank Egypt
+Banks"
+191,SCEM,79.400,-0.64,405.59K,866,"Sinai Cement
+Building Materials"
+192,SCFM,182.450,0.07,3.06K,85,"South Cairo & Giza Mills & Bakeries
+Food, Beverages and Tobacco"
+193,SCTS,469.890,0.80,1.96K,94,"Sues Canal Company For Technology Settling
+Education Services"
+194,SDTI,86.070,-0.13,49.3K,138,"Sharm Dreams Co. for Tourism Investment
+Travel & Leisure"
+195,SEIG,202.880,1.03,2.88K,81,"Saudi Egyptian Investment & Finance
+Non-bank financial services"
+196,SIPC,4.310,0.47,1.76M,438,"Sabaa International Company for Pharmaceutical and Chemical
+Health Care & Pharmaceuticals"
+197,SKPC,14.210,-2.60,2.01M,1.242K,"Sidi Kerir Petrochemicals - SIDPEC
+Basic Resources"
+198,SMFR,204.680,1.08,9.4K,136,"Samad Misr -EGYFERT
+Trade & Distributors"
+199,SNFC,12.980,-0.84,1.68M,517,"Sharkia National Food
+Food, Beverages and Tobacco"
+200,SPIN,15.490,0.51,88.36K,178,"Alexandria Spinning & Weaving (SPINALEX)
+Textile & Durables"
+201,SPMD,0.317,1.60,10.02M,255,"Speed Medical
+Health Care & Pharmaceuticals"
+202,SUGR,58.010,-0.84,227.34K,383,"Delta Sugar
+Food, Beverages and Tobacco"
+203,SVCE,8.650,0.58,2.32M,618,"South Valley Cement
+Building Materials"
+204,SWDY,110.500,0.12,182.68K,820,"ELSWEDY ELECTRIC
+Industrial Goods , Services and Automobiles"
+205,TALM,19.790,0.87,139.75K,181,"Taaleem Management Services
+Education Services"
+206,TANM,6.090,0.33,848.19K,295,"Tanmiya for Real Estate Investment
+Real Estate"
+207,TAQA,13.670,3.17,4.56M,1.276K,"Taqa Arabia
+Utilities"
+208,TMGH,85.510,-0.13,1.71M,1.812K,"T M G Holding
+Real Estate"
+209,TRTO,0.058,0.00,32.78K,12,"TransOceans Tours
+Travel & Leisure"
+210,TWSA,8.680,-0.12,1.16M,473,"TAWASOA For Factoring
+Non-bank financial services"
+211,TYCN,12.070,0.84,257.67K,254,"Tycoon Holding Company For Financial Investments
+Non-bank financial services"
+212,UBEE,14.360,0.00,15.74K,40,"The United Bank
+Banks"
+213,UEFM,396.000,-1.01,3.55K,128,"Upper Egypt Flour Mills
+Food, Beverages and Tobacco"
+214,UEGC,1.400,0.72,7.08M,416,"Elsaeed Contracting& Real Estate Investment Company SCCD
+Real Estate"
+215,UNIP,0.308,-0.32,7.14M,201,"Universal For Paper and Packaging Materials (Unipack
+Paper & Packaging"
+216,UNIT,16.420,0.00,9.89K,29,"United Housing & Development
+Real Estate"
+217,VALU,8.800,0.92,499.36K,333,"U Consumer Finance
+Non-bank financial services"
+218,VLMR,0.624,-0.16,29.33K,23,"Valmore Holding
+Non-bank financial services"
+219,VLMRA,24.500,0.82,583.75K,438,"Valmore Holding-EGP
+Non-bank financial services"
+220,WCDF,487.650,0.00,415,31,"Middle & West Delta Flour Mills
+Food, Beverages and Tobacco"
+221,WKOL,158.230,-0.18,6.01K,66,"Wadi Kom Ombo Land Reclamation
+Contracting & Construction Engineering"
+222,ZEOT,12.900,-0.15,278.05K,315,"Extracted Oils
+Food, Beverages and Tobacco"
+223,ZMID,6.230,-1.11,11.67M,1.035K,"Zahraa Maadi Investment & Development
+Real Estate"
