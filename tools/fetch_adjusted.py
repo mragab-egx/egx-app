@@ -15,7 +15,7 @@ import fetch_live as live
 
 ROOT = live.ROOT
 OUT = os.path.join(ROOT, "data", "sd")
-BARS = 420
+BARS = 900
 
 
 async def adjusted(sid, n=BARS):
