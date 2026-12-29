@@ -41,15 +41,25 @@ def collect():
         pg = b.new_page(locale="en-US")
         pg.goto(URL, wait_until="domcontentloaded", timeout=90000)
         try:
-            pg.wait_for_selector("table tbody tr", timeout=60000)
+            pg.wait_for_selector("table", timeout=60000)
         except Exception as e:
             print("official: table never rendered (%s)" % e)
             b.close()
             return rows
-        pg.wait_for_timeout(1500)
+        pg.wait_for_timeout(3000)
+        try:
+            diag = pg.evaluate("""() => {
+                const trs = [...document.querySelectorAll('table tr')];
+                return { title: document.title, tables: document.querySelectorAll('table').length,
+                         trs: trs.length,
+                         head: trs.slice(0, 3).map(t => t.innerText.replace(/\\s+/g, ' ').slice(0, 120)) };
+            }""")
+            print("official: page diag %s" % json.dumps(diag, ensure_ascii=False))
+        except Exception as e:
+            print("official: diag failed (%s)" % e)
         for _ in range(20):
             got = pg.eval_on_selector_all(
-                "table tbody tr",
+                "table tr",
                 """els => els.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))""")
             for c in got:
                 if len(c) < 5:
