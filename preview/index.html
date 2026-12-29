@@ -1011,7 +1011,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '209 · الجلسة شغالة في الكارت والكروت';
+window.__PREVIEW_ROUND__ = '210 · شارة السهم بتقول أسعار الجلسة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1577,9 +1577,16 @@ function pillLabel(){
   const L2 = S.live;
   let clock = '';
   if(L2 && L2.as_of){ const x = new Date(L2.as_of * 1000); clock = String(x.getHours()).padStart(2,'0') + ':' + String(x.getMinutes()).padStart(2,'0'); }
-  const open = (typeof sessionState === 'function') ? (sessionState('egx') !== 'closed') : true;
-  const top = (LANG === 'ar' ? (open ? 'الجلسة مفتوحة' : 'السوق مقفول') : (open ? 'Market open' : 'Closed')) + (d ? ' · ' + d : '');
-  const delay = (L2 && L2.delay_minutes != null) ? (LANG === 'ar' ? 'متأخر ~' + L2.delay_minutes + 'د' : '~' + L2.delay_minutes + 'm delay') : '';
+  const open = (typeof sessionState === 'function') ? (sessionState('egx') === 'on') : true;
+  /* a fresh snapshot means these are the running session's prices, so say that instead of
+     stamping them with the last closed session's date */
+  const fresh = !!S.liveFresh;
+  const top = fresh
+    ? (LANG === 'ar' ? 'أسعار الجلسة' : 'Session prices')
+    : ((LANG === 'ar' ? (open ? 'الجلسة مفتوحة' : 'السوق مقفول') : (open ? 'Market open' : 'Closed')) + (d ? ' · ' + d : ''));
+  const delay = (L2 && L2.delay_minutes != null)
+    ? (LANG === 'ar' ? (fresh ? 'تأخير ~' + L2.delay_minutes + ' دقيقة' : 'متأخر ~' + L2.delay_minutes + 'د') : '~' + L2.delay_minutes + 'm delay')
+    : '';
   const bottom = [clock ? (LANG === 'ar' ? 'آخر تحديث ' + clock : 'updated ' + clock) : '', delay].filter(Boolean).join(' · ');
   return '<span>' + top + '</span>' + (bottom ? '<span style="opacity:.85">' + bottom + '</span>' : '');
 }
