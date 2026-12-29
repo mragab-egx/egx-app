@@ -367,7 +367,18 @@
     margin-block-end:8px;margin-inline:calc(var(--cardgap,7px) - var(--pad,16px))}
   /* two thin rows of session numbers, right aligned: nothing is cut and the chart keeps the space */
   .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:1px 0 2px;font-size:10px;color:var(--dim)}
-  .th-sess .srow .sv .u{font-style:normal;font-size:10.5px;font-weight:500;opacity:.6;margin-inline-start:2px}
+  .th-sess 
+.goba-card{margin-block-start:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#101826)}
+.goba-card .gr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-end:6px}
+.goba-card .gr-state{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.goba-card .gr-state.up{background:rgba(34,197,94,.14);color:#22C55E}
+.goba-card .gr-state.dn{background:rgba(239,68,68,.14);color:#EF4444}
+.goba-card .gr-state.flat{background:rgba(245,158,11,.14);color:#F59E0B}
+.goba-card .gr-tf{font-size:11px;opacity:.7}
+.goba-card .gr-line{font-size:12px;line-height:1.6}
+.goba-card .gr-warn{margin:4px 0;font-size:11.5px;color:#F59E0B}
+.goba-card .gr-facts{display:flex;flex-wrap:wrap;gap:4px 10px;margin-block-start:6px;font-size:11px;opacity:.85}
+.srow .sv .u{font-style:normal;font-size:10.5px;font-weight:500;opacity:.6;margin-inline-start:2px}
 .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;max-width:100%;flex-wrap:wrap;row-gap:3px}
   @media (max-width:400px){ .th-sess .srow{gap:8px} .th-sess .sv b{font-size:10px} .th-sess .sv i{font-size:8.5px} }
   .th-sess .sv{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
@@ -1011,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '212 · شارت اليوم بيعرض جلسة النهاردة';
+window.__PREVIEW_ROUND__ = '214 · بطاقة القراءة بتعرف كل الفريمات';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4603,6 +4614,146 @@ function stkClear(){
     if(d){ d.innerHTML = ''; d.style.height = '0px'; d.classList.remove('on'); }
   });
 }
+
+/* ---- Goba read card: state, plan and the frame every number comes from ---- */
+function gobaNormTf(tf){
+  let k = String(tf || 'D');
+  if(k === '1D') k = 'D';
+  else if(k === '1W') k = 'W';
+  else if(k === '1M') k = 'M';
+  return k;
+}
+function gobaTfName(tf){
+  const ar = (LANG === 'ar');
+  tf = gobaNormTf(tf);
+  const m = { '15': ar?'١٥ دقيقة':'15m', '60': ar?'ساعة':'1H', '240': ar?'٤ ساعات':'4H',
+              D: ar?'يومي':'1D', W: ar?'أسبوعي':'1W', M: ar?'شهري':'1M' };
+  return m[tf] || (ar?'يومي':'1D');
+}
+function gobaPivots(bars, n){
+  const out = [];
+  const k = n || 3;
+  for(let i = k; i < bars.length - k; i++){
+    let isH = true, isL = true;
+    for(let j = i - k; j <= i + k; j++){
+      if(j === i) continue;
+      if(bars[j].high >= bars[i].high) isH = false;
+      if(bars[j].low <= bars[i].low) isL = false;
+    }
+    if(isH) out.push({ i: i, type: 'H', p: bars[i].high });
+    if(isL) out.push({ i: i, type: 'L', p: bars[i].low });
+  }
+  return out;
+}
+function gobaState(bars){
+  if(!bars || bars.length < 20) return { state: 'side', txt: '' };
+  const piv = gobaPivots(bars.slice(-120), 3);
+  const H = piv.filter(p => p.type === 'H'), L = piv.filter(p => p.type === 'L');
+  const last = bars[bars.length - 1].close;
+  const lastH = H.length ? H[H.length - 1].p : null;
+  const lastL = L.length ? L[L.length - 1].p : null;
+  const prevH = H.length > 1 ? H[H.length - 2].p : null;
+  const prevL = L.length > 1 ? L[L.length - 2].p : null;
+  let state = 'side';
+  if(lastH != null && last > lastH) state = 'up';
+  else if(lastL != null && last < lastL) state = 'down';
+  else if(lastH != null && lastL != null && prevH != null && prevL != null){
+    if(lastH > prevH && lastL > prevL) state = 'up';
+    else if(lastH < prevH && lastL < prevL) state = 'down';
+  }
+  return { state: state, lastH: lastH, lastL: lastL, last: last, piv: piv };
+}
+function gobaReadCard(bars, cfg, tf, dailyBars){
+  const ar = (LANG === 'ar');
+  if(!bars || bars.length < 30) return '';
+  const tfN = gobaNormTf(tf);
+  const tfc = gobaTfName(tfN);
+  const cur = gobaState(bars);
+  const last = bars[bars.length - 1].close;
+  /* the frame above the one on screen decides whether the signal is with or against the tide */
+  let hBars = null, hName = '';
+  if(tfN === 'D' || tfN === 'W'){ hBars = (dailyBars && dailyBars.length > 60) ? aggNumeric(dailyBars, 'W') : null; hName = gobaTfName('W'); }
+  else if(tfN === 'M'){ hBars = null; hName = ''; }
+  else { hBars = dailyBars; hName = gobaTfName('D'); }
+  const hi = hBars ? gobaState(hBars) : null;
+
+  const sr = srLevels(bars, cfg.look || 120);
+  const res = (sr.res || []).filter(p => p > last * 1.002);
+  const sup = (sr.sup || []).filter(p => p < last * 0.998);
+  const e1 = emaArr(bars.map(b => b.close), cfg.ema1 || 50);
+  const e2 = emaArr(bars.map(b => b.close), cfg.ema2 || 200);
+  const v1 = e1[e1.length - 1], v2 = e2[e2.length - 1];
+  const closes = bars.map(b => b.close);
+  const rv = rsiArr(closes, cfg.rsiP || 14);
+  const rsi = rv[rv.length - 1];
+  const m = macdArr(closes, cfg.macdF || 12, cfg.macdS || 26, cfg.macdSig || 9);
+  const hist = m.hist[m.hist.length - 1];
+  const vols = bars.map(b => b.volume || 0);
+  const tail = vols.slice(-21, -1);
+  const avg = tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : 0;
+  const volPct = (avg > 0) ? Math.round((vols[vols.length - 1] / avg - 1) * 100) : null;
+
+  /* a sweep: price poked through the last swing and closed back inside */
+  let sweep = null;
+  if(cur.lastH != null){
+    for(let i = Math.max(0, bars.length - 4); i < bars.length; i++){
+      if(bars[i].high > cur.lastH && bars[i].close < cur.lastH){ sweep = { dir: 'up', p: bars[i].high, i: i }; }
+    }
+  }
+  if(cur.lastL != null){
+    for(let i = Math.max(0, bars.length - 4); i < bars.length; i++){
+      if(bars[i].low < cur.lastL && bars[i].close > cur.lastL){ sweep = { dir: 'dn', p: bars[i].low, i: i }; }
+    }
+  }
+
+  const stateTxt = cur.state === 'up' ? (ar ? 'صاعد' : 'Up')
+                 : cur.state === 'down' ? (ar ? 'هابط' : 'Down') : (ar ? 'عرضي' : 'Sideways');
+  const stateCls = cur.state === 'up' ? 'up' : cur.state === 'down' ? 'dn' : 'flat';
+
+  /* the plan: entry only with the structure, never against it */
+  let plan = '';
+  const tfTag = ' <span class="dim" style="font-size:10px">(' + tfc + ')</span>';
+  if(cur.state === 'up' && cur.lastH != null){
+    const lvl = cur.lastH;
+    const lo = lvl * 0.99, hiP = lvl * 1.01;
+    const stop = Math.min(cur.lastL != null ? cur.lastL : lo * 0.995, lo) * 0.998;
+    let tgt = res.length ? res[0] : null;
+    if(tgt != null && tgt < hiP * 1.004) tgt = res.length > 1 ? res[1] : null;
+    plan = '<div class="gr-line"><b>' + (ar ? 'منطقة الدخول ' : 'Entry zone ') + fmt(lo) + ' – ' + fmt(hiP) + '</b>' + tfTag + '</div>' +
+      '<div class="gr-line">' + (ar ? 'الوقف تحت الخط المكسور ' : 'Stop under the broken line ') + fmt(stop) + tfTag + '</div>' +
+      (tgt != null
+        ? '<div class="gr-line">' + (ar ? 'أول هدف ' : 'First target ') + fmt(tgt) + ' — ' + (ar ? 'أقرب مقاومة' : 'nearest resistance') + tfTag + '</div>'
+        : '<div class="gr-line dim">' + (ar ? 'مفيش مقاومة واضحة فوق السعر على الفريم ده — الهدف يتحدد بعد أول قمة جديدة' : 'No clear resistance above on this frame yet') + tfTag + '</div>');
+  } else if(cur.state === 'down'){
+    plan = '<div class="gr-line">' + (ar ? 'مفيش دخول شراء — الهيكل هابط على ' + tfc : 'No long setup — structure is down on ' + tfc) + '</div>' +
+      (cur.lastH != null ? '<div class="gr-line">' + (ar ? 'الإشارة بتتقلب بإغلاق فوق ' : 'Flips on a close above ') + fmt(cur.lastH) + tfTag + '</div>' : '');
+  } else {
+    plan = '<div class="gr-line">' + (ar ? 'السعر بين آخر قمة وآخر قاع — استنى إغلاق واضح' : 'Price sits between the last swing high and low — wait for a close') + tfTag + '</div>' +
+      (cur.lastH != null && cur.lastL != null ? '<div class="gr-line dim">' + (ar ? 'فوق ' : 'Above ') + fmt(cur.lastH) + ' / ' + (ar ? 'تحت ' : 'below ') + fmt(cur.lastL) + tfTag + '</div>' : '');
+  }
+
+  const warn = (hi && hName && hi.state !== cur.state && hi.state !== 'side' && cur.state !== 'side')
+    ? '<div class="gr-warn">⚠ ' + (ar ? ('الفريم الأعلى (' + hName + ') ' + (hi.state === 'up' ? 'صاعد' : 'هابط') + ' — عكس قراءة ' + tfc)
+        : ('Higher frame (' + hName + ') is ' + (hi.state === 'up' ? 'up' : 'down') + ' — against the ' + tfc + ' read')) + '</div>'
+    : '';
+
+  const facts = [];
+  facts.push((ar ? 'EMA ' + (cfg.ema1 || 50) + ' ' : 'EMA ' + (cfg.ema1 || 50) + ' ') + fmt(v1) + ' · EMA ' + (cfg.ema2 || 200) + ' ' + fmt(v2) + tfTag);
+  if(rsi != null) facts.push('RSI ' + rsi.toFixed(0) + tfTag);
+  if(hist != null) facts.push('MACD ' + (hist > 0 ? (ar ? 'فوق الإشارة' : 'above signal') : (ar ? 'تحت الإشارة' : 'below signal')) + tfTag);
+  if(volPct != null) facts.push((ar ? 'الحجم ' : 'Volume ') + (volPct >= 0 ? '+' : '') + volPct + '% ' + (ar ? 'عن متوسط 20 جلسة' : 'vs 20-session average') + tfTag);
+  if(sup.length) facts.push((ar ? 'دعم ' : 'Support ') + fmt(sup[0]) + tfTag);
+  if(res.length) facts.push((ar ? 'مقاومة ' : 'Resistance ') + fmt(res[0]) + tfTag);
+  if(sweep) facts.push((ar ? 'سحب سيولة ' + (sweep.dir === 'up' ? 'فوق ' : 'تحت ') : 'Sweep ') + fmt(sweep.p) + tfTag);
+
+  return '<div class="goba-card">' +
+    '<div class="gr-hd"><span class="gr-state ' + stateCls + '">' + stateTxt + '</span>' +
+      '<span class="gr-tf">' + (ar ? 'القراءة على ' + tfc : 'Read on ' + tfc) + '</span></div>' +
+    warn + plan +
+    '<div class="gr-facts">' + facts.map(x => '<span>' + x + '</span>').join('') + '</div>' +
+    '</div>';
+}
+
 function anaSummary(bars, cfg){
   const ar = (LANG === 'ar');
   const noun = (typeof STK !== 'undefined' && STK.isGlobal) ? (ar ? 'الأصل' : 'The instrument')
@@ -5911,6 +6062,7 @@ async function drawStock(tk, keepRange){
     abox.innerHTML = '<div class="card" style="margin-block-start:10px"><div class="kv" style="border-block-end:0;padding-block-start:0"><b style="font-size:var(--f14)">' + t('ana_summary') + '</b>' +
       '<button class="btn" id="anaCfg" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('ana_settings') + '</button></div>' +
       '<div class="dim" style="font-size:10px;margin:-2px 0 6px">' + anaProvenance() + '</div>' +
+      gobaReadCard(bars, ANA, ANA.tf, dailyBars) +
       '<ul class="ana-sum">' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
     const cb = document.getElementById('anaCfg');
     if(cb) cb.onclick = () => anaSheet(tk);
