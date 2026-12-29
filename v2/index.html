@@ -250,9 +250,9 @@
   }
   .spk svg{display:block}
   .row > .meta{display:none}
-  .circ{position:relative;width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
+  .circ{position:relative;width:40px;height:40px;border-radius:10px;background:var(--bg);border:1px solid var(--line);
         display:grid;place-items:center;font-size:var(--f11);font-weight:600;direction:ltr;overflow:hidden}
-  .circ img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px;border-radius:50%}
+  .circ img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff;padding:3px;border-radius:10px}
   .circ.mono{color:#fff;font-weight:700;letter-spacing:.02em;border-color:transparent}
   .circ.mark{background:transparent;border-color:var(--line)}
   .tk{font-weight:600;direction:ltr;unicode-bidi:isolate;text-align:start;display:block}
@@ -1022,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '214 · بطاقة القراءة بتعرف كل الفريمات';
+window.__PREVIEW_ROUND__ = '216 · كارت قيمة الجنيه';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6234,6 +6234,70 @@ function gUnitHtml(sym){
   const u = gUnit(sym);
   return u ? '<span class="dim" style="font-size:10px;margin-inline-start:4px">' + u + '</span>' : '';
 }
+
+/* ---- قيمة الجنيه: what 100 EGP of Jan 2010 is worth now, chained from the CBE monthly series ---- */
+function poundCpi(){
+  const H = S.inflHist;
+  const hist = (H && H.series) ? H.series : [];
+  if(hist.length < 24) return null;
+  let idx = 1;
+  const rows = [];
+  hist.forEach(r => {
+    /* monthly change where the CBE published it, otherwise the annual rate spread over 12 months */
+    let mom = (r.mom != null) ? r.mom : ((r.yoy != null) ? (Math.pow(1 + r.yoy / 100, 1 / 12) - 1) * 100 : 0);
+    idx *= (1 + mom / 100);
+    rows.push({ m: r.m, i: idx, yoy: r.yoy });
+  });
+  return rows;
+}
+function poundCard(){
+  const rows = poundCpi();
+  if(!rows) return '';
+  const ar = (LANG === 'ar');
+  const last = rows[rows.length - 1];
+  const base = rows.find(r => r.m === '2010-01');
+  if(!base) return '';
+  const now = 100 * last.i / base.i;                 /* 100 EGP of Jan 2010 in today's money */
+  const cum = (now / 100 - 1) * 100;                 /* cumulative inflation since Jan 2010 */
+  const real = 0 - cum;                              /* cash earns 0% nominally: real = 0 − inflation */
+  const tail = rows.slice(-24);
+  const vals = tail.map(r => 100 * last.i / r.i);    /* what 100 EGP of that month buys today */
+  const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  const W = 300, Hh = 46;
+  const px = i => (vals.length > 1 ? (i / (vals.length - 1)) * W : 0);
+  const py = v => Hh - ((v - lo) / Math.max(1e-6, hi - lo)) * (Hh - 6) - 3;
+  const d = vals.map((v, i) => (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1)).join(' ');
+  const mLabel = (m) => {
+    const MON = ar ? ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+                   : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const y = m.slice(0, 4), mo = parseInt(m.slice(5, 7), 10) - 1;
+    return MON[mo] + ' ' + y;
+  };
+  return '<div class="card pound-card">' +
+    '<div class="kv" style="border-block-end:0;padding-block-start:0">' +
+      '<b style="font-size:var(--f14)">' + (ar ? 'قيمة الجنيه' : 'The pound’s value') + '</b>' +
+      '<span class="dim" style="font-size:11px">' + (ar ? 'آخر تحديث ' : 'updated ') + mLabel(last.m) + '</span>' +
+    '</div>' +
+    '<div class="num" style="font-size:var(--f28);font-weight:700;line-height:1.1">' + fmt(now, 0) + ' ' + t('egp_unit') + '</div>' +
+    '<div class="dim" style="font-size:var(--f12);margin-block-end:8px">' +
+      (ar ? ('١٠٠ جنيه من يناير ٢٠١٠ بقوا يساووا ' + fmt(now, 0) + ' جنيه النهاردة — تضخم تراكمي ' + fmt(cum, 1) + '%')
+          : ('100 EGP of January 2010 is worth ' + fmt(now, 0) + ' today — ' + fmt(cum, 1) + '% cumulative inflation')) + '</div>' +
+    '<div class="kv"><span>' + (ar ? 'العائد الحقيقي للكاش' : 'Real return on cash') + '</span>' +
+      '<span class="num down">' + (real > 0 ? '+' : '') + fmt(real, 1) + '%</span></div>' +
+    '<div class="dim" style="font-size:10.5px;margin-block-start:-2px">' +
+      (ar ? ('= ٠٪ عائد − ' + fmt(cum, 1) + '% تضخم') : ('= 0% return − ' + fmt(cum, 1) + '% inflation')) + '</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" style="width:100%;height:46px;margin-block-start:8px;display:block">' +
+      '<path d="' + d + '" fill="none" stroke="#EF4444" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '</svg>' +
+    '<div class="kv" style="border-block-end:0;font-size:10.5px">' +
+      '<span class="dim">' + mLabel(tail[0].m) + '</span>' +
+      '<span class="dim">' + mLabel(last.m) + '</span></div>' +
+    '<div class="dim" style="font-size:10px">' +
+      (ar ? 'آخر ٢٤ شهر · القيمة بالقوة الشرائية النهاردة · المصدر: البنك المركزي المصري'
+          : 'Last 24 months, in today’s purchasing power · source: Central Bank of Egypt') + '</div>' +
+    '</div>';
+}
+
 function screenInflation(){
   setActive('inflation');
   const inf = S.inflation;
@@ -6246,6 +6310,7 @@ function screenInflation(){
   $('#screenTitle').textContent = t('inflation');
   $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
     '<b>' + t('inflation') + '</b></div>' +
+    poundCard() +
     '<div class="card"><div class="dim" style="font-size:var(--f12)">' + t('inflation_note') + '</div>' +
     '<div class="num" style="font-size:var(--f28);font-weight:700;margin-block-start:4px">' + fmt(v, 1) + '%</div>' +
     '<div class="dim" style="font-size:var(--f12)">' + month + '</div>' +
