@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '241 · الرقم في سطر والوحدة تحته';
+window.__PREVIEW_ROUND__ = '242 · فرص بلغتين';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3385,6 +3385,9 @@ function oppNum(v){
 }
 function oppRow(o){
   const ar = (LANG === 'ar');
+  /* one language per screen: the job writes the reason and the name in both */
+  const why = (ar ? (o.why_ar || o.why) : (o.why_en || o.why_ar || o.why)) || '';
+  const nm = (ar ? (o.name_ar || o.name) : (o.name_en || o.name_ar || o.name)) || '';
   const up = (o.type === 'breakout' || o.type === 'pullback');
   const L = (x) => '<span class="ltr">' + x + '</span>';
   const plan = (ar ? 'دخول ' : 'Entry ') + L(oppNum(o.entry[0]) + '–' + oppNum(o.entry[1])) +
@@ -3393,11 +3396,11 @@ function oppRow(o){
   return '<button class="opp-card" data-opp="' + o.ticker + '">' +
     '<span class="opp-hd">' +
       '<span class="scr-tk">' + o.ticker + '</span>' +
-      '<span class="scr-nm">' + ((o.name && o.name !== o.ticker) ? o.name : '') + '</span>' +
+      '<span class="scr-nm">' + ((nm && nm !== o.ticker) ? nm : '') + '</span>' +
       '<span class="scr-px num">' + L(oppNum(o.close)) + '</span>' +
       '<span class="opp-tf">' + oppTfName(o.tf) + '</span>' +
     '</span>' +
-    '<span class="opp-why ' + (up ? 'up' : 'down') + '">' + o.why + '</span>' +
+    '<span class="opp-why ' + (up ? 'up' : 'down') + '">' + why + '</span>' +
     '<span class="opp-plan">' + plan + '</span>' +
   '</button>';
 }

@@ -100,11 +100,10 @@ def pack(rows, tf):
     }
 
 
-def reason_and_plan(s, ar=True):
-    """Return (type, why, entry_lo, entry_hi, stop, target) or None."""
+def reason_and_plan(s):
+    """Return (type, why_ar, why_en, entry_lo, entry_hi, stop, target) or None."""
     c = s["close"]
     best = None
-    # a level only counts when it is near the price: a swing from 25% away is history, not a break
     NEAR = 0.08
     cands = [x for x in (s["swingH"], s["swingL"], s["res"], s["sup"]) if x]
     below = [x for x in cands if c > x >= c * (1 - NEAR)]
@@ -113,21 +112,25 @@ def reason_and_plan(s, ar=True):
     lvl_sup = min(above) if above else None
     vol_ok = s["vr"] >= VOL_RULE
     if lvl_res and c > lvl_res and vol_ok:
-        best = ("breakout", ("كسر قمة " if ar else "Broke ") + "%s" % fmt(lvl_res) +
-                (" بحجم " if ar else " on volume ") + "%s× المتوسط" % fmt(s["vr"]),
+        best = ("breakout",
+                "كسر قمة %s بحجم %s× المتوسط" % (fmt(lvl_res), fmt(s["vr"])),
+                "Broke %s high · %s× avg volume" % (fmt(lvl_res), fmt(s["vr"])),
                 c * 0.99, c * 1.01, min(lvl_res * 0.985, c * 0.97), c + (c - lvl_res) * 1.6 + (lvl_res * 0.02))
     elif lvl_sup and c < lvl_sup and vol_ok:
-        best = ("breakdown", ("كسر دعم " if ar else "Broke ") + "%s" % fmt(lvl_sup) +
-                (" بحجم " if ar else " on volume ") + "%s× المتوسط" % fmt(s["vr"]),
+        best = ("breakdown",
+                "كسر دعم %s بحجم %s× المتوسط" % (fmt(lvl_sup), fmt(s["vr"])),
+                "Lost %s support · %s× avg volume" % (fmt(lvl_sup), fmt(s["vr"])),
                 c * 0.99, c * 1.01, max(lvl_sup * 1.015, c * 1.03), c - (lvl_sup - c) * 1.6 - (lvl_sup * 0.02))
     if best is None and vol_ok and s["ema50"] and s["ema200"]:
         if c > s["ema50"] > s["ema200"] and c <= s["ema50"] * 1.03 and s["rsi"] and 40 <= s["rsi"] <= 62:
-            best = ("pullback", ("ارتداد فوق EMA 50 " if ar else "Holding EMA 50 ") + fmt(s["ema50"]) +
-                    (" والاتجاه صاعد" if ar else " in an uptrend"),
+            best = ("pullback",
+                    "ارتداد فوق EMA 50 %s والاتجاه صاعد" % fmt(s["ema50"]),
+                    "Holding EMA 50 %s in an uptrend" % fmt(s["ema50"]),
                     c * 0.99, c * 1.01, min(s["ema50"] * 0.98, c * 0.97), c * 1.05)
         elif c < s["ema50"] < s["ema200"] and c >= s["ema50"] * 0.97 and s["rsi"] and 38 <= s["rsi"] <= 60:
-            best = ("weakness", ("ضعف تحت EMA 50 " if ar else "Below EMA 50 ") + fmt(s["ema50"]) +
-                    (" والاتجاه هابط" if ar else " in a downtrend"),
+            best = ("weakness",
+                    "ضعف تحت EMA 50 %s والاتجاه هابط" % fmt(s["ema50"]),
+                    "Below EMA 50 %s in a downtrend" % fmt(s["ema50"]),
                     c * 0.99, c * 1.01, max(s["ema50"] * 1.02, c * 1.03), c * 0.95)
     return best
 
@@ -165,7 +168,8 @@ def bars_from(d, h1=False):
 
 def main():
     syms = load(os.path.join(ROOT, "data", "egx", "symbols.json")) or []
-    names = {r["ticker"]: (r.get("name_ar") or r.get("name") or r.get("name_en") or r["ticker"]) for r in syms}
+    names_ar = {r["ticker"]: (r.get("name_ar") or r.get("name") or r["ticker"]) for r in syms}
+    names_en = {r["ticker"]: (r.get("name_en") or r.get("name") or r["ticker"]) for r in syms}
     rows_out = []
     for r in syms:
         tk = r["ticker"]
@@ -188,7 +192,7 @@ def main():
             hit = reason_and_plan(s)
             if not hit:
                 continue
-            typ, why, elo, ehi, stop, tgt = hit
+            typ, why_ar, why_en, elo, ehi, stop, tgt = hit
             # keep the plan inside a range a person would actually trade: stop within 8%, target within 12%
             if typ in ("breakout", "pullback"):
                 stop = max(stop, s["close"] * 0.92)
@@ -197,8 +201,9 @@ def main():
                 stop = min(stop, s["close"] * 1.08)
                 tgt = max(tgt, s["close"] * 0.88)
             rows_out.append({
-                "ticker": tk, "name": names.get(tk, tk), "tf": tf, "type": typ,
-                "why": why, "close": round(s["close"], 4),
+                "ticker": tk, "name_ar": names_ar.get(tk, tk), "name_en": names_en.get(tk, tk),
+                "tf": tf, "type": typ,
+                "why_ar": why_ar, "why_en": why_en, "close": round(s["close"], 4),
                 "level": round(s["swingH"] if typ == "breakout" else (s["swingL"] if typ == "breakdown" else s["ema50"]), 4),
                 "vol_ratio": round(s["vr"], 2), "rsi": round(s["rsi"], 1) if s["rsi"] else None,
                 "entry": [round(elo, 4), round(ehi, 4)], "stop": round(stop, 4), "target": round(tgt, 4),
