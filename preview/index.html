@@ -987,7 +987,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '198 · شارت Pro على الموبايل اتظبط';
+window.__PREVIEW_ROUND__ = '199 · عدد قائمتي واحد في كل مكان';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2268,7 +2268,7 @@ function sectionHtml(){
   const body = rows.length ? '<div class="plainrows">' + rows.map(rowHtml).join('') + '</div>'
                            : '<div class="empty">' + (SEC === 'mine' ? t('no_list') : t('no_results')) + '</div>';
   const more = (SEC === 'mine')
-    ? '<div style="margin-block-start:10px"><a class="chip" href="#/mine">' + t('my_list') + ' ' + num(getList().length) + ' ›</a></div>'
+    ? '<div style="margin-block-start:10px"><a class="chip" href="#/mine">' + t('my_list') + ' ' + num(getList().filter(t => S.symbols.some(r => r.ticker === t)).length) + ' ›</a></div>'
     : (SEC === 'egx' ? '<div style="margin-block-start:10px"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a></div>' : '');
   return '<div class="secheads">' + heads + '</div>' + body + more;
 }
@@ -3165,7 +3165,7 @@ function screenList(){
     '<button class="btn" id="listRadarBtn" style="margin-inline-start:auto;flex:0 0 auto;padding:5px 10px;font-size:11.5px">' + (ar ? '⚡ رادار الفرص' : '⚡ Radar') + '</button></div>';
   setActive('egx');
   const mineMode = (S.chip === 'mine');
-  const mineN = getList().length;
+  const mineN = getList().filter(t => S.symbols.some(r => r.ticker === t)).length;
   const rows = filtered();
   const chipsTop = mineMode
     ? '<div class="chips"><a class="chip" href="#/list">' + t('all_stocks') + ' ' + num(S.symbols.length) + '</a>' +
@@ -3555,7 +3555,7 @@ const ANA_PRESET_DEF = {
 };
 const AI_SCHOOLS = [
   ['smc', 'SMC', 'Smart Money', 'هيكل السوق BOS/CHoCH · Order Blocks · FVG · السيولة', 'BOS/CHoCH · Order Blocks · FVG · Liquidity'],
-  ['gann', 'Gann', 'W.D. Gann', 'مربع التسعة (45°/90°/180°/360°) وزوايا السعر', 'Square of 9 (45°/90°/180°/360°) & Gann angles'],
+  ['gann', 'Gann', 'W.D. Gann', 'مربع التسعة \u2066(45°/90°/180°/360°)\u2069 وزوايا السعر', 'Square of 9 (45°/90°/180°/360°) & Gann angles'],
   ['ict', 'ICT', 'Inner Circle', 'منطقة الدخول المثالية OTE (62%-79%) ومناطق السيولة', 'OTE Zone (62%-79%) · PDH/PDL · Liquidity Pools'],
   ['wyckoff', 'Wyckoff', 'وايكوف', 'تحديد التجميع والتصريف (Creek / Ice / Spring)', 'Accumulation / Distribution · Creek & Ice'],
   ['elliott', 'Elliott Wave', 'موجات إليوت', 'تحديد الموجة الدافعة والتصحيح وأهداف 1.618', 'Impulse / Correction pivots & 1.618 targets'],
