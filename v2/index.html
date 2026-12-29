@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '247 · مستويات معدّلة بالتوزيعات';
+window.__PREVIEW_ROUND__ = '249 · المستويات المعدّلة شغالة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5815,7 +5815,7 @@ async function drawStock(tk, keepRange){
      ex-dividend day, otherwise a 0.50 payout reads as a breakdown that never happened */
   let adjRaw = null;
   try { adjRaw = await jget('../data/sd/' + tk + '.json'); } catch(e){ adjRaw = null; }
-  try { window.__adjDbg = { tk: tk, got: !!adjRaw, n: adjRaw && adjRaw.t ? adjRaw.t.length : 0 }; } catch(e){}
+
   const adjDaily = adjRaw ? aggBars(adjRaw, 'D') : null;
   adjDaily && adjDaily.forEach((b, i) => { b.lastI = i; });
   const dailyBars = aggBars(raw, 'D');
@@ -6062,8 +6062,8 @@ async function drawStock(tk, keepRange){
     const gs = document.getElementById('gobaRead');
     if(gs){
       try {
-        const cb = (ANA.tf === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
-        gs.innerHTML = gobaReadCard(cb, ANA, ANA.tf, adjDaily || dailyBars, !!(ANA.tf === 'D' && adjDaily));
+        const cb = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+        gs.innerHTML = gobaReadCard(cb, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
       }
       catch(e){ gs.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
       /* one card answers: drop the older quick-read box as soon as the card is on the page */
@@ -6396,8 +6396,8 @@ async function drawStock(tk, keepRange){
   const gbox = document.getElementById('gobaRead');
   if(gbox){
     try {
-      const cb2 = (ANA.tf === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
-      gbox.innerHTML = gobaReadCard(cb2, ANA, ANA.tf, adjDaily || dailyBars, !!(ANA.tf === 'D' && adjDaily));
+      const cb2 = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+      gbox.innerHTML = gobaReadCard(cb2, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
     }
     catch(e){ gbox.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
     const qrEl2 = document.getElementById('quickRead');
@@ -6409,8 +6409,8 @@ async function drawStock(tk, keepRange){
       '<button class="btn" id="anaCfg" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('ana_settings') + '</button></div>' +
       '<div class="dim" style="font-size:10px;margin:-2px 0 6px">' + anaProvenance() + '</div>' +
       (function(){
-        const cb3 = (ANA.tf === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
-        const card = gobaReadCard(cb3, ANA, ANA.tf, adjDaily || dailyBars, !!(ANA.tf === 'D' && adjDaily));
+        const cb3 = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+        const card = gobaReadCard(cb3, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
         return card || ('<ul class="ana-sum">' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul>');
       })() + '</div>';
     const cb = document.getElementById('anaCfg');
