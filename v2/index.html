@@ -248,7 +248,8 @@
   @media (max-width:520px){
     .row.growltr .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:10.5px;line-height:1.2;overflow-wrap:normal;word-break:keep-all;text-wrap:balance}
     .row.growltr{grid-template-columns:40px minmax(0,1fr) 44px auto;gap:7px}
-    .row.growltr .px{font-size:11.5px;display:grid;grid-auto-flow:row;justify-items:end;align-items:center;gap:1px;max-width:100%;white-space:normal;overflow:visible}
+    .row.growltr .px{font-size:11.5px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:1px 5px;max-width:100%;white-space:normal;overflow:visible}
+    .row.growltr .px .pv{flex:1 1 100%;text-align:end}
     .row.growltr .px > span{max-width:100%;white-space:nowrap}
     .row.growltr .spk svg{width:42px}
   }
@@ -1063,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '240 · الوحدة تحت الرقم';
+window.__PREVIEW_ROUND__ = '241 · الرقم في سطر والوحدة تحته';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6506,7 +6507,7 @@ function screenGlobal(){
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
     return '<a class="row grow growltr" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
     '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
-    '<span class="px num">' + fmt(g.last) + gUnitHtml(g.symbol) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
+    '<span class="px num"><span class="pv">' + fmt(g.last) + '</span>' + gUnitHtml(g.symbol) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
   }).join('') + '</div>';
 }
 /* every global quote carries its own currency or unit — a bare number is not a price */
