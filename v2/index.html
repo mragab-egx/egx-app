@@ -1011,7 +1011,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '208 · أسعار الجلسة من snapshot على نفس الدومين';
+window.__PREVIEW_ROUND__ = '209 · الجلسة شغالة في الكارت والكروت';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1477,16 +1477,15 @@ async function liveSnapshot(){
   } catch(e){ return null; }
 }
 async function loadLive(){
-  let d = await liveSnapshot();
-  if(!d){
-    const px = (S.cfg && S.cfg.quotesProxy) || '';
-    if(!px) return null;
+  let d = null;
+  const px = (S.cfg && S.cfg.quotesProxy) || '';
+  if(px){
     try {
       const r = await fetch(px.replace(/\/$/, '') + '/quotes?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' });
-      if(!r.ok) return null;
-      d = await r.json();
-    } catch(e){ return null; }
+      if(r.ok) d = await r.json();
+    } catch(e){ d = null; }
   }
+  if(!d || !d.as_of) d = await liveSnapshot();
   if(!d || !d.as_of) return null;
   try {
     S.live = d;
@@ -1531,6 +1530,8 @@ function liveQuoteFor(tk, isIdx){
   const row = box && box[tk];
   return (row && row.c != null && isFinite(row.c)) ? row.c : null;
 }
+/* a snapshot from the running session is the market being open, whatever the daily file says */
+function sessionLive(){ return !!(S.liveFresh || (S.meta && S.meta.session_state === 'open')); }
 function sessionState(mk){
   if(S.liveFresh) return 'on';            /* a snapshot from the running session beats the calendar */
   const open = mktOpen(mk || 'egx');
@@ -2892,7 +2893,7 @@ function fmtSessDateLong(iso){
 function liquidityCardHtml(){
   const liq = S.meta && S.meta.market_liquidity;
   if(!liq || (!liq.turnover_egp && !liq.volume)) return '';
-  const live = S.meta && S.meta.session_state === 'open';
+  const live = sessionLive();
   const moonSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const stHtml = live
     ? '<span style="color:var(--up);display:inline-flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span>' + liveLabel() + '</span>'
@@ -2946,7 +2947,7 @@ function screenOverview(){
   const buckets = (ov.buckets && ov.buckets.length === 7) ? ov.buckets : [0, 0, gainers, unchanged, losers, 0, 0];
   const labels = (ov.bucket_labels && ov.bucket_labels.length === 7) ? ov.bucket_labels : ['15.0% >', '10.0%', '5.0%', '0', '-5.0%', '-10.0%', '< -15.0%'];
   const maxB = Math.max(1, ...buckets);
-  const live = S.meta && S.meta.session_state === 'open';
+  const live = sessionLive();
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const stHtml = live
     ? '<span style="color:var(--up);display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span>' + liveLabel() + '</span>'
@@ -4747,7 +4748,7 @@ function screenStock(tk){
   const tabsHtml = tabDefs.map((x, i) => '<button class="thtab' + (i === 0 ? ' on' : '') + '" data-thtab="' + x[0] + '">' + x[1] + '</button>').join('');
   const curTxt = idxRec ? '' : '<span class="cur">' + t('egp_unit') + '</span>';
   const curTail = idxRec ? '' : (' ' + t('egp_unit'));
-  const live = S.meta && S.meta.session_state === 'open';
+  const live = sessionLive();
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
     ? '<span class="th-mktpill live"><span class="dot"></span><span class="pilltxt">' + pillLabel() + '</span></span>'
