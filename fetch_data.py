@@ -179,3 +179,13 @@ try:
     _of.main()
 except Exception as _e:
     print('official change skipped:', _e)
+
+# Dividend-adjusted daily series (tools/fetch_adjusted.py): a 0.50 payout must not read as a
+# breakdown, so every level and average in the read card comes from the adjusted history.
+try:
+    import asyncio as _aio2, os as _os2, sys as _sys2
+    _sys2.path.insert(0, _os2.path.join(_os2.path.dirname(_os2.path.abspath(__file__)), 'tools'))
+    import fetch_adjusted as _fa
+    _aio2.run(_fa.main())
+except Exception as _e:
+    print('adjusted series skipped:', _e)

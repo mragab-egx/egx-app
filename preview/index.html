@@ -4891,7 +4891,7 @@ function gobaState(bars){
   }
   return { state: state, lastH: lastH, lastL: lastL, last: last, piv: piv };
 }
-function gobaReadCard(bars, cfg, tf, dailyBars){
+function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   const ar = (LANG === 'ar');
   /* a running session has a handful of candles and no history of its own: read the daily series
      instead, and every number then says يومي because that is where it was computed */
@@ -5009,8 +5009,16 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
   }
   if(sweep) facts.push((ar ? 'سحب سيولة ' + (sweep.dir === 'up' ? 'فوق ' : 'تحت ') : 'Sweep ') + fmt(sweep.p) + tfTag);
 
+  const adjNote = (tfN === 'D')
+    ? '<div class="gr-line dim" style="font-size:10px;opacity:.75">' +
+        (adj ? (ar ? 'معدّل التوزيعات — المستويات والمتوسطات محسوبة على سلسلة معدّلة'
+                  : 'Dividend-adjusted — levels and averages computed on the adjusted series')
+             : (ar ? 'غير معدّل — مفيش سلسلة معدّلة للتوزيعات لهذا السهم'
+                  : 'Unadjusted — no dividend-adjusted series for this name')) + '</div>'
+    : '';
   return '<div class="goba-card">' +
     '<div class="gr-hd"><span class="gr-state ' + stateCls + '">' + stateTxt + '</span></div>' +
+    adjNote +
     warn + plan +
     '<div class="gr-facts">' + facts.map(x => '<span>' + x + '</span>').join('') + '</div>' +
     '</div>';
@@ -5803,6 +5811,15 @@ async function drawStock(tk, keepRange){
     }
     STK.cache['daily'] = raw;
   }
+  /* the dividend-adjusted series, when we have one: levels and averages must survive an
+     ex-dividend day, otherwise a 0.50 payout reads as a breakdown that never happened */
+  let adjRaw = STK.cache['adj'];
+  if(adjRaw === undefined){
+    try { adjRaw = await jget('../data/sd/' + tk + '.json'); } catch(e){ adjRaw = null; }
+    STK.cache['adj'] = adjRaw || null;
+  }
+  const adjDaily = adjRaw ? aggBars(adjRaw, 'D') : null;
+  adjDaily && adjDaily.forEach((b, i) => { b.lastI = i; });
   const dailyBars = aggBars(raw, 'D');
   dailyBars.forEach((b, i) => { b.lastI = i; });
   let bars, indBars = dailyBars, intraday = false, intraFallback = false;
@@ -6046,7 +6063,10 @@ async function drawStock(tk, keepRange){
     /* the read card belongs on the page the phone opens, not only in the fullscreen chart */
     const gs = document.getElementById('gobaRead');
     if(gs){
-      try { gs.innerHTML = gobaReadCard(bars, ANA, ANA.tf, dailyBars); }
+      try {
+        const cb = (ANA.tf === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+        gs.innerHTML = gobaReadCard(cb, ANA, ANA.tf, adjDaily || dailyBars, !!(ANA.tf === 'D' && adjDaily));
+      }
       catch(e){ gs.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
       /* one card answers: drop the older quick-read box as soon as the card is on the page */
       const qrEl = document.getElementById('quickRead');
@@ -6377,7 +6397,10 @@ async function drawStock(tk, keepRange){
   /* the read card lives on the stock page itself, not inside #anaBox (which the fullscreen chart hides) */
   const gbox = document.getElementById('gobaRead');
   if(gbox){
-    try { gbox.innerHTML = gobaReadCard(bars, ANA, ANA.tf, dailyBars); }
+    try {
+      const cb2 = (ANA.tf === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+      gbox.innerHTML = gobaReadCard(cb2, ANA, ANA.tf, adjDaily || dailyBars, !!(ANA.tf === 'D' && adjDaily));
+    }
     catch(e){ gbox.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
     const qrEl2 = document.getElementById('quickRead');
     if(qrEl2 && gbox.querySelector('.goba-card')) qrEl2.innerHTML = '';
@@ -6388,7 +6411,8 @@ async function drawStock(tk, keepRange){
       '<button class="btn" id="anaCfg" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('ana_settings') + '</button></div>' +
       '<div class="dim" style="font-size:10px;margin:-2px 0 6px">' + anaProvenance() + '</div>' +
       (function(){
-        const card = gobaReadCard(bars, ANA, ANA.tf, dailyBars);
+        const cb3 = (ANA.tf === 'D' && adjDaily && adjDaily.length) ? adjDaily.slice(-Math.max(bars.length, 60)) : bars;
+        const card = gobaReadCard(cb3, ANA, ANA.tf, adjDaily || dailyBars, !!(ANA.tf === 'D' && adjDaily));
         return card || ('<ul class="ana-sum">' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul>');
       })() + '</div>';
     const cb = document.getElementById('anaCfg');
