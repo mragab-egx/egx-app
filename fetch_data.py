@@ -152,3 +152,13 @@ try:
     _aio.run(_fl.main())
 except Exception as _e:
     print('live snapshot skipped:', _e)
+
+# Hourly candle history: fold the 15-minute bars that just landed into 1h buckets and append
+# them to data/egx/h1_history.json, so the app can read a stock on the 1h frame after a few
+# sessions. It only ever adds or completes bars; nothing already recorded is dropped
+# (tools/h1_history.py).
+try:
+    import h1_history as _h1
+    _h1.main()
+except Exception as _e:
+    print('h1 history skipped:', _e)
