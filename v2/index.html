@@ -1022,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '223 · الكارت بيقرأ اليومي لو الفريم رفيع';
+window.__PREVIEW_ROUND__ = '224 · فريم الساعة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5068,12 +5068,32 @@ async function fetchIntradaySeries(tk, tf){
     } catch(e){}
   }
   const base = await jget('../data/i/' + tk + suf + '.json');
+  if(tf === '60' && S.liveBars && S.liveBars[tk] && S.liveBars[tk].t && S.liveBars[tk].t.length){
+    return mergeLiveBars(base, foldToHour(S.liveBars[tk]));
+  }
   /* during the session the stored file ends at the last close, so today's candles from the
      live snapshot are merged on top — same timestamps replace, newer ones append */
   if(tf === '15' && S.liveBars && S.liveBars[tk] && S.liveBars[tk].t && S.liveBars[tk].t.length){
     return mergeLiveBars(base, S.liveBars[tk]);
   }
   return base;
+}
+/* four 15-minute candles make an hour; the last hour of a running session stays partial */
+function foldToHour(b){
+  if(!b || !b.t || !b.t.length) return null;
+  const m = {};
+  for(let i = 0; i < b.t.length; i++){
+    const k = Math.floor(b.t[i] / 3600) * 3600;
+    const o = b.o[i], h = b.h[i], l = b.l[i], c = b.c[i], v = (b.v || [])[i] || 0;
+    if(o == null || c == null) continue;
+    const cur = m[k];
+    if(!cur) m[k] = { o:o, h:(h == null ? o : h), l:(l == null ? o : l), c:c, v:v };
+    else { cur.h = Math.max(cur.h, h == null ? o : h); cur.l = Math.min(cur.l, l == null ? o : l); cur.c = c; cur.v += v; }
+  }
+  const ts = Object.keys(m).map(Number).sort((a, b2) => a - b2);
+  const out = { t: ts, o: [], h: [], l: [], c: [], v: [] };
+  ts.forEach(k => { const x = m[k]; out.o.push(x.o); out.h.push(x.h); out.l.push(x.l); out.c.push(x.c); out.v.push(x.v); });
+  return out;
 }
 function mergeLiveBars(base, add){
   if(!base || !base.t || !base.t.length) return add;
@@ -6975,9 +6995,9 @@ const RANGES = {
   '1Y':{agg:'D',days:365},
   '5Y':{agg:'W',days:1826}
 };
-const RNG_AR = { '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ شهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنة' };
-const RNG_EN = { '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
-const RNG_ORDER = ['1D','1W','1M','6M','1Y','5Y'];
+const RNG_AR = { '60':'ساعة', '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ شهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنة' };
+const RNG_EN = { '60':'1H', '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
+const RNG_ORDER = ['60','1D','1W','1M','6M','1Y','5Y'];
 function rngLabel(k){ if(k === '15') return t('rng_15m'); return (LANG === 'ar' ? RNG_AR[k] : RNG_EN[k]) || k; }
 function msOf(t){ return (typeof t === 'number') ? t * 1000 : Date.parse(t + 'T00:00:00Z'); }
 function sliceRange(bars, r){
