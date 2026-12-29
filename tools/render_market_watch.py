@@ -47,30 +47,38 @@ def collect():
             b.close()
             return rows
         pg.wait_for_timeout(3000)
-        try:
-            diag = pg.evaluate("""() => {
-                const trs = [...document.querySelectorAll('table tr')];
-                return { title: document.title, tables: document.querySelectorAll('table').length,
-                         trs: trs.length,
-                         head: trs.slice(0, 3).map(t => t.innerText.replace(/\\s+/g, ' ').slice(0, 120)) };
-            }""")
-            print("official: page diag %s" % json.dumps(diag, ensure_ascii=False))
-        except Exception as e:
-            print("official: diag failed (%s)" % e)
+        # the first column of the table is empty (a row selector), so read the header and map by name
+        head = pg.eval_on_selector_all(
+            "table thead tr th, table tr:first-child th, table tr:first-child td",
+            "els => els.map(e => e.innerText.trim().toUpperCase())")
+        def idx(names, fallback):
+            for i, h in enumerate(head):
+                for n in names:
+                    if n in h:
+                        return i
+            return fallback
+        i_tk = idx(["REUTERS CODE", "CODE", "TICKER"], 1)
+        i_nm = idx(["NAME"], 2)
+        i_px = idx(["LAST PRICE", "PRICE"], 4)
+        i_ch = idx(["%CHG", "CHANGE"], 5)
+        i_vo = idx(["VOLUME"], 6)
+        i_tr = idx(["TRADES"], 8)
+        print("official: header %s -> cols tk=%d name=%d px=%d chg=%d vol=%d trades=%d"
+              % (head, i_tk, i_nm, i_px, i_ch, i_vo, i_tr))
         for _ in range(20):
             got = pg.eval_on_selector_all(
                 "table tr",
                 """els => els.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))""")
             for c in got:
-                if len(c) < 5:
+                if len(c) <= max(i_tk, i_px, i_ch):
                     continue
-                tk = (c[0] or "").strip().upper()
-                if not tk or len(tk) > 8:
+                tk = (c[i_tk] or "").strip().upper()
+                if not tk or len(tk) > 8 or not tk.replace(".", "").isalnum():
                     continue
-                rows[tk] = {"ticker": tk, "close": c[3], "chg": c[4],
-                            "volume": c[5] if len(c) > 5 else "",
-                            "trades": c[6] if len(c) > 6 else "",
-                            "name": c[1] if len(c) > 1 else ""}
+                rows[tk] = {"ticker": tk, "close": c[i_px], "chg": c[i_ch],
+                            "volume": c[i_vo] if len(c) > i_vo else "",
+                            "trades": c[i_tr] if len(c) > i_tr else "",
+                            "name": c[i_nm] if len(c) > i_nm else ""}
             nxt = pg.query_selector("button[aria-label='Next']") or \
                 pg.query_selector("xpath=//button[normalize-space()='Next']")
             if not nxt or not nxt.is_enabled():
