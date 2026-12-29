@@ -170,3 +170,12 @@ try:
     _op.main()
 except Exception as _e:
     print('opportunities skipped:', _e)
+
+# The exchange's own daily change per stock (tools/fetch_official.py). EGX does not derive it
+# from two closes, so this is copied verbatim; the app shows it and keeps the derived number
+# beside it for the rows where the two disagree.
+try:
+    import fetch_official as _of
+    _of.main()
+except Exception as _e:
+    print('official change skipped:', _e)

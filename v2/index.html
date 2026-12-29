@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '244 · تغير السعر بيتطابق ولا بيتعلّم';
+window.__PREVIEW_ROUND__ = '245 · التغير الرسمي من البورصة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1417,6 +1417,22 @@ async function loadData(){
   S.meta = meta; S.overview = ov || null; S.fund = (fund && fund.items) ? fund.items : {}; S.fundAt = (fund && fund.updated) || null; S.symbols = syms || []; S.indices = idx || []; S.global = glob || []; S.inflation = inf || null; S.news = news || null;
  S.inflHist = ih || null; S.cfg = cfg || {}; S.sessAlerts = sAlert || null;
   S.quotes = {}; (quotes || []).forEach(q => S.quotes[q.ticker] = q);
+  /* the exchange's own change, copied verbatim for the names it publishes; the app never
+     recomputes it, and keeps the closes-implied number beside it */
+  try {
+    const off = await jget('../data/egx/official_change.json');
+    S.official = (off && off.rows) ? off : null;
+    if(S.official){
+      Object.keys(S.official.rows).forEach(tk => {
+        const q = S.quotes[tk]; if(!q) return;
+        const r = S.official.rows[tk];
+        if(r && r.chg != null){
+          q.change_official = r.chg;
+          q.change_pct = r.chg;                       /* the official number is the one shown */
+        }
+      });
+    }
+  } catch(e){ S.official = null; }
   S.members = await jget('../data/egx/members.json') || null;
   try { setInflChip(); } catch(e){}
   try { updateNotifDot(); } catch(e){}
@@ -1557,8 +1573,9 @@ async function loadLive(){
       if(row.chg != null){
         const derived = (q.prev_close) ? (q.last / q.prev_close - 1) * 100 : null;
         q.chg_derived = derived;
-        q.change_pct = row.chg;
-        q.chg_conflict = (derived != null && Math.abs(derived - row.chg) > 0.25);
+        const official = (q.change_official != null) ? q.change_official : null;
+        q.change_pct = (official != null) ? official : row.chg;
+        q.chg_conflict = (derived != null && Math.abs(derived - q.change_pct) > 0.25);
       }
       if(row.vol != null) q.volume = row.vol;
       if(row.val != null) q.value = row.val;
