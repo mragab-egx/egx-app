@@ -1011,7 +1011,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '210 · شارة السهم بتقول أسعار الجلسة';
+window.__PREVIEW_ROUND__ = '211 · شموع الجلسة على الشارت';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1518,6 +1518,13 @@ async function loadLive(){
       if(row.chg != null) x.change_pct = row.chg;
     });
     document.querySelectorAll('[data-sl]').forEach(el => { el.lastChild.nodeValue = slText(el.getAttribute('data-sl')); });
+    try {
+      const rb = await fetch('../data/egx/live_bars.json?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' });
+      if(rb.ok){
+        const bj = await rb.json();
+        if(bj && bj.bars && Object.keys(bj.bars).length) S.liveBars = bj.bars;
+      }
+    } catch(e){}
     const st = document.getElementById('thSessionStamp');
     if(st) st.textContent = sessionStamp();
     return d;
@@ -4894,7 +4901,27 @@ async function fetchIntradaySeries(tk, tf){
       }
     } catch(e){}
   }
-  return await jget('../data/i/' + tk + suf + '.json');
+  const base = await jget('../data/i/' + tk + suf + '.json');
+  /* during the session the stored file ends at the last close, so today's candles from the
+     live snapshot are merged on top — same timestamps replace, newer ones append */
+  if(tf === '15' && S.liveBars && S.liveBars[tk] && S.liveBars[tk].t && S.liveBars[tk].t.length){
+    return mergeLiveBars(base, S.liveBars[tk]);
+  }
+  return base;
+}
+function mergeLiveBars(base, add){
+  if(!base || !base.t || !base.t.length) return add;
+  const m = {};
+  const put = (t, o, h, l, c, v) => { m[t] = { o: o, h: h, l: l, c: c, v: v }; };
+  for(let i = 0; i < base.t.length; i++) put(base.t[i], base.o[i], base.h[i], base.l[i], base.c[i], (base.v || [])[i]);
+  for(let i = 0; i < add.t.length; i++) put(add.t[i], add.o[i], add.h[i], add.l[i], add.c[i], (add.v || [])[i]);
+  const ts = Object.keys(m).map(Number).sort((a, b) => a - b);
+  const out = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  ts.forEach(t => {
+    const x = m[t];
+    out.t.push(t); out.o.push(x.o); out.h.push(x.h); out.l.push(x.l); out.c.push(x.c); out.v.push(x.v);
+  });
+  return out;
 }
 function sliceLastSessions(bars, nSessions){
   if(!bars || !bars.length) return [];
