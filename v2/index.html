@@ -1011,7 +1011,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '207 · القيمة السوقية بالمليار والمليون';
+window.__PREVIEW_ROUND__ = '208 · أسعار الجلسة من snapshot على نفس الدومين';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1456,16 +1456,43 @@ function lastCloseTxt(){
   return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
 }
 /* the worker writes one KV key; the app only ever displays what it says, delay included */
-async function loadLive(){
-  const px = (S.cfg && S.cfg.quotesProxy) || '';
-  if(!px) return null;
+/* the GitHub Actions job writes data/egx/live.json on this same origin every few minutes during
+   the session, so the app can show the running session with no proxy and no CORS */
+async function liveSnapshot(){
   try {
-    const r = await fetch(px.replace(/\/$/, '') + '/quotes?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' });
+    const r = await fetch('../data/egx/live.json?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' });
     if(!r.ok) return null;
-    const d = await r.json();
-    if(!d || !d.as_of) return null;
+    const s = await r.json();
+    if(!s || !s.quotes) return null;
+    const egx = {};
+    Object.keys(s.quotes).forEach(tk => {
+      const q = s.quotes[tk] || {};
+      if(q.last == null || !isFinite(q.last)) return;
+      egx[tk] = { c: q.last, chg: q.chg_pct, vol: q.vol };
+    });
+    if(!Object.keys(egx).length) return null;
+    const asOf = Math.floor(new Date(s.updated).getTime() / 1000);
+    if(!isFinite(asOf) || !asOf) return null;
+    return { as_of: asOf, delay_minutes: (s.delay_min != null ? s.delay_min : 15), session: s.session || '', egx: egx };
+  } catch(e){ return null; }
+}
+async function loadLive(){
+  let d = await liveSnapshot();
+  if(!d){
+    const px = (S.cfg && S.cfg.quotesProxy) || '';
+    if(!px) return null;
+    try {
+      const r = await fetch(px.replace(/\/$/, '') + '/quotes?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' });
+      if(!r.ok) return null;
+      d = await r.json();
+    } catch(e){ return null; }
+  }
+  if(!d || !d.as_of) return null;
+  try {
     S.live = d;
     const stamp = new Date(d.as_of * 1000).getTime();
+    /* fresh enough to call the screen a session screen: under 40 minutes old */
+    S.liveFresh = (Date.now() - stamp) < 40 * 60 * 1000;
     if(Date.now() - stamp > 3 * 3600 * 1000) return d;   /* too old to paint over anything */
     Object.keys(d.egx || {}).forEach(tk => {
       const row = d.egx[tk], q = S.quotes[tk];
@@ -1505,6 +1532,7 @@ function liveQuoteFor(tk, isIdx){
   return (row && row.c != null && isFinite(row.c)) ? row.c : null;
 }
 function sessionState(mk){
+  if(S.liveFresh) return 'on';            /* a snapshot from the running session beats the calendar */
   const open = mktOpen(mk || 'egx');
   const age = dataAgeDays();
   if(open && age === 0) return 'on';       /* live only when the newest bar is today's */
@@ -1576,7 +1604,13 @@ function slText(st){
     const WD = LANG === 'ar' ? ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     return WD[dd.getDay()] + ' ';
   })();
-  if(st === 'on') return (LANG === 'ar' ? 'بيانات جلسة ' + d : 'Session ' + d) + t2;
+  if(st === 'on'){
+    /* say plainly what the numbers are: the running session, how old, and the delay */
+    const dl2 = (S.live && S.live.delay_minutes != null) ? S.live.delay_minutes : 15;
+    return (LANG === 'ar' ? 'أسعار الجلسة' : 'Session prices')
+      + (clock ? (LANG === 'ar' ? ' · تحديث ' + clock : ' · upd ' + clock) : '')
+      + (LANG === 'ar' ? ' · تأخير ~' + dl2 + ' دقيقة' : ' · ~' + dl2 + ' min delay');
+  }
   if(st === 'stale'){
     const age = dataAgeDays();
     const pre = (age === 1) ? (LANG === 'ar' ? 'بيانات إمبارح' : "Yesterday's data")
