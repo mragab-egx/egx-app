@@ -1050,7 +1050,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '231 · توقيت القاهرة + الحجم بمعدل الجلسة';
+window.__PREVIEW_ROUND__ = '232 · الشارة تقول آخر شمعة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1661,10 +1661,19 @@ function slText(st){
     return WD[dd.getDay()] + ' ';
   })();
   if(st === 'on'){
-    /* say plainly what the numbers are: the running session, how old, and the delay */
+    /* the price feed and the candles are two different things and they do not always arrive
+       together: say which is which, and say when the candles stop */
     const dl2 = (S.live && S.live.delay_minutes != null) ? S.live.delay_minutes : 15;
+    const barsClock = (function(){
+      const b = S.liveBars || {};
+      let mx = 0;
+      for(const k in b){ const t = b[k] && b[k].t; if(t && t.length && t[t.length - 1] > mx) mx = t[t.length - 1]; }
+      if(!mx) return '';
+      const c = (typeof _cairoObj === 'function') ? _cairoObj(mx) : null;
+      return c ? (c.hh + ':' + c.mm) : '';
+    })();
     return (LANG === 'ar' ? 'أسعار الجلسة' : 'Session prices')
-      + (clock ? (LANG === 'ar' ? ' · تحديث ' + clock : ' · upd ' + clock) : '')
+      + (barsClock ? (LANG === 'ar' ? ' · آخر شمعة ' + barsClock : ' · last candle ' + barsClock) : (clock ? (LANG === 'ar' ? ' · تحديث ' + clock : ' · upd ' + clock) : ''))
       + (LANG === 'ar' ? ' · تأخير ~' + dl2 + ' دقيقة' : ' · ~' + dl2 + ' min delay');
   }
   if(st === 'stale'){
