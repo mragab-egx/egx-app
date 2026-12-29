@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '245 · التغير الرسمي من البورصة';
+window.__PREVIEW_ROUND__ = '247 · مستويات معدّلة بالتوزيعات';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5813,11 +5813,8 @@ async function drawStock(tk, keepRange){
   }
   /* the dividend-adjusted series, when we have one: levels and averages must survive an
      ex-dividend day, otherwise a 0.50 payout reads as a breakdown that never happened */
-  let adjRaw = STK.cache['adj'];
-  if(adjRaw === undefined){
-    try { adjRaw = await jget('../data/sd/' + tk + '.json'); } catch(e){ adjRaw = null; }
-    STK.cache['adj'] = adjRaw || null;
-  }
+  let adjRaw = null;
+  try { adjRaw = await jget('../data/sd/' + tk + '.json'); } catch(e){ adjRaw = null; }
   const adjDaily = adjRaw ? aggBars(adjRaw, 'D') : null;
   adjDaily && adjDaily.forEach((b, i) => { b.lastI = i; });
   const dailyBars = aggBars(raw, 'D');
