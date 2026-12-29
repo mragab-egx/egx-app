@@ -1052,7 +1052,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '234 · شريط التحديث واللوجو والاسم';
+window.__PREVIEW_ROUND__ = '235 · لوجوهات حقيقية 282 من 287';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1747,7 +1747,7 @@ function hueOf(tk){
   for(let i = 0; i < String(tk).length; i++) h = (h * 31 + String(tk).charCodeAt(i)) % 360;
   return h;
 }
-const NO_LOGO = new Set(['AALR','ACAMD','ADCI','ADRI','AJWA','ALEX','ALUM','AMIA','AMPI','APPC','APSW','AREH','ASPI','BQDC','CAED','CCRS','DCRC','EALR','EAST','ECAP','EGBE','EGCH','EGREF','EGWA','EHDR','EITP','ELNA','ELSH','EOSB','EPCO','EXPA','FIRE','FTNS','GIHD','GMCI','GPIM','GRCA','GROV','GSSC','GTHE','IBCT','ICFC','ICID','IEEC','INFI','ISMA','KORA','KWIN','MISR','MMAT','MOED','MOSC','NCGC','NDRL','NEDA','NFCI','NHPS','NIPH','NMIN','OCAP','PACH','POCO','PRDC','QNBE','RAKT','ROTO','RREI','RTVC','SCEM','SCFM','SCTS','SEIG','SMFR','SNFI','SPRK','SUCE','TORA','TOUR','TRTO','UBEE','UEFM','UTOP','WCDF','WKOL','YAYT','EGX30','EGX70','EGX100','SHARIA']);
+const NO_LOGO = new Set(['BQDC','NFCI','OCAP','SPRK','TOUR']);
 function logoHtml(tk, txt){
   const ini = (txt || tk || '').slice(0, 4);
   const h = hueOf(tk);
