@@ -922,6 +922,29 @@
     body.chartfs .chartwrap #chart{min-height:120px}
     body.chartfs .chartwrap .pane{flex:0 0 auto}
   }
+  /* the pro chart on a portrait phone: one header row, one scrolling top bar, panes that fit */
+  @media (max-width:520px){
+    body.chartfs #fshead{height:calc(40px + var(--sat));gap:6px;padding-inline:calc(8px + var(--sal)) calc(8px + var(--sar))}
+    body.chartfs #fshead .fs-id{flex:1 1 auto;min-width:0;overflow:hidden}
+    body.chartfs #fshead .fs-txt{min-width:0;overflow:hidden}
+    body.chartfs #fshead .fs-nm{max-width:36vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+    body.chartfs #fshead .fs-tk{font-size:12px}
+    body.chartfs #fshead .fs-logo{width:24px;height:24px;border-radius:6px;font-size:9px}
+    body.chartfs #fshead .fs-anabtn{height:26px;padding:0 8px;font-size:10.5px;max-width:88px;overflow:hidden;text-overflow:ellipsis}
+    body.chartfs #fshead .fs-anacfg{width:26px;height:26px}
+    body.chartfs #fshead .fs-x{width:28px;height:28px;font-size:15px}
+    body.chartfs #fstop{inset-block-start:calc(40px + var(--sat));height:40px;min-height:40px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:3px;padding-inline:calc(4px + var(--sal)) calc(4px + var(--sar))}
+    body.chartfs #fstop::-webkit-scrollbar{display:none}
+    body.chartfs #fstop .fc{min-height:24px;padding:2px 5px;font-size:10px}
+    body.chartfs #fstop .mid{flex:0 0 auto;flex-wrap:nowrap;overflow:visible}
+    body.chartfs #fsrail{top:calc(80px + var(--sat));z-index:330;width:40px}
+    body.chartfs #fsrail button{width:30px;height:28px}
+    body.chartfs #fsRailTab{top:calc(80px + var(--sat) + 22px);left:calc(40px + var(--sal))}
+    body.chartfs .chartcol{padding:calc(80px + var(--sat)) var(--sar) var(--sab) calc(40px + var(--sal))}
+    body.chartfs #chart{height:auto!important;min-height:0;flex:1 1 auto}
+    body.chartfs .pane{height:52px!important;min-height:48px;overflow:hidden}
+    body.chartfs #legend{top:calc(80px + var(--sat) + 4px);left:46px;max-width:calc(100% - 56px)}
+  }
   .itab{width:100%;border-collapse:collapse;font-size:var(--f12);margin-block-start:6px}
   .itab td{padding:6px 0;border-block-end:1px solid var(--line)}
   .itab tr:last-child td{border-block-end:0}
@@ -987,7 +1010,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '199 · عدد قائمتي واحد في كل مكان';
+window.__PREVIEW_ROUND__ = '200 · شارت Pro على الموبايل (بورتريه)';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
