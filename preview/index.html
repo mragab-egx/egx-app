@@ -889,7 +889,12 @@
     .tfs{margin:4px 0;gap:4px}
     .tf{padding:4px 9px;font-size:11px}
     .axends{display:none}
-    body.chartfs #fshead{height:calc(34px + var(--sat));padding-inline:calc(10px + var(--sal)) calc(10px + var(--sar))}
+    body.chartfs #fshead{height:calc(34px + var(--sat));padding-inline:calc(10px + var(--sal)) calc(10px + var(--sar));gap:6px}
+    body.chartfs #fshead .fs-id{flex:1 1 auto;min-width:0;overflow:hidden}
+    body.chartfs #fshead .fs-txt{min-width:0;overflow:hidden}
+    body.chartfs #fshead .fs-nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    body.chartfs #fshead .fs-anabtn{height:26px;padding:0 8px;font-size:10.5px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+    body.chartfs #fshead .fs-anacfg{width:26px;height:26px}
     body.chartfs #fshead .fs-logo{width:24px;height:24px;border-radius:6px;font-size:9px}
     body.chartfs #fshead .fs-tk{font-size:12.5px}
     body.chartfs #fshead .fs-nm{font-size:10px;max-width:45vw}
@@ -897,8 +902,11 @@
     body.chartfs #fstop{inset-block-start:calc(34px + var(--sat));height:38px;min-height:38px;padding-inline:calc(6px + var(--sal)) calc(6px + var(--sar));padding-block:0;align-items:center}
     body.chartfs #fstop .mid{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-content:center;justify-content:flex-start;padding-inline:4px;scrollbar-width:none}
     body.chartfs #fstop .mid::-webkit-scrollbar{display:none}
-    body.chartfs #fstop .fc{min-height:26px;padding:2px 6px;font-size:11px}
-    body.chartfs #fsrail{top:calc(72px + var(--sat));left:var(--sal);width:40px;padding:4px 3px calc(6px + var(--sab));gap:2px}
+    body.chartfs #fstop .fc{min-height:24px;padding:2px 5px;font-size:10px}
+    body.chartfs #fstop{gap:3px;flex-wrap:nowrap;overflow:hidden}
+    body.chartfs #fstop > *{flex:0 0 auto}
+    body.chartfs #fstop .mid{flex:1 1 auto;min-width:0}
+    body.chartfs #fsrail{top:calc(72px + var(--sat));left:var(--sal);width:40px;padding:4px 3px calc(6px + var(--sab));gap:2px;z-index:322}
     body.chartfs #fsrail button{width:30px;height:28px}
     body.chartfs #fsRailTab{left:calc(40px + var(--sal));top:calc(72px + var(--sat) + 22px);bottom:auto;height:32px;width:16px}
     body.chartfs.fs-tools-off #fsRailTab{left:var(--sal)}
@@ -907,8 +915,12 @@
     body.chartfs #fsFavBar{display:none}
     body.chartfs #legend{font-size:9.5px;line-height:1.25;gap:1px;top:4px;left:62px}
     body.chartfs #legend .lgi{font-size:9.5px}
-    body.chartfs .pane{height:48px!important;min-height:44px}
-    body.chartfs #chart{height:auto!important;min-height:110px}
+    body.chartfs .pane{height:56px!important;min-height:52px;overflow:hidden}
+    body.chartfs #chart{height:auto!important;min-height:120px;flex:1 1 auto;overflow:hidden}
+    body.chartfs .chartcol{display:flex;flex-direction:column;overflow:hidden}
+    body.chartfs .chartwrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+    body.chartfs .chartwrap #chart{min-height:120px}
+    body.chartfs .chartwrap .pane{flex:0 0 auto}
   }
   .itab{width:100%;border-collapse:collapse;font-size:var(--f12);margin-block-start:6px}
   .itab td{padding:6px 0;border-block-end:1px solid var(--line)}
@@ -975,7 +987,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '197 · خانة البحث بقت خانة';
+window.__PREVIEW_ROUND__ = '198 · شارت Pro على الموبايل اتظبط';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
