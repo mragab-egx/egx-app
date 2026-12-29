@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '242 · فرص بلغتين';
+window.__PREVIEW_ROUND__ = '243 · صياغة إنجليزية سليمة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4970,7 +4970,8 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
   if(volRatio != null){
     const live1 = (tfN === 'D' && _frac < 0.98);
     facts.push((ar ? 'الحجم ' : 'Volume ') + volRatio.toFixed(2) + '× ' +
-      (ar ? (live1 ? 'معدل 20 ' + volNoun + ' حتى الآن' : 'متوسط 20 ' + volNoun) : (live1 ? 'of the 20-' + volNoun + ' average so far' : 'vs the 20-' + volNoun + ' average')) + tfTag);
+      (ar ? (live1 ? 'معدل 20 ' + volNoun + ' حتى الآن' : 'متوسط 20 ' + volNoun)
+          : (live1 ? 'of the 20-' + (tfN === 'D' ? 'session' : 'bar') + ' average so far' : 'vs the 20-' + (tfN === 'D' ? 'session' : 'bar') + ' average')) + tfTag);
   }
   if(sup.length) facts.push((ar ? 'دعم ' : 'Support ') + fmt(sup[0]) + tfTag);
   if(res.length && !(cur.lastH != null && Math.abs(res[0] - cur.lastH) < cur.lastH * 0.001)){
