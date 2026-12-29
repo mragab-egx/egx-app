@@ -1022,7 +1022,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '221 · صندوق واحد مفيش تكرار';
+window.__PREVIEW_ROUND__ = '222 · كارت واحد والقديم مخفي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5756,6 +5756,9 @@ async function drawStock(tk, keepRange){
     if(gs){
       try { gs.innerHTML = gobaReadCard(bars, ANA, ANA.tf, dailyBars); }
       catch(e){ gs.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
+      /* one card answers: drop the older quick-read box as soon as the card is on the page */
+      const qrEl = document.getElementById('quickRead');
+      if(qrEl && gs.querySelector('.goba-card')) qrEl.innerHTML = '';
     }
     const vn0 = document.getElementById('vwapNote');
     if(vn0){
@@ -6084,6 +6087,8 @@ async function drawStock(tk, keepRange){
   if(gbox){
     try { gbox.innerHTML = gobaReadCard(bars, ANA, ANA.tf, dailyBars); }
     catch(e){ gbox.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
+    const qrEl2 = document.getElementById('quickRead');
+    if(qrEl2 && gbox.querySelector('.goba-card')) qrEl2.innerHTML = '';
   }
   if(ANA.on && abox){
     const lines = anaSummary(bars, ANA);
