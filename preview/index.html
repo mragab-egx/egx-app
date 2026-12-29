@@ -369,8 +369,8 @@
   .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:1px 0 2px;font-size:10px;color:var(--dim)}
   .th-sess 
 .goba-card{margin-block-start:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#101826)}
-.goba-card .gr-hd{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-block-end:8px;flex-wrap:nowrap}
-.goba-card .gr-state{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goba-card .gr-hd{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-block-end:8px;flex-wrap:wrap}
+.goba-card .gr-state{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:normal;overflow:visible;line-height:1.45;max-width:100%}
 .goba-card .gr-state.up{background:rgba(34,197,94,.14);color:#22C55E}
 .goba-card .gr-state.dn{background:rgba(239,68,68,.14);color:#EF4444}
 .goba-card .gr-state.flat{background:rgba(245,158,11,.14);color:#F59E0B}
@@ -1050,7 +1050,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '230 · تاب الفرص';
+window.__PREVIEW_ROUND__ = '231 · توقيت القاهرة + الحجم بمعدل الجلسة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1355,7 +1355,7 @@ const fmt = (v, d) => {
   const dd = (d !== undefined) ? d : (Math.abs(n) < 1 ? 3 : 2);   /* a 0.284 share is not 0.28 */
   return n.toLocaleString('en-US', { minimumFractionDigits: dd, maximumFractionDigits: dd });
 };
-const pct = (v) => (v === null || v === undefined) ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+const pct = (v) => { if(v === null || v === undefined) return '—'; const x = Math.abs(Number(v)) < 0.005 ? 0 : Number(v); return (x > 0 ? '+' : '') + x.toFixed(2) + '%'; };
 const cls = (v) => (v === null || v === undefined) ? 'flat' : (v > 0 ? 'up' : (v < 0 ? 'down' : 'flat'));
 const num = (s) => '<span class="num">' + s + '</span>';
 
@@ -4855,7 +4855,19 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
   const vols = bars.map(b => b.volume || 0);
   const tail = vols.slice(-21, -1);
   const avg = tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : 0;
-  const volPct = (avg > 0) ? Math.round((vols[vols.length - 1] / avg - 1) * 100) : null;
+  /* during the session the day is not over yet, so a full-session average is the wrong yardstick:
+     scale it by the share of the session that has actually traded */
+  const _nowSec = (typeof S !== 'undefined' && S.live && S.live.as_of) ? S.live.as_of : (Date.now() / 1000);
+  const _cz = (typeof _cairoObj === 'function') ? _cairoObj(_nowSec) : null;
+  let _frac = 1;
+  if(_cz){
+    const _mins = (parseInt(_cz.hh, 10) * 60 + parseInt(_cz.mm, 10)) - 600;   /* 10:00 open */
+    _frac = Math.min(1, Math.max(0.15, _mins / 270));                        /* 4h30 session */
+  }
+  const avgEff = (tfN === 'D') ? avg * _frac : avg;
+  const volPct = (avgEff > 0) ? Math.round((vols[vols.length - 1] / avgEff - 1) * 100) : null;
+  const volRatio = (avgEff > 0) ? (vols[vols.length - 1] / avgEff) : null;
+  const volNoun = (tfN === 'D') ? (ar ? 'جلسة' : 'sessions') : (ar ? 'شمعة' : 'bars');
 
   /* a sweep: price poked through the last swing and closed back inside */
   let sweep = null;
@@ -4891,7 +4903,10 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
     const stop = Math.min(cur.lastL != null ? cur.lastL : lo * 0.995, lo) * 0.998;
     let tgt = res.length ? res[0] : null;
     if(tgt != null && tgt < hiP * 1.004) tgt = res.length > 1 ? res[1] : null;
-    plan = '<div class="gr-line"><b>' + (ar ? 'منطقة الدخول ' : 'Entry zone ') + fmt(lo) + ' – ' + fmt(hiP) + '</b>' + tfTag + '</div>' +
+    /* when price is still under the zone it is not an entry yet: it is the breakout level to wait for */
+    const above = (last < lo);
+    plan = '<div class="gr-line"><b>' + (ar ? (above ? 'منطقة اختراق ' : 'منطقة الدخول ') : (above ? 'Breakout zone ' : 'Entry zone ')) + fmt(lo) + ' – ' + fmt(hiP) + '</b>' + tfTag + '</div>' +
+      (above ? '<div class="gr-line dim">' + (ar ? 'السعر دلوقتي ' : 'Price now ') + fmt(last) + (ar ? ' تحت المنطقة — الشرط إغلاق فوق ' : ' below the zone — needs a close above ') + fmt(lvl) + tfTag + '</div>' : '') +
       '<div class="gr-line">' + (ar ? 'الوقف تحت الخط المكسور ' : 'Stop under the broken line ') + fmt(stop) + tfTag + '</div>' +
       (tgt != null
         ? '<div class="gr-line">' + (ar ? 'أول هدف ' : 'First target ') + fmt(tgt) + ' — ' + (ar ? 'أقرب مقاومة' : 'nearest resistance') + tfTag + '</div>'
@@ -4913,7 +4928,11 @@ function gobaReadCard(bars, cfg, tf, dailyBars){
   facts.push((ar ? 'EMA ' + (cfg.ema1 || 50) + ' ' : 'EMA ' + (cfg.ema1 || 50) + ' ') + fmt(v1) + ' · EMA ' + (cfg.ema2 || 200) + ' ' + fmt(v2) + tfTag);
   if(rsi != null) facts.push('RSI ' + rsi.toFixed(0) + tfTag);
   if(hist != null) facts.push('MACD ' + (hist > 0 ? (ar ? 'فوق الإشارة' : 'above signal') : (ar ? 'تحت الإشارة' : 'below signal')) + tfTag);
-  if(volPct != null) facts.push((ar ? 'الحجم ' : 'Volume ') + (volPct >= 0 ? '+' : '') + volPct + '% ' + (ar ? 'عن متوسط 20 جلسة' : 'vs 20-session average') + tfTag);
+  if(volRatio != null){
+    const live1 = (tfN === 'D' && _frac < 0.98);
+    facts.push((ar ? 'الحجم ' : 'Volume ') + volRatio.toFixed(2) + '× ' +
+      (ar ? (live1 ? 'معدل 20 ' + volNoun + ' حتى الآن' : 'متوسط 20 ' + volNoun) : (live1 ? 'of the 20-' + volNoun + ' average so far' : 'vs the 20-' + volNoun + ' average')) + tfTag);
+  }
   if(sup.length) facts.push((ar ? 'دعم ' : 'Support ') + fmt(sup[0]) + tfTag);
   if(res.length && !(cur.lastH != null && Math.abs(res[0] - cur.lastH) < cur.lastH * 0.001)){
     facts.push((ar ? 'مقاومة ' : 'Resistance ') + fmt(res[0]) + tfTag);
@@ -5529,6 +5548,9 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   const dateLbl = (b) => {
     if(!b || b.time == null) return '';
     if(isIntraday && typeof b.time === 'number'){
+      /* always Cairo: a phone in another zone must still read the session's own clock */
+      const c = (typeof _cairoObj === 'function') ? _cairoObj(b.time) : null;
+      if(c) return c.hh + ':' + c.mm;
       const dt = new Date(b.time * 1000);
       return String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
     }
@@ -9604,7 +9626,7 @@ function openSettings(){
       '<div class="mn-sec">' + (ar ? 'المتابعة' : 'Track') + '</div>' +
       '<div class="mn-list">' +
         item('mnPort', ico.port, ar ? 'محفظتي (Portfolio)' : 'My Portfolio', cntBadge(portCnt, ar ? 'مركز' : 'position', ar ? 'مراكز' : 'positions'), true) +
-        item('mnSaved', ico.save, ar ? 'قائمتي المحفوظة' : 'Saved Items', cntBadge(wlCnt, ar ? 'سهم' : 'stock', ar ? 'أسهم' : 'stocks')) +
+        item('mnSaved', ico.save, ar ? 'قائمتي المحفوظة' : 'Saved Items', cntBadge(wlCnt, ar ? 'سهم' : 'stock', ar ? 'سهم' : 'stocks')) +
         item('mnAlerts', ico.bell, ar ? 'التنبيهات والإشعارات' : 'Alerts', unreadCnt ? '<span class="mn-badge gold">' + unreadCnt + '</span>' : '') +
       '</div>' +
       /* ٣) أدوات */
