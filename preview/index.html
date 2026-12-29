@@ -970,7 +970,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '194 · الكارت بيرسم المؤشر اللي اسمه مكتوب عليه';
+window.__PREVIEW_ROUND__ = '196 · نسب الكروت بخانتين و%';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1674,7 +1674,7 @@ function filtered(){
   }
   const ch = (r) => { const q = S.quotes[r.ticker] || {}; return q.change_pct == null ? -1e9 : q.change_pct; };
   const bars = (r) => (S.quotes[r.ticker] || {}).bars || 0;
-  const tv = (r) => { const q = S.quotes[r.ticker] || {}; return (q.value || 0) || (q.volume || 0) || 0; };
+  const tv = (r) => tvOf(r.ticker);
   const dy = (r) => ((S.fund && S.fund[r.ticker]) || {}).dividend_yield || 0;
   if(S.scrPreset === 'value' && S.sort === 'default') list.sort((a,b) => dy(b) - dy(a));
   else if(S.sort === 'change') list.sort((a,b) => ch(b) - ch(a));
@@ -1767,7 +1767,7 @@ function setHomeChart(code){
     if(el && ix.value != null) el.textContent = fmt(ix.value);
     /* one format for every index number on this screen */
     try {
-      document.querySelectorAll('.card.idx .v, .card.idx .num').forEach(c => {
+      document.querySelectorAll('.card.idx .v').forEach(c => {   /* the price only: the change keeps its two decimals and its % */
         const raw = parseFloat(String(c.textContent || '').replace(/,/g, ''));
         if(isFinite(raw)) c.textContent = fmt(raw);
       });
@@ -2203,13 +2203,38 @@ function openSell(id){
   };
 }
 
+/* ---- traded value: the feed sends no turnover, so it is volume x last close, published in
+   data/egx/turnover.json by the data build. one loader, used by the home section and the list ---- */
+let TVAL = null, TVAL_BUSY = false;
+function tvLoad(){
+  if(TVAL) return Promise.resolve(TVAL);
+  if(TVAL_BUSY) return Promise.resolve({});
+  TVAL_BUSY = true;
+  return jget('../data/egx/turnover.json').then(d => {
+    TVAL = (d && d.symbols) || {}; TVAL_BUSY = false;
+    try { refreshTradedViews(); } catch(e){}
+    return TVAL;
+  }).catch(() => { TVAL = {}; TVAL_BUSY = false; return TVAL; });
+}
+function tvOf(tk){
+  const q = S.quotes[tk] || {};
+  const direct = (q.value || 0) || (q.volume || 0);
+  if(direct) return direct;
+  return (TVAL && TVAL[tk] && TVAL[tk].value) || 0;
+}
+function refreshTradedViews(){
+  const box = document.getElementById('secWrap');
+  if(box && SEC === 'traded'){ box.innerHTML = sectionHtml(); wireSections(); }
+  if(S && S.sort === 'traded' && document.getElementById('listRows')){ try { screenList(); } catch(e){} }
+}
+
 /* ---- three column bottom row ---- */
 let SEC = 'egx';
 function secRows(){
   if(SEC === 'traded'){
-    const tv = (r) => { const q = S.quotes[r.ticker] || {}; return (q.value || 0) || (q.volume || 0) || 0; };
-    return S.symbols.filter(r => r.status !== 'suspended' && tv(r) > 0)
-      .sort((a,b) => tv(b) - tv(a)).slice(0, 8);
+    tvLoad();
+    return S.symbols.filter(r => r.status !== 'suspended' && tvOf(r.ticker) > 0)
+      .sort((a,b) => tvOf(b.ticker) - tvOf(a.ticker)).slice(0, 8);
   }
   if(SEC === 'mine'){
     return getList().map(t => S.symbols.find(r => r.ticker === t)).filter(Boolean).slice(0, 12);
@@ -3049,7 +3074,7 @@ function openScreener(){
   const scrRows = () => {
     let rows = filtered().slice();
     if(S.sort === 'change') rows.sort((a, b) => (((S.quotes[b.ticker]||{}).change_pct||0) - ((S.quotes[a.ticker]||{}).change_pct||0)));
-    else if(S.sort === 'traded') rows.sort((a, b) => (((S.quotes[b.ticker]||{}).value||0) - ((S.quotes[a.ticker]||{}).value||0)));
+    else if(S.sort === 'traded'){ tvLoad(); rows.sort((a, b) => tvOf(b.ticker) - tvOf(a.ticker)); }
     else if(S.sort === 'bars') rows.sort((a, b) => (((S.quotes[b.ticker]||{}).bars||0) - ((S.quotes[a.ticker]||{}).bars||0)));
     return rows;
   };
