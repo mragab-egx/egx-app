@@ -1038,7 +1038,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '227 · سبب لكل سهم وفصل اللي مااتداولش';
+window.__PREVIEW_ROUND__ = '228 · أرقام الفاحص معزولة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3221,13 +3221,14 @@ function openScreener(){
     const whyFor = (r) => {
       const q = S.quotes[r.ticker] || {}, fd = (S.fund && S.fund[r.ticker]) || {};
       const w = [], p = S.scrPreset;
-      if(p === 'lo52' && fd.low_52w > 0 && q.last != null) w.push((ar ? 'قاع ٥٢ أسبوع · +' : '52W low · +') + Math.round((q.last / fd.low_52w - 1) * 100) + '%');
-      if(p === 'hi52' && fd.high_52w > 0 && q.last != null) w.push((ar ? 'قمة ٥٢ أسبوع · −' : '52W high · −') + Math.abs(Math.round((q.last / fd.high_52w - 1) * 100)) + '%');
-      if(p === 'surge'){ const tv = tvOf(r.ticker); if(tv > 0) w.push((ar ? 'سيولة ' : 'Turnover ') + bigN(tv) + (ar ? ' ج.م' : ' EGP')); }
-      if(p === 'value'){ if(fd.dividend_yield) w.push((ar ? 'توزيعات ' : 'Yield ') + fd.dividend_yield.toFixed(1) + '%'); if(fd.pe) w.push((ar ? 'مكرر ' : 'P/E ') + fd.pe.toFixed(1)); }
+      const L = (x) => '<span class="ltr">' + x + '</span>';
+      if(p === 'lo52' && fd.low_52w > 0 && q.last != null) w.push((ar ? 'قاع ٥٢ أسبوع · +' : '52W low · +') + L(Math.round((q.last / fd.low_52w - 1) * 100) + '%'));
+      if(p === 'hi52' && fd.high_52w > 0 && q.last != null) w.push((ar ? 'قمة ٥٢ أسبوع · −' : '52W high · −') + L(Math.abs(Math.round((q.last / fd.high_52w - 1) * 100)) + '%'));
+      if(p === 'surge'){ const tv = tvOf(r.ticker); if(tv > 0) w.push((ar ? 'سيولة ' : 'Turnover ') + L(bigN(tv)) + (ar ? ' ج.م' : ' EGP')); }
+      if(p === 'value'){ if(fd.dividend_yield) w.push((ar ? 'توزيعات ' : 'Yield ') + L(fd.dividend_yield.toFixed(1) + '%')); if(fd.pe) w.push((ar ? 'مكرر ' : 'P/E ') + L(fd.pe.toFixed(1))); }
       if(p === 'cash') w.push(ar ? 'صافي نقد موجب' : 'Net cash positive');
-      if(S.scrDir === 'up' && (q.change_pct || 0) > 0) w.push((ar ? 'رابح +' : 'Gainer +') + q.change_pct.toFixed(2) + '%');
-      if(S.scrDir === 'down' && (q.change_pct || 0) < 0) w.push((ar ? 'خاسر ' : 'Loser ') + q.change_pct.toFixed(2) + '%');
+      if(S.scrDir === 'up' && (q.change_pct || 0) > 0) w.push((ar ? 'رابح +' : 'Gainer +') + L(q.change_pct.toFixed(2) + '%'));
+      if(S.scrDir === 'down' && (q.change_pct || 0) < 0) w.push((ar ? 'خاسر ' : 'Loser ') + L(q.change_pct.toFixed(2) + '%'));
       return w.slice(0, 2).join(' · ');
     };
     const isDead = (r) => {
@@ -3238,8 +3239,9 @@ function openScreener(){
       const q = S.quotes[r.ticker] || {};
       const c = (q.change_pct == null) ? '' : (q.change_pct > 0 ? 'up' : (q.change_pct < 0 ? 'down' : ''));
       const why = whyFor(r), tv = tvOf(r.ticker), meta = [];
-      if(tv > 0) meta.push((ar ? 'قيمة ' : 'Value ') + bigN(tv) + (ar ? ' ج.م' : ''));
-      if((q.volume || 0) > 0) meta.push((ar ? 'حجم ' : 'Vol ') + bigN(q.volume));
+      const L2 = (x) => '<span class="ltr">' + x + '</span>';
+      if(tv > 0) meta.push((ar ? 'قيمة ' : 'Value ') + L2(bigN(tv)) + (ar ? ' ج.م' : ''));
+      if((q.volume || 0) > 0) meta.push((ar ? 'حجم ' : 'Vol ') + L2(bigN(q.volume)));
       return '<button class="scr-row' + (mute ? ' mute' : '') + '" data-tk="' + r.ticker + '">' +
         '<span class="scr-l1">' +
           '<span class="scr-tk">' + r.ticker + '</span>' +
