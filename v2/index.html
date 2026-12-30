@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '298 · المحرك التفاعلي افتراضي';
+window.__PREVIEW_ROUND__ = '299 · ارتفاع البانلات نسبي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5953,7 +5953,17 @@ function kcMount(bars, tk, height){
        pane draws over another. 60/90/80 px is about 15-18% each at a 300-420px chart. */
     try { KC.createIndicator('MACD', false, { id: 'pane_macd' }); } catch(e){}
     try { KC.createIndicator('RSI', false, { id: 'pane_rsi' }); } catch(e){}
-    try { KC.setPaneOptions([{ id: 'pane_vol', height: 60 }, { id: 'pane_macd', height: 90 }, { id: 'pane_rsi', height: 80 }]); } catch(e){}
+    /* fixed pane heights collapsed the price pane on a 300px phone chart, so the heights are
+       proportional to the box: volume small, MACD/RSI modest, the candles keep the majority. */
+    try {
+      const H = Math.max(240, height || 300);
+      KC.setPaneOptions([
+        { id: 'candle_pane', height: Math.round(H * 0.52) },
+        { id: 'pane_vol', height: Math.round(H * 0.14) },
+        { id: 'pane_macd', height: Math.round(H * 0.17) },
+        { id: 'pane_rsi', height: Math.round(H * 0.17) }
+      ]);
+    } catch(e){}
     /* tapping a candle still shows its own open/high/low/close: the read-out the SVG had */
     const strip = document.getElementById('kcTip');
     const showBar = (d) => {
