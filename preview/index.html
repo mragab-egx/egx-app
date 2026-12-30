@@ -6559,12 +6559,38 @@ function kcMount(bars, tk, height){
     if(strip) strip.innerHTML = '<span style="opacity:.75">المس أي شمعة تشوف افتتاحها وأعلى وأدنى وإغلاقها</span>';
     /* the container is still 0px tall at init inside the page layout, so the canvases came out
        0px high and nothing drew. Measure again once the box is on screen. */
-    const kick = () => { try { KC.resize(); } catch(e){} };
-    requestAnimationFrame(kick); setTimeout(kick, 120); setTimeout(kick, 420);
+    /* the pane heights are set again after every resize: klinecharts recalculates the split
+       when the box changes, and a split that gives the price pane nothing is the whole bug */
+    const setPanes = () => {
+      try { KC.setPaneOptions({ id: 'candle_pane', height: candleH }); } catch(e){}
+      try { KC.setPaneOptions({ id: 'pane_vol', height: volH }); } catch(e){}
+      try { KC.setPaneOptions({ id: 'pane_macd', height: macdH }); } catch(e){}
+      try { KC.setPaneOptions({ id: 'pane_rsi', height: rsiH }); } catch(e){}
+    };
+    const kick = () => { try { KC.resize(); } catch(e){} setPanes(); try { KC.resize(); } catch(e){} };
+    requestAnimationFrame(kick); setTimeout(kick, 120); setTimeout(kick, 420); setTimeout(kick, 900);
+    /* last resort: if the price pane is still empty, drop the indicator panes and rebuild them
+       at their own sizes — a chart with three indicator panes and no candles is worse than none */
+    setTimeout(() => {
+      try {
+        const host2 = document.getElementById('kcChart');
+        const first = host2 && host2.firstElementChild && host2.firstElementChild.firstElementChild;
+        const h2 = first ? first.getBoundingClientRect().height : 0;
+        if(h2 < 30 && host2 && host2.getBoundingClientRect().height > 60){
+          try { KC.removeIndicator('pane_vol'); } catch(e){}
+          try { KC.removeIndicator('pane_macd'); } catch(e){}
+          try { KC.removeIndicator('pane_rsi'); } catch(e){}
+          try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: volH }); } catch(e){}
+          try { KC.createIndicator('MACD', false, { id: 'pane_macd', height: macdH }); } catch(e){}
+          try { KC.createIndicator('RSI', false, { id: 'pane_rsi', height: rsiH }); } catch(e){}
+          kick();
+        }
+      } catch(e){}
+    }, 1400);
     /* the box can be 0 tall while the screen is still being built: follow it until it has size */
     try {
       if(!KC_RO){
-        KC_RO = new ResizeObserver(() => { try { if(KC) KC.resize(); } catch(e){} });
+        KC_RO = new ResizeObserver(() => { try { if(KC){ KC.resize(); } } catch(e){} });
         KC_RO.observe(document.getElementById('kcChart'));
       }
     } catch(e){}
