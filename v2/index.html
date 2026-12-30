@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '353 · قياس الفترة بإصبعين · وسطر بيانات الشمعة';
+window.__PREVIEW_ROUND__ = '354 · قياس الإيدين ولمسة الشمعة على المحرّك · وسطر أرفع';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6561,7 +6561,7 @@ function kcMount(bars, tk, height){
     /* one thin line above the chart carries the candle he is on: open, high, low, close, the
        change against the bar before it, and the volume. It sits in the flow, not over the candles. */
     const strip = document.getElementById('kcTip');
-    if(strip) strip.style.cssText = 'font-size:10px;color:#94A3B8;padding:0 2px 3px;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    if(strip) strip.style.cssText = 'font-size:9.5px;line-height:1.15;color:#94A3B8;padding:0 2px 1px;margin:0;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     const idxOf = (d) => {
       for(let i = 0; i < data.length; i++){ if(data[i].timestamp === d.timestamp) return i; }
       return -1;
@@ -6577,14 +6577,14 @@ function kcMount(bars, tk, height){
       const chg = (prev != null && d.close != null) ? (d.close - prev) : null;
       const pct = (chg != null && prev) ? (chg / prev * 100) : null;
       const chgHtml = (pct == null) ? '' :
-        ' · <b class="' + (chg >= 0 ? 'up' : 'down') + '" style="direction:ltr;unicode-bidi:isolate">' +
+        ' <b class="' + (chg >= 0 ? 'up' : 'down') + '" style="direction:ltr;unicode-bidi:isolate">' +
         (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%</b>';
       strip.innerHTML = ds +
-        ' · ف <b class="ltr" dir="ltr">' + f(d.open) + '</b>' +
-        ' · أ <b class="ltr" dir="ltr">' + f(d.high) + '</b>' +
-        ' · د <b class="ltr" dir="ltr">' + f(d.low) + '</b>' +
-        ' · إ <b class="ltr" dir="ltr">' + f(d.close) + '</b>' + chgHtml +
-        ' · ح <b class="ltr" dir="ltr">' + fv(d.volume) + '</b>';
+        ' ف <b class="ltr" dir="ltr">' + f(d.open) + '</b>' +
+        ' أع <b class="ltr" dir="ltr">' + f(d.high) + '</b>' +
+        ' أد <b class="ltr" dir="ltr">' + f(d.low) + '</b>' +
+        ' إغ <b class="ltr" dir="ltr">' + f(d.close) + '</b>' + chgHtml +
+        ' ح <b class="ltr" dir="ltr">' + fv(d.volume) + '</b>';
     };
     try { KC.subscribeAction('onCrosshairChange', (o) => { if(o && o.kLineData) showBar(o.kLineData); }); } catch(e){}
     /* before he touches anything the line shows the last candle, so it is never an empty hint */
@@ -6601,28 +6601,48 @@ function kcMount(bars, tk, height){
         if(!el){
           el = document.createElement('div');
           el.id = 'kcMeas';
-          el.style.cssText = 'margin:2px 0 4px;padding:5px 8px;border-radius:9px;background:rgba(109,103,240,.16);' +
-            'border:1px solid rgba(109,103,240,.45);font-size:11.5px;direction:rtl;line-height:1.5';
+          el.style.cssText = 'margin:1px 0 3px;padding:3px 7px;border-radius:8px;background:rgba(109,103,240,.16);' +
+            'border:1px solid rgba(109,103,240,.45);font-size:10px;direction:rtl;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
           host.insertBefore(el, host.firstChild);
         }
         el.innerHTML = html;
       };
       const clearBanner = () => { const el = document.getElementById('kcMeas'); if(el) el.remove(); };
+      /* the first pane inside the chart is the price pane: the volume pane starts under it */
       const pricePaneH = () => {
-        const p = host.firstElementChild && host.firstElementChild.nextElementSibling;
-        const first = p ? p.firstElementChild : null;
+        const box = document.getElementById('kcChart');
+        const root = box && box.firstElementChild;
+        const first = root && root.firstElementChild;
         return first ? first.getBoundingClientRect().height : 0;
+      };
+      /* the bar under a finger, found by the engine's own pixel mapping and then by timestamp */
+      const barAt = (cx, cy) => {
+        try {
+          const r = host.getBoundingClientRect();
+          if((cy - r.top) > pricePaneH()) return null;
+          const p = KC.convertFromPixel({ x: cx - r.left, y: cy - r.top }, 'candle_pane');
+          if(!p) return null;
+          const i = idxOf(p.timestamp);
+          return i >= 0 ? data[i] : null;
+        } catch(e){ return null; }
       };
       host.addEventListener('touchstart', (e) => {
         if(e.touches && e.touches.length === 2){
           tf2 = true; pinched = false; d0 = dist2(e.touches);
           px0 = e.touches[0].clientX; py0 = e.touches[0].clientY;
           px1 = e.touches[1].clientX; py1 = e.touches[1].clientY;
+        } else if(e.touches && e.touches.length === 1){
+          const b = barAt(e.touches[0].clientX, e.touches[0].clientY);
+          if(b) showBar(b);
         }
-      }, { passive: true });
+      }, { passive: true, capture: true });
       host.addEventListener('touchmove', (e) => {
-        if(tf2 && e.touches && e.touches.length === 2 && Math.abs(dist2(e.touches) - d0) > 14) pinched = true;
-      }, { passive: true });
+        if(tf2 && e.touches && e.touches.length === 2){ if(Math.abs(dist2(e.touches) - d0) > 14) pinched = true; return; }
+        if(e.touches && e.touches.length === 1){
+          const b = barAt(e.touches[0].clientX, e.touches[0].clientY);
+          if(b) showBar(b);
+        }
+      }, { passive: true, capture: true });
       host.addEventListener('touchend', (e) => {
         if(!tf2) return;
         if(e.touches && e.touches.length !== 0) return;
@@ -6664,8 +6684,8 @@ function kcMount(bars, tk, height){
             '<span class="dim" style="font-size:10px"> · ' + (ar2 ? 'دوسة واحدة تمسح' : 'one tap clears') + '</span>');
           setTimeout(clearBanner, 9000);
         } catch(err){}
-      }, { passive: true });
-      host.addEventListener('pointerdown', () => { if(!tf2) clearBanner(); }, { passive: true });
+      }, { passive: true, capture: true });
+      host.addEventListener('pointerdown', () => { if(!tf2) clearBanner(); }, { passive: true, capture: true });
     }
     /* the container is still 0px tall at init inside the page layout, so the canvases came out
        0px high and nothing drew. Measure again once the box is on screen. */
