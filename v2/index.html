@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '356 · قياس الإيدين ولمسة الشمعة على المحرّك · وسطر أرفع';
+window.__PREVIEW_ROUND__ = '357 · قياس الإيدين ولمسة الشمعة على المحرّك · وسطر أرفع';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6562,9 +6562,18 @@ function kcMount(bars, tk, height){
        change against the bar before it, and the volume. It sits in the flow, not over the candles. */
     const strip = document.getElementById('kcTip');
     if(strip) strip.style.cssText = 'font-size:9.5px;line-height:1.15;color:#94A3B8;padding:0 2px 1px;margin:0;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-    const idxOf = (d) => {
-      for(let i = 0; i < data.length; i++){ if(data[i].timestamp === d.timestamp) return i; }
-      return -1;
+    /* the engine hands back a timestamp that is the bar's own time in the chart's timezone,
+       which is hours away from the UTC midnight in the file, so the bar is matched by the
+       closest one within a day and a half rather than by an exact number */
+    const idxOf = (x) => {
+      const ts = (typeof x === 'number') ? x : (x && x.timestamp);
+      if(ts == null) return -1;
+      let best = -1, bestDiff = Infinity;
+      for(let i = 0; i < data.length; i++){
+        const diff = Math.abs(data[i].timestamp - ts);
+        if(diff < bestDiff){ bestDiff = diff; best = i; }
+      }
+      return bestDiff <= 36 * 3600 * 1000 ? best : -1;
     };
     const showBar = (d) => {
       if(!strip || !d) return;
@@ -6646,9 +6655,8 @@ function kcMount(bars, tk, height){
           const r = host.getBoundingClientRect();
           if((cy - r.top) > pricePaneH()) return null;
           const p = KC.convertFromPixel({ x: cx - r.left, y: cy - r.top }, 'candle_pane');
-          if(!p){ window.__kcDbg = { why: 'nopixel' }; return null; }
+          if(!p) return null;
           const i = c.idx(p.timestamp);
-          window.__kcDbg = { i: i, ts: p.timestamp, rel: Math.round(cy - r.top), ph: Math.round(pricePaneH()), n: c.data.length };
           return i >= 0 ? c.data[i] : null;
         } catch(e){ return null; }
       };
