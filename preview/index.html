@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '333 · العدّات: رقم واحد بوحدته · العقارات مش بنوك';
+window.__PREVIEW_ROUND__ = '334 · لينك الدخول بيرجع للتطبيق نفسه · والقائمة والصفوف أوضح';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3762,7 +3762,10 @@ function sbSaveSession(s){
 function sbSignedIn(){ return !!sbSession(); }
 
 async function sbSendLink(email){
-  const r = await fetch(SB_URL + '/auth/v1/otp', {
+  /* the link has to come back to this app, not to the bare origin: without redirect_to
+     Supabase sends the session hash to the Site URL, which is not the page that can read it */
+  const back = location.origin + location.pathname;
+  const r = await fetch(SB_URL + '/auth/v1/otp?redirect_to=' + encodeURIComponent(back), {
     method:'POST',
     headers: { 'apikey': SB_KEY, 'Content-Type':'application/json' },
     body: JSON.stringify({ email: email, create_user: true })
