@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '322 · مفيش ملاحظات إنجليزية داخلية في الواجهة';
+window.__PREVIEW_ROUND__ = '323 · الحاسبة مستويات ونسب بس';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4212,10 +4212,8 @@ function openRiskCalc(tk){
   const egp = t('egp_unit');
   document.body.insertAdjacentHTML('beforeend', sheetHtml(
     '<h3>' + (ar ? '⚖️ حاسبة المخاطرة وحجم الصفقة' : '⚖️ Risk & Position Size Calculator') + (tk ? ' · <span class="ltr">' + esc(tk) + '</span>' : '') + '</h3>' +
-    '<div class="dim" style="font-size:11.5px;margin-bottom:8px">' + (ar ? 'احسب العدد المثالي للأسهم ونسبة العائد للمخاطرة قبل الدخول في أي صفقة.' : 'Calculate optimal share count and Risk:Reward before entering a trade.') + '</div>' +
+    '<div class="dim" style="font-size:11.5px;margin-bottom:8px">' + (ar ? 'المستويات والنسب بين الدخول والوقف والهدف — من غير مبالغ ولا عدد أسهم.' : 'Levels and the percentages between entry, stop and target — no amounts, no share counts.') + '</div>' +
     '<div class="calc-grid">' +
-      '<div class="calc-fld"><label>' + (ar ? 'رأس المال (' + egp + ')' : 'Capital (EGP)') + '</label><input type="number" id="rkCap" value="100000" min="0" step="any"></div>' +
-      '<div class="calc-fld"><label>' + (ar ? 'نسبة المخاطرة %' : 'Risk %') + '</label><input type="number" id="rkPct" value="2" min="0.1" max="100" step="0.1"></div>' +
       '<div class="calc-fld"><label>' + (ar ? 'سعر الدخول' : 'Entry Price') + '</label><input type="number" id="rkEn" value="' + entryDef.toFixed(2) + '" min="0" step="any"></div>' +
       '<div class="calc-fld"><label>' + (ar ? 'وقف الخسارة (SL)' : 'Stop Loss') + '</label><input type="number" id="rkSl" value="' + slDef + '" min="0" step="any"></div>' +
       '<div class="calc-fld" style="grid-column:1 / -1"><label>' + (ar ? 'الهدف السعري (Target)' : 'Target Price') + '</label><input type="number" id="rkTp" value="' + tpDef + '" min="0" step="any"></div>' +
@@ -4226,28 +4224,19 @@ function openRiskCalc(tk){
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
   if(!sh) return;
   const upd = () => {
-    const cap = Math.max(0, parseFloat(sh.querySelector('#rkCap').value) || 0);
-    const rpct = Math.max(0, parseFloat(sh.querySelector('#rkPct').value) || 0);
     const en = Math.max(0, parseFloat(sh.querySelector('#rkEn').value) || 0);
     const sl = Math.max(0, parseFloat(sh.querySelector('#rkSl').value) || 0);
     const tp = Math.max(0, parseFloat(sh.querySelector('#rkTp').value) || 0);
-    const maxRisk = cap * (rpct / 100);
-    const riskPerSh = Math.abs(en - sl);
-    const rewardPerSh = Math.abs(tp - en);
-    const shares = (riskPerSh > 0 && en > 0) ? Math.floor(maxRisk / riskPerSh) : 0;
-    const posVal = shares * en;
-    const capUse = cap > 0 ? (posVal / cap * 100) : 0;
-    const expProfit = shares * rewardPerSh;
-    const rr = riskPerSh > 0 ? (rewardPerSh / riskPerSh) : 0;
-    const rrCls = rr >= 2 ? 'up' : (rr >= 1 ? '' : 'down');
+    /* levels and percentages only: no amounts, no share counts, no formulas */
+    const dSl = en > 0 ? ((sl - en) / en * 100) : 0;
+    const dTp = en > 0 ? ((tp - en) / en * 100) : 0;
     sh.querySelector('#rkOut').innerHTML =
-      '<div class="calc-box hi"><div class="k">' + (ar ? 'عدد الأسهم المقترح' : 'Recommended Shares') + '</div><div class="v num">' + fmt(shares, 0) + '</div></div>' +
-      '<div class="calc-box hi"><div class="k">' + (ar ? 'العائد للمخاطرة (R:R)' : 'Risk : Reward') + '</div><div class="v num ' + rrCls + '">1 : ' + rr.toFixed(2) + '</div></div>' +
-      '<div class="calc-box"><div class="k">' + (ar ? 'قيمة الصفقة' : 'Position Size') + '</div><div class="v"><span class="num">' + money(posVal) + '</span> <span class="dim" style="font-size:11px">(<span class="num">' + capUse.toFixed(0) + '%</span>)</span></div></div>' +
-      '<div class="calc-box"><div class="k">' + (ar ? 'أقصى خسارة مسموحة' : 'Max Risk') + '</div><div class="v num down">-' + money(maxRisk) + ' ' + egp + '</div></div>' +
-      '<div class="calc-box" style="grid-column:1 / -1"><div class="k">' + (ar ? 'الربح المتوقع عند الهدف' : 'Expected Profit at Target') + '</div><div class="v num up">+' + money(expProfit) + ' ' + egp + '</div></div>';
+      '<div class="calc-box hi"><div class="k">' + (ar ? 'المسافة للوقف' : 'Distance to stop') + '</div><div class="v num down">' + dSl.toFixed(2) + '%</div></div>' +
+      '<div class="calc-box hi"><div class="k">' + (ar ? 'المسافة للهدف' : 'Distance to target') + '</div><div class="v num up">' + (dTp >= 0 ? '+' : '') + dTp.toFixed(2) + '%</div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'مستوى الوقف' : 'Stop level') + '</div><div class="v num">' + fmt(sl) + '</div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'مستوى الهدف' : 'Target level') + '</div><div class="v num">' + fmt(tp) + '</div></div>';
   };
-  ['#rkCap','#rkPct','#rkEn','#rkSl','#rkTp'].forEach(sel => { const el = sh.querySelector(sel); if(el) el.oninput = upd; });
+  ['#rkEn','#rkSl','#rkTp'].forEach(sel => { const el = sh.querySelector(sel); if(el) el.oninput = upd; });
   upd();
   const cb = sh.querySelector('#rkClose'); if(cb) cb.onclick = closeSheet;
 }
