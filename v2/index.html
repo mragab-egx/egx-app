@@ -135,6 +135,7 @@
   .newsrail{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
             -webkit-overflow-scrolling:touch;padding-block-end:2px}
   .newsrail::-webkit-scrollbar{display:none}
+  .newsrail{overscroll-behavior-x:contain}
   .ncard{flex:0 0 100%;scroll-snap-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;
          padding:10px;display:flex;flex-direction:column;gap:6px;min-height:76px}
   .ncard .nsrc{font-size:var(--f11);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -186,6 +187,10 @@
   .sheet{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:0;max-height:88vh;
     display:flex;flex-direction:column;overflow:hidden}
   .sheetbody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(18px + var(--sab))}
+  /* a drag inside a sheet moves the sheet. Without this the scroll chains to the page
+     underneath as soon as the list reaches its end. */
+  .modal, .sheet, .sheetbody{overscroll-behavior:contain}
+  body.sheet-open{overflow:hidden}
   .sheet h3{margin:0 0 8px;font-size:var(--f16)}
   .sheet label{font-size:var(--f11);color:var(--dim);display:block;margin-block-start:8px}
   .sheet input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit}
@@ -1143,7 +1148,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '279 · تاريخ كامل وتحليل ظاهر';
+window.__PREVIEW_ROUND__ = '280 · السكرول جوه اللوحة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2322,7 +2327,7 @@ function wireInvestments(){
 /* ---- add position sheet ---- */
 function sheetHtml(inner){
   /* a sheet is a step down from the screen behind it, so it carries its own way back */
-  setTimeout(() => { try { history.pushState({ sheet:1 }, ''); } catch(e){} }, 0);
+  setTimeout(() => { try { history.pushState({ sheet:1 }, ''); } catch(e){}; try { document.body.classList.add('sheet-open'); } catch(e){} }, 0);
   return '<div class="modal on" id="sheetModal"><div class="sheet">' +
     '<div class="sheethead"><button class="backbtn" id="sheetBack" aria-label="' + t('back') + '">' + backChevSvg() + '</button></div>' +
     '<div class="sheetbody">' + inner + '</div></div></div>';
@@ -2467,7 +2472,12 @@ document.addEventListener('click', e => {
   }
 });
 
-function closeSheet(){ const ms = document.querySelectorAll('#sheetModal'); if(ms.length) ms[ms.length-1].remove(); }
+function closeSheet(){
+  const ms = document.querySelectorAll('#sheetModal');
+  if(ms.length) ms[ms.length-1].remove();
+  /* the page scrolls again only when the last sheet is gone */
+  if(!document.querySelectorAll('#sheetModal').length) document.body.classList.remove('sheet-open');
+}
 let PICK = null;
 function openAddPos(preTk){
   PICK = preTk || null;
