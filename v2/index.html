@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '349 · شموع ٣٩٠ · عدّات الأخبار · أرقام AMOC · بانو حجم أصغر';
+window.__PREVIEW_ROUND__ = '350 · قياس الفترة بإصبعين · وسطر بيانات الشمعة (فتح/أعلى/أدنى/إغلاق/تغيّر/حجم)';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6558,18 +6558,103 @@ function kcMount(bars, tk, height){
     const candleH = Math.max(80, H - (narrow ? 64 : volH + macdH + rsiH) - 24);
     try { KC.setPaneOptions({ id: 'candle_pane', height: candleH }); } catch(e){}
     /* tapping a candle still shows its own open/high/low/close: the read-out the SVG had */
+    /* one thin line above the chart carries the candle he is on: open, high, low, close, the
+       change against the bar before it, and the volume. It sits in the flow, not over the candles. */
     const strip = document.getElementById('kcTip');
+    if(strip) strip.style.cssText = 'font-size:10.5px;color:#94A3B8;padding:0 2px 3px;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    const idxOf = (d) => {
+      for(let i = 0; i < data.length; i++){ if(data[i].timestamp === d.timestamp) return i; }
+      return -1;
+    };
     const showBar = (d) => {
       if(!strip || !d) return;
       const dt = new Date(d.timestamp);
-      const ds = dt.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long' });
+      const ds = dt.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' });
       const f = (v) => (v == null ? '—' : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)));
-      strip.innerHTML = '<span>' + ds + '</span> · افتتاح <b class="ltr">' + f(d.open) + '</b> · أعلى <b class="ltr">' + f(d.high) +
-        '</b> · أدنى <b class="ltr">' + f(d.low) + '</b> · إغلاق <b class="ltr">' + f(d.close) + '</b>' +
-        ' · حجم <b class="ltr">' + (d.volume ? Math.round(d.volume).toLocaleString('en-US') : '—') + '</b>';
+      const i = idxOf(d);
+      const prev = (i > 0) ? data[i - 1].close : null;
+      const chg = (prev != null && d.close != null) ? (d.close - prev) : null;
+      const pct = (chg != null && prev) ? (chg / prev * 100) : null;
+      const chgHtml = (pct == null) ? '' :
+        ' · <b class="' + (chg >= 0 ? 'up' : 'down') + '" style="direction:ltr;unicode-bidi:isolate">' +
+        (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%</b>';
+      strip.innerHTML = '<span>' + ds + '</span>' +
+        ' · ف <b class="ltr">' + f(d.open) + '</b>' +
+        ' · أ <b class="ltr">' + f(d.high) + '</b>' +
+        ' · د <b class="ltr">' + f(d.low) + '</b>' +
+        ' · إ <b class="ltr">' + f(d.close) + '</b>' + chgHtml +
+        ' · ح <b class="ltr">' + (d.volume ? Math.round(d.volume).toLocaleString('en-US') : '—') + '</b>';
     };
     try { KC.subscribeAction('onCrosshairChange', (o) => { if(o && o.kLineData) showBar(o.kLineData); }); } catch(e){}
-    if(strip) strip.innerHTML = '<span style="opacity:.75">المس أي شمعة تشوف افتتاحها وأعلى وأدنى وإغلاقها</span>';
+    /* before he touches anything the line shows the last candle, so it is never an empty hint */
+    try { if(data.length) showBar(data[data.length - 1]); } catch(e){}
+    /* Two fingers measure a range: the same gesture the SVG chart had, now on the engine.
+       A two-finger tap that does not move picks two candles and prints the range between them;
+       moving the fingers apart or together stays a pinch zoom, which the engine owns. */
+    if(!host.__kcm){
+      host.__kcm = 1;
+      let tf2 = false, d0 = 0, pinched = false, px0 = 0, px1 = 0, py0 = 0, py1 = 0;
+      const dist2 = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      const banner = (html) => {
+        let el = document.getElementById('kcMeas');
+        if(!el){
+          el = document.createElement('div');
+          el.id = 'kcMeas';
+          el.style.cssText = 'margin:2px 0 4px;padding:5px 8px;border-radius:9px;background:rgba(109,103,240,.16);' +
+            'border:1px solid rgba(109,103,240,.45);font-size:11.5px;direction:rtl;line-height:1.5';
+          host.insertBefore(el, host.firstChild);
+        }
+        el.innerHTML = html;
+      };
+      const clearBanner = () => { const el = document.getElementById('kcMeas'); if(el) el.remove(); };
+      const pricePaneH = () => {
+        const p = host.firstElementChild && host.firstElementChild.nextElementSibling;
+        const first = p ? p.firstElementChild : null;
+        return first ? first.getBoundingClientRect().height : 0;
+      };
+      host.addEventListener('touchstart', (e) => {
+        if(e.touches && e.touches.length === 2){
+          tf2 = true; pinched = false; d0 = dist2(e.touches);
+          px0 = e.touches[0].clientX; py0 = e.touches[0].clientY;
+          px1 = e.touches[1].clientX; py1 = e.touches[1].clientY;
+        }
+      }, { passive: true });
+      host.addEventListener('touchmove', (e) => {
+        if(tf2 && e.touches && e.touches.length === 2 && Math.abs(dist2(e.touches) - d0) > 14) pinched = true;
+      }, { passive: true });
+      host.addEventListener('touchend', (e) => {
+        if(!tf2) return;
+        if(e.touches && e.touches.length !== 0) return;
+        tf2 = false;
+        if(pinched) return;                       /* a pinch is a zoom, not a measure */
+        try {
+          const r = host.getBoundingClientRect();
+          const ph = pricePaneH();
+          /* the price pane only: a finger that lands on the volume pane measures nothing */
+          if((py0 - r.top) > ph || (py1 - r.top) > ph) return;
+          const a = KC.convertFromPixel({ x: px0 - r.left, y: py0 - r.top }, 'candle_pane');
+          const b = KC.convertFromPixel({ x: px1 - r.left, y: py1 - r.top }, 'candle_pane');
+          if(!a || !b) return;
+          let ia = a.dataIndex, ib = b.dataIndex;
+          if(ia == null || ib == null) return;
+          if(ia > ib){ const t2 = ia; ia = ib; ib = t2; }
+          const A = data[ia], B = data[ib];
+          if(!A || !B || !A.close || !B.close) return;
+          const chg = B.close - A.close;
+          const pct = (chg / A.close) * 100;
+          const bars2 = ib - ia;
+          const f = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
+          const ar2 = (LANG === 'ar');
+          banner((ar2 ? 'قياس الفترة: ' : 'Range: ') +
+            '<b class="ltr">' + f(A.close) + ' → ' + f(B.close) + '</b> · ' +
+            '<b class="' + (chg >= 0 ? 'up' : 'down') + ' ltr">' + (chg >= 0 ? '+' : '') + f(chg) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)</b> · ' +
+            '<span class="num">' + bars2 + '</span> ' + (ar2 ? 'شمعة' : 'bars') +
+            '<span class="dim" style="font-size:10px"> · ' + (ar2 ? 'دوسة واحدة تمسح' : 'one tap clears') + '</span>');
+          setTimeout(clearBanner, 9000);
+        } catch(err){}
+      }, { passive: true });
+      host.addEventListener('pointerdown', () => { if(!tf2) clearBanner(); }, { passive: true });
+    }
     /* the container is still 0px tall at init inside the page layout, so the canvases came out
        0px high and nothing drew. Measure again once the box is on screen. */
     /* the pane heights are set again after every resize: klinecharts recalculates the split
