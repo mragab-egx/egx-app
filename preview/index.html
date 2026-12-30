@@ -1195,8 +1195,8 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '342 · الرادار الأوتوماتيك بعد الإغلاق · وسجل الإشارات بمواعيده';
-document.title = '[معاينة] ' + document.title;
+window.__PREVIEW_ROUND__ = '343 · إعدادات الرادار (النطاق والمواعيد والسبب) · والسبب في السجل';
+document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
     var s = im.getAttribute('src') || '';
@@ -3834,7 +3834,8 @@ function localState(){
     watchlist: getList(),
     signals: (function(){ try { return JSON.parse(localStorage.getItem('ac-signals-v1') || '[]'); } catch(e){ return []; } })(),
     settings: { lang: LANG, theme: (function(){ try { return localStorage.getItem('ac-theme') || 'dark'; } catch(e){ return 'dark'; } })(),
-                notify: (function(){ try { return localStorage.getItem('ac-notify') || 'on'; } catch(e){ return 'on'; } })() }
+                notify: (function(){ try { return localStorage.getItem('ac-notify') || 'on'; } catch(e){ return 'on'; } })(),
+                radar: radarCfg() }
   };
 }
 function applyState(st){
@@ -3846,6 +3847,7 @@ function applyState(st){
     const s = st.settings || {};
     if(s.theme) localStorage.setItem('ac-theme', s.theme);
     if(s.notify) localStorage.setItem('ac-notify', s.notify);
+    if(s.radar && typeof s.radar === 'object') localStorage.setItem('ac-radar-v1', JSON.stringify(s.radar));
   } catch(e){}
 }
 
@@ -4304,40 +4306,116 @@ function screenPortfolio(){
 }
 
 
-/* ---- Signal log: what the automatic post-close run produced, day by day ---- */
+/* ---- Signal log: what the automatic scan produced, day by day, with the reason ---- */
+let RADAR_OPEN = false, SIG_OPEN = {};
+const RS_SLOTS = [
+  ['open',  'أول الجلسة · 10:15', 'Session open · 10:15'],
+  ['h1',    'بعد ساعة · 11:15',   'An hour in · 11:15'],
+  ['close', 'بعد الإغلاق · 16:20', 'After the close · 16:20']
+];
+function radarCfg(){
+  try { const c = JSON.parse(localStorage.getItem('ac-radar-v1') || 'null'); if(c && typeof c === 'object') return c; } catch(e){}
+  return { scope:'market', tickers:[], slots:['open','h1','close'], message:'full' };
+}
+function radarSet(c){ try { localStorage.setItem('ac-radar-v1', JSON.stringify(c)); } catch(e){} try { sbSyncSoon(); } catch(e){} }
+
 async function screenSignals(){
   setActive('egx');
   const ar = (LANG === 'ar');
   $('#screenTitle').textContent = ar ? 'سجل الإشارات' : 'Signal Log';
-  let d = null;
+  let d = null, live = null;
   try { d = await jget('../data/egx/signal_log.json'); } catch(e){}
+  try { live = await jget('../data/egx/radar_rules.json'); } catch(e){}
   const days = (d && Array.isArray(d.days)) ? d.days : [];
+  const cfg = radarCfg();
   const head = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
     '<b>' + (ar ? 'سجل الإشارات' : 'Signal Log') + '</b>' +
-    '<span class="pill flat num" style="margin-inline-start:auto">' + days.length + ' ' + (ar ? 'يوم' : 'days') + '</span></div>';
-  const ruleTxt = (d && d.rule) ? String(d.rule) : '';
+    '<button class="iconbtn" id="rsToggle" style="margin-inline-start:auto" aria-label="' + (ar ? 'إعدادات الرادار' : 'Radar settings') + '">⚙</button></div>';
+
+  /* --- the settings card: scope, times, and what a signal carries --- */
+  const chip = (on, label, attrs) => '<button class="pill ' + (on ? '' : 'flat') + '" ' + attrs +
+    ' style="font-size:11.5px;padding:4px 10px;' + (on ? 'background:var(--accent);color:#fff;border-color:var(--accent);' : '') + '">' + label + '</button>';
+  const scopeChip = (k, label) => chip(cfg.scope === k, label, 'data-rs-scope="' + k + '"');
+  const msgChip = (k, label) => chip(cfg.message === k, label, 'data-rs-msg="' + k + '"');
+  const slotRow = (k, lab) => '<label style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12.5px">' +
+    '<input type="checkbox" data-rs-slot="' + k + '"' + ((cfg.slots || []).includes(k) ? ' checked' : '') + '>' + lab + '</label>';
+  const liveTxt = live ? ('<div class="dim num" style="font-size:10.5px;margin-block-start:6px">' +
+      (ar ? 'الفحص الأوتوماتيك دلوقتي: ' : 'Automatic run now: ') +
+      esc((live.scope || 'market')) + ' · ' + esc((live.slots || []).join(', ')) + ' · ' + esc(live.message || '') + '</div>') : '';
+  const settings = !RADAR_OPEN ? '' : '<div class="card" id="rsCard" style="margin-block-end:8px">' +
+    '<div class="kv" style="border-block-end:0"><b>' + (ar ? 'إعدادات الرادار' : 'Radar settings') + '</b>' +
+      '<span class="pill flat" style="font-size:10px">' + (ar ? 'أوتوماتيك' : 'auto') + '</span></div>' +
+    '<div class="dim" style="font-size:11px;margin-block:2px 6px">' + (ar ? '١) نطاق الأسهم' : '1) Stock scope') + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">' + scopeChip('watch', ar ? 'اللي بتابعها بس' : 'My list') +
+      scopeChip('list', ar ? 'أسهم معينة' : 'Specific stocks') + scopeChip('market', ar ? 'كل السوق' : 'Whole market') + '</div>' +
+    (cfg.scope === 'list' ? '<div style="margin-block-start:8px"><input id="rsTix" class="ltr" placeholder="COMI, HRHO, ETEL" value="' +
+        esc((cfg.tickers || []).join(', ')) + '" style="width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px"></div>' : '') +
+    (cfg.scope === 'watch' ? '<div class="dim" style="font-size:10.5px;margin-block-start:6px">' +
+        esc(ar ? ((getList() || []).length ? ((getList() || []).length + ' سهم في قائمتك') : 'قائمتك فاضية') : '') + '</div>' : '') +
+    '<div class="dim" style="font-size:11px;margin-block:10px 2px">' + (ar ? '٢) مواعيد الفحص' : '2) Scan times') + '</div>' +
+    RS_SLOTS.map(s => slotRow(s[0], ar ? s[1] : s[2])).join('') +
+    '<div class="dim" style="font-size:11px;margin-block:10px 2px">' + (ar ? '٣) محتوى الرسالة' : '3) Message content') + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">' + msgChip('names', ar ? 'الأسماء بس' : 'Names only') +
+      msgChip('full', ar ? 'الاسم + السبب + الدخول والوقف' : 'Name + reason + entry/stop') + '</div>' +
+    '<button class="btn" id="rsSave" style="margin-block-start:12px;width:100%">' + (ar ? 'حفظ' : 'Save') + '</button>' +
+    liveTxt + '</div>';
+
   const note = '<div class="dim" style="font-size:11.5px;line-height:1.6;margin-block:4px 8px">' +
-    (ar ? 'ده اللي الرادار طلعه بعد كل إغلاق. الفحص بيشتغل لوحده بعد 4 العصر بنفس الشروط، وكل يوم بيتحفظ هنا.'
-        : 'What the radar found after each close. It runs by itself after 4pm with the same rules, and every day is kept here.') +
-    (ruleTxt ? '<br>' + (ar ? 'الشروط: ' : 'Rules: ') + '<span class="ltr">' + esc(ruleTxt) + '</span>' : '') + '</div>';
-  if(!days.length){
-    $('#view').innerHTML = head + note + '<div class="empty">' + (ar ? 'لسه مفيش يوم متسجل — أول تشغيل بعد الإغلاق هيتحفظ هنا' : 'No day logged yet — the first post-close run lands here') + '</div>';
-    return;
-  }
+    (ar ? 'كل فحص بيتحفظ هنا بتاريخه وموعده، وكل اسم معاه سبب ظهوره — تراجعه بعد كده وتشوف السبب بيصيب ولا لأ.'
+        : 'Every scan is kept here with its date and slot, and each name carries why it showed up.') + '</div>';
+
+  const itemsOf = (x) => {
+    if (Array.isArray(x.items) && x.items.length) return x.items;
+    return (x.names || []).map(nk => ({ t: nk, why: '' }));
+  };
   const rows = days.map(x => {
-    const names = (x.names || []).slice(0, 40);
-    const chips = names.map(nk => '<a class="pill flat ltr" style="font-size:11px;padding:2px 7px" href="#/stock/' + encodeURIComponent(nk) + '">' + esc(nk) + '</a>').join('');
-    const more = (x.names || []).length > names.length ? '<span class="dim" style="font-size:11px">+ ' + ((x.names || []).length - names.length) + '</span>' : '';
+    const key = (x.date || '') + '|' + (x.slot || '');
+    const all = itemsOf(x), open = !!SIG_OPEN[key];
+    const show = open ? all : all.slice(0, 6);
+    const list = show.map(it => '<a href="#/stock/' + encodeURIComponent(it.t) + '" style="display:flex;gap:8px;align-items:baseline;padding:5px 0;text-decoration:none;border-block-end:1px solid var(--line)">' +
+        '<b class="ltr num" style="font-size:12.5px;min-width:52px">' + esc(it.t) + '</b>' +
+        '<span class="dim" style="font-size:11.5px;line-height:1.45">' + esc(it.why || (ar ? '—' : '—')) + '</span></a>').join('');
+    const rest = all.length - show.length;
+    const moreBtn = (rest > 0 || open) ? '<button class="pill flat" data-sig-more="' + esc(key) + '" style="font-size:11px;margin-block-start:6px">' +
+        (open ? (ar ? 'أقل' : 'Less') : (ar ? ('كل الأسماء · +' + rest) : ('All names · +' + rest))) + '</button>' : '';
     return '<div class="card" style="margin-block-end:8px">' +
       '<div class="kv" style="border-block-end:0"><span class="num ltr">' + esc(x.date || '') + (x.slot ? ' · ' + esc(x.slot) : '') + '</span>' +
         '<span class="num">' + (x.count != null ? x.count : 0) + ' ' + (ar ? 'فرصة' : 'setups') + '</span></div>' +
       '<div class="dim num" style="font-size:11px;margin-block-end:6px">' +
         (x.daily != null ? x.daily + (ar ? ' يومي' : ' daily') : '') +
         (x.hourly != null ? ' · ' + x.hourly + (ar ? ' ساعة' : ' hourly') : '') + '</div>' +
-      (names.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' + chips + more + '</div>' : '') +
+      (list || '<div class="dim" style="font-size:11.5px">' + (ar ? 'مفيش أسماء مسجلة' : 'no names logged') + '</div>') + moreBtn +
       '</div>';
   }).join('');
-  $('#view').innerHTML = head + note + rows;
+
+  $('#view').innerHTML = head + note + settings + (days.length ? rows :
+    '<div class="empty">' + (ar ? 'لسه مفيش فحص متسجل — أول تشغيل هيتحفظ هنا' : 'No scan logged yet') + '</div>');
+
+  const tg = document.getElementById('rsToggle');
+  if(tg) tg.onclick = () => { RADAR_OPEN = !RADAR_OPEN; screenSignals(); };
+  document.querySelectorAll('[data-sig-more]').forEach(b => b.onclick = () => {
+    const k = b.getAttribute('data-sig-more'); SIG_OPEN[k] = !SIG_OPEN[k]; screenSignals();
+  });
+  if(!RADAR_OPEN) return;
+  const pick = (attrs, key, val) => document.querySelectorAll(attrs).forEach(b => b.onclick = () => {
+    const c = radarCfg(); c[key] = b.getAttribute(val); if(key === 'scope' && b.getAttribute(val) === 'watch') c.tickers = (getList() || []).slice();
+    radarSet(c); RADAR_OPEN = true; screenSignals();
+  });
+  pick('[data-rs-scope]', 'scope', 'data-rs-scope');
+  pick('[data-rs-msg]', 'message', 'data-rs-msg');
+  const sv = document.getElementById('rsSave');
+  if(sv) sv.onclick = () => {
+    const c = radarCfg();
+    c.slots = [...document.querySelectorAll('[data-rs-slot]')].filter(i => i.checked).map(i => i.getAttribute('data-rs-slot'));
+    if(c.scope === 'list'){
+      const box = document.getElementById('rsTix');
+      c.tickers = (box ? box.value : '').split(/[,\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+    }
+    if(c.scope === 'watch') c.tickers = (getList() || []).slice();
+    radarSet(c);
+    sv.textContent = ar ? 'اتحفظ ✓' : 'Saved ✓';
+    setTimeout(() => { RADAR_OPEN = true; screenSignals(); }, 700);
+  };
 }
 
 /* ============ Feature 2: Full EGX Dividends Calendar (#/dividends) ============ */

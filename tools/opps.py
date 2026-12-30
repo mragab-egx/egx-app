@@ -233,9 +233,82 @@ def track_history(rows, today):
     print("setups history: %d open, %d closed" % (len(hist["open"]), len(hist["closed"])))
 
 
+
+RULES_PATH = os.path.join(os.path.dirname(OUT), "radar_rules.json")
+
+# The rules the automatic scan runs by, in one place a person can read. Scope says which stocks are
+# looked at, slots says when the scan is worth a message, message says how much of the reason travels.
+DEFAULT_RULES = {
+    "scope": "market",          # market | watch | list
+    "tickers": [],              # used when scope is "list"
+    "slots": ["open", "h1", "close"],
+    "message": "full",          # names | full
+    "rule": "close through a swing or range level with volume >= 0.8x the 20-bar average, "
+            "or a pullback holding EMA 50 inside the trend",
+    "min_value": MIN_VALUE,
+}
+
+
+def load_rules():
+    r = dict(DEFAULT_RULES)
+    try:
+        saved = json.load(open(RULES_PATH))
+        if isinstance(saved, dict):
+            for k in ("scope", "tickers", "slots", "message", "rule", "min_value"):
+                if saved.get(k) is not None:
+                    r[k] = saved[k]
+    except Exception:
+        pass
+    if r.get("scope") not in ("market", "watch", "list"):
+        r["scope"] = "market"
+    if not isinstance(r.get("tickers"), list):
+        r["tickers"] = []
+    return r
+
+
+def save_rules(rules, updated):
+    out = {"updated": updated, "scope": rules.get("scope", "market"),
+           "tickers": rules.get("tickers") or [], "slots": rules.get("slots") or [],
+           "message": rules.get("message", "full"), "rule": rules.get("rule"),
+           "min_value": rules.get("min_value"),
+           "note": "الشروط اللي الرادار الأوتوماتيك بيشتغل بيها: النطاق والمواعيد ومحتوى الرسالة"}
+    json.dump(out, open(RULES_PATH, "w"), ensure_ascii=False, separators=(",", ":"))
+
+
+# One plain phrase per setup, the way a person says it out loud. The reason is what makes a
+# logged signal reviewable later: without it the log is a list of tickers and nothing to check.
+def plain_reason(r):
+    typ = r.get("type")
+    lvl = fmt(r.get("level"))
+    vr = r.get("vol_ratio")
+    vol = (" بحجم %s× المتوسط" % fmt(vr)) if vr else ""
+    if typ == "breakout":
+        return "كسر مقاومة %s%s" % (lvl, vol)
+    if typ == "breakdown":
+        return "كسر دعم %s%s" % (lvl, vol)
+    if typ == "pullback":
+        return "ارتداد من دعم فوق المتوسط%s" % vol
+    if typ == "weakness":
+        return "ضعف تحت المتوسط%s" % vol
+    return (r.get("why_ar") or "").strip()
+
+
 def main():
     TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat()
+    rules = load_rules()
     syms = load(os.path.join(ROOT, "data", "egx", "symbols.json")) or []
+    scope = rules.get("scope") or "market"
+    if scope in ("list", "watch"):
+        # «اللي بتابعها» and «أسهم معينة» both come down to a ticker set. The list lives on the
+        # phone, so the app saves a copy of it here when he picks it; the job reads that copy.
+        want = set(str(x).strip().upper() for x in (rules.get("tickers") or []) if str(x).strip())
+        if scope == "watch" and not want:
+            try:
+                want = set(str(x).strip().upper() for x in (load(os.path.join(ROOT, "data", "egx", "watchlist.json")) or []))
+            except Exception:
+                want = set()
+        if want:
+            syms = [r for r in syms if r["ticker"].upper() in want]
     names_ar = {r["ticker"]: (r.get("name_ar") or r.get("name") or r["ticker"]) for r in syms}
     names_en = {r["ticker"]: (r.get("name_en") or r.get("name") or r["ticker"]) for r in syms}
     rows_out = []
@@ -271,7 +344,7 @@ def main():
             rows_out.append({
                 "ticker": tk, "name_ar": names_ar.get(tk, tk), "name_en": names_en.get(tk, tk),
                 "tf": tf, "type": typ,
-                "why_ar": why_ar, "why_en": why_en, "close": round(s["close"], 4),
+                "why_ar": why_ar, "why_en": why_en, "why": "", "close": round(s["close"], 4),
                 "level": round(s["swingH"] if typ == "breakout" else (s["swingL"] if typ == "breakdown" else s["ema50"]), 4),
                 "vol_ratio": round(s["vr"], 2), "rsi": round(s["rsi"], 1) if s["rsi"] else None,
                 "entry": [round(elo, 4), round(ehi, 4)], "stop": round(stop, 4), "target": round(tgt, 4),
@@ -279,6 +352,7 @@ def main():
                 "date": TODAY,
                 "score": round(min(s["vr"], 3.0) * 1.2 + (1.4 if tf == "D" else 0.7), 2),
             })
+            rows_out[-1]["why"] = plain_reason(rows_out[-1])
     # the strongest first: volume behind it, then the frame that agrees with the daily trend
     rows_out.sort(key=lambda x: (-x["score"], -x["vol_ratio"]))
     # --- the setups are kept across days, so a card can say when it was found and how it ended ---
@@ -346,6 +420,11 @@ def main():
         "rule": payload.get("rule"),
         "min_value": payload.get("min_value"),
         "names": [x.get("ticker") for x in rows_out if x.get("ticker")][:120],
+        # the log has to answer «ليه طلع؟» months later, so the reason travels with each name
+        "items": [{"t": x.get("ticker"), "why": x.get("why") or "", "tf": x.get("tf"),
+                   "ty": x.get("type"), "e": x.get("entry"), "s": x.get("stop")}
+                  for x in rows_out if x.get("ticker")][:120],
+        "scope": scope,
         "top": [x.get("ticker") for x in top if x.get("ticker")],
     }
     log["days"] = [d for d in log["days"] if not (d.get("date") == today and d.get("slot") == slot)]
@@ -354,12 +433,10 @@ def main():
     log["updated"] = payload["updated"]
     json.dump(log, open(log_path, "w"), ensure_ascii=False, separators=(",", ":"))
     # the rules the automatic run uses, written where they can be read and edited in one place
-    rules_path = os.path.join(os.path.dirname(OUT), "radar_rules.json")
-    if not os.path.exists(rules_path):
-        json.dump({"updated": payload["updated"], "rule": payload.get("rule"),
-                   "min_value": payload.get("min_value"),
-                   "note": "الشروط اللي الرادار الأوتوماتيك بيشتغل بيها بعد الإغلاق"},
-                  open(rules_path, "w"), ensure_ascii=False, separators=(",", ":"))
+    try:
+        save_rules(rules, payload["updated"])
+    except Exception as _e:
+        print("rules file skipped:", _e)
     print("opportunities: %d (daily %d, hourly %d) -> %s"
           % (payload["count"], payload["count_D"], payload["count_60"], OUT))
 
