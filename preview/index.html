@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '311 · هيدر الدرج على سطر العنوان';
+window.__PREVIEW_ROUND__ = '312 · الشارت يفتح على ٦ شهور';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5629,8 +5629,10 @@ function screenStock(tk){
   ANA = anaGet(tk);
   /* the lit range chip and the drawn chart must agree from the first paint: a pro
      timeframe (D/W/M/15…) has no chip in the simple bar, so fall back to the chip's range */
-  if(RNG_ORDER.indexOf(ANA.tf) < 0){ ANA.tf = idxRec ? '1M' : '1D'; anaSet(tk, ANA); }
-  else if(idxRec && (ANA.tf === '1D' || ANA.tf === '1W')) ANA.tf = '1M';
+  /* the chart opens on six months: a range chip that shows the whole history is not a range */
+  if(RNG_ORDER.indexOf(ANA.tf) < 0){ ANA.tf = '6M'; anaSet(tk, ANA); }
+  /* an index obeys the range chip like everything else: silently swapping its pick for another
+     range is what made an index chart open on years of history */
   if(!sessionLive() && INTRA_TFS.indexOf(ANA.tf) >= 0){ ANA.tf = '1D'; anaSet(tk, ANA); }
   if((idxRec || STK.isGlobal) && INTRA_TFS.indexOf(ANA.tf) >= 0){ ANA.tf = '1D'; anaSet(tk, ANA); }
   const nm = (idxRec && IDX_NAME[tk]) ? (LANG === 'ar' ? IDX_NAME[tk][0] : IDX_NAME[tk][1]) : (LANG === 'ar' ? sym.name_ar : sym.name_en);
@@ -6385,7 +6387,7 @@ async function drawStock(tk, keepRange){
   paneRepair();
   const abox = document.getElementById('anaBox');
   if(abox) abox.innerHTML = '';
-  const rngKey = (RNG_ORDER.indexOf(ANA.tf) >= 0) ? ANA.tf : (proMode ? ANA.tf : (STK.isIdx ? '1M' : '1D'));
+  const rngKey = (RNG_ORDER.indexOf(ANA.tf) >= 0) ? ANA.tf : (proMode ? ANA.tf : '6M');
   const rng = RANGES[rngKey] || RANGES['1D'];
   const srcKey = rng.agg || 'D';
   let raw = STK.cache['daily'];
@@ -8107,7 +8109,7 @@ function aggNumeric(bars, agg){
   return out;
 }
 function rngBarHtml(){
-  const activeRng = RNG_ORDER.indexOf(ANA.tf) >= 0 ? ANA.tf : (STK && STK.isIdx ? '1M' : '1D');
+  const activeRng = RNG_ORDER.indexOf(ANA.tf) >= 0 ? ANA.tf : '6M';
   let chips = '';
   /* an index has no intraday series of its own: offering «ساعة» only draws daily candles under
      an hourly label, so the row is daily-and-up for indices and global instruments */
