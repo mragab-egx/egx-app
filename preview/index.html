@@ -360,6 +360,7 @@
   .ov-stcol.r{align-items:flex-end;text-align:right}
   .ov-stnum{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
   .ov-stpct{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;direction:auto}
+  .ov-stpct .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
   .ov-inv-group{margin-block-start:24px}
   .ov-nat{padding-block:12px;border-block-end:1px dashed var(--line)}
   .ov-nat:last-child{border-block-end:0}
@@ -715,7 +716,9 @@
   .opp-plan{font-size:11px;color:var(--dim);line-height:1.6}
   .opp-sum{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 2px 8px;font-size:12.5px}
   .opp-sum .dim{font-size:11px}
-  .opp-chips{display:flex;gap:6px;margin:8px 0 2px}
+  .opp-chips{display:flex;align-items:center;gap:6px;margin:8px 0 2px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  .opp-chips::-webkit-scrollbar{display:none}
+  .opp-chips .tf{white-space:nowrap;flex:0 0 auto}
   .scr-res{margin-block-start:12px;border-block-start:1px solid var(--line);padding-block-start:10px}
   .scr-rhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;margin-block-end:6px}
   .scr-rhead .dim{font-size:11px}
@@ -891,10 +894,11 @@
   body.chartfs.fs-tools-off #fsRailTab svg{transform:rotate(180deg)}
   html[data-theme="light"] body.chartfs #fsRailTab{background:#fff;color:#14161A;border-color:var(--line)}
 
-  /* Draggable Floating Favorite Drawing Tools Pill Bar (orange-circled feature!) */
-  body.chartfs #fsFavBar{display:flex;position:fixed;top:calc(150px + var(--sat));right:62px;z-index:325;
+  /* Draggable Floating Favorite Drawing Tools Pill Bar (hidden when #dtbar is open to avoid overlap) */
+  body.chartfs #fsFavBar{display:flex;position:fixed;bottom:calc(44px + var(--sab));right:60px;top:auto;z-index:325;
     align-items:center;gap:2px;padding:4px 6px;border-radius:10px;background:rgba(26,29,36,.94);color:#E5E7EB;
     border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr}
+  body.chartfs.dt-open #fsFavBar{display:none}
   html[data-theme="light"] body.chartfs #fsFavBar{background:rgba(255,255,255,.95);color:#14161A;border-color:var(--line);box-shadow:0 6px 20px rgba(0,0,0,.12)}
   #fsFavBar.dragging{opacity:.9;box-shadow:0 12px 32px rgba(0,0,0,.7)}
   #fsFavBar .fav-tool{width:34px;height:32px;border-radius:7px;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -903,8 +907,22 @@
   #fsFavBar .fav-grip{width:20px;height:30px;display:grid;place-items:center;opacity:.55;cursor:grab;padding:0;border:0;background:transparent;color:inherit}
   #fsFavBar .fav-grip:active{cursor:grabbing;opacity:1}
 
-  #fsfly{position:fixed;z-index:330;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;
-    display:flex;flex-direction:column;gap:2px;min-width:176px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+  /* Pro Drawing Style Mini-Bar (color + width + line-style + delete) */
+  #drawStyleBar{position:fixed;bottom:calc(108px + var(--sab));left:calc(46px + var(--sal));right:calc(6px + var(--sar));z-index:340;display:none;
+    align-items:center;gap:3px;padding:4px 5px;border-radius:10px;background:rgba(15,19,27,.96);border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 10px 28px rgba(0,0,0,.6);backdrop-filter:blur(8px);overflow-x:auto;scrollbar-width:none;direction:ltr;-webkit-overflow-scrolling:touch}
+  #drawStyleBar.on{display:flex}
+  #drawStyleBar::-webkit-scrollbar{display:none}
+  #drawStyleBar .ds-sw{width:14px;height:14px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;flex:0 0 auto}
+  #drawStyleBar .ds-sw.on{border-color:#fff;transform:scale(1.12)}
+  #drawStyleBar .ds-sep{width:1px;height:15px;background:rgba(255,255,255,.16);flex:0 0 auto}
+  #drawStyleBar .ds-btn{height:22px;min-width:19px;padding:0 3px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#E5E7EB;font-size:10px;font-weight:700;cursor:pointer;flex:0 0 auto;white-space:nowrap}
+  #drawStyleBar .ds-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  #drawStyleBar .ds-del{color:#F87171;border-color:rgba(248,113,113,.35)}
+  #drawStyleBar .ds-hint{font-size:10px;color:#93C5FD;font-weight:700;white-space:nowrap;padding-inline:3px}
+
+  #fsfly{position:fixed;z-index:335;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;
+    display:flex;flex-direction:column;gap:2px;min-width:196px;max-height:70dvh;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,.6)}
   #fsfly button{display:flex;gap:8px;align-items:center;padding:8px 9px;border-radius:7px;border:0;background:transparent;color:var(--text);font-size:12px;width:100%;cursor:pointer;text-align:start}
   #fsfly button.on{background:var(--accent);color:#fff}
   #fsfly .mv{margin-inline-start:auto;opacity:.75;font-size:14px;padding:0 4px}
@@ -912,12 +930,13 @@
 
   body:not(.chartfs) .dtbar{display:none}
   /* the drawing bar belongs to the pro chart, and it can be put away */
-  body.chartfs .dtbar{display:none;max-width:calc(100% - 60px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+  body.chartfs .dtbar{display:none;max-width:calc(100% - 12px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
   body.chartfs .dtbar.on{display:flex}
   body.chartfs.dt-open #chart{margin-block-start:34px}
   body.chartfs .dtbar::-webkit-scrollbar{display:none}
   body.chartfs .tfs, body.chartfs #qbar{display:none}
-  body.chartfs #legend{top:calc(46px + var(--sat) + 66px);left:6px;inset-inline-start:auto;max-width:calc(100% - 68px);overflow:hidden;cursor:default;pointer-events:none;z-index:322}
+  body.chartfs #legend{top:6px;left:6px;inset-inline-start:auto;max-width:calc(100% - 66px);overflow:hidden;cursor:default;pointer-events:none;z-index:322}
+  body.chartfs.dt-open #legend{top:40px}
   body.chartfs #legend .lgfoot{display:flex}
   #legend #legTog, #legend [data-lgt]{pointer-events:auto;cursor:pointer}
   #drawHit{position:absolute;top:0;left:0;z-index:4;display:none;touch-action:none;cursor:crosshair;background:transparent}
@@ -980,11 +999,12 @@
   .indcfg .indw{min-width:30px;height:28px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
   .indcfg .indw.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .favhead{font-size:11px;font-weight:700;color:var(--dim);margin:12px 0 4px}
-  #drawSvg{position:absolute;top:0;left:0;z-index:2;pointer-events:none}
-  .dtbar{position:absolute;top:6px;right:6px;z-index:4;display:flex;gap:3px;background:rgba(12,16,23,.62);
-         border:1px solid var(--line);border-radius:9px;padding:3px;backdrop-filter:blur(6px)}
-  .dtbar button{width:27px;height:25px;border:0;border-radius:6px;background:transparent;color:#fff;
-                font-size:12px;line-height:1;cursor:pointer;padding:0}
+  #drawSvg{position:absolute;top:0;left:0;z-index:2;pointer-events:none;direction:ltr;unicode-bidi:plaintext}
+  .dtbar{position:absolute;top:4px;left:6px;right:6px;z-index:5;display:flex;gap:2px;background:rgba(12,16,23,.86);
+         border:1px solid var(--line);border-radius:9px;padding:3px 4px;backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;direction:ltr}
+  .dtbar::-webkit-scrollbar{display:none}
+  .dtbar button{min-width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:#fff;
+                font-size:11.5px;line-height:1;cursor:pointer;padding:0 3px;flex:0 0 auto}
   .dtbar button.on{background:var(--accent)}
   #chart{height:372px;background:transparent;border:0;border-radius:0;direction:ltr}
   .chartwrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -1001,16 +1021,17 @@
   body.chartfs #chart{flex:1 1 auto;height:auto;min-height:0;position:relative;inset:auto}
   #vwapNote{font-size:10px;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
   body.chartfs #gobaRead, body.chartfs #anaBox, body.chartfs #quickRead, body.chartfs #coBlock, body.chartfs .rngbar, body.chartfs .axends, body.chartfs #vwapNote{display:none}
-  /* the fullscreen chart used to hide the read card outright, so the analysis looked empty.
-     One strip carries the same words; tapping it opens the whole card. */
+  /* Sleek single-line flex footer strip so it NEVER overlaps RSI/Volume panes */
   #fsReadStrip{display:none}
-  body.chartfs #fsReadStrip{display:flex;align-items:center;gap:6px;position:absolute;inset-inline:6px;bottom:6px;z-index:5;
-    background:rgba(12,16,23,.82);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:6px 8px;color:#fff;
-    font-size:11px;line-height:1.35;backdrop-filter:blur(6px);cursor:pointer;text-align:start}
+  body.chartfs #fsReadStrip{display:flex;align-items:center;gap:6px;position:relative;flex:0 0 auto;margin:3px 6px 5px;z-index:5;
+    background:rgba(15,20,30,.92);border:1px solid rgba(125,211,252,.22);border-radius:9px;padding:6px 10px;color:#E5E7EB;
+    font-size:11px;line-height:1.3;cursor:pointer;text-align:start;overflow:hidden}
+  body.chartfs #fsReadStrip .frs-txt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.chartfs #fsReadStrip b{color:#7DD3FC;font-weight:800}
-  body.chartfs #fsReadStrip .go{opacity:.7;margin-inline-start:auto;flex:0 0 auto}
-  html[data-theme="light"] body.chartfs #fsReadStrip{background:rgba(255,255,255,.94);color:#14161A;border-color:var(--line)}
+  body.chartfs #fsReadStrip .go{opacity:.75;margin-inline-start:auto;flex:0 0 auto;font-size:14px}
+  html[data-theme="light"] body.chartfs #fsReadStrip{background:rgba(255,255,255,.96);color:#14161A;border-color:var(--line)}
   body.chartfs .pane{flex:0 0 auto;border-block-start-color:#1C1F26}
+  body.chartfs .pane:not(.on){display:none!important;height:0!important;min-height:0!important;border:0!important}
   html[data-theme="light"] body.chartfs .pane{border-block-start-color:var(--line)}
   .axends{display:flex;justify-content:space-between;padding:0 6px;margin-top:-2px;font-size:10px;color:var(--dim);direction:ltr}
   /* Landscape mode on phones & compact screens: slim Pro chrome, safe-area notch support, bigger chart canvas */
@@ -1044,14 +1065,14 @@
     body.chartfs .chartcol{padding:calc(34px + var(--sat) + 38px) var(--sar) var(--sab) calc(40px + var(--sal))}
     body.chartfs.fs-tools-off .chartcol{padding-left:var(--sal)}
     body.chartfs #fsFavBar{display:none}
-    body.chartfs #legend{font-size:9.5px;line-height:1.25;gap:1px;top:4px;left:62px}
+    body.chartfs #legend{font-size:9.5px;line-height:1.25;gap:1px;top:4px;left:6px}
     body.chartfs #legend .lgi{font-size:9.5px}
-    body.chartfs .pane{height:56px!important;min-height:52px;overflow:hidden}
+    body.chartfs .pane.on{height:56px!important;min-height:52px;overflow:hidden}
     body.chartfs #chart{height:auto!important;min-height:120px;flex:1 1 auto;overflow:hidden}
     body.chartfs .chartcol{display:flex;flex-direction:column;overflow:hidden}
     body.chartfs .chartwrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
     body.chartfs .chartwrap #chart{min-height:120px}
-    body.chartfs .chartwrap .pane{flex:0 0 auto}
+    body.chartfs .chartwrap .pane.on{flex:0 0 auto}
   }
   /* the pro chart on a portrait phone: one header row, one scrolling top bar, panes that fit */
   @media (max-width:520px){
@@ -1073,8 +1094,9 @@
     body.chartfs #fsRailTab{top:calc(80px + var(--sat) + 22px);left:calc(40px + var(--sal))}
     body.chartfs .chartcol{padding:calc(80px + var(--sat)) var(--sar) var(--sab) calc(40px + var(--sal))}
     body.chartfs #chart{height:auto!important;min-height:0;flex:1 1 auto}
-    body.chartfs .pane{height:52px!important;min-height:48px;overflow:hidden}
-    body.chartfs #legend{top:calc(80px + var(--sat) + 4px);left:46px;max-width:calc(100% - 56px)}
+    body.chartfs .pane.on{height:64px!important;min-height:58px;overflow:hidden}
+    body.chartfs #legend{top:6px;left:6px;max-width:calc(100% - 62px)}
+    body.chartfs.dt-open #legend{top:40px}
   }
   .itab{width:100%;border-collapse:collapse;font-size:var(--f12);margin-block-start:6px}
   .itab td{padding:6px 0;border-block-end:1px solid var(--line)}
@@ -1195,7 +1217,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '358 · سطر الشمعة بالحروف اللاتينية O H L C V';
+window.__PREVIEW_ROUND__ = '361 · صندوق أدوات الرسم الاحترافي (24 أداة + شريط ألوان) + إصلاحات الشارت والـ RTL + توافق شلبوكا وحاسبة الصفقة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1967,7 +1989,7 @@ const NO_LOGO = new Set(['BQDC','NFCI','OCAP','SPRK','TOUR','EGX30','EGX70','EGX
 function logoHtml(tk, txt){
   const ini = ((txt || tk || '') + '').trim().slice(0, 4) || String(tk || '').slice(0, 4);
   const h = hueOf(tk);
-  const img = (tk && !NO_LOGO.has(tk)) ? ('<img src="../v2/assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" />') : '';
+  const img = (tk && !NO_LOGO.has(tk)) ? ('<img src="assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" />') : '';
   return '<span class="circ mono">' + ini + img + '</span>';
 }
 const GMARK = {
@@ -2017,16 +2039,16 @@ function rowHtml(r){
   return '<a class="row grow5' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
     logoHtml(r.ticker, r.ticker) +
     '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
-    '<span class="spk">' + sparkSVG(q.spark, q.change_pct == null ? null : q.change_pct >= 0) + '</span>' +
+    '<span class="spk">' + sparkSVG(q.spark, q.change_pct == null ? null : (q.change_pct === 0 ? 'flat' : q.change_pct > 0)) + '</span>' +
     '<span class="px">' + price + pill + '</span>' +
     '</a>';
 }
 const RADAR_PRESETS = {
-  value: { ar:'💎 قيمة وتوزيعات', en:'💎 Value & Dividends', sub_ar:'شركات رابحة وبتوزّع أرباح', sub_en:'Profitable dividend payers' },
+  value: { ar:'💎 قيمة وتوزيعات', en:'💎 Value & Dividends', sub_ar:'مكرر أقل من 9 · عائد 6%+ · رابحة', sub_en:'P/E ≤ 9 · Yield ≥ 6% · Profitable' },
   surge: { ar:'🔥 سيولة وزخم صاعد', en:'🔥 High Liquidity Surge', sub_ar:'أعلى تداولات مع صعود', sub_en:'Top turnover & green' },
   hi52:  { ar:'🚀 قرب قمة 52 أسبوع', en:'🚀 Near 52W High', sub_ar:'في نطاق 10% من قمة السنة', sub_en:'Within 10% of 52W high' },
   lo52:  { ar:'🏷️ قرب قاع 52 أسبوع', en:'🏷️ Near 52W Low', sub_ar:'في نطاق 15% من قاع السنة', sub_en:'Within 15% of 52W low' },
-  cash:  { ar:'✓ رابحة بدون صافي ديون', en:'✓ Profitable Net-Cash', sub_ar:'صافي أرباح موجب وكاش > ديون', sub_en:'Net profit > 0 & net cash' }
+  cash:  { ar:'✓ رابحة بدون صافي ديون', en:'✓ Profitable Net-Cash', sub_ar:'صافي أرباح موجب وكاش أكبر من الديون', sub_en:'Net profit > 0 & net cash' }
 };
 function filtered(){
   let list = S.symbols.slice();
@@ -2116,7 +2138,7 @@ function setInflChip(){
   const v = inf ? (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi)) : null;
   if(v == null && !el.__retry){ el.__retry = 1; setTimeout(() => { el.__retry = 0; try { setInflChip(); } catch(e){} }, 1200); }
   const arL = (LANG === 'ar');
-  const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ltrTxt((arL ? 'تضخم ' : 'CPI ') + fmt(v, 1) + '%');
+  const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ((arL ? 'تضخم ' : 'CPI ') + num(fmt(v, 1) + '%'));
   el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">' + (arL ? 'التضخم في مصر' : 'Egyptian Inflation') + '</span>';
   el.style.display = 'inline-flex';
 }
@@ -3430,9 +3452,9 @@ function screenOverview(){
         '<div class="ov-seg r" style="flex:' + Math.max(0.5, losers) + '"></div>' +
       '</div>' +
       '<div class="ov-segstats">' +
-        '<div class="ov-stcol"><div class="ov-stnum">' + gainers + '</div><div class="ov-stpct">' + ltrTxt(t('gainer_lbl') + ': ' + gPct + '%') + '</div></div>' +
-        '<div class="ov-stcol c"><div class="ov-stnum">' + unchanged + '</div><div class="ov-stpct">' + ltrTxt(t('unchanged_lbl') + ': ' + uPct + '%') + '</div></div>' +
-        '<div class="ov-stcol r"><div class="ov-stnum">' + losers + '</div><div class="ov-stpct">' + ltrTxt(t('loser_lbl') + ': ' + lPct + '%') + '</div></div>' +
+        '<div class="ov-stcol"><div class="ov-stnum">' + gainers + '</div><div class="ov-stpct">' + t('gainer_lbl') + ': ' + num(gPct + '%') + '</div></div>' +
+        '<div class="ov-stcol c"><div class="ov-stnum">' + unchanged + '</div><div class="ov-stpct">' + t('unchanged_lbl') + ': ' + num(uPct + '%') + '</div></div>' +
+        '<div class="ov-stcol r"><div class="ov-stnum">' + losers + '</div><div class="ov-stpct">' + t('loser_lbl') + ': ' + num(lPct + '%') + '</div></div>' +
       '</div>' +
     '</div>' +
     pendingBanner +
@@ -3658,6 +3680,11 @@ function oppRow(o){
   const nm = (ar ? (o.name_ar || o.name) : (o.name_en || o.name_ar || o.name)) || '';
   const up = (o.type === 'breakout' || o.type === 'pullback');
   const L = (x) => '<span class="ltr">' + x + '</span>';
+  const shRec = (SHAL_CACHE && SHAL_CACHE.data) ? SHAL_CACHE.data[o.ticker] : null;
+  const shPct = (shRec && shRec.pct != null) ? Number(shRec.pct) : null;
+  const shBadge = (shPct != null)
+    ? '<span class="pill" style="font-size:9.5px;padding:1px 6px;background:color-mix(in srgb,' + (shPct >= 70 ? '#22C55E' : (shPct >= 55 ? '#F59E0B' : '#94A3B8')) + ' 18%,transparent);color:' + (shPct >= 70 ? '#22C55E' : (shPct >= 55 ? '#F59E0B' : '#94A3B8')) + '">V1 ' + shPct.toFixed(0) + '%</span>'
+    : '';
   const plan = (ar ? 'دخول ' : 'Entry ') + L(oppNum(o.entry[0]) + '–' + oppNum(o.entry[1])) +
     (ar ? ' · وقف ' : ' · Stop ') + L(oppNum(o.stop)) +
     (ar ? ' · هدف ' : ' · Target ') + L(oppNum(o.target));
@@ -3665,6 +3692,7 @@ function oppRow(o){
     '<span class="opp-hd">' +
       '<span class="scr-tk">' + o.ticker + '</span>' +
       '<span class="scr-nm">' + ((nm && nm !== o.ticker) ? nm : '') + '</span>' +
+      shBadge +
       '<span class="scr-px num">' + L(oppNum(o.close)) + '</span>' +
       '<span class="opp-tf">' + oppTfName(o.tf) + '</span>' +
     '</span>' +
@@ -3689,11 +3717,20 @@ function oppBody(){
     box.innerHTML = '<div class="empty">' + (ar ? 'مفيش بيانات فرص لسه' : 'No opportunities data yet') + '</div>';
     return;
   }
+  if(!SHAL_CACHE.data){ shalData().then(() => { if(document.getElementById('oppsBody')) oppBody(); }).catch(()=>{}); }
   const all = (OPPS.rows || []);
-  const rows = OPPS_TF === 'all' ? all : all.filter(o => o.tf === OPPS_TF);
-  const nD = all.filter(o => o.tf === 'D').length, nH = all.filter(o => o.tf === '60').length;
-  const chips = [['all', ar ? 'الكل' : 'All'], ['D', ar ? 'يومي' : '1D'], ['60', ar ? 'ساعة' : '1H']]
-    .map(x => '<button class="tf' + (OPPS_TF === x[0] ? ' on' : '') + '" data-opptf="' + x[0] + '">' + x[1] + '</button>').join('');
+  const isCombo = (o) => {
+    const r = (SHAL_CACHE && SHAL_CACHE.data) ? SHAL_CACHE.data[o.ticker] : null;
+    return !!(r && Number(r.pct) >= 65);
+  };
+  const rows = OPPS_TF === 'all' ? all : (OPPS_TF === 'combo' ? all.filter(isCombo) : all.filter(o => o.tf === OPPS_TF));
+  const nD = all.filter(o => o.tf === 'D').length, nH = all.filter(o => o.tf === '60').length, nC = all.filter(isCombo).length;
+  const chips = [
+    ['all', ar ? 'الكل' : 'All'],
+    ['combo', (ar ? '⭐ توافق V1+V2' : '⭐ V1+V2 Match') + (nC ? ' (' + nC + ')' : '')],
+    ['D', ar ? 'يومي' : '1D'],
+    ['60', ar ? 'ساعة' : '1H']
+  ].map(x => '<button class="tf' + (OPPS_TF === x[0] ? ' on' : '') + '" data-opptf="' + x[0] + '">' + x[1] + '</button>').join('');
   const sum = num(rows.length) + ' ' + (ar ? 'فرصة' : 'setups') +
     (OPPS_TF === 'all' ? (ar ? ' — ' : ' — ') + num(nD) + (ar ? ' يومي · ' : ' daily · ') + num(nH) + (ar ? ' ساعة' : ' hourly') : '');
   box.innerHTML =
@@ -3701,7 +3738,7 @@ function oppBody(){
     '<div class="opp-sum"><b>' + sum + '</b><span class="dim">' + (ar ? 'الأقوى الأول' : 'strongest first') + '</span></div>' +
     (rows.length
       ? rows.map(oppRow).join('')
-      : '<div class="empty">' + (ar ? 'مفيش فرصة فنية النهاردة' : 'No technical setups today') + '</div>') +
+      : '<div class="empty">' + (ar ? 'مفيش فرصة فنية مطابقة النهاردة' : 'No matching setups today') + '</div>') +
     (function(){
       /* yesterday's cards do not vanish with their day: the settled ones keep their result here */
       const h = OPPS_HIST; if(!h || !h.closed || !h.closed.length) return '';
@@ -3711,8 +3748,8 @@ function oppBody(){
         recent.map(oppRow).join('');
     })() +
     '<div class="dim" style="font-size:10.5px;line-height:1.6;margin:6px 2px 14px">' +
-      (ar ? 'الشرط: كسر مستوى قريب من السعر بإغلاق + حجم ≥ 0.8× متوسط 20 جلسة، أو ارتداد مع اتجاه EMA. الأرقام من إغلاقات فعلية، ومفيش توصية شراء أو بيع.'
-          : 'Rule: a close through a nearby level on at least 0.8x the 20-bar average volume, or a pullback inside the EMA trend. Real closes only; this is not a recommendation.') +
+      (ar ? 'الشرط: كسر مستوى قريب من السعر بإغلاق + حجم أعلى من 0.8× متوسط 20 جلسة، أو ارتداد مع اتجاه EMA. فلتر ⭐ توافق V1+V2 يعرض الأسهم التي تحقق 65%+ في محرك Alpha V1 أيضاً.'
+          : 'Rule: a close through a nearby level on >= 0.8x 20-bar volume, or pullback inside EMA trend. ⭐ V1+V2 Match filters setups also scoring >= 65% on Alpha V1.') +
     '</div>';
   box.querySelectorAll('[data-opptf]').forEach(b => b.onclick = () => { OPPS_TF = b.getAttribute('data-opptf'); oppBody(); });
   (function(){
@@ -4651,20 +4688,19 @@ function screenDividends(){
 }
 
 /* ============ Feature 5: Risk & Position Size Calculator ============ */
-function openRiskCalc(tk){
+function openRiskCalc(tk, preEntry, preSl, preTp){
   const ar = (LANG === 'ar');
   const q = tk ? (S.quotes[tk] || {}) : {};
-  const entryDef = (q.last != null && q.last > 0) ? Number(q.last) : 10;
-  const slDef = Number((entryDef * 0.95).toFixed(2));
-  const tpDef = Number((entryDef * 1.12).toFixed(2));
-  const egp = t('egp_unit');
+  const entryDef = (preEntry != null && preEntry > 0) ? Number(preEntry) : ((q.last != null && q.last > 0) ? Number(q.last) : 10);
+  const slDef = (preSl != null && preSl > 0) ? Number(preSl) : Number((entryDef * 0.95).toFixed(2));
+  const tpDef = (preTp != null && preTp > 0) ? Number(preTp) : Number((entryDef * 1.12).toFixed(2));
   document.body.insertAdjacentHTML('beforeend', sheetHtml(
-    '<h3>' + (ar ? '⚖️ حاسبة المخاطرة وحجم الصفقة' : '⚖️ Risk & Position Size Calculator') + (tk ? ' · <span class="ltr">' + esc(tk) + '</span>' : '') + '</h3>' +
-    '<div class="dim" style="font-size:11.5px;margin-bottom:8px">' + (ar ? 'المستويات والنسب بين الدخول والوقف والهدف — من غير مبالغ ولا عدد أسهم.' : 'Levels and the percentages between entry, stop and target — no amounts, no share counts.') + '</div>' +
+    '<h3>' + (ar ? '⚖️ حاسبة المخاطرة والمستويات (R:R)' : '⚖️ Risk & Levels Calculator (R:R)') + (tk ? ' · <span class="ltr">' + esc(tk) + '</span>' : '') + '</h3>' +
+    '<div class="dim" style="font-size:11.5px;margin-bottom:8px">' + (ar ? 'المستويات والنسب ونسبة العائد للمخاطرة بين الدخول والوقف والهدف.' : 'Levels, percentages and Risk:Reward ratio between entry, stop and target.') + '</div>' +
     '<div class="calc-grid">' +
       '<div class="calc-fld"><label>' + (ar ? 'سعر الدخول' : 'Entry Price') + '</label><input type="number" id="rkEn" value="' + entryDef.toFixed(2) + '" min="0" step="any"></div>' +
-      '<div class="calc-fld"><label>' + (ar ? 'وقف الخسارة (SL)' : 'Stop Loss') + '</label><input type="number" id="rkSl" value="' + slDef + '" min="0" step="any"></div>' +
-      '<div class="calc-fld" style="grid-column:1 / -1"><label>' + (ar ? 'الهدف السعري (Target)' : 'Target Price') + '</label><input type="number" id="rkTp" value="' + tpDef + '" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'وقف الخسارة (SL)' : 'Stop Loss') + '</label><input type="number" id="rkSl" value="' + slDef.toFixed(2) + '" min="0" step="any"></div>' +
+      '<div class="calc-fld" style="grid-column:1 / -1"><label>' + (ar ? 'الهدف السعري (Target)' : 'Target Price') + '</label><input type="number" id="rkTp" value="' + tpDef.toFixed(2) + '" min="0" step="any"></div>' +
     '</div>' +
     '<div class="calc-out" id="rkOut"></div>' +
     '<div class="row2" style="margin-top:12px"><button class="btn primary" id="rkClose">' + t('close') + '</button></div>'
@@ -4675,12 +4711,15 @@ function openRiskCalc(tk){
     const en = Math.max(0, parseFloat(sh.querySelector('#rkEn').value) || 0);
     const sl = Math.max(0, parseFloat(sh.querySelector('#rkSl').value) || 0);
     const tp = Math.max(0, parseFloat(sh.querySelector('#rkTp').value) || 0);
-    /* levels and percentages only: no amounts, no share counts, no formulas */
     const dSl = en > 0 ? ((sl - en) / en * 100) : 0;
     const dTp = en > 0 ? ((tp - en) / en * 100) : 0;
+    const risk = Math.abs(en - sl), reward = Math.abs(tp - en);
+    const rr = risk > 0 ? (reward / risk) : 0;
+    const rrCls = rr >= 2 ? 'up' : (rr >= 1 ? '' : 'down');
     sh.querySelector('#rkOut').innerHTML =
-      '<div class="calc-box hi"><div class="k">' + (ar ? 'المسافة للوقف' : 'Distance to stop') + '</div><div class="v num down">' + dSl.toFixed(2) + '%</div></div>' +
-      '<div class="calc-box hi"><div class="k">' + (ar ? 'المسافة للهدف' : 'Distance to target') + '</div><div class="v num up">' + (dTp >= 0 ? '+' : '') + dTp.toFixed(2) + '%</div></div>' +
+      '<div class="calc-box hi" style="grid-column:1 / -1"><div class="k">' + (ar ? 'نسبة العائد للمخاطرة (R:R)' : 'Risk : Reward (R:R)') + '</div><div class="v num ' + rrCls + '">1 : ' + rr.toFixed(2) + '</div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'المسافة للوقف' : 'Distance to stop') + '</div><div class="v num down">' + dSl.toFixed(2) + '%</div></div>' +
+      '<div class="calc-box"><div class="k">' + (ar ? 'المسافة للهدف' : 'Distance to target') + '</div><div class="v num up">' + (dTp >= 0 ? '+' : '') + dTp.toFixed(2) + '%</div></div>' +
       '<div class="calc-box"><div class="k">' + (ar ? 'مستوى الوقف' : 'Stop level') + '</div><div class="v num">' + fmt(sl) + '</div></div>' +
       '<div class="calc-box"><div class="k">' + (ar ? 'مستوى الهدف' : 'Target level') + '</div><div class="v num">' + fmt(tp) + '</div></div>';
   };
@@ -5372,7 +5411,9 @@ function execVoiceCommand(text){
   if(/(محفظة|محفظتي|محفظه|portfolio|مراكزي)/.test(q)){ closeSheet(); location.hash = '#/portfolio'; return { ok:true, msg: ar ? 'فتح محفظتي' : 'Opening My Portfolio' }; }
   if(/(توزيع|توزيعات|كوبون|كوبونات|dividend)/.test(q)){ closeSheet(); location.hash = '#/dividends'; return { ok:true, msg: ar ? 'فتح أجندة التوزيعات' : 'Opening Dividends Calendar' }; }
   if(/(مخاطرة|مخاطره|حجم الصفقة|حاسبة|risk|position size)/.test(q)){ closeSheet(); openRiskCalc(STK && STK.tk ? STK.tk : null); return { ok:true, msg: ar ? 'فتح حاسبة المخاطرة' : 'Opening Risk Calculator' }; }
-  if(/(رادار|فاحص|فرص|screener|radar)/.test(q)){ closeSheet(); openScreener(); return { ok:true, msg: ar ? 'فتح رادار الفرص وفاحص الأسهم' : 'Opening Opportunity Radar' }; }
+  if(/(فرص اليوم|الفرص الفنية|الفرص|setups|opps|opportunities)/.test(q)){ closeSheet(); location.hash = '#/opps'; return { ok:true, msg: ar ? 'فتح فرص اليوم الفنية' : "Opening Today's Setups" }; }
+  if(/(تضخم|التضخم|inflation|cpi)/.test(q)){ closeSheet(); location.hash = '#/inflation'; return { ok:true, msg: ar ? 'فتح مراقب التضخم المصري' : 'Opening Egypt Inflation' }; }
+  if(/(رادار|فاحص|screener|radar)/.test(q)){ closeSheet(); openScreener(); return { ok:true, msg: ar ? 'فتح رادار الفرص وفاحص الأسهم' : 'Opening Opportunity Radar' }; }
   if(/(سيولة|سيوله|مستثمر|مؤسسات|overview|liquidity)/.test(q)){ closeSheet(); location.hash = '#/overview'; return { ok:true, msg: ar ? 'فتح سيولة السوق والمستثمرين' : 'Opening Market Overview' }; }
   if(/(حرارية|حراريه|heatmap|خريطة|خريطه)/.test(q)){ closeSheet(); location.hash = '#/heatmap'; return { ok:true, msg: ar ? 'فتح الخريطة الحرارية' : 'Opening Heatmap' }; }
   if(/(اخبار|أخبار|news)/.test(q)){ closeSheet(); location.hash = '#/news'; return { ok:true, msg: ar ? 'فتح الأخبار' : 'Opening News' }; }
@@ -5513,8 +5554,8 @@ function openVoiceSheet(){
     }
   };
   if(micBtn) micBtn.onclick = startRec;
-  /* Auto-start mic cleanly if native Android voice or SpeechRecognition is available */
-  if((window.AlfaAndroid && window.AlfaAndroid.startVoice) || SR) setTimeout(startRec, 140);
+  /* Auto-start only for native Android bridge; web SpeechRecognition needs direct tap to preserve Chrome user gesture */
+  if(window.AlfaAndroid && window.AlfaAndroid.startVoice) setTimeout(startRec, 140);
 }
 
 const _CAIRO_PARTS = (function(){
@@ -5810,7 +5851,7 @@ function gobaState(bars){
    number here is the number the job wrote; the card says which frame it belongs to. ---- */
 const SHAL_COND = [['الاتجاه صاعد','Trend up'],['فوق EMA20','Above EMA20'],['EMA20 > EMA50','EMA20 > EMA50'],
                    ['فوق سحابة إيشيموكو','Above Ichimoku cloud'],['Tenkan > Kijun','Tenkan > Kijun'],['فوق EMA200','Above EMA200'],
-                   ['حجم > 1.2× المتوسط','Volume > 1.2× avg'],['RSI بين 50 و75','RSI 50–75'],['MACD فوق الإشارة','MACD above signal']];
+                   ['حجم أعلى من 1.2× المتوسط','Volume > 1.2× avg'],['RSI بين 50 و75','RSI 50–75'],['MACD فوق الإشارة','MACD above signal']];
 const SHAL_CACHE = { at:0, data:null };
 async function shalData(){
   if(SHAL_CACHE.data && (Date.now() - SHAL_CACHE.at) < 600000) return SHAL_CACHE.data;
@@ -5837,6 +5878,7 @@ async function shalCardInto(hostId, tk){
     if(r.new_tp && r.new_tp.length) f.push((ar ? 'أهداف ' : 'Targets ') + r.new_tp.map(x => fmt(x)).join(' · '));
     if(r.sharia != null) f.push((ar ? 'الشريعة ' : 'Sharia ') + r.sharia + '/8');
     if(r.inv_tot != null) f.push((ar ? 'الاستثمار ' : 'Investment ') + r.inv_tot);
+    const hasPlan = (r.close != null && r.new_sl != null && r.new_tp && r.new_tp.length);
     host.insertAdjacentHTML('beforeend',
       '<div class="goba-card" id="shalCard">' +
         '<div class="gr-hd"><span class="gr-name">Alpha Analyze V1</span><span class="gr-state ' + cls + '">' + pct.toFixed(1) + '%</span>' +
@@ -5844,7 +5886,10 @@ async function shalCardInto(hostId, tk){
         '<div class="shal-grid">' + conds + '</div>' +
         (r.verdict ? '<div class="gr-line"><b>' + (ar ? 'الحكم ' : 'Verdict ') + esc(r.verdict) + '</b></div>' : '') +
         (f.length ? '<div class="gr-facts">' + f.map(x => '<span>' + x + '</span>').join('') + '</div>' : '') +
+        (hasPlan ? '<div style="margin-block-start:8px;display:flex;gap:6px"><button type="button" class="btn" id="shalCalcBtn" style="padding:6px 10px;font-size:11.5px;border-color:color-mix(in srgb,var(--accent) 50%,var(--line))">⚖️ ' + (ar ? 'احسب المستويات و R:R بأرقام التحليل' : 'Calculate R:R with these levels') + '</button></div>' : '') +
       '</div>');
+    const scb = document.getElementById('shalCalcBtn');
+    if(scb) scb.onclick = () => openRiskCalc(tk, r.close, r.new_sl, r.new_tp[0]);
   } catch(e){}
 }
 function gobaReadCard(bars, cfg, tf, dailyBars, adj){
@@ -6106,7 +6151,7 @@ function stkLogoHtml(tk, cls){
   const fsz = ini.length >= 6 ? 'font-size:9.5px' : (ini.length === 5 ? 'font-size:10.5px' : '');
   const h = hueOf(raw);
   const img = (raw && !NO_LOGO.has(raw))
-    ? '<img src="../v2/assets/logos/' + tk + '.png" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;background:#fff;border-radius:50%" />'
+    ? '<img src="assets/logos/' + tk + '.png" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;background:#fff;border-radius:50%" />'
     : '';
   /* no logo file: the ticker itself on the company colour, never a blank circle */
   return '<div class="' + cls + '" style="position:relative;background:hsl(' + h + ' 46% 36%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)">' +
@@ -7107,7 +7152,9 @@ async function drawStock(tk, keepRange){
   /* the dividend-adjusted series, when we have one: levels and averages must survive an
      ex-dividend day, otherwise a 0.50 payout reads as a breakdown that never happened */
   let adjRaw = null;
-  try { adjRaw = await jget('../data/sd/' + tk + '.json'); } catch(e){ adjRaw = null; }
+  if(!STK.isIdx && !GOPEN){
+    try { adjRaw = await jget('../data/sd/' + tk + '.json'); } catch(e){ adjRaw = null; }
+  }
 
   const adjDaily = adjRaw ? aggBars(adjRaw, 'D') : null;
   adjDaily && adjDaily.forEach((b, i) => { b.lastI = i; });
@@ -7290,11 +7337,11 @@ async function drawStock(tk, keepRange){
         const growthBits = [];
         if(fd.ni_yoy_fq != null && isFinite(fd.ni_yoy_fq)){
           const c = fd.ni_yoy_fq >= 0 ? 'up' : 'down';
-          growthBits.push('<span class="' + c + '">' + ltrTxt((fd.ni_yoy_fq >= 0 ? '+' : '') + fd.ni_yoy_fq.toFixed(1) + '% ' + (ar ? 'سنوياً' : 'YoY')) + '</span>');
+          growthBits.push('<span class="' + c + '">' + num((fd.ni_yoy_fq >= 0 ? '+' : '') + fd.ni_yoy_fq.toFixed(1) + '%') + ' ' + (ar ? 'سنوياً' : 'YoY') + '</span>');
         }
         if(fd.ni_qoq_fq != null && isFinite(fd.ni_qoq_fq)){
           const c = fd.ni_qoq_fq >= 0 ? 'up' : 'down';
-          growthBits.push('<span class="' + c + '" dir="ltr" style="unicode-bidi:isolate">' + (fd.ni_qoq_fq >= 0 ? '+' : '') + fd.ni_qoq_fq.toFixed(1) + '% ' + (ar ? 'ربعياً' : 'QoQ') + '</span>');
+          growthBits.push('<span class="' + c + '">' + num((fd.ni_qoq_fq >= 0 ? '+' : '') + fd.ni_qoq_fq.toFixed(1) + '%') + ' ' + (ar ? 'ربعياً' : 'QoQ') + '</span>');
         }
         qHtml = '<div class="fin-card">' +
           '<div class="fin-hd">' +
@@ -7304,6 +7351,68 @@ async function drawStock(tk, keepRange){
           '<div class="qbars">' + cols + '</div>' +
         '</div>';
       }
+
+      /* 2b) Sector / Market Valuation Comparison (real medians across sector peers or full EGX market) */
+      let secValHtml = '';
+      try {
+        if(S.fund){
+          const allPeers = Object.keys(S.fund).map(k => ({ tk: k, d: S.fund[k] })).filter(x => x.d);
+          const secPeers = fd.sector ? allPeers.filter(x => x.d.sector === fd.sector) : [];
+          const useSec = secPeers.length >= 3;
+          const peers = useSec ? secPeers : allPeers;
+          if(peers.length >= 3){
+            const med = arr => {
+              if(!arr.length) return null;
+              const s = arr.slice().sort((a, b) => a - b);
+              const m = Math.floor(s.length / 2);
+              return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+            };
+            const peVals = peers.map(x => {
+              const q = S.quotes && S.quotes[x.tk] && S.quotes[x.tk].last;
+              const v = (q && x.d.eps > 0) ? (q / x.d.eps) : x.d.pe;
+              return (v != null && isFinite(v) && v > 0 && v < 120) ? v : null;
+            }).filter(v => v != null);
+            const dyVals = peers.map(x => (x.d.dividend_yield != null && isFinite(x.d.dividend_yield) && x.d.dividend_yield > 0 && x.d.dividend_yield < 40) ? x.d.dividend_yield : null).filter(v => v != null);
+            const mgVals = peers.map(x => (x.d.net_income_ttm != null && x.d.revenue_ttm > 0) ? (x.d.net_income_ttm / x.d.revenue_ttm * 100) : null).filter(v => v != null && isFinite(v) && v > -100 && v < 100);
+            const secPe = med(peVals), secDy = med(dyVals), secMg = med(mgVals);
+            const myPe = (peCalc != null && peCalc > 0 && peCalc < 120) ? peCalc : ((fd.pe != null && fd.pe > 0 && fd.pe < 120) ? fd.pe : null);
+            const myDy = divCalc != null ? divCalc : ((fd.dividend_yield != null && fd.dividend_yield > 0) ? fd.dividend_yield : null);
+            const benchAr = useSec ? 'القطاع' : 'السوق';
+            const benchEn = useSec ? 'sector' : 'EGX';
+            const rowsV = [];
+            if(myPe != null && secPe != null){
+              const diff = ((myPe - secPe) / secPe) * 100;
+              const cheap = diff <= -8, rich = diff >= 8;
+              const badge = cheap
+                ? '<span class="up">' + (ar ? ('أرخص من ' + benchAr + ' بـ ') : 'Discount ') + num(Math.abs(diff).toFixed(0) + '%') + '</span>'
+                : rich
+                ? '<span class="down">' + (ar ? ('أغلى من ' + benchAr + ' بـ ') : 'Premium ') + num(Math.abs(diff).toFixed(0) + '%') + '</span>'
+                : '<span class="dim">' + (ar ? ('مقارب لـ' + benchAr) : 'In line') + '</span>';
+              rowsV.push('<div class="fin-cell"><div class="fin-k">' + (ar ? 'مكرر الربحية (P/E)' : 'P/E vs ' + benchEn) + '</div><div class="fin-v">' + num(myPe.toFixed(1) + 'x') + ' <span class="dim" style="font-size:11px;font-weight:500">/ ' + num(secPe.toFixed(1) + 'x') + '</span></div><div class="fin-v2">' + badge + '</div></div>');
+            }
+            if(myDy != null && secDy != null){
+              const better = myDy >= secDy;
+              const badge = '<span class="' + (better ? 'up' : 'dim') + '">' + (ar ? (better ? ('أعلى من ' + benchAr) : ('أقل من ' + benchAr)) : (better ? 'Above ' + benchEn : 'Below ' + benchEn)) + '</span>';
+              rowsV.push('<div class="fin-cell"><div class="fin-k">' + (ar ? 'العائد التوزيعي' : 'Yield vs ' + benchEn) + '</div><div class="fin-v">' + num(myDy.toFixed(1) + '%') + ' <span class="dim" style="font-size:11px;font-weight:500">/ ' + num(secDy.toFixed(1) + '%') + '</span></div><div class="fin-v2">' + badge + '</div></div>');
+            }
+            if(marginCalc != null && secMg != null){
+              const better = marginCalc >= secMg;
+              const badge = '<span class="' + (better ? 'up' : 'down') + '">' + (ar ? (better ? ('ربحية أقوى من ' + benchAr) : ('هامش أقل من ' + benchAr)) : (better ? 'Stronger margin' : 'Lower margin')) + '</span>';
+              rowsV.push('<div class="fin-cell"><div class="fin-k">' + (ar ? 'هامش صافي الربح' : 'Margin vs ' + benchEn) + '</div><div class="fin-v">' + num(marginCalc.toFixed(1) + '%') + ' <span class="dim" style="font-size:11px;font-weight:500">/ ' + num(secMg.toFixed(1) + '%') + '</span></div><div class="fin-v2">' + badge + '</div></div>');
+            }
+            if(rowsV.length){
+              secValHtml = '<div class="fin-card">' +
+                '<div class="fin-hd">' +
+                  '<span class="fin-title">' + (ar ? (useSec ? '📊 تقييم السهم مقارنة بقطاعه' : '📊 تقييم السهم مقارنة بالسوق') : (useSec ? '📊 Valuation vs Sector' : '📊 Valuation vs EGX')) + '</span>' +
+                  '<span class="fin-sub">' + esc(useSec ? secTxt : (ar ? 'متوسط البورصة المصرية' : 'EGX Median')) + ' · ' + num(peers.length) + ' ' + (ar ? 'شركة' : 'stocks') + '</span>' +
+                '</div>' +
+                '<div class="fin-grid">' + rowsV.join('') + '</div>' +
+                '<div class="fin-v2" style="margin-top:6px;opacity:.78">' + (ar ? ('القيمة الأولى للسهم / الثانية وسيط شركات ' + benchAr) : ('Stock value / ' + benchEn + ' median')) + '</div>' +
+              '</div>';
+            }
+          }
+        }
+      } catch(_e){}
 
       /* 3) 2-Column Clean Financials & Stats Grid */
       const cell = (k, v, sub, clsName) =>
@@ -7335,6 +7444,7 @@ async function drawStock(tk, keepRange){
 
       cb2.innerHTML =
         (pills.length ? '<div class="fin-badges">' + pills.join('') + '</div>' : '') +
+        secValHtml +
         qHtml +
         (function(){
           const rows = (S.annuals && S.annuals.items && S.annuals.items[tk] && S.annuals.items[tk].rows) || [];
@@ -7357,14 +7467,14 @@ async function drawStock(tk, keepRange){
             const a2 = rs[rs.length - 1].ni, b2 = rs[rs.length - 2].ni;
             if(a2 != null && b2 != null && b2 !== 0){
               const yoy = (a2 - b2) / Math.abs(b2) * 100;
-              g.push('<span class="' + (yoy >= 0 ? 'up' : 'down') + '">' + ltrTxt((yoy >= 0 ? '+' : '') + yoy.toFixed(1) + '% ' + (ar ? 'سنوياً' : 'YoY')) + '</span>');
+              g.push('<span class="' + (yoy >= 0 ? 'up' : 'down') + '">' + num((yoy >= 0 ? '+' : '') + yoy.toFixed(1) + '%') + ' ' + (ar ? 'سنوياً' : 'YoY') + '</span>');
             }
           }
           if(rs.length >= 3){
             const first = rs[0].ni, last = rs[rs.length - 1].ni, n = rs.length - 1;
             if(first != null && last != null && first > 0 && last > 0){
               const cagr = (Math.pow(last / first, 1 / n) - 1) * 100;
-              g.push('<span class="' + (cagr >= 0 ? 'up' : 'down') + '" dir="ltr" style="unicode-bidi:isolate">' + (cagr >= 0 ? '+' : '') + cagr.toFixed(1) + '% ' + (ar ? 'سنوياً مركّب' : 'CAGR') + '</span>');
+              g.push('<span class="' + (cagr >= 0 ? 'up' : 'down') + '">' + num((cagr >= 0 ? '+' : '') + cagr.toFixed(1) + '%') + ' ' + (ar ? 'سنوياً مركّب' : 'CAGR') + '</span>');
             }
           }
           return '<div class="fin-card"><div class="fin-hd"><span class="fin-title">' + (ar ? 'صافي الأرباح السنوية' : 'Annual Net Income') + '</span>' +
@@ -7846,12 +7956,12 @@ function fsReadStripInto(){
     box.appendChild(el);
   }
   const src = document.getElementById('gobaRead');
-  const txt = src ? src.innerText.replace(/\s+/g, ' ').trim() : '';
-  if(!txt){ el.innerHTML = '<span>' + (LANG === 'ar' ? 'التحليل لسه بيحسب…' : 'reading the chart…') + '</span>'; return; }
-  const parts = txt.split(' · ');
-  const head = parts.slice(0, 2).join(' · ');
-  const why = parts.slice(2, 5).join(' · ');
-  el.innerHTML = '<b>' + head + '</b>' + (why ? ' <span style="opacity:.85">' + why + '</span>' : '') + '<span class="go">›</span>';
+  const stNode = src ? src.querySelector('.gr-state') : null;
+  const lnNodes = src ? [].slice.call(src.querySelectorAll('.gr-line')).filter(n => !n.classList.contains('dim')) : [];
+  const head = stNode ? stNode.textContent.replace(/\s+/g, ' ').trim() : '';
+  const why = lnNodes.slice(0, 2).map(n => n.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ');
+  if(!head && !why){ el.innerHTML = '<span class="frs-txt">' + (LANG === 'ar' ? 'اضغط لعرض ملخص التحليل' : 'Tap for analysis summary') + '</span><span class="go">‹</span>'; return; }
+  el.innerHTML = '<span class="frs-txt"><b>' + esc(head) + '</b>' + (why ? ' · <span style="opacity:.88">' + esc(why) + '</span>' : '') + '</span><span class="go">' + (LANG === 'ar' ? '‹' : '›') + '</span>';
 }
 const FS_ICON_OPEN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>';
 const FS_ICON_CLOSE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>';
@@ -7985,9 +8095,9 @@ function sparkSVG(arr, upOverride){
   const min = Math.min.apply(null, arr), max = Math.max.apply(null, arr), rng = (max - min) || 1;
   const pts = arr.map((v, i) => [(i / (arr.length - 1)) * w, h - ((v - min) / rng) * h]);
   const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const up = (typeof upOverride === 'boolean') ? upOverride : (arr[arr.length - 1] >= arr[0]);
+  const stroke = (upOverride === 'flat') ? 'var(--dim)' : ((typeof upOverride === 'boolean') ? (upOverride ? 'var(--up)' : 'var(--down)') : (arr[arr.length - 1] >= arr[0] ? 'var(--up)' : 'var(--down)'));
   return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true">' +
-    '<path d="' + d + '" fill="none" stroke="' + (up ? 'var(--up)' : 'var(--down)') +
+    '<path d="' + d + '" fill="none" stroke="' + stroke +
     '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 function screenGlobal(){
@@ -7997,7 +8107,7 @@ function screenGlobal(){
   $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="rowlist">' + S.global.map(g => {
     const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
     return '<a class="row grow growltr" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
-    '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : g.change_pct >= 0) + '</span>' +
+    '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : (g.change_pct === 0 ? 'flat' : g.change_pct > 0)) + '</span>' +
     '<span class="px num"><span class="pv">' + fmt(g.last) + '</span>' + gUnitHtml(g.symbol) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
   }).join('') + '</div>';
 }
@@ -8007,8 +8117,8 @@ function gUnit(sym){
   const S2 = String(sym || '').toUpperCase();
   /* a yield is a percentage, an index is points, a metal is dollars an ounce: each one says its own unit */
   if(S2 === '^TNX' || S2 === '^FVX' || S2 === '^TYX' || S2 === '^IRX') return '%';
-  if(S2 === 'GC=F' || S2 === 'SI=F' || S2 === 'PL=F' || S2 === 'HG=F' || S2 === 'XAU' || S2 === 'XAG') return ar ? '\u200e$/أونصة\u200e' : '$/oz';
-  if(S2 === 'CL=F' || S2 === 'BZ=F' || S2 === 'NG=F') return ar ? '\u200e$/برميل\u200e' : '$/bbl';
+  if(S2 === 'GC=F' || S2 === 'SI=F' || S2 === 'PL=F' || S2 === 'HG=F' || S2 === 'XAU' || S2 === 'XAG') return ar ? 'دولار/أونصة' : '$/oz';
+  if(S2 === 'CL=F' || S2 === 'BZ=F' || S2 === 'NG=F') return ar ? 'دولار/برميل' : '$/bbl';
   if(/BTC|ETH|SOL|XRP|DOGE/.test(S2)) return ar ? '$' : 'USD';
   if(S2.charAt(0) === '^' || /\.SS$/.test(S2) || S2.indexOf('DX-') === 0) return ar ? 'نقطة' : 'pts';
   if(/=X$/.test(S2)) return '';
@@ -8016,7 +8126,7 @@ function gUnit(sym){
 }
 function gUnitHtml(sym){
   const u = gUnit(sym);
-  return u ? '<span class="dim" dir="ltr" style="font-size:10px;margin-inline-start:4px;unicode-bidi:isolate;white-space:nowrap">' + u + '</span>' : '';
+  return u ? '<span class="dim" style="font-size:10px;margin-inline-start:4px;white-space:nowrap">' + u + '</span>' : '';
 }
 
 /* ---- قيمة الجنيه: what 100 EGP of Jan 2010 is worth now, chained from the CBE monthly series ---- */
@@ -8432,34 +8542,74 @@ function wireIndCfg(root, redraw){
     redraw();
   });
 }
-/* ---- drawings ---- */
+/* ---- Pro Drawing Engine (24 TradingView-grade tools + style mini-bar) ---- */
 const DRAW_KEY = 'ac-draw-v1';
-const DRAW_TOOLS = [['h','━'],['v','│'],['tl','╱'],['ray','↗'],['rect','▭'],['ell','◯'],['arrow','➤'],['fib','𝔽'],['txt','T'],['brush','✎']];
-const DRAW_LIST = [['h','━','خط أفقي','Horizontal line'],['v','│','خط رأسي','Vertical line'],['tl','╱','خط اتجاه','Trendline'],['ray','↗','شعاع','Ray'],['rect','▭','مستطيل','Rectangle'],['ell','◯','بيضاوي','Ellipse'],['arrow','➤','سهم','Arrow'],['fib','𝔽','فيبوناتشي','Fibonacci'],['txt','T','نص','Text'],['measure','⇔','قياس','Measure'],['brush','🖌','رسم حر','Brush']];
-/* The library. Only the tools the drawing engine really implements are offered; the rest are
-   listed as coming, so nothing in the list is an icon that does nothing. */
+const DRAW_STYLE_KEY = 'ac-draw-style-v1';
+const DRAW_PALETTE = ['#FFFFFF','#F59E0B','#22C55E','#EF4444','#38BDF8','#A855F7','#EC4899','#94A3B8'];
+function drawStyleGet(){
+  try {
+    const v = JSON.parse(localStorage.getItem(DRAW_STYLE_KEY) || '{}');
+    return { c: v.c || C().drawline || '#38BDF8', w: Number(v.w) || 1.6, dash: v.dash || 'solid' };
+  } catch(e){ return { c: '#38BDF8', w: 1.6, dash: 'solid' }; }
+}
+function drawStyleSet(patch){
+  const cur = Object.assign(drawStyleGet(), patch || {});
+  try { localStorage.setItem(DRAW_STYLE_KEY, JSON.stringify(cur)); } catch(e){}
+  return cur;
+}
+function dashAttr(d){ return d === 'dashed' ? ' stroke-dasharray="6 4"' : (d === 'dotted' ? ' stroke-dasharray="2 3"' : ''); }
+
+const DRAW_LIST = [
+  ['tl','╱','خط اتجاه','Trend Line'],
+  ['ray','↗','شعاع ممتد','Ray'],
+  ['ext','⤢','خط ممتد بالاتجاهين','Extended Line'],
+  ['h','━','خط أفقي (مع السعر)','Horizontal Line'],
+  ['hray','↦','شعاع أفقي','Horizontal Ray'],
+  ['v','│','خط رأسي','Vertical Line'],
+  ['cross','╋','خط تقاطع','Cross Line'],
+  ['pchan','⫽','قناة سعرية متوازية','Parallel Channel'],
+  ['pitch','Ψ','شوكة أندروز','Andrews Pitchfork'],
+  ['ew5','⑤','موجات إليوت 1-5','Elliott Impulse 1-5'],
+  ['abcd','⚡','نموذج هارمونيك ABCD','ABCD Harmonic'],
+  ['fib','𝔽','ارتداد فيبوناتشي','Fib Retracement'],
+  ['fibext','⇶','امتداد فيبوناتشي','Fib Extension'],
+  ['gannbox','⊞','مربع جان','Gann Box'],
+  ['long','▲','صفقة شراء (Long R:R)','Long Position'],
+  ['short','▼','صفقة بيع (Short R:R)','Short Position'],
+  ['prange','⇕','نطاق سعري وزمني','Price & Date Range'],
+  ['measure','⇔','مسطرة القياس','Measure'],
+  ['rect','▭','مستطيل / منطقة عرض وطلب','Rectangle / Zone'],
+  ['tri','△','مثلث','Triangle'],
+  ['ell','◯','بيضاوي','Ellipse'],
+  ['path','∿','مسار متعدد النقاط','Path / Polyline'],
+  ['brush','🖌','رسم حر','Brush'],
+  ['hl','🖍','قلم تظليل','Highlighter'],
+  ['arrow','➤','سهم','Arrow'],
+  ['callout','💬','ملاحظة بسهم (Callout)','Callout'],
+  ['plbl','🏷','بطاقة سعر','Price Label'],
+  ['txt','T','نص','Text'],
+  ['emoji','☺','ملصق','Sticker']
+];
+const DRAW_TOOLS = DRAW_LIST.map(x => [x[0], x[1]]);
+const TOOL_PTS = { pchan:3, pitch:3, fibext:3, tri:3, abcd:4, ew5:6 };
 const TOOL_LIB = [
-  { g:'trend',  ar:'أدوات الاتجاه', en:'Trend' },
-  { id:'tl',    ar:'خط اتجاه',        en:'Trend line' },
-  { id:'ray',   ar:'شعاع',            en:'Ray' },
-  { id:'h',     ar:'خط أفقي',         en:'Horizontal line' },
-  { id:'v',     ar:'خط رأسي',         en:'Vertical line' },
-  { g:'shape',  ar:'أشكال هندسية',    en:'Geometric' },
-  { id:'rect',  ar:'مستطيل',          en:'Rectangle' },
-  { id:'ell',   ar:'بيضاوي',          en:'Ellipse' },
-  { id:'brush', ar:'رسم حر',          en:'Brush' },
-  { g:'annot',  ar:'تعليقات',         en:'Annotation' },
-  { id:'arrow', ar:'سهم',             en:'Arrow' },
-  { id:'txt',   ar:'نص',              en:'Text' },
-  { g:'fib',    ar:'فيبوناتشي',       en:'Fibonacci' },
-  { id:'fib',   ar:'ارتداد فيبوناتشي',en:'Fib retracement' },
-  { g:'meas',   ar:'قياس',            en:'Measure' },
-  { id:'measure', ar:'قياس المسافة',  en:'Measure' }
+  { g:'trend',  ar:'أدوات الاتجاه والخطوط', en:'Trend & Lines' },
+  { id:'tl' }, { id:'ray' }, { id:'ext' }, { id:'h' }, { id:'hray' }, { id:'v' }, { id:'cross' },
+  { g:'chan',   ar:'القنوات والموجات والهارمونيك', en:'Channels, Waves & Harmonic' },
+  { id:'pchan' }, { id:'pitch' }, { id:'ew5' }, { id:'abcd' },
+  { g:'fib',    ar:'فيبوناتشي وجان', en:'Fibonacci & Gann' },
+  { id:'fib' }, { id:'fibext' }, { id:'gannbox' },
+  { g:'risk',   ar:'إدارة الصفقات والقياس', en:'Position & Measure' },
+  { id:'long' }, { id:'short' }, { id:'prange' }, { id:'measure' },
+  { g:'shape',  ar:'أشكال هندسية ورسم حر', en:'Shapes & Freehand' },
+  { id:'rect' }, { id:'tri' }, { id:'ell' }, { id:'path' }, { id:'brush' }, { id:'hl' },
+  { g:'annot',  ar:'التعليقات والبطاقات', en:'Annotations' },
+  { id:'arrow' }, { id:'callout' }, { id:'plbl' }, { id:'txt' }, { id:'emoji' }
 ];
 const FAV_KEY2 = 'ac-draw-fav';
 function drawFavs(){
   try { const a = JSON.parse(localStorage.getItem(FAV_KEY2) || 'null'); if(Array.isArray(a) && a.length) return a; } catch(e){}
-  return ['tl','h','v','rect','ell','arrow','fib','txt','brush'];
+  return ['tl','h','pchan','fib','long','short','rect','prange','callout','brush'];
 }
 function drawFavSet(a){ try { localStorage.setItem(FAV_KEY2, JSON.stringify(a)); } catch(e){} }
 function drawFavToggle(id){
@@ -8475,24 +8625,23 @@ let DRAW_TOOL = null, DRAW_PEND = null, DSEL = -1, DDRAG = null, BRUSH = null, D
 function fsDrawUndo(tk){
   const it = drawItems(tk);
   if(!it.length) return;
-  const popped = it.pop();
-  DRAW_REDO.push(popped);
+  DRAW_REDO.push(it.pop());
+  DSEL = -1;
   drawSave(tk, it);
-  renderDraw();
+  renderDraw(); drawStyleBarSync();
 }
 function fsDrawRedo(tk){
   if(!DRAW_REDO.length) return;
   const it = drawItems(tk);
   it.push(DRAW_REDO.pop());
   drawSave(tk, it);
-  renderDraw();
+  renderDraw(); drawStyleBarSync();
 }
 function distSeg(px, py, x1, y1, x2, y2){
   const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
   let t = L ? ((px - x1) * dx + (py - y1) * dy) / L : 0;
   t = Math.max(0, Math.min(1, t));
-  const cx = x1 + t * dx, cy = y1 + t * dy;
-  return Math.hypot(px - cx, py - cy);
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 function drawHit(px, py){
   if(!STK.main || !STK.cs || !STK.tk) return -1;
@@ -8502,68 +8651,163 @@ function drawHit(px, py){
   for(let i = items.length - 1; i >= 0; i--){
     const it = items[i];
     if(it.t === 'h'){ const yy = Y(it.p); if(yy != null && Math.abs(py - yy) <= 10) return i; }
-    else if(it.t === 'tl'){ const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
-      if([x1, y1, x2, y2].every(v => v != null) && distSeg(px, py, x1, y1, x2, y2) <= 10) return i; }
-    else if(it.t === 'rect'){ const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
+    else if(it.t === 'hray'){ const x1 = X(it.t1), yy = Y(it.p1); if(x1 != null && yy != null && px >= x1 - 6 && Math.abs(py - yy) <= 10) return i; }
+    else if(it.t === 'v'){ const xx = X(it.t1); if(xx != null && Math.abs(px - xx) <= 8) return i; }
+    else if(it.t === 'cross'){ const xx = X(it.t1), yy = Y(it.p1); if((xx != null && Math.abs(px - xx) <= 8) || (yy != null && Math.abs(py - yy) <= 8)) return i; }
+    else if(it.t === 'txt' || it.t === 'plbl'){ const x1 = X(it.t1), y1 = Y(it.p1); if(x1 != null && y1 != null && Math.abs(px - x1) <= 56 && Math.abs(py - y1) <= 16) return i; }
+    else if(Array.isArray(it.pts) && it.pts.length >= 2){
+      for(let j = 0; j < it.pts.length - 1; j++){
+        const x1 = X(it.pts[j].t), y1 = Y(it.pts[j].p), x2 = X(it.pts[j+1].t), y2 = Y(it.pts[j+1].p);
+        if([x1,y1,x2,y2].every(v => v != null) && distSeg(px, py, x1, y1, x2, y2) <= 12) return i;
+      }
+    }
+    else if(it.t === 'tl' || it.t === 'ray' || it.t === 'ext' || it.t === 'arrow' || it.t === 'callout'){
+      const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
+      if([x1, y1, x2, y2].every(v => v != null) && distSeg(px, py, x1, y1, x2, y2) <= 12) return i;
+    }
+    else if(it.t === 'rect' || it.t === 'prange' || it.t === 'gannbox' || it.t === 'long' || it.t === 'short'){
+      const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
       if([x1, y1, x2, y2].every(v => v != null)){
         const l = Math.min(x1, x2), r2 = Math.max(x1, x2), tp = Math.min(y1, y2), bt = Math.max(y1, y2);
-        if(Math.abs(py - tp) <= 9 || Math.abs(py - bt) <= 9){ if(px >= l - 9 && px <= r2 + 9) return i; }
-        if(Math.abs(px - l) <= 9 || Math.abs(px - r2) <= 9){ if(py >= tp - 9 && py <= bt + 9) return i; }
-      } }
-    else if(it.t === 'fib'){ const y1 = Y(it.p1), y2 = Y(it.p2);
-      if(y1 != null && y2 != null){ for(const l of [0, .236, .382, .5, .618, 1]){ if(Math.abs(py - (y1 + (y2 - y1) * l)) <= 7) return i; } } }
-    else if(it.t === 'v'){ const xx = X(it.t1); if(xx != null && Math.abs(px - xx) <= 6) return i; }
-    else if(it.t === 'ell'){ const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
-      if(x1 != null && y1 != null && x2 != null && y2 != null){
+        if(px >= l - 10 && px <= r2 + 10 && py >= tp - 10 && py <= bt + 10) return i;
+      }
+    }
+    else if(it.t === 'fib'){
+      const y1 = Y(it.p1), y2 = Y(it.p2);
+      if(y1 != null && y2 != null){ for(const l of [0, .236, .382, .5, .618, .786, 1]){ if(Math.abs(py - (y1 + (y2 - y1) * l)) <= 8) return i; } }
+    }
+    else if(it.t === 'ell'){
+      const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
+      if([x1,y1,x2,y2].every(v => v != null)){
         const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = Math.abs(x2 - x1) / 2, ry = Math.abs(y2 - y1) / 2;
-        if(rx > 0 && ry > 0){ const q = ((px - cx) * (px - cx)) / (rx * rx) + ((py - cy) * (py - cy)) / (ry * ry); if(q > 0.82 && q < 1.25) return i; }
-      } }
-    else if(it.t === 'txt'){ const x1 = X(it.t1), y1 = Y(it.p1); if(x1 != null && y1 != null && Math.abs(px - x1) <= 50 && Math.abs(py - y1) <= 14) return i; }
+        if(rx > 0 && ry > 0){ const q = ((px - cx) * (px - cx)) / (rx * rx) + ((py - cy) * (py - cy)) / (ry * ry); if(q > 0.72 && q < 1.32) return i; }
+      }
+    }
   }
   return -1;
 }
 function drawAll(){ try { return JSON.parse(localStorage.getItem(DRAW_KEY)) || {}; } catch(e){ return {}; } }
 function drawItems(tk){ const a = drawAll(); return a[tk] || []; }
 function drawSave(tk, items){ const a = drawAll(); if(items && items.length) a[tk] = items; else delete a[tk]; try { localStorage.setItem(DRAW_KEY, JSON.stringify(a)); } catch(e){} }
-function drawColor(){ return C().drawline || '#FFFFFF'; }
+function drawColor(){ return drawStyleGet().c || C().drawline || '#38BDF8'; }
+
+function drawStyleBarSync(){
+  let bar = document.getElementById('drawStyleBar');
+  const active = stkFsOn() && (!!DRAW_TOOL || DSEL >= 0);
+  if(!active){ if(bar) bar.classList.remove('on'); return; }
+  if(!bar){ bar = document.createElement('div'); bar.id = 'drawStyleBar'; document.body.appendChild(bar); }
+  const ar = (LANG === 'ar');
+  const items = STK.tk ? drawItems(STK.tk) : [];
+  const selItem = (DSEL >= 0 && items[DSEL]) ? items[DSEL] : null;
+  const st = selItem ? { c: selItem.c || drawColor(), w: selItem.w || 1.6, dash: selItem.dash || 'solid' } : drawStyleGet();
+  let hint = '';
+  if(DRAW_TOOL){
+    const need = TOOL_PTS[DRAW_TOOL] || 0;
+    const have = (DRAW_PEND && Array.isArray(DRAW_PEND.pts)) ? DRAW_PEND.pts.length : 0;
+    if(DRAW_TOOL === 'path') hint = (ar ? 'مسار: اضغط نقاط ثم ✓' : 'Path: tap points then ✓');
+    else if(need > 2) hint = drawLabel(DRAW_TOOL) + ' (' + (have + 1) + '/' + need + ')';
+    else hint = drawLabel(DRAW_TOOL);
+  }
+  let h = (hint ? '<span class="ds-hint">' + esc(hint) + '</span><span class="ds-sep"></span>' : '');
+  DRAW_PALETTE.forEach(col => {
+    h += '<button type="button" class="ds-sw' + (String(st.c).toLowerCase() === col.toLowerCase() ? ' on' : '') + '" data-dsc="' + col + '" style="background:' + col + '" aria-label="color"></button>';
+  });
+  h += '<span class="ds-sep"></span>';
+  [1.2, 2, 3.2].forEach((w, idx) => {
+    h += '<button type="button" class="ds-btn' + (Math.abs((st.w || 1.6) - w) < 0.5 ? ' on' : '') + '" data-dsw="' + w + '">' + (idx + 1) + 'px</button>';
+  });
+  h += '<span class="ds-sep"></span>';
+  [['solid','—'],['dashed','- -'],['dotted','···']].forEach(ds => {
+    h += '<button type="button" class="ds-btn' + ((st.dash || 'solid') === ds[0] ? ' on' : '') + '" data-dsd="' + ds[0] + '">' + ds[1] + '</button>';
+  });
+  if(DRAW_TOOL === 'path' && DRAW_PEND && DRAW_PEND.pts && DRAW_PEND.pts.length >= 2){
+    h += '<span class="ds-sep"></span><button type="button" class="ds-btn on" data-dsdone="1">✓ ' + (ar ? 'إنهاء' : 'Done') + '</button>';
+  }
+  if(selItem){
+    h += '<span class="ds-sep"></span><button type="button" class="ds-btn ds-del" data-dsdel="1">🗑</button>';
+  }
+  if(DRAW_TOOL){
+    h += '<button type="button" class="ds-btn ds-del" data-dscancel="1">✕</button>';
+  }
+  bar.innerHTML = h;
+  bar.classList.add('on');
+  const applyStyle = (patch) => {
+    drawStyleSet(patch);
+    if(selItem && STK.tk){
+      Object.assign(selItem, patch);
+      drawSave(STK.tk, items);
+      renderDraw();
+    }
+    drawStyleBarSync();
+  };
+  bar.querySelectorAll('[data-dsc]').forEach(b => b.onclick = (e) => { e.stopPropagation(); applyStyle({ c: b.getAttribute('data-dsc') }); });
+  bar.querySelectorAll('[data-dsw]').forEach(b => b.onclick = (e) => { e.stopPropagation(); applyStyle({ w: parseFloat(b.getAttribute('data-dsw')) }); });
+  bar.querySelectorAll('[data-dsd]').forEach(b => b.onclick = (e) => { e.stopPropagation(); applyStyle({ dash: b.getAttribute('data-dsd') }); });
+  const doneB = bar.querySelector('[data-dsdone]');
+  if(doneB) doneB.onclick = (e) => {
+    e.stopPropagation();
+    if(DRAW_PEND && DRAW_PEND.pts && DRAW_PEND.pts.length >= 2 && STK.tk){
+      const its = drawItems(STK.tk), s = drawStyleGet();
+      its.push({ t:'path', pts:DRAW_PEND.pts.slice(), c:s.c, w:s.w, dash:s.dash });
+      DRAW_PEND = null; DRAW_REDO = []; drawSave(STK.tk, its);
+      if(!fstGet().dmode) DRAW_TOOL = '';
+      syncDrawLock(); renderDraw(); drawStyleBarSync();
+    }
+  };
+  const delB = bar.querySelector('[data-dsdel]');
+  if(delB) delB.onclick = (e) => {
+    e.stopPropagation();
+    if(DSEL >= 0 && STK.tk){ items.splice(DSEL, 1); drawSave(STK.tk, items); DSEL = -1; renderDraw(); drawStyleBarSync(); }
+  };
+  const canB = bar.querySelector('[data-dscancel]');
+  if(canB) canB.onclick = (e) => {
+    e.stopPropagation();
+    DRAW_TOOL = ''; DRAW_PEND = null; MEAS = null;
+    try { fsRailBuild(STK.tk); fsFavBarBuild(STK.tk); drawBar(STK.tk); } catch(err){}
+    syncDrawLock(); renderDraw(); drawStyleBarSync();
+  };
+}
+
 function drawBar(tk){
   const box = document.getElementById('dtbar'); if(!box) return;
   let h = '';
   const favs = drawFavs();
   favs.forEach(k => { h += '<button data-dtool="' + k + '"' + (DRAW_TOOL === k ? ' class="on"' : '') + ' title="' + drawLabel(k) + '" aria-label="' + drawLabel(k) + '">' + drawGlyph(k) + '</button>'; });
-  h += '<button data-dlib="1" title="' + (LANG === 'ar' ? 'مكتبة الأدوات' : 'Tools library') + '" aria-label="library">▦</button>';
+  h += '<button data-dlib="1" title="' + (LANG === 'ar' ? 'مكتبة الأدوات (24 أداة)' : 'Tools library (24 tools)') + '" aria-label="library" style="font-weight:800;color:#38BDF8">▦</button>';
   const st = (typeof fstGet === 'function') ? fstGet() : {};
-  h += '<span style="width:1px;background:rgba(255,255,255,.18);margin:0 2px"></span>';
+  h += '<span style="width:1px;background:rgba(255,255,255,.18);margin:0 2px;flex:0 0 auto"></span>';
   h += '<button data-dtog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'مغناطيس' : 'Magnet') + '">🧲</button>';
   h += '<button data-dtog="lock" class="' + (st.lock ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'قفل الرسم' : 'Lock drawings') + '">🔒</button>';
   h += '<button data-dtog="hide" class="' + (st.hide ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'إخفاء الرسومات' : 'Hide drawings') + '">👁</button>';
-  h += '<button data-dclear="1" title="' + (LANG === 'ar' ? 'مسح كل الرسومات' : 'Clear drawings') + '">🗑</button>';
   h += '<button data-dundo="1" title="' + (LANG === 'ar' ? 'تراجع' : 'Undo') + '" aria-label="undo">↺</button>';
   h += '<button data-dredo="1" title="' + (LANG === 'ar' ? 'إعادة' : 'Redo') + '" aria-label="redo">↻</button>';
+  h += '<button data-dclear="1" title="' + (LANG === 'ar' ? 'مسح كل الرسومات' : 'Clear drawings') + '">🗑</button>';
   h += '<button data-dclose="1" title="' + (LANG === 'ar' ? 'قفل شريط الأدوات' : 'Close tools') + '" aria-label="close" style="color:#F87171;font-weight:800">✕</button>';
   box.innerHTML = h;
   const libBtn = box.querySelector('[data-dlib]');
   if(libBtn) libBtn.onclick = (ev) => { ev.stopPropagation(); openDrawLibrary(tk); };
   box.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => {
     const k = b.getAttribute('data-dtool');
-    DRAW_TOOL = (DRAW_TOOL === k) ? null : k; DRAW_PEND = null;
+    DRAW_TOOL = (DRAW_TOOL === k) ? '' : k; DRAW_PEND = null; DSEL = -1;
     box.querySelectorAll('[data-dtool]').forEach(x => x.classList.toggle('on', x.getAttribute('data-dtool') === DRAW_TOOL));
+    try { fsRailBuild(tk); fsFavBarBuild(tk); } catch(e){}
+    syncDrawLock(); drawStyleBarSync();
   });
   const u = box.querySelector('[data-dundo]');
-  if(u) u.onclick = () => { fsDrawUndo(tk); renderDraw(); };
+  if(u) u.onclick = () => { fsDrawUndo(tk); };
   const rd = box.querySelector('[data-dredo]');
-  if(rd) rd.onclick = () => { fsDrawRedo(tk); renderDraw(); };
+  if(rd) rd.onclick = () => { fsDrawRedo(tk); };
   box.querySelectorAll('[data-dtog]').forEach(b => b.onclick = (ev) => {
     ev.stopPropagation();
     const k = b.getAttribute('data-dtog');
     if(typeof fstToggle === 'function'){ fstToggle(k); b.classList.toggle('on', !!fstGet()[k]); renderDraw(); }
   });
   const dc = box.querySelector('[data-dclear]');
-  if(dc) dc.onclick = (ev) => { ev.stopPropagation(); try { STK.main.removeOverlay && 0; } catch(e){}; const it = drawItems(tk); if(it.length && confirm(LANG === 'ar' ? 'مسح كل الرسومات؟' : 'Clear all drawings?')){ drawSave(tk, []); renderDraw(); } };
+  if(dc) dc.onclick = (ev) => { ev.stopPropagation(); const it = drawItems(tk); if(it.length && confirm(LANG === 'ar' ? 'مسح كل الرسومات؟' : 'Clear all drawings?')){ drawSave(tk, []); DSEL = -1; renderDraw(); drawStyleBarSync(); } };
   const cl = box.querySelector('[data-dclose]');
-  if(cl) cl.onclick = (ev) => { ev.stopPropagation(); DRAW_TOOL = null; DRAW_PEND = null; box.classList.remove('on'); try { localStorage.setItem('ac-dtbar', '0'); } catch(e){} renderDraw(); };
+  if(cl) cl.onclick = (ev) => { ev.stopPropagation(); DRAW_TOOL = ''; DRAW_PEND = null; box.classList.remove('on'); document.body.classList.remove('dt-open'); try { localStorage.setItem('ac-dtbar', '0'); } catch(e){} syncDrawLock(); renderDraw(); drawStyleBarSync(); };
 }
-/* The full library, with a star per tool. Starred tools are the ones on his quick bar. */
+/* The full 24-tool categorized library, with ★ per tool for the quick bar. */
 function openDrawLibrary(tk){
   const ar = (LANG === 'ar');
   const rows = () => {
@@ -8571,31 +8815,241 @@ function openDrawLibrary(tk){
     return TOOL_LIB.map(x => {
       if(x.g) return '<div class="favhead">' + (ar ? x.ar : x.en) + '</div>';
       const fav = favs.indexOf(x.id) >= 0;
-      return '<div class="favrow"><span class="lbl" data-libpick="' + x.id + '" style="cursor:pointer">' +
-        drawGlyph(x.id) + '&nbsp; ' + drawLabel(x.id) + '</span>' +
+      return '<div class="favrow' + (DRAW_TOOL === x.id ? ' cur' : '') + '"><span class="lbl" data-libpick="' + x.id + '" style="cursor:pointer">' +
+        '<span style="display:inline-block;width:22px;text-align:center">' + drawGlyph(x.id) + '</span> ' + drawLabel(x.id) + '</span>' +
         '<button class="star' + (fav ? ' on' : '') + '" data-libstar="' + x.id + '" aria-label="favourite">' + (fav ? '★' : '☆') + '</button></div>';
     }).join('');
   };
-  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + (ar ? 'مكتبة الأدوات' : 'Tools library') + '</h3>' +
-    '<div class="dim" style="font-size:12px;margin:-4px 0 8px">' + (ar ? 'دوس على ★ عشان الأداة تظهر على شريطك السريع.' : 'Tap ★ to put a tool on your quick bar.') + '</div>' +
-    '<div id="libRows">' + rows() + '</div>'));
+  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + (ar ? 'مكتبة أدوات الرسم (29 أداة احترافية)' : 'Pro Drawing Toolbox (29 Tools)') + '</h3>' +
+    '<div class="dim" style="font-size:12px;margin:-4px 0 8px">' + (ar ? 'اختر أي أداة للرسم مباشرة، أو دوس ★ لتثبيتها في شريطك السريع.' : 'Tap any tool to draw, or tap ★ to pin it to your quick bar.') + '</div>' +
+    '<div id="libRows" style="padding-bottom:24px">' + rows() + '</div>'));
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
-  const wire = () => {
-    sh.querySelectorAll('[data-libstar]').forEach(b => b.onclick = (ev) => {
-      ev.stopPropagation();
-      const on = drawFavToggle(b.getAttribute('data-libstar'));
-      b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on);
-      const bar = document.getElementById('dtbar'); if(bar) drawBar(tk);
-    });
-    sh.querySelectorAll('[data-libpick]').forEach(el => el.onclick = () => {
-      DRAW_TOOL = el.getAttribute('data-libpick'); DRAW_PEND = null;
-      const bar = document.getElementById('dtbar');
-      if(bar) bar.querySelectorAll('[data-dtool]').forEach(x => x.classList.toggle('on', x.getAttribute('data-dtool') === DRAW_TOOL));
-      closeSheet();
-    });
-  };
-  wire();
+  sh.querySelectorAll('[data-libstar]').forEach(b => b.onclick = (ev) => {
+    ev.stopPropagation();
+    const on = drawFavToggle(b.getAttribute('data-libstar'));
+    b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on);
+    const bar = document.getElementById('dtbar'); if(bar) drawBar(tk);
+  });
+  sh.querySelectorAll('[data-libpick]').forEach(el => el.onclick = () => {
+    DRAW_TOOL = el.getAttribute('data-libpick'); DRAW_PEND = null; DSEL = -1;
+    const bar = document.getElementById('dtbar');
+    if(bar) bar.querySelectorAll('[data-dtool]').forEach(x => x.classList.toggle('on', x.getAttribute('data-dtool') === DRAW_TOOL));
+    try { fsRailBuild(tk); fsFavBarBuild(tk); } catch(e){}
+    closeSheet();
+    syncDrawLock();
+    drawStyleBarSync();
+  });
 }
+
+function drawOneSvg(it, X, Y, W, H, isSel){
+  const col = it.c || '#38BDF8';
+  const sw = (it.w || 1.6) + (isSel ? 0.9 : 0);
+  const da = dashAttr(it.dash);
+  let out = '';
+  const pxLabel = (x, y, txt, bg, fg) => {
+    const bw = Math.max(36, txt.length * 6.1 + 10);
+    const rx = Math.max(2, Math.min(W - bw - 2, x));
+    const ry = Math.max(2, Math.min(H - 18, y));
+    return '<rect x="' + rx + '" y="' + ry + '" width="' + bw + '" height="16" rx="4" fill="' + bg + '"/>' +
+           '<text x="' + (rx + 5) + '" y="' + (ry + 11.5) + '" fill="' + (fg || '#fff') + '" font-size="9.5" font-weight="700">' + esc(txt) + '</text>';
+  };
+  if(it.t === 'h'){
+    const yy = Y(it.p);
+    if(yy != null){
+      out += '<line x1="0" y1="' + yy + '" x2="' + W + '" y2="' + yy + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>';
+      out += pxLabel(W - 58, yy - 8, fmt(it.p), col, '#07080B');
+    }
+  } else if(it.t === 'hray'){
+    const x1 = X(it.t1), yy = Y(it.p1);
+    if(x1 != null && yy != null){
+      out += '<line x1="' + x1 + '" y1="' + yy + '" x2="' + W + '" y2="' + yy + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>' +
+             '<circle cx="' + x1 + '" cy="' + yy + '" r="3" fill="' + col + '"/>';
+      out += pxLabel(W - 58, yy - 8, fmt(it.p1), col, '#07080B');
+    }
+  } else if(it.t === 'v'){
+    const xx = X(it.t1);
+    if(xx != null) out += '<line x1="' + xx + '" y1="0" x2="' + xx + '" y2="' + H + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-dasharray="4 3"/>';
+  } else if(it.t === 'cross'){
+    const xx = X(it.t1), yy = Y(it.p1);
+    if(xx != null) out += '<line x1="' + xx + '" y1="0" x2="' + xx + '" y2="' + H + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-dasharray="4 3"/>';
+    if(yy != null){
+      out += '<line x1="0" y1="' + yy + '" x2="' + W + '" y2="' + yy + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-dasharray="4 3"/>';
+      out += pxLabel(W - 58, yy - 8, fmt(it.p1), col, '#07080B');
+    }
+  } else if(it.t === 'brush' || it.t === 'hl'){
+    const d2 = (it.pts || []).map(q => { const xx = X(q.t), yy = Y(q.p); return (xx == null || yy == null) ? null : [xx, yy]; }).filter(Boolean);
+    if(d2.length > 1){
+      const isHl = it.t === 'hl';
+      out += '<path d="' + d2.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ') +
+        '" fill="none" stroke="' + col + '" stroke-width="' + (isHl ? 12 : Math.max(1.8, sw)) + '" stroke-opacity="' + (isHl ? '0.32' : '1') + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+  } else if(it.t === 'path' || it.t === 'ew5' || it.t === 'abcd' || it.t === 'tri'){
+    const pts = (it.pts || []).map(q => ({ x:X(q.t), y:Y(q.p), p:q.p })).filter(q => q.x != null && q.y != null);
+    if(pts.length >= 2){
+      const close = (it.t === 'tri' && pts.length >= 3) ? ' Z' : '';
+      const fill = (it.t === 'tri' || it.t === 'abcd') ? hexA(col, .1) : 'none';
+      out += '<path d="' + pts.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') + close +
+        '" fill="' + fill + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + ' stroke-linejoin="round"/>';
+      if(it.t === 'ew5'){
+        pts.forEach((q, idx) => {
+          out += '<circle cx="' + q.x + '" cy="' + q.y + '" r="8" fill="rgba(12,16,23,.88)" stroke="' + col + '" stroke-width="1.2"/>' +
+                 '<text x="' + q.x + '" y="' + (q.y + 3.5) + '" text-anchor="middle" fill="' + col + '" font-size="9.5" font-weight="800">' + idx + '</text>';
+        });
+      } else if(it.t === 'abcd'){
+        const LBL = ['A','B','C','D'];
+        pts.forEach((q, idx) => {
+          out += '<circle cx="' + q.x + '" cy="' + q.y + '" r="8" fill="rgba(12,16,23,.9)" stroke="' + col + '" stroke-width="1.2"/>' +
+                 '<text x="' + q.x + '" y="' + (q.y + 3.5) + '" text-anchor="middle" fill="' + col + '" font-size="9.5" font-weight="800">' + (LBL[idx] || idx) + '</text>';
+        });
+        if(pts.length >= 3){
+          const ab = Math.abs(pts[1].p - pts[0].p), bc = Math.abs(pts[2].p - pts[1].p);
+          if(ab > 0) out += pxLabel((pts[0].x + pts[2].x) / 2 - 18, (pts[0].y + pts[2].y) / 2 - 8, (bc / ab).toFixed(3), 'rgba(15,23,42,.88)', col);
+        }
+        if(pts.length >= 4){
+          const bc = Math.abs(pts[2].p - pts[1].p), cd = Math.abs(pts[3].p - pts[2].p);
+          if(bc > 0) out += pxLabel((pts[1].x + pts[3].x) / 2 - 18, (pts[1].y + pts[3].y) / 2 - 8, (cd / bc).toFixed(3), 'rgba(15,23,42,.88)', '#FACC15');
+        }
+      } else if(it.t === 'path'){
+        const a = pts[pts.length - 2], b = pts[pts.length - 1], ang = Math.atan2(b.y - a.y, b.x - a.x), hl = 10;
+        out += '<path d="M' + b.x + ' ' + b.y + ' L' + (b.x - hl * Math.cos(ang - .42)) + ' ' + (b.y - hl * Math.sin(ang - .42)) +
+               ' L' + (b.x - hl * Math.cos(ang + .42)) + ' ' + (b.y - hl * Math.sin(ang + .42)) + ' Z" fill="' + col + '"/>';
+      }
+    }
+  } else if(it.t === 'pchan'){
+    const pts = (it.pts || []).map(q => ({ x:X(q.t), y:Y(q.p) })).filter(q => q.x != null && q.y != null);
+    if(pts.length >= 2){
+      const a = pts[0], b = pts[1], c = pts[2] || { x: b.x, y: b.y - 38 };
+      const dy = c.y - (a.y + ((b.x !== a.x) ? ((c.x - a.x) / (b.x - a.x)) * (b.y - a.y) : 0));
+      const a2 = { x: a.x, y: a.y + dy }, b2 = { x: b.x, y: b.y + dy };
+      const am = { x: a.x, y: a.y + dy / 2 }, bm = { x: b.x, y: b.y + dy / 2 };
+      out += '<polygon points="' + a.x + ',' + a.y + ' ' + b.x + ',' + b.y + ' ' + b2.x + ',' + b2.y + ' ' + a2.x + ',' + a2.y + '" fill="' + hexA(col, .11) + '"/>' +
+             '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>' +
+             '<line x1="' + a2.x + '" y1="' + a2.y + '" x2="' + b2.x + '" y2="' + b2.y + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>' +
+             '<line x1="' + am.x + '" y1="' + am.y + '" x2="' + bm.x + '" y2="' + bm.y + '" stroke="' + col + '" stroke-width="1" stroke-dasharray="4 4" stroke-opacity=".75"/>';
+    }
+  } else if(it.t === 'pitch'){
+    const pts = (it.pts || []).map(q => ({ x:X(q.t), y:Y(q.p) })).filter(q => q.x != null && q.y != null);
+    if(pts.length >= 3){
+      const a = pts[0], b = pts[1], c = pts[2], mx = (b.x + c.x) / 2, my = (b.y + c.y) / 2;
+      const dx = mx - a.x, dy = my - a.y, k = Math.abs(dx) < 1 ? 1 : (W - a.x) / dx;
+      const ex = a.x + dx * k, ey = a.y + dy * k;
+      const bEx = b.x + (ex - mx), bEy = b.y + (ey - my), cEx = c.x + (ex - mx), cEy = c.y + (ey - my);
+      out += '<polygon points="' + b.x + ',' + b.y + ' ' + bEx + ',' + bEy + ' ' + cEx + ',' + cEy + ' ' + c.x + ',' + c.y + '" fill="' + hexA(col, .08) + '"/>' +
+             '<line x1="' + b.x + '" y1="' + b.y + '" x2="' + c.x + '" y2="' + c.y + '" stroke="' + col + '" stroke-width="1" stroke-dasharray="3 3"/>' +
+             '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + ex + '" y2="' + ey + '" stroke="' + col + '" stroke-width="' + sw + '"/>' +
+             '<line x1="' + b.x + '" y1="' + b.y + '" x2="' + bEx + '" y2="' + bEy + '" stroke="' + col + '" stroke-width="' + Math.max(1, sw - 0.3) + '"/>' +
+             '<line x1="' + c.x + '" y1="' + c.y + '" x2="' + cEx + '" y2="' + cEy + '" stroke="' + col + '" stroke-width="' + Math.max(1, sw - 0.3) + '"/>';
+    } else if(pts.length === 2){
+      out += '<line x1="' + pts[0].x + '" y1="' + pts[0].y + '" x2="' + pts[1].x + '" y2="' + pts[1].y + '" stroke="' + col + '" stroke-width="1.2" stroke-dasharray="4 3"/>';
+    }
+  } else if(it.t === 'fibext'){
+    const pts = (it.pts || []).map(q => ({ x:X(q.t), y:Y(q.p), p:q.p })).filter(q => q.x != null && q.y != null);
+    if(pts.length >= 2){
+      out += '<line x1="' + pts[0].x + '" y1="' + pts[0].y + '" x2="' + pts[1].x + '" y2="' + pts[1].y + '" stroke="' + col + '" stroke-width="1.1" stroke-dasharray="3 3"/>';
+      if(pts.length >= 3){
+        out += '<line x1="' + pts[1].x + '" y1="' + pts[1].y + '" x2="' + pts[2].x + '" y2="' + pts[2].y + '" stroke="' + col + '" stroke-width="1.1" stroke-dasharray="3 3"/>';
+        const diff = pts[1].p - pts[0].p, xL = pts[2].x, xR = Math.min(W - 4, Math.max(pts[2].x + 110, W - 62));
+        [0, .618, 1, 1.272, 1.618, 2.618].forEach(lv => {
+          const pv = pts[2].p + diff * lv, yy = Y(pv);
+          if(yy != null){
+            const lc = (lv === 1 || lv === 1.618) ? '#FACC15' : col;
+            out += '<line x1="' + xL + '" y1="' + yy + '" x2="' + xR + '" y2="' + yy + '" stroke="' + lc + '" stroke-width="1.1" stroke-opacity=".9"/>' +
+                   '<text x="' + (xL + 4) + '" y="' + (yy - 3) + '" fill="' + lc + '" font-size="9" font-weight="700">' + (lv * 100).toFixed(1).replace(/\.0$/, '') + '% (' + fmt(pv) + ')</text>';
+          }
+        });
+      }
+    }
+  } else if(it.t === 'ray' || it.t === 'ext'){
+    const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
+    if([x1, y1, x2, y2].every(v => v != null)){
+      const dx = x2 - x1, dy = y2 - y1;
+      if(it.t === 'ray'){
+        const k = Math.abs(dx) < 0.5 ? 1 : (dx > 0 ? (W - x1) / dx : -x1 / dx);
+        out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + (x1 + dx * k) + '" y2="' + (y1 + dy * k) + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>';
+      } else {
+        if(Math.abs(dx) < 0.5) out += '<line x1="' + x1 + '" y1="0" x2="' + x1 + '" y2="' + H + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>';
+        else {
+          const m = dy / dx;
+          out += '<line x1="0" y1="' + (y1 - m * x1) + '" x2="' + W + '" y2="' + (y1 + m * (W - x1)) + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>';
+        }
+      }
+    }
+  } else if(it.t === 'tl' || it.t === 'rect' || it.t === 'fib' || it.t === 'ell' || it.t === 'arrow' || it.t === 'gannbox' || it.t === 'prange' || it.t === 'long' || it.t === 'short' || it.t === 'callout'){
+    const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
+    if([x1, y1, x2, y2].every(v => v != null)){
+      const l = Math.min(x1, x2), r2 = Math.max(x1, x2), tp = Math.min(y1, y2), bt = Math.max(y1, y2), rw = Math.max(2, r2 - l), rh = Math.max(2, bt - tp);
+      if(it.t === 'tl'){
+        out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>';
+      } else if(it.t === 'ell'){
+        out += '<ellipse cx="' + ((x1 + x2) / 2) + '" cy="' + ((y1 + y2) / 2) + '" rx="' + (rw / 2) + '" ry="' + (rh / 2) + '" fill="' + hexA(col, .08) + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>';
+      } else if(it.t === 'arrow'){
+        const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+        out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>' +
+               '<path d="M' + x2 + ' ' + y2 + ' L' + (x2 - hl * Math.cos(ang - .42)) + ' ' + (y2 - hl * Math.sin(ang - .42)) +
+               ' L' + (x2 - hl * Math.cos(ang + .42)) + ' ' + (y2 - hl * Math.sin(ang + .42)) + ' Z" fill="' + col + '"/>';
+      } else if(it.t === 'callout'){
+        const txt = it.s || fmt(it.p1);
+        out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1.3"/>' +
+               '<circle cx="' + x1 + '" cy="' + y1 + '" r="3.2" fill="' + col + '"/>' +
+               pxLabel(x2 - 20, y2 - 8, txt, 'rgba(15,23,42,.92)', col);
+      } else if(it.t === 'rect'){
+        out += '<rect x="' + l + '" y="' + tp + '" width="' + rw + '" height="' + rh + '" fill="' + hexA(col, .11) + '" stroke="' + col + '" stroke-width="' + sw + '"' + da + '/>';
+      } else if(it.t === 'prange'){
+        const dp = it.p2 - it.p1, pc = it.p1 ? (dp / it.p1 * 100) : 0;
+        const days = Math.round(Math.abs((it.t2 - it.t1) / 86400));
+        const bg = dp >= 0 ? 'rgba(34,197,94,.16)' : 'rgba(239,68,68,.16)', br = dp >= 0 ? '#22C55E' : '#EF4444';
+        out += '<rect x="' + l + '" y="' + tp + '" width="' + rw + '" height="' + rh + '" fill="' + bg + '" stroke="' + br + '" stroke-width="1.2"/>' +
+               pxLabel(l + rw / 2 - 48, tp - 19, (dp >= 0 ? '+' : '') + fmt(dp) + ' (' + (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%)' + (days ? ' · ' + days + 'd' : ''), br, '#fff');
+      } else if(it.t === 'long' || it.t === 'short'){
+        const isLong = it.t === 'long';
+        const en = it.p1, tpP = it.p2;
+        const dist = Math.abs(tpP - en) || (en * 0.04);
+        const slP = it.sl != null ? it.sl : (isLong ? (en - dist * 0.5) : (en + dist * 0.5));
+        const yEn = Y(en), yTp = Y(tpP), ySl = Y(slP);
+        if(yEn != null && yTp != null && ySl != null){
+          const boxW = Math.max(64, rw);
+          const tpPct = en ? ((tpP - en) / en * 100) : 0, slPct = en ? ((slP - en) / en * 100) : 0;
+          const rr = Math.abs(en - slP) > 0 ? (Math.abs(tpP - en) / Math.abs(en - slP)) : 0;
+          out += '<rect x="' + l + '" y="' + Math.min(yEn, yTp) + '" width="' + boxW + '" height="' + Math.max(2, Math.abs(yTp - yEn)) + '" fill="rgba(34,197,94,.2)" stroke="#22C55E" stroke-width="1"/>' +
+                 '<rect x="' + l + '" y="' + Math.min(yEn, ySl) + '" width="' + boxW + '" height="' + Math.max(2, Math.abs(ySl - yEn)) + '" fill="rgba(239,68,68,.2)" stroke="#EF4444" stroke-width="1"/>' +
+                 '<line x1="' + l + '" y1="' + yEn + '" x2="' + (l + boxW) + '" y2="' + yEn + '" stroke="#E5E7EB" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+                 pxLabel(l + 4, yTp - 8, 'TP ' + fmt(tpP) + ' (' + (tpPct >= 0 ? '+' : '') + tpPct.toFixed(1) + '%)', '#16A34A', '#fff') +
+                 pxLabel(l + 4, yEn - 8, (isLong ? 'LONG ' : 'SHORT ') + 'R:R 1:' + rr.toFixed(2), '#1E293B', '#FACC15') +
+                 pxLabel(l + 4, ySl - 8, 'SL ' + fmt(slP) + ' (' + slPct.toFixed(1) + '%)', '#DC2626', '#fff');
+        }
+      } else if(it.t === 'gannbox'){
+        out += '<rect x="' + l + '" y="' + tp + '" width="' + rw + '" height="' + rh + '" fill="' + hexA(col, .05) + '" stroke="' + col + '" stroke-width="1.2"/>' +
+               '<line x1="' + l + '" y1="' + bt + '" x2="' + r2 + '" y2="' + tp + '" stroke="#FACC15" stroke-width="1" stroke-opacity=".75"/>' +
+               '<line x1="' + l + '" y1="' + tp + '" x2="' + r2 + '" y2="' + bt + '" stroke="#FACC15" stroke-width="1" stroke-opacity=".75"/>';
+        [.25, .5, .75].forEach(f => {
+          const yy = tp + rh * f, xx = l + rw * f;
+          out += '<line x1="' + l + '" y1="' + yy + '" x2="' + r2 + '" y2="' + yy + '" stroke="' + col + '" stroke-width=".9" stroke-dasharray="3 3" stroke-opacity=".75"/>' +
+                 '<line x1="' + xx + '" y1="' + tp + '" x2="' + xx + '" y2="' + bt + '" stroke="' + col + '" stroke-width=".9" stroke-dasharray="3 3" stroke-opacity=".75"/>';
+        });
+      } else if(it.t === 'fib'){
+        const y50 = y1 + (y2 - y1) * 0.5, y618 = y1 + (y2 - y1) * 0.618;
+        out += '<rect x="' + l + '" y="' + Math.min(y50, y618) + '" width="' + rw + '" height="' + Math.abs(y618 - y50) + '" fill="rgba(250,204,21,.12)"/>';
+        [0, .236, .382, .5, .618, .786, 1, 1.618].forEach(lv => {
+          const yy = y1 + (y2 - y1) * lv;
+          const pv = it.p1 + (it.p2 - it.p1) * lv;
+          const lc = (lv === .618 || lv === .5) ? '#FACC15' : col;
+          out += '<line x1="' + l + '" y1="' + yy + '" x2="' + r2 + '" y2="' + yy + '" stroke="' + lc + '" stroke-width="' + (lv === .618 ? '1.3' : '1') + '" stroke-opacity=".88"/>' +
+                 '<text x="' + (l + 3) + '" y="' + (yy - 3) + '" fill="' + lc + '" font-size="9" font-weight="600">' + (lv * 100).toFixed(1).replace(/\.0$/, '') + '% · ' + fmt(pv) + '</text>';
+        });
+      }
+    }
+  } else if(it.t === 'plbl'){
+    const x1 = X(it.t1), y1 = Y(it.p1);
+    if(x1 != null && y1 != null){
+      out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="3.2" fill="' + col + '"/>' + pxLabel(x1 + 6, y1 - 8, fmt(it.p1), col, '#07080B');
+    }
+  } else if(it.t === 'txt'){
+    const x1 = X(it.t1), y1 = Y(it.p1);
+    if(x1 != null && y1 != null) out += '<text x="' + x1 + '" y="' + y1 + '" fill="' + col + '" font-size="12.5" font-weight="700">' + esc(it.s || '') + '</text>';
+  }
+  return out;
+}
+
 function renderDraw(){
   const svg = document.getElementById('drawSvg'), box = document.getElementById('chart');
   if(!svg || !box || !STK.main || !STK.cs || !STK.tk) return;
@@ -8607,87 +9061,36 @@ function renderDraw(){
   let out = '';
   const items = drawItems(STK.tk);
   if(fstGet().hide){ svg.innerHTML = ''; return; }
-  items.forEach(it => {
-    const col = it.c || '#FFFFFF';
-    if(it.t === 'h'){ const yy = Y(it.p); if(yy != null) out += '<line x1="0" y1="' + yy + '" x2="' + r.width + '" y2="' + yy + '" stroke="' + col + '" stroke-width="1.3"/>'; }
-    else if(it.t === 'brush'){
-      const d2 = (it.pts || []).map(q => { const xx = X(q.t), yy = Y(q.p); return (xx == null || yy == null) ? null : [xx, yy]; }).filter(Boolean);
-      if(d2.length > 1) out += '<path d="' + d2.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
-    }
-    else if(it.t === 'ray'){
-      const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
-      if([x1, y1, x2, y2].some(v => v == null)) return;
-      const dx = x2 - x1, dy = y2 - y1;
-      const k = (Math.abs(dx) < 0.5) ? 0 : (r.width - x1) / dx;
-      out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + (x1 + dx * k) + '" y2="' + (y1 + dy * k) + '" stroke="' + col + '" stroke-width="1.3"/>';
-    }
-    else if(it.t === 'tl' || it.t === 'rect' || it.t === 'fib' || it.t === 'ell' || it.t === 'arrow'){
-      const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
-      if([x1, y1, x2, y2].some(v => v == null)) return;
-      if(it.t === 'tl') out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1.3"/>';
-      if(it.t === 'ell') out += '<ellipse cx="' + ((x1 + x2) / 2) + '" cy="' + ((y1 + y2) / 2) + '" rx="' + (Math.abs(x2 - x1) / 2) + '" ry="' + (Math.abs(y2 - y1) / 2) + '" fill="' + hexA(col, .07) + '" stroke="' + col + '" stroke-width="1.2"/>';
-      if(it.t === 'arrow'){
-        const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
-        out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1.4"/>' +
-               '<path d="M' + x2 + ' ' + y2 + ' L' + (x2 - hl * Math.cos(ang - .4)) + ' ' + (y2 - hl * Math.sin(ang - .4)) +
-               ' L' + (x2 - hl * Math.cos(ang + .4)) + ' ' + (y2 - hl * Math.sin(ang + .4)) + ' Z" fill="' + col + '"/>';
-      }
-      if(it.t === 'rect') out += '<rect x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" fill="' + hexA(col, .08) + '" stroke="' + col + '" stroke-width="1.2"/>';
-      if(it.t === 'fib'){
-        [0, .236, .382, .5, .618, 1].forEach(l => {
-          const yy = y1 + (y2 - y1) * l;
-          out += '<line x1="' + Math.min(x1, x2) + '" y1="' + yy + '" x2="' + Math.max(x1, x2) + '" y2="' + yy + '" stroke="' + col + '" stroke-width="1" stroke-opacity=".85"/>' +
-                 '<text x="' + (Math.min(x1, x2) + 3) + '" y="' + (yy - 3) + '" fill="' + col + '" font-size="9">' + Math.round(l * 100) + '%</text>';
-        });
-      }
-    }
-    else if(it.t === 'v'){ const xx = X(it.t1); if(xx != null) out += '<line x1="' + xx + '" y1="0" x2="' + xx + '" y2="' + r.height + '" stroke="' + col + '" stroke-width="1.3" stroke-dasharray="4 3"/>'; }
-    else if(it.t === 'ell'){ const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
-      if(x1 != null && y1 != null && x2 != null && y2 != null) out += '<ellipse cx="' + ((x1 + x2) / 2) + '" cy="' + ((y1 + y2) / 2) + '" rx="' + (Math.abs(x2 - x1) / 2) + '" ry="' + (Math.abs(y2 - y1) / 2) + '" fill="' + hexA(col, .07) + '" stroke="' + col + '" stroke-width="1.2"/>'; }
-    else if(it.t === 'arrow'){ const x1 = X(it.t1), y1 = Y(it.p1), x2 = X(it.t2), y2 = Y(it.p2);
-      if(x1 != null && y1 != null && x2 != null && y2 != null){
-        const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
-        out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1.4"/>' +
-               '<path d="M' + x2 + ' ' + y2 + ' L' + (x2 - hl * Math.cos(ang - .4)) + ' ' + (y2 - hl * Math.sin(ang - .4)) +
-               ' L' + (x2 - hl * Math.cos(ang + .4)) + ' ' + (y2 - hl * Math.sin(ang + .4)) + ' Z" fill="' + col + '"/>';
-      } }
-    else if(it.t === 'txt'){ const x1 = X(it.t1), y1 = Y(it.p1); if(x1 != null && y1 != null) out += '<text x="' + x1 + '" y="' + y1 + '" fill="' + col + '" font-size="12">' + (it.s || '') + '</text>'; }
-  });
+  items.forEach((it, idx) => { out += drawOneSvg(it, X, Y, r.width, r.height, idx === DSEL); });
   if(BRUSH && BRUSH.xy.length > 1){
-    out += '<path d="' + BRUSH.xy.map((q, i) => (i ? 'L' : 'M') + q.x + ' ' + q.y).join(' ') + '" fill="none" stroke="' + drawColor() + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+    const isHl = BRUSH.kind === 'hl', st = drawStyleGet();
+    out += '<path d="' + BRUSH.xy.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') +
+      '" fill="none" stroke="' + st.c + '" stroke-width="' + (isHl ? 12 : Math.max(1.8, st.w)) + '" stroke-opacity="' + (isHl ? '.32' : '1') + '" stroke-linecap="round" stroke-linejoin="round"/>';
   }
   if(MEAS && MEAS.t1 != null && MEAS.t2 != null){
     const x1 = X(MEAS.t1), y1 = Y(MEAS.p1), x2 = X(MEAS.t2), y2 = Y(MEAS.p2);
     if([x1, y1, x2, y2].every(v => v != null)){
-      const pc = MEAS.p1 ? (MEAS.p2 - MEAS.p1) / MEAS.p1 * 100 : 0;
-      const bars = Math.round(Math.abs((MEAS.t2 - MEAS.t1) / 86400));
-      const lbl = (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%' + (bars ? '  ' + bars + 'd' : '');
-      out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#E0A800" stroke-width="1.2" stroke-dasharray="4 3"/>' +
-        '<rect x="' + (Math.max(x1, x2) + 4) + '" y="' + (Math.min(y1, y2) - 8) + '" width="' + (lbl.length * 6.2) + '" height="16" rx="3" fill="rgba(224,168,0,.92)"/>' +
-        '<text x="' + (Math.max(x1, x2) + 8) + '" y="' + (Math.min(y1, y2) + 4) + '" fill="#111" font-size="10" font-weight="700">' + lbl + '</text>';
+      const dp = MEAS.p2 - MEAS.p1, pc = MEAS.p1 ? (dp / MEAS.p1 * 100) : 0;
+      const days = Math.round(Math.abs((MEAS.t2 - MEAS.t1) / 86400));
+      const lbl = (dp >= 0 ? '+' : '') + fmt(dp) + ' (' + (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%)' + (days ? ' · ' + days + 'd' : '');
+      const bx = Math.max(4, Math.min(r.width - lbl.length * 6.3 - 12, Math.max(x1, x2) + 4));
+      out += '<rect x="' + Math.min(x1,x2) + '" y="' + Math.min(y1,y2) + '" width="' + Math.abs(x2-x1) + '" height="' + Math.abs(y2-y1) + '" fill="rgba(224,168,0,.12)" stroke="#E0A800" stroke-width="1" stroke-dasharray="4 3"/>' +
+        '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#E0A800" stroke-width="1.3" stroke-dasharray="4 3"/>' +
+        '<rect x="' + bx + '" y="' + Math.max(4, Math.min(y1, y2) - 18) + '" width="' + (lbl.length * 6.2 + 10) + '" height="17" rx="4" fill="rgba(224,168,0,.95)"/>' +
+        '<text x="' + (bx + 5) + '" y="' + Math.max(16, Math.min(y1, y2) - 6) + '" fill="#111" font-size="10" font-weight="700">' + esc(lbl) + '</text>';
     }
   }
-  if(DRAW_PEND && DRAW_PEND.t1 != null){
-    const x1 = X(DRAW_PEND.t1), y1 = Y(DRAW_PEND.p1);
-    const col = drawColor();
-    if(x1 != null && y1 != null){
-      out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="4" fill="' + col + '"/>';
-      if(DRAW_PEND.t2 != null && DRAW_PEND.p2 != null){
-        const x2 = X(DRAW_PEND.t2), y2 = Y(DRAW_PEND.p2);
-        if(x2 != null && y2 != null){
-          if(DRAW_TOOL === 'tl' || DRAW_TOOL === 'ray'){
-            out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1.4" stroke-dasharray="4 3"/>';
-          } else if(DRAW_TOOL === 'rect'){
-            out += '<rect x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" fill="' + hexA(col, .08) + '" stroke="' + col + '" stroke-width="1.2" stroke-dasharray="4 3"/>';
-          } else if(DRAW_TOOL === 'fib'){
-            [0, .236, .382, .5, .618, 1].forEach(l => {
-              const yy = y1 + (y2 - y1) * l;
-              out += '<line x1="' + Math.min(x1, x2) + '" y1="' + yy + '" x2="' + Math.max(x1, x2) + '" y2="' + yy + '" stroke="' + col + '" stroke-width="1" stroke-dasharray="4 3"/>';
-            });
-          }
-          out += '<circle cx="' + x2 + '" cy="' + y2 + '" r="4" fill="' + col + '"/>';
-        }
-      }
+  if(DRAW_PEND && DRAW_TOOL){
+    const st = drawStyleGet();
+    if(Array.isArray(DRAW_PEND.pts)){
+      const previewPts = DRAW_PEND.pts.concat(DRAW_PEND.cur ? [DRAW_PEND.cur] : []);
+      out += drawOneSvg({ t: DRAW_TOOL, pts: previewPts, c: st.c, w: st.w, dash: 'dashed' }, X, Y, r.width, r.height, false);
+      previewPts.forEach(p => { const xx = X(p.t), yy = Y(p.p); if(xx != null && yy != null) out += '<circle cx="' + xx + '" cy="' + yy + '" r="4" fill="' + st.c + '"/>'; });
+    } else if(DRAW_PEND.t1 != null){
+      out += drawOneSvg({ t: DRAW_TOOL, t1: DRAW_PEND.t1, p1: DRAW_PEND.p1, t2: DRAW_PEND.t2, p2: DRAW_PEND.p2, c: st.c, w: st.w, dash: 'dashed' }, X, Y, r.width, r.height, false);
+      const x1 = X(DRAW_PEND.t1), y1 = Y(DRAW_PEND.p1), x2 = X(DRAW_PEND.t2), y2 = Y(DRAW_PEND.p2);
+      if(x1 != null && y1 != null) out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="4" fill="' + st.c + '"/>';
+      if(x2 != null && y2 != null) out += '<circle cx="' + x2 + '" cy="' + y2 + '" r="4" fill="' + st.c + '"/>';
     }
   }
   svg.innerHTML = out;
@@ -8696,9 +9099,10 @@ function renderDraw(){
     const it = items[DSEL];
     if(it && STK.tk){
       let hx = null, hy = null;
-      if(it.t === 'h'){ hx = r.width - 22; hy = Y(it.p); }
-      else if(it.t === 'txt'){ hx = X(it.t1); hy = Y(it.p1) - 18; }
-      else { hx = X(it.t2); hy = Y(it.t2 === undefined ? it.p1 : it.p2); }
+      if(it.t === 'h'){ hx = r.width - 28; hy = Y(it.p); }
+      else if(Array.isArray(it.pts) && it.pts.length){ hx = X(it.pts[it.pts.length - 1].t); hy = Y(it.pts[it.pts.length - 1].p); }
+      else if(it.t === 'txt' || it.t === 'plbl' || it.t === 'v' || it.t === 'cross' || it.t === 'hray'){ hx = X(it.t1); hy = Y(it.p1) - 18; }
+      else { hx = X(it.t2); hy = Y(it.p2); }
       if(hx != null && hy != null && isFinite(hx) && isFinite(hy)){
         del.style.display = 'block';
         del.style.left = Math.max(2, Math.min(r.width - 30, hx)) + 'px';
@@ -8727,10 +9131,7 @@ function syncDrawLock(){
   const locked = !!(DRAW_TOOL || DDRAG || BRUSH);
   try {
     if(STK && STK.main){
-      STK.main.applyOptions({
-        handleScroll: !locked,
-        handleScale: !locked
-      });
+      STK.main.applyOptions({ handleScroll: !locked, handleScale: !locked });
     }
   } catch(e){}
   const box = document.getElementById('chart');
@@ -8767,62 +9168,76 @@ function wireDraw(tk){
   drawBar(tk);
   const hit = ensureDrawHit();
   syncDrawLock();
+  drawStyleBarSync();
   const box = document.getElementById('chart');
   if(!box) return;
   let dragDraw = false, downXY = null;
   const finishTool = (tk2) => {
-    if(!fstGet().dmode){ DRAW_TOOL = ''; try { fsRailBuild(tk2); fsFavBarBuild(tk2); } catch(e){} }
-    syncDrawLock(); renderDraw();
+    const cnt = drawItems(tk2).length;
+    if(cnt > 0) DSEL = cnt - 1;
+    if(!fstGet().dmode){ DRAW_TOOL = ''; try { fsRailBuild(tk2); fsFavBarBuild(tk2); drawBar(tk2); } catch(e){} }
+    syncDrawLock(); renderDraw(); drawStyleBarSync();
   };
   const onDrawDown = (ev, targetEl) => {
     if(!DRAW_TOOL || !STK.main || !STK.cs) return;
-    ev.stopPropagation();
-    ev.preventDefault();
+    ev.stopPropagation(); ev.preventDefault();
     try { targetEl.setPointerCapture(ev.pointerId); } catch(e){}
     const pt = drawCoordAt(box, ev.clientX, ev.clientY);
     if(!pt) return;
-    const tk2 = STK.tk, items = drawItems(tk2);
-    if(DRAW_TOOL === 'brush'){
-      BRUSH = { pts:[{ t:pt.t, p:pt.p }], xy:[{ x:pt.x, y:pt.y }] };
+    const tk2 = STK.tk, items = drawItems(tk2), st = drawStyleGet();
+    if(DRAW_TOOL === 'brush' || DRAW_TOOL === 'hl'){
+      BRUSH = { kind: DRAW_TOOL, pts:[{ t:pt.t, p:pt.p }], xy:[{ x:pt.x, y:pt.y }] };
       syncDrawLock(); renderDraw(); return;
     }
     if(DRAW_TOOL === 'h'){
-      items.push({ t:'h', p:pt.p, c:drawColor() });
-      DRAW_REDO = []; drawSave(tk2, items);
-      finishTool(tk2); return;
+      items.push({ t:'h', p:pt.p, c:st.c, w:st.w, dash:st.dash });
+      DRAW_REDO = []; drawSave(tk2, items); finishTool(tk2); return;
     }
-    if(DRAW_TOOL === 'v'){
-      items.push({ t:'v', t1:pt.t, p1:pt.p, c:drawColor() });
-      DRAW_REDO = []; drawSave(tk2, items);
-      finishTool(tk2); return;
+    if(DRAW_TOOL === 'hray' || DRAW_TOOL === 'v' || DRAW_TOOL === 'cross' || DRAW_TOOL === 'plbl'){
+      items.push({ t:DRAW_TOOL, t1:pt.t, p1:pt.p, c:st.c, w:st.w, dash:st.dash });
+      DRAW_REDO = []; drawSave(tk2, items); finishTool(tk2); return;
     }
     if(DRAW_TOOL === 'txt'){
       const s2 = prompt(t('draw_text') || 'Text', '');
-      if(s2){ items.push({ t:'txt', t1:pt.t, p1:pt.p, s:s2, c:drawColor() }); DRAW_REDO = []; drawSave(tk2, items); }
+      if(s2){ items.push({ t:'txt', t1:pt.t, p1:pt.p, s:s2, c:st.c }); DRAW_REDO = []; drawSave(tk2, items); }
       finishTool(tk2); return;
     }
     if(DRAW_TOOL === 'emoji'){
-      const em = prompt((LANG === 'ar' ? 'اكتب الإيموجي أو الرمز' : 'Emoji or symbol'), '🙂');
-      if(em){ items.push({ t:'txt', t1:pt.t, p1:pt.p, s:em, c:drawColor() }); DRAW_REDO = []; drawSave(tk2, items); }
+      const em = prompt((LANG === 'ar' ? 'اكتب الإيموجي أو الرمز' : 'Emoji or symbol'), '🎯');
+      if(em){ items.push({ t:'txt', t1:pt.t, p1:pt.p, s:em, c:st.c }); DRAW_REDO = []; drawSave(tk2, items); }
       finishTool(tk2); return;
     }
     if(DRAW_TOOL === 'measure'){
       if(!MEAS || MEAS.done){ MEAS = { t1:pt.t, p1:pt.p, t2:pt.t, p2:pt.p, done:false }; dragDraw = true; downXY = { x:ev.clientX, y:ev.clientY }; renderDraw(); return; }
       MEAS.t2 = pt.t; MEAS.p2 = pt.p; MEAS.done = true; renderDraw();
-      setTimeout(() => { MEAS = null; renderDraw(); }, 4500);
+      setTimeout(() => { MEAS = null; renderDraw(); }, 5000);
       return;
     }
+    /* Multi-point tools: Parallel Channel (3), Pitchfork (3), Fib Extension (3), Triangle (3), ABCD (4), Elliott (6), Path (N) */
+    const needPts = TOOL_PTS[DRAW_TOOL] || 0;
+    if(needPts > 0 || DRAW_TOOL === 'path'){
+      if(!DRAW_PEND || !Array.isArray(DRAW_PEND.pts)) DRAW_PEND = { pts: [{ t:pt.t, p:pt.p }], cur: { t:pt.t, p:pt.p } };
+      else DRAW_PEND.pts.push({ t:pt.t, p:pt.p });
+      if(needPts > 0 && DRAW_PEND.pts.length >= needPts){
+        items.push({ t:DRAW_TOOL, pts:DRAW_PEND.pts.slice(), c:st.c, w:st.w, dash:st.dash });
+        DRAW_PEND = null; DRAW_REDO = []; drawSave(tk2, items);
+        finishTool(tk2);
+      } else {
+        renderDraw(); drawStyleBarSync();
+      }
+      return;
+    }
+    /* Standard 2-point tools (tl, ray, ext, rect, ell, arrow, fib, gannbox, prange, long, short, callout) */
     if(!DRAW_PEND){
       DRAW_PEND = { t1:pt.t, p1:pt.p, t2:pt.t, p2:pt.p };
-      dragDraw = true;
-      downXY = { x:ev.clientX, y:ev.clientY };
-      syncDrawLock(); renderDraw();
-      return;
+      dragDraw = true; downXY = { x:ev.clientX, y:ev.clientY };
+      syncDrawLock(); renderDraw(); return;
     }
-    items.push({ t:DRAW_TOOL, t1:DRAW_PEND.t1, p1:DRAW_PEND.p1, t2:pt.t, p2:pt.p, c:drawColor() });
+    const rec = { t:DRAW_TOOL, t1:DRAW_PEND.t1, p1:DRAW_PEND.p1, t2:pt.t, p2:pt.p, c:st.c, w:st.w, dash:st.dash };
+    if(DRAW_TOOL === 'callout') rec.s = prompt(LANG === 'ar' ? 'نص الملاحظة' : 'Callout text', fmt(DRAW_PEND.p1)) || fmt(DRAW_PEND.p1);
+    items.push(rec);
     DRAW_PEND = null; dragDraw = false; downXY = null; DRAW_REDO = [];
-    drawSave(tk2, items);
-    finishTool(tk2);
+    drawSave(tk2, items); finishTool(tk2);
   };
   const onDrawMove = (ev) => {
     if(!STK.main || !STK.cs) return;
@@ -8844,18 +9259,21 @@ function wireDraw(tk){
     if(DRAW_PEND && DRAW_TOOL){
       ev.stopPropagation(); ev.preventDefault();
       const pt = drawCoordAt(box, ev.clientX, ev.clientY);
-      if(pt){ DRAW_PEND.t2 = pt.t; DRAW_PEND.p2 = pt.p; renderDraw(); }
+      if(pt){
+        if(Array.isArray(DRAW_PEND.pts)) DRAW_PEND.cur = { t:pt.t, p:pt.p };
+        else { DRAW_PEND.t2 = pt.t; DRAW_PEND.p2 = pt.p; }
+        renderDraw();
+      }
       return;
     }
   };
   const onDrawUp = (ev) => {
     if(BRUSH){
-      const st = BRUSH; BRUSH = null;
-      if(st.pts.length > 1){
-        const items = drawItems(STK.tk);
-        items.push({ t:'brush', pts:st.pts, c:drawColor() });
-        DRAW_REDO = []; drawSave(STK.tk, items);
-        finishTool(STK.tk);
+      const br = BRUSH; BRUSH = null;
+      if(br.pts.length > 1){
+        const items = drawItems(STK.tk), st = drawStyleGet();
+        items.push({ t:br.kind || 'brush', pts:br.pts, c:st.c, w:st.w });
+        DRAW_REDO = []; drawSave(STK.tk, items); finishTool(STK.tk);
       } else { syncDrawLock(); renderDraw(); }
     }
     if(dragDraw && downXY){
@@ -8864,20 +9282,20 @@ function wireDraw(tk){
       if(moved > 14){
         if(MEAS && !MEAS.done){
           MEAS.done = true; renderDraw();
-          setTimeout(() => { MEAS = null; renderDraw(); }, 4500);
-        } else if(DRAW_PEND && DRAW_TOOL && DRAW_PEND.t2 != null){
-          const tk2 = STK.tk, items = drawItems(tk2);
-          items.push({ t:DRAW_TOOL, t1:DRAW_PEND.t1, p1:DRAW_PEND.p1, t2:DRAW_PEND.t2, p2:DRAW_PEND.p2, c:drawColor() });
+          setTimeout(() => { MEAS = null; renderDraw(); }, 5000);
+        } else if(DRAW_PEND && !Array.isArray(DRAW_PEND.pts) && DRAW_TOOL && DRAW_PEND.t2 != null){
+          const tk2 = STK.tk, items = drawItems(tk2), st = drawStyleGet();
+          const rec = { t:DRAW_TOOL, t1:DRAW_PEND.t1, p1:DRAW_PEND.p1, t2:DRAW_PEND.t2, p2:DRAW_PEND.p2, c:st.c, w:st.w, dash:st.dash };
+          if(DRAW_TOOL === 'callout') rec.s = prompt(LANG === 'ar' ? 'نص الملاحظة' : 'Callout text', fmt(DRAW_PEND.p1)) || fmt(DRAW_PEND.p1);
+          items.push(rec);
           DRAW_PEND = null; DRAW_REDO = [];
-          drawSave(tk2, items);
-          finishTool(tk2);
+          drawSave(tk2, items); finishTool(tk2);
         }
       }
     }
   };
   if(hit && !hit.__dwire){
     hit.__dwire = true;
-    /* Block raw touch events on the glass overlay so mobile browsers/LightweightCharts never scroll or pan */
     ['touchstart','touchmove','touchend'].forEach(evn => hit.addEventListener(evn, e => { e.stopPropagation(); e.preventDefault(); }, { passive: false }));
     hit.addEventListener('pointerdown', ev => onDrawDown(ev, hit));
     hit.addEventListener('pointermove', onDrawMove);
@@ -8885,7 +9303,6 @@ function wireDraw(tk){
   }
   if(!box.__dwire){
     box.__dwire = true;
-    /* When no drawing tool is active, allow selecting/dragging existing drawings without panning the chart */
     box.addEventListener('touchmove', ev => { if(DDRAG || DRAW_TOOL || BRUSH){ ev.stopPropagation(); ev.preventDefault(); } }, { passive: false, capture: true });
     box.addEventListener('pointerdown', ev => {
       if(DRAW_TOOL || !STK.main || !STK.cs) return;
@@ -8898,25 +9315,23 @@ function wireDraw(tk){
         DDRAG = { x:ev.clientX, y:ev.clientY, it:JSON.parse(JSON.stringify(drawItems(STK.tk)[i])) };
         syncDrawLock();
       }
-      renderDraw();
+      renderDraw(); drawStyleBarSync();
     }, true);
     box.addEventListener('pointermove', ev => {
       if(!DDRAG || !STK.main || !STK.cs) return;
       ev.stopPropagation(); ev.preventDefault();
       const rb = box.getBoundingClientRect();
       const ts = STK.main.timeScale(), cs = STK.cs;
-      const t0 = ts.coordinateToTime(DDRAG.x - rb.left);
-      const t1 = ts.coordinateToTime(ev.clientX - rb.left);
-      const p0 = cs.coordinateToPrice(DDRAG.y - rb.top);
-      const p1 = cs.coordinateToPrice(ev.clientY - rb.top);
+      const t0 = ts.coordinateToTime(DDRAG.x - rb.left), t1 = ts.coordinateToTime(ev.clientX - rb.left);
+      const p0 = cs.coordinateToPrice(DDRAG.y - rb.top), p1 = cs.coordinateToPrice(ev.clientY - rb.top);
       if(p0 == null || p1 == null) return;
-      const dp = p1 - p0;
-      const dt = (t0 != null && t1 != null) ? (t1 - t0) : 0;
+      const dp = p1 - p0, dt = (t0 != null && t1 != null) ? (t1 - t0) : 0;
       const items = drawItems(STK.tk), it = items[DSEL];
       if(!it) return;
       const src = DDRAG.it;
       if(it.t === 'h') it.p = src.p + dp;
-      else if(it.t === 'txt'){ it.t1 = src.t1 + dt; it.p1 = src.p1 + dp; }
+      else if(Array.isArray(src.pts)) it.pts = src.pts.map(q => ({ t: q.t + dt, p: q.p + dp }));
+      else if(it.t === 'txt' || it.t === 'plbl' || it.t === 'hray' || it.t === 'v' || it.t === 'cross'){ it.t1 = src.t1 + dt; it.p1 = src.p1 + dp; }
       else { it.t1 = src.t1 + dt; it.p1 = src.p1 + dp; it.t2 = src.t2 + dt; it.p2 = src.p2 + dp; }
       drawSave(STK.tk, items); renderDraw();
     }, true);
@@ -8931,7 +9346,7 @@ function wireDraw(tk){
       ev.stopPropagation();
       const items = drawItems(STK.tk);
       if(DSEL >= 0){ items.splice(DSEL, 1); drawSave(STK.tk, items); }
-      DSEL = -1; renderDraw();
+      DSEL = -1; renderDraw(); drawStyleBarSync();
     };
   }
 }
@@ -12444,38 +12859,40 @@ function fsFavBarBuild(tk){
 function fsRailBuild(tk){
   const rail = document.getElementById('fsrail'); if(!rail) return;
   const st = fstGet();
+  const ar = (LANG === 'ar');
   const pick = (k, ic, lbl) => '<button data-fstool="' + k + '" class="' + ((k === 'sel' ? !DRAW_TOOL : DRAW_TOOL === k) ? 'on' : '') + '" title="' + lbl + '">' + fsvg(ic) + '<span class="lbl">' + lbl + '</span></button>';
   const fly = (id, ic, lbl) => '<button data-fsfly="' + id + '" title="' + lbl + '">' + fsvg(ic) + '<span class="lbl">' + lbl + '</span></button>';
   let h = '';
-  h += pick('sel', 'sel', (LANG === 'ar' ? 'تحديد' : 'Select'));
+  h += pick('sel', 'sel', (ar ? 'تحديد' : 'Select'));
+  h += '<button data-fslib="1" title="' + (ar ? 'كل أدوات الرسم (29 أداة)' : 'All Drawing Tools (29)') + '" style="color:#38BDF8;font-size:15px;font-weight:800">▦</button>';
+  h += fly('lines', 'tl', (ar ? 'خطوط الاتجاه' : 'Trend Lines'));
+  h += fly('chan', 'lines', (ar ? 'قنوات وموجات' : 'Channels & Waves'));
+  h += fly('fib', 'fib', (ar ? 'فيبوناتشي وجان' : 'Fib & Gann'));
+  h += fly('risk', 'meas', (ar ? 'صفقات شراء/بيع وقياس' : 'Long/Short & Risk'));
+  h += fly('shape', 'rect', (ar ? 'أشكال ورسم حر' : 'Shapes & Brush'));
+  h += fly('annot', 'txt', (ar ? 'تعليقات وأسهم' : 'Annotations'));
   const barEl = document.getElementById('dtbar');
-  h += '<button data-fsbar="1" class="' + (barEl && barEl.classList.contains('on') ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'شريط الأدوات' : 'Drawing tools') + '">' + fsvg('dmod') + '<span class="lbl">' + (LANG === 'ar' ? 'أدوات' : 'Tools') + '</span></button>';
-  h += pick('tl', 'tl', drawLabel('tl'));
-  h += fly('lines', 'lines', (LANG === 'ar' ? 'خطوط' : 'Lines'));
-  h += fly('pat', 'pat', (LANG === 'ar' ? 'أنماط' : 'Patterns'));
-  h += pick('fib', 'fib', drawLabel('fib'));
-  h += pick('brush', 'brush', (LANG === 'ar' ? 'رسم حر' : 'Brush'));
-  h += pick('txt', 'txt', drawLabel('txt'));
-  h += pick('emoji', 'emoji', (LANG === 'ar' ? 'ملصق' : 'Sticker'));
+  h += '<button data-fsbar="1" class="' + (barEl && barEl.classList.contains('on') ? 'on' : '') + '" title="' + (ar ? 'الشريط السريع' : 'Quick bar') + '">' + fsvg('dmod') + '</button>';
   h += '<div class="sep"></div>';
-  h += pick('measure', 'meas', drawLabel('measure'));
-  h += fly('zoom', 'zoom', (LANG === 'ar' ? 'تكبير' : 'Zoom'));
-  h += '<button data-fstog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="Magnet">' + fsvg('mag') + '</button>';
-  h += '<button data-fstog="dmode" class="' + (st.dmode ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'قفل أداة الرسم' : 'Stay in drawing mode') + '">' + fsvg('dmod') + '</button>';
-  h += '<button data-fstog="lock" class="' + (st.lock ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'قفل الرسم' : 'Lock drawings') + '">' + fsvg('lock') + '</button>';
-  h += '<button data-fstog="hide" class="' + (st.hide ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'إخفاء الرسومات' : 'Hide drawings') + '">' + fsvg('eye') + '</button>';
-  h += '<button data-fsdel="1" title="' + (LANG === 'ar' ? 'حذف الرسومات' : 'Delete drawings') + '">' + fsvg('trash') + '</button>';
+  h += fly('zoom', 'zoom', (ar ? 'تكبير' : 'Zoom'));
+  h += '<button data-fstog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="' + (ar ? 'مغناطيس الشموع' : 'Magnet') + '">' + fsvg('mag') + '</button>';
+  h += '<button data-fstog="dmode" class="' + (st.dmode ? 'on' : '') + '" title="' + (ar ? 'رسم مستمر' : 'Stay in drawing mode') + '">' + fsvg('dmod') + '</button>';
+  h += '<button data-fstog="lock" class="' + (st.lock ? 'on' : '') + '" title="' + (ar ? 'قفل الرسومات' : 'Lock drawings') + '">' + fsvg('lock') + '</button>';
+  h += '<button data-fstog="hide" class="' + (st.hide ? 'on' : '') + '" title="' + (ar ? 'إخفاء الرسومات' : 'Hide drawings') + '">' + fsvg('eye') + '</button>';
+  h += '<button data-fsdel="1" title="' + (ar ? 'حذف كل الرسومات' : 'Delete drawings') + '">' + fsvg('trash') + '</button>';
   h += '<div class="sep"></div>';
-  h += '<button data-fsopen="ct" title="' + t('ct_title') + '">' + fsvg('dmod') + '</button>';
+  h += '<button data-fsopen="ct" title="' + t('ct_title') + '">' + fsvg('pat') + '</button>';
   h += '<button data-fsopen="ind" title="' + t('ind_title') + '" style="font-style:italic;font-weight:800">ƒx</button>';
-  h += '<button data-fsopen="cmp" title="' + (LANG === 'ar' ? 'مقارنة %' : 'Compare %') + '">⇄</button>';
+  h += '<button data-fsopen="cmp" title="' + (ar ? 'مقارنة %' : 'Compare %') + '">⇄</button>';
   h += '<button data-fsundo="1" title="' + t('undo') + '">↶</button>';
   h += '<button data-fsredo="1" title="' + t('redo') + '">↷</button>';
-  h += '<button data-fsact="shot" title="' + (LANG === 'ar' ? 'صورة للشارت' : 'Screenshot') + '">⤓</button>';
+  h += '<button data-fsact="shot" title="' + (ar ? 'صورة للشارت بالرسومات' : 'Screenshot with drawings') + '">⤓</button>';
   h += '<button data-fsact="fit" title="' + t('reset_view') + '">⇔</button>';
   h += '<button data-fsopen="set" title="' + t('settings') + '">⚙</button>';
   rail.innerHTML = h;
 
+  const libB = rail.querySelector('[data-fslib]');
+  if(libB) libB.onclick = ev => { ev.stopPropagation(); openDrawLibrary(tk); };
   rail.querySelectorAll('[data-fsopen]').forEach(b => b.onclick = ev => {
     ev.stopPropagation();
     const w = b.getAttribute('data-fsopen');
@@ -12500,6 +12917,7 @@ function fsRailBuild(tk){
     const b2 = document.getElementById('dtbar'); if(!b2) return;
     const nowOn = !b2.classList.contains('on');
     b2.classList.toggle('on', nowOn);
+    document.body.classList.toggle('dt-open', nowOn);
     barBtn.classList.toggle('on', nowOn);
     try { localStorage.setItem('ac-dtbar', nowOn ? '1' : '0'); } catch(e){}
   };
@@ -12507,22 +12925,31 @@ function fsRailBuild(tk){
     ev.stopPropagation();
     const k = b.getAttribute('data-fstool');
     DRAW_TOOL = (k === 'sel') ? '' : k;
-    DRAW_PEND = null; if(k !== 'measure') MEAS = null;
-    fsRailBuild(tk); fsFavBarBuild(tk); syncDrawLock();
+    DRAW_PEND = null; DSEL = -1; if(k !== 'measure') MEAS = null;
+    fsRailBuild(tk); fsFavBarBuild(tk); drawBar(tk); syncDrawLock(); drawStyleBarSync();
   });
+  const FLY_GROUPS = {
+    lines: ['tl','ray','ext','h','hray','v','cross'],
+    chan:  ['pchan','pitch','ew5','abcd'],
+    fib:   ['fib','fibext','gannbox'],
+    risk:  ['long','short','prange','measure'],
+    shape: ['rect','tri','ell','path','brush','hl'],
+    annot: ['arrow','callout','plbl','txt','emoji']
+  };
   rail.querySelectorAll('[data-fsfly]').forEach(b => b.onclick = ev => {
     ev.stopPropagation();
     const id = b.getAttribute('data-fsfly');
+    if(id === 'zoom'){
+      fsFly(b, [['1', '＋', ar ? 'تكبير' : 'Zoom in'], ['-1', '－', ar ? 'تصغير' : 'Zoom out']], q => fsZoom(+q));
+      return;
+    }
+    const keys = FLY_GROUPS[id];
+    if(!keys) return;
     const favs = fsFavTools();
     const itemOf = (k) => [k, FSICON[k] ? fsvg(k, 16) : drawGlyph(k), drawLabel(k), DRAW_TOOL === k, favs.indexOf(k) >= 0 ? '★' : '☆', favs.indexOf(k) >= 0];
-    if(id === 'lines') fsFly(b, [itemOf('h'), itemOf('tl'), itemOf('ray')],
-      q => { DRAW_TOOL = q; DRAW_PEND = null; fsRailBuild(tk); fsFavBarBuild(tk); syncDrawLock(); },
+    fsFly(b, keys.map(itemOf),
+      q => { DRAW_TOOL = q; DRAW_PEND = null; DSEL = -1; fsRailBuild(tk); fsFavBarBuild(tk); drawBar(tk); syncDrawLock(); drawStyleBarSync(); },
       k => fsToggleDrawFav(k, tk));
-    else if(id === 'pat') fsFly(b, [itemOf('fib'), itemOf('rect'), itemOf('ell'), itemOf('arrow')],
-      q => { DRAW_TOOL = q; DRAW_PEND = null; fsRailBuild(tk); fsFavBarBuild(tk); syncDrawLock(); },
-      k => fsToggleDrawFav(k, tk));
-    else if(id === 'zoom') fsFly(b, [['1', '＋', LANG === 'ar' ? 'تكبير' : 'Zoom in'], ['-1', '－', LANG === 'ar' ? 'تصغير' : 'Zoom out']],
-      q => fsZoom(+q));
   });
   rail.querySelectorAll('[data-fstog]').forEach(b => b.onclick = ev => {
     ev.stopPropagation();
@@ -12531,8 +12958,8 @@ function fsRailBuild(tk){
   const delBtn = rail.querySelector('[data-fsdel]');
   if(delBtn) delBtn.onclick = ev => {
     ev.stopPropagation();
-    if(!confirm((LANG === 'ar' ? 'حذف كل الرسومات على الشارت؟' : 'Delete all drawings on this chart?'))) return;
-    drawSave(STK.tk, []); DRAW_PEND = null; MEAS = null; renderDraw();
+    if(!confirm((ar ? 'حذف كل الرسومات على الشارت؟' : 'Delete all drawings on this chart?'))) return;
+    drawSave(STK.tk, []); DRAW_PEND = null; MEAS = null; DSEL = -1; renderDraw(); drawStyleBarSync();
   };
 }
 
@@ -12690,30 +13117,46 @@ function fsShot(tk){
     ctx.fillText('alfachart · egx', cv.width - padX, 38 * dpr);
     ctx.textAlign = 'left';
 
-    /* Draw chart canvases below header */
+    /* Draw chart canvases + user drawings SVG below header */
     wrap.querySelectorAll('canvas').forEach(c2 => {
       const r = c2.getBoundingClientRect();
       try { ctx.drawImage(c2, (r.left - wr.left) * dpr, hdrH + (r.top - wr.top) * dpr, r.width * dpr, r.height * dpr); } catch(e){}
     });
-
-    /* Subtle bottom-left watermark */
-    ctx.save();
-    ctx.globalAlpha = 0.28;
-    ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
-    ctx.font = '700 ' + Math.round(11 * dpr) + 'px system-ui,sans-serif';
-    ctx.fillText('AlfaChart · EGX', padX, cv.height - 10 * dpr);
-    ctx.restore();
-
-    const dataUrl = cv.toDataURL('image/png');
-    const fname = 'AlfaChart-' + tk + '-' + ANA.tf + '.png';
-    if(window.AlfaAndroid && typeof window.AlfaAndroid.savePng === 'function'){
-      window.AlfaAndroid.savePng(dataUrl, fname);
+    const finishExport = () => {
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
+      ctx.font = '700 ' + Math.round(11 * dpr) + 'px system-ui,sans-serif';
+      ctx.fillText('AlfaChart · EGX', padX, cv.height - 10 * dpr);
+      ctx.restore();
+      const dataUrl = cv.toDataURL('image/png');
+      const fname = 'AlfaChart-' + tk + '-' + ANA.tf + '.png';
+      if(window.AlfaAndroid && typeof window.AlfaAndroid.savePng === 'function'){
+        window.AlfaAndroid.savePng(dataUrl, fname);
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    const svgEl = document.getElementById('drawSvg');
+    if(svgEl && svgEl.innerHTML.trim()){
+      const sr = svgEl.getBoundingClientRect();
+      const xml = new XMLSerializer().serializeToString(svgEl);
+      const blob = new Blob([xml], { type:'image/svg+xml;charset=utf-8' });
+      const u = URL.createObjectURL(blob);
+      const im = new Image();
+      im.onload = () => {
+        try { ctx.drawImage(im, (sr.left - wr.left) * dpr, hdrH + (sr.top - wr.top) * dpr, sr.width * dpr, sr.height * dpr); } catch(e){}
+        URL.revokeObjectURL(u);
+        finishExport();
+      };
+      im.onerror = () => { URL.revokeObjectURL(u); finishExport(); };
+      im.src = u;
       return;
     }
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = fname;
-    document.body.appendChild(a); a.click(); a.remove();
+    finishExport();
   } catch(e){}
 }
 function lgWireDrag(){
@@ -12723,7 +13166,8 @@ function lgWireDrag(){
 }
 function fsWorkspace(tk){
   if(!stkFsOn()){
-    ['fshead','fstop','fsrail','fsRailTab','fsFavBar'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); });
+    ['fshead','fstop','fsrail','fsRailTab','fsFavBar','drawStyleBar'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); });
+    DRAW_TOOL = ''; DRAW_PEND = null; DSEL = -1;
     fsCloseFly();
     return;
   }
