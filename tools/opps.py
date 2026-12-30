@@ -291,8 +291,11 @@ def main():
         "rule": "close through a swing or range level with volume >= 0.8x the 20-bar average, or a pullback holding EMA 50 inside the trend",
         "min_value": MIN_VALUE,
         "count": len(rows_out),
+        # the split has to add up to the count it sits next to: it is counted from the same list,
+        # and a frame we did not name still gets counted instead of vanishing from the sum
         "count_D": len([x for x in rows_out if x["tf"] == "D"]),
         "count_60": len([x for x in rows_out if x["tf"] == "60"]),
+        "count_other": len([x for x in rows_out if x["tf"] not in ("D", "60")]),
         "rows": rows_out,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -312,14 +315,16 @@ def main():
         # a notification is read in one glance on a lock screen: the split, the names, then the
         # strongest one with the number that makes it strong. Separate lines, not one long string.
         "body_ar": "\n".join([x for x in [
-            ("%d يومي · %d ساعة" % (payload["count_D"], payload["count_60"])),
+            ("%d يومي · %d ساعة" % (payload["count_D"], payload["count_60"])) +
+                ((" · %d غيرها" % payload["count_other"]) if payload.get("count_other") else ""),
             ("أقواها: " + " · ".join(x["ticker"] for x in top)) if top else "",
             (lambda t: ("%s — كسر %s بحجم %s×" % (t["ticker"], ("%g" % t["level"]) if t.get("level") is not None else "—",
                                                    ("%g" % t["vol_ratio"]) if t.get("vol_ratio") is not None else "—")) if t.get("type") == "breakout"
                         else ("%s — ارتداد من %s" % (t["ticker"], ("%g" % t["level"]) if t.get("level") is not None else "—")))(top[0]) if top else "",
         ] if x]),
         "body_en": "\n".join([x for x in [
-            ("%d daily · %d hourly" % (payload["count_D"], payload["count_60"])),
+            ("%d daily · %d hourly" % (payload["count_D"], payload["count_60"])) +
+                ((" · %d other" % payload["count_other"]) if payload.get("count_other") else ""),
             ("strongest: " + " · ".join(x["ticker"] for x in top)) if top else "",
             (lambda t: ("%s — broke %s on %s× volume" % (t["ticker"], ("%g" % t["level"]) if t.get("level") is not None else "—",
                                                    ("%g" % t["vol_ratio"]) if t.get("vol_ratio") is not None else "—")) if t.get("type") == "breakout"
