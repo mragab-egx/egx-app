@@ -1152,7 +1152,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '285 · ارتفاع الشيت على الموبايل';
+window.__PREVIEW_ROUND__ = '286 · الجلسة تتبع الساعة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1727,7 +1727,12 @@ function liveQuoteFor(tk, isIdx){
   return (row && row.c != null && isFinite(row.c)) ? row.c : null;
 }
 /* a snapshot from the running session is the market being open, whatever the daily file says */
-function sessionLive(){ return !!(S.liveFresh || (S.meta && S.meta.session_state === 'open')); }
+function sessionLive(){
+  /* the clock has the last word: a live snapshot or a stale meta flag must not keep saying
+     «الجلسة مفتوحة» after the 14:30 close */
+  if(!mktOpen('egx')) return false;
+  return !!(S.liveFresh || (S.meta && S.meta.session_state === 'open'));
+}
 function sessionState(mk){
   if(S.liveFresh) return 'on';            /* a snapshot from the running session beats the calendar */
   const open = mktOpen(mk || 'egx');
