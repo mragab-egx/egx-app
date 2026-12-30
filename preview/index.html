@@ -1125,7 +1125,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '269 · ثمانية أرباع';
+window.__PREVIEW_ROUND__ = '270 · نسبة من الإغلاق الرسمي';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1491,7 +1491,19 @@ async function loadData(){
         const r = S.official.rows[tk];
         if(r && r.chg != null){
           q.change_official = r.chg;
-          q.change_pct = r.chg;                       /* the official number is the one shown */
+          /* The official percentage belongs to the official close. While a newer trade exists the
+             page is showing a live price, so the change must be measured from that official close —
+             a live price with yesterday's percentage is neither number. */
+          const offDay = String(S.official.date || '');
+          const liveDay = String(q.last_trade || '');
+          const sameClose = (r.close != null && q.last != null && Math.abs(r.close - q.last) < 0.0005);
+          if(sameClose || !liveDay || liveDay <= offDay){
+            q.change_pct = r.chg;                     /* the price IS the official close */
+            if(r.close != null) q.prev_close = r.close;
+          } else if(r.close){
+            q.change_pct = Math.round((q.last - r.close) / r.close * 10000) / 100;
+            q.prev_close = r.close;                   /* the base is the official close, not the series' */
+          }
         }
       });
     }
