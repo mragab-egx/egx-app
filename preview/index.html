@@ -1125,7 +1125,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '270 · نسبة من الإغلاق الرسمي';
+window.__PREVIEW_ROUND__ = '271 · نسبة الجلسة من تغذية الجلسة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1649,7 +1649,9 @@ async function loadLive(){
         const derived = (q.prev_close) ? (q.last / q.prev_close - 1) * 100 : null;
         q.chg_derived = derived;
         const official = (q.change_official != null) ? q.change_official : null;
-        q.change_pct = (official != null) ? official : row.chg;
+        /* the live feed's percentage belongs to the live price; the official one belongs to the
+           official close, so it only wins when the feed carries no percentage of its own */
+        q.change_pct = (row.chg != null) ? row.chg : official;
         q.chg_conflict = (derived != null && Math.abs(derived - q.change_pct) > 0.25);
       }
       if(row.vol != null) q.volume = row.vol;
