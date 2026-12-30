@@ -1071,7 +1071,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '258 · فريم المؤشر';
+window.__PREVIEW_ROUND__ = '259 · ساعة السوق العالمي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1419,6 +1419,7 @@ async function loadData(){
     jget('../data/egx/indices.json'), jget('../data/global/quotes.json'), jget('../data/egx/inflation.json'),
  jget('../data/egx/inflation_history.json'),
     jget('../data/news.json'), jget('../config.json'), jget('../data/alerts.json').catch(function(){ return null; })]);
+  try { S.gmeta = await jget('../data/global/meta.json'); } catch(e){ S.gmeta = null; }
   try { S.divs = await jget('../data/egx/dividends.json'); } catch(e){ S.divs = null; }
   S.divs = S.divs || {};
   S.meta = meta; S.overview = ov || null; S.fund = (fund && fund.items) ? fund.items : {}; S.fundAt = (fund && fund.updated) || null; S.symbols = syms || []; S.indices = idx || []; S.global = glob || []; S.inflation = inf || null; S.news = news || null;
@@ -1680,6 +1681,25 @@ function liveLabel(){
 }
 /* the chip that sits next to Analyze: two short lines, right aligned, never a full-width bar */
 function pillLabel(){
+  /* a global instrument is not on the EGX clock: no session date, no 15-minute EGX delay —
+     only when the price was actually read */
+  if(typeof STK !== 'undefined' && STK && STK.isGlobal){
+    const ar = (LANG === 'ar');
+    const g = (S && S.gmeta) || null;
+    let when = '';
+    if(g && g.updated){
+      const dt = new Date(g.updated);
+      if(!isNaN(dt.getTime())){
+        const hh = String(dt.getHours()).padStart(2, '0'), mm = String(dt.getMinutes()).padStart(2, '0');
+        when = String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + ' · ' + hh + ':' + mm;
+      }
+    }
+    const gsym = STK.gsym || STK.tk || null;
+    const open = (typeof mktOpen === 'function' && gsym) ? mktOpen(mktKeyFor(gsym)) : null;
+    const top = (open === null) ? (ar ? 'سعر السوق' : 'Market price')
+              : (open ? (ar ? 'السوق شغال' : 'Market open') : (ar ? 'السوق مقفول' : 'Market closed'));
+    return '<span>' + top + '</span>' + (when ? '<span style="opacity:.85">' + (ar ? 'آخر قراءة ' : 'read ') + when + '</span>' : '');
+  }
   const d = sessionDateTxt();
   const L2 = S.live;
   let clock = '';
@@ -10077,7 +10097,7 @@ async function screenGlobalDetail(sym){
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
     ? '<span class="th-mktpill live"><span class="dot"></span><span class="pilltxt">' + pillLabel() + '</span></span>'
-    : '<span class="th-mktpill closed"><span class="dot"></span><span class="pilltxt"><span>' + t('mkt_closed') + '</span>' + (sessionDateTxt() ? '<span style="opacity:.8">· ' + sessionDateTxt() + '</span>' : '') + '</span></span>';
+    : '<span class="th-mktpill closed"><span class="dot"></span><span class="pilltxt">' + pillLabel() + '</span></span>';
   const tabsHtml =
     '<button class="thtab on" data-thtab="details">' + (LANG === 'ar' ? 'التفاصيل' : 'Details') + '</button>' +
     '<button class="thtab" data-thtab="news">' + (LANG === 'ar' ? 'الأخبار' : 'News') + '</button>';

@@ -90,4 +90,14 @@ for sym, name, group in INSTR:
     time.sleep(0.3)
 os.makedirs("data/global", exist_ok=True)
 json.dump(out, open("data/global/quotes.json", "w"), ensure_ascii=False, separators=(",", ":"))
+# When these prices were actually read. The app shows this instead of an EGX session stamp:
+# gold, oil and currencies do not close with the Egyptian exchange.
+try:
+    import datetime as _dt
+    json.dump({"updated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+               "source": "Yahoo chart endpoint (1d, 1mo range)", "instruments": len(out)},
+              open("data/global/meta.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    print("global meta written:", len(out), "instruments")
+except Exception as _e:
+    print("global meta skipped:", _e)
 print("global instruments:", len(out), "of", len(INSTR))
