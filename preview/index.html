@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '346 · شموع ٣٩٠ · عدّات الأخبار · أرقام AMOC';
+window.__PREVIEW_ROUND__ = '347 · شموع ٣٩٠ · عدّات الأخبار · أرقام AMOC';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6536,13 +6536,21 @@ function kcMount(bars, tk, height){
        100px, and at a 300px chart three of them used the whole box: the price pane came out 0px
        tall and the candles drew nowhere. Fixed sizes leave the candles the biggest share. */
     const H = (height || 320);
+    const narrow = (window.innerWidth < 480);
     const volH = Math.max(40, Math.round(H * 0.16));
     const macdH = Math.max(44, Math.round(H * 0.18));
     const rsiH = Math.max(40, Math.round(H * 0.16));
-    const candleH = Math.max(80, H - volH - macdH - rsiH - 24);
-    try { KC.createIndicator({ name: 'VOL', calcParams: [], styles: {} }, false, { id: 'pane_vol', height: volH }); } catch(e){ try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: volH }); } catch(e2){} }
-    try { KC.createIndicator('MACD', false, { id: 'pane_macd', height: macdH }); } catch(e){}
-    try { KC.createIndicator('RSI', false, { id: 'pane_rsi', height: rsiH }); } catch(e){}
+    /* On a phone the price pane is what matters. Three indicator panes at the engine's own
+       100px each filled the whole 300px box and left the candles 0px tall, so a narrow screen
+       gets the volume pane only; the wider chart keeps all three. */
+    if(narrow){
+      try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: 64 }); } catch(e){}
+    } else {
+      try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: volH }); } catch(e){}
+      try { KC.createIndicator('MACD', false, { id: 'pane_macd', height: macdH }); } catch(e){}
+      try { KC.createIndicator('RSI', false, { id: 'pane_rsi', height: rsiH }); } catch(e){}
+    }
+    const candleH = Math.max(80, H - (narrow ? 64 : volH + macdH + rsiH) - 24);
     try { KC.setPaneOptions({ id: 'candle_pane', height: candleH }); } catch(e){}
     /* tapping a candle still shows its own open/high/low/close: the read-out the SVG had */
     const strip = document.getElementById('kcTip');
@@ -6563,9 +6571,11 @@ function kcMount(bars, tk, height){
        when the box changes, and a split that gives the price pane nothing is the whole bug */
     const setPanes = () => {
       try { KC.setPaneOptions({ id: 'candle_pane', height: candleH }); } catch(e){}
-      try { KC.setPaneOptions({ id: 'pane_vol', height: volH }); } catch(e){}
-      try { KC.setPaneOptions({ id: 'pane_macd', height: macdH }); } catch(e){}
-      try { KC.setPaneOptions({ id: 'pane_rsi', height: rsiH }); } catch(e){}
+      try { KC.setPaneOptions({ id: 'pane_vol', height: narrow ? 64 : volH }); } catch(e){}
+      if(!narrow){
+        try { KC.setPaneOptions({ id: 'pane_macd', height: macdH }); } catch(e){}
+        try { KC.setPaneOptions({ id: 'pane_rsi', height: rsiH }); } catch(e){}
+      }
     };
     const kick = () => { try { KC.resize(); } catch(e){} setPanes(); try { KC.resize(); } catch(e){} };
     requestAnimationFrame(kick); setTimeout(kick, 120); setTimeout(kick, 420); setTimeout(kick, 900);
@@ -6577,12 +6587,11 @@ function kcMount(bars, tk, height){
         const first = host2 && host2.firstElementChild && host2.firstElementChild.firstElementChild;
         const h2 = first ? first.getBoundingClientRect().height : 0;
         if(h2 < 30 && host2 && host2.getBoundingClientRect().height > 60){
+          /* nothing draws over the candles: strip every indicator pane and let the price fill */
           try { KC.removeIndicator('pane_vol'); } catch(e){}
           try { KC.removeIndicator('pane_macd'); } catch(e){}
           try { KC.removeIndicator('pane_rsi'); } catch(e){}
-          try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: volH }); } catch(e){}
-          try { KC.createIndicator('MACD', false, { id: 'pane_macd', height: macdH }); } catch(e){}
-          try { KC.createIndicator('RSI', false, { id: 'pane_rsi', height: rsiH }); } catch(e){}
+          try { KC.setPaneOptions({ id: 'candle_pane', height: host2.getBoundingClientRect().height - 26 }); } catch(e){}
           kick();
         }
       } catch(e){}
