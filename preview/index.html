@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '350 · قياس الفترة بإصبعين · وسطر بيانات الشمعة (فتح/أعلى/أدنى/إغلاق/تغيّر/حجم)';
+window.__PREVIEW_ROUND__ = '351 · قياس الفترة بإصبعين · وسطر بيانات الشمعة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6635,7 +6635,11 @@ function kcMount(bars, tk, height){
           const a = KC.convertFromPixel({ x: px0 - r.left, y: py0 - r.top }, 'candle_pane');
           const b = KC.convertFromPixel({ x: px1 - r.left, y: py1 - r.top }, 'candle_pane');
           if(!a || !b) return;
-          let ia = a.dataIndex, ib = b.dataIndex;
+          /* the engine answers with a data index that can sit past the last loaded bar, so both
+             ends are clamped into the series before anything is read from it */
+          const clamp = (i) => Math.max(0, Math.min(data.length - 1, i | 0));
+          let ia = (a.dataIndex == null ? null : clamp(a.dataIndex));
+          let ib = (b.dataIndex == null ? null : clamp(b.dataIndex));
           if(ia == null || ib == null) return;
           if(ia > ib){ const t2 = ia; ia = ib; ib = t2; }
           const A = data[ia], B = data[ib];
