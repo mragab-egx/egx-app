@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '331 · صفوف المحفظة من غير لوجو';
+window.__PREVIEW_ROUND__ = '332 · أجندة التوزيعات: قادم الأول';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4323,8 +4323,15 @@ function screenDividends(){
     const q = DIV_Q.trim().toLowerCase();
     list = list.filter(x => x.tk.toLowerCase().includes(q) || x.nm.toLowerCase().includes(q));
   }
-  if(DIV_FILT === 'yield') list.sort((a, b) => (b.yld || 0) - (a.yld || 0));
-  else list.sort((a, b) => b.sortDt.localeCompare(a.sortDt) || ((b.h.year || 0) - (a.h.year || 0)));
+  /* a calendar that only looks backwards is an archive, not a calendar: upcoming first, oldest
+     of the upcoming at the top, then what has already gone */
+  const TODAY_ISO = new Date().toISOString().slice(0, 10);
+  const isUp = (x) => String(x.h.payout_start || x.h.last_cum_date || '') >= TODAY_ISO;
+  const upList = list.filter(isUp).sort((a, b) => a.sortDt.localeCompare(b.sortDt));
+  const pastList = list.filter(x => !isUp(x));
+  if(DIV_FILT === 'yield'){ upList.sort((a, b) => (b.yld || 0) - (a.yld || 0)); pastList.sort((a, b) => (b.yld || 0) - (a.yld || 0)); }
+  else pastList.sort((a, b) => b.sortDt.localeCompare(a.sortDt) || ((b.h.year || 0) - (a.h.year || 0)));
+  list = upList.concat(pastList);
 
   const chips = [
     ['all', ar ? 'الكل' : 'All'],
@@ -4333,6 +4340,14 @@ function screenDividends(){
     ['usd', ar ? 'بالدولار USD' : 'USD'],
     ['stock', ar ? 'أسهم مجانية' : 'Stock Div']
   ];
+  const upCount = list.filter(isUp).length;
+  const upcomingNote = '<div class="dim" style="font-size:11.5px;line-height:1.55;margin-block:2px 8px">' +
+    (upCount
+      ? (ar ? 'قادم: ' + upCount + ' توزيع لسه ما صرفش — مرتب من الأقرب. واللي بعده أرشيف اللي فات.'
+            : 'Upcoming: ' + upCount + ' not paid yet, nearest first. Below it is the archive.')
+      : (ar ? 'مفيش توزيعات قادمة معلنة لحد دلوقتي — اللي تحت أرشيف توزيعات فاتت.'
+            : 'No upcoming dividends announced yet — everything below is the past archive.')) +
+    '</div>';
   const rowsHtml = list.slice(0, 100).map(x => {
     const h = x.h;
     /* one format for every coupon: two decimals, never a raw float */
@@ -4377,6 +4392,7 @@ function screenDividends(){
     /* five chips on a 390 screen: wrapping beats a row that scrolls, because the last chip
        was the one cut off at the left edge in Arabic */
     '<div class="chips" style="flex-wrap:wrap">' + chips.map(c => '<span class="chip ' + (DIV_FILT === c[0] ? 'on' : '') + '" data-df="' + c[0] + '">' + c[1] + '</span>').join('') + '</div>' +
+    upcomingNote +
     (list.length ? '<div class="card">' + rowsHtml + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const dq = document.getElementById('divQ');
   if(dq) dq.oninput = (e) => { DIV_Q = e.target.value; const p = e.target.selectionStart; screenDividends(); const n = document.getElementById('divQ'); if(n){ n.focus(); n.setSelectionRange(p, p); } };
