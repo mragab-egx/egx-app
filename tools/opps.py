@@ -309,10 +309,22 @@ def main():
         "empty": payload["count"] == 0,
         "title_ar": ("فرص النهاردة جاهزة — %d" % payload["count"]) if payload["count"] else "مفيش فرصة فنية النهاردة",
         "title_en": ("Today's setups are ready — %d" % payload["count"]) if payload["count"] else "No technical setups today",
-        "body_ar": (("%d يومي · %d ساعة" % (payload["count_D"], payload["count_60"])) +
-                    (" — أقواها: " + " · ".join(x["ticker"] for x in top) if top else "")),
-        "body_en": (("%d daily · %d hourly" % (payload["count_D"], payload["count_60"])) +
-                    (" — strongest: " + " · ".join(x["ticker"] for x in top) if top else "")),
+        # a notification is read in one glance on a lock screen: the split, the names, then the
+        # strongest one with the number that makes it strong. Separate lines, not one long string.
+        "body_ar": "\n".join([x for x in [
+            ("%d يومي · %d ساعة" % (payload["count_D"], payload["count_60"])),
+            ("أقواها: " + " · ".join(x["ticker"] for x in top)) if top else "",
+            (lambda t: ("%s — كسر %s بحجم %s×" % (t["ticker"], ("%g" % t["level"]) if t.get("level") is not None else "—",
+                                                   ("%g" % t["vol_ratio"]) if t.get("vol_ratio") is not None else "—")) if t.get("type") == "breakout"
+                        else ("%s — ارتداد من %s" % (t["ticker"], ("%g" % t["level"]) if t.get("level") is not None else "—")))(top[0]) if top else "",
+        ] if x]),
+        "body_en": "\n".join([x for x in [
+            ("%d daily · %d hourly" % (payload["count_D"], payload["count_60"])),
+            ("strongest: " + " · ".join(x["ticker"] for x in top)) if top else "",
+            (lambda t: ("%s — broke %s on %s× volume" % (t["ticker"], ("%g" % t["level"]) if t.get("level") is not None else "—",
+                                                   ("%g" % t["vol_ratio"]) if t.get("vol_ratio") is not None else "—")) if t.get("type") == "breakout"
+                        else ("%s — pullback from %s" % (t["ticker"], ("%g" % t["level"]) if t.get("level") is not None else "—")))(top[0]) if top else "",
+        ] if x]),
         "url": "../#/opps",
     }
     json.dump(alert, open(os.path.join(os.path.dirname(OUT), "setups_alert.json"), "w"),

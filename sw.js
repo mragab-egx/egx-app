@@ -1,7 +1,7 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
 // HTML is network-first: a new deploy must win over a cached page, otherwise a phone keeps the old build.
-const CACHE_VERSION = 'ac-2026-12-28-r280';
+const CACHE_VERSION = 'ac-2026-12-28-r281';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js'];
 
@@ -120,8 +120,8 @@ self.addEventListener('push', e => {
   const body = d.body || '';
   e.waitUntil(self.registration.showNotification(title, {
     body: body,
-    icon: abs('./icon-192.png'),
-    badge: abs('./icon-192.png'),
+    icon: abs(d.icon || './icon-192.png'),
+    badge: abs(d.badge || './icon-badge.png'),
     tag: d.tag || 'setups',
     data: { url: notifUrl(d.url) }
   }));
@@ -132,8 +132,8 @@ self.addEventListener('message', e => {
   if(d.type !== 'SHOW_NOTIFICATION') return;
   e.waitUntil(self.registration.showNotification(d.title || 'AlfaChart', {
     body: d.body || '',
-    icon: abs('./icon-192.png'),
-    badge: abs('./icon-192.png'),
+    icon: abs(d.icon || './icon-192.png'),
+    badge: abs(d.badge || './icon-badge.png'),
     tag: d.tag || 'setups',
     data: { url: notifUrl(d.url) }
   }));

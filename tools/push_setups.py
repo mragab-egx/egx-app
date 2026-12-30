@@ -74,6 +74,8 @@ def main():
         "title": alert.get("title_ar") or alert.get("title_en") or "فرص النهاردة",
         "body": alert.get("body_ar") or alert.get("body_en") or "",
         "url": alert.get("url") or "../#/opps",
+        "icon": "icon-192.png",
+        "badge": "icon-badge.png",
         "tag": "setups",
     }, ensure_ascii=False)
     live, dead = [], []
