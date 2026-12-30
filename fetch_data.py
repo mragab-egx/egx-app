@@ -200,3 +200,11 @@ try:
     _ps.main()
 except Exception as _e:
     print('push skipped:', _e)
+
+# Annual net income with the fiscal year the source reports (tools/fetch_annuals.py): the profit
+# block draws years, so a year taken from an array position would be a guess.
+try:
+    import fetch_annuals as _an
+    _an.main()
+except Exception as _e:
+    print('annuals skipped:', _e)

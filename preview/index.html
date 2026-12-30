@@ -1121,7 +1121,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '265 · رجوع ثابت';
+window.__PREVIEW_ROUND__ = '266 · أرباح تاريخية';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1470,6 +1470,7 @@ async function loadData(){
  jget('../data/egx/inflation_history.json'),
     jget('../data/news.json'), jget('../config.json'), jget('../data/alerts.json').catch(function(){ return null; })]);
   try { S.gmeta = await jget('../data/global/meta.json'); } catch(e){ S.gmeta = null; }
+  try { S.annuals = (await jget('../data/egx/annuals.json')); } catch(e){ S.annuals = null; }
   try { S.divs = await jget('../data/egx/dividends.json'); } catch(e){ S.divs = null; }
   S.divs = S.divs || {};
   S.meta = meta; S.overview = ov || null; S.fund = (fund && fund.items) ? fund.items : {}; S.fundAt = (fund && fund.updated) || null; S.symbols = syms || []; S.indices = idx || []; S.global = glob || []; S.inflation = inf || null; S.news = news || null;
@@ -6225,6 +6226,41 @@ async function drawStock(tk, keepRange){
       cb2.innerHTML =
         (pills.length ? '<div class="fin-badges">' + pills.join('') + '</div>' : '') +
         qHtml +
+        (function(){
+          const rows = (S.annuals && S.annuals.items && S.annuals.items[tk] && S.annuals.items[tk].rows) || [];
+          if(!rows.length){
+            return '<div class="fin-card"><div class="fin-hd"><span class="fin-title">' + (ar ? 'صافي الأرباح السنوية' : 'Annual Net Income') + '</span></div>' +
+              '<div class="fin-sub" style="padding:6px 0;font-size:11px">' + (ar ? 'السلسلة السنوية مش منشورة لهذا السهم في المصدر — مفيش أرقام تقديرية.' : 'No annual series published for this name — nothing estimated.') + '</div></div>';
+          }
+          const rs = rows.slice(-5);
+          const maxA = Math.max(1, ...rs.map(r => Math.abs(r.ni || 0)));
+          const cols2 = rs.map(r => {
+            const v = r.ni, pos = (v != null && v >= 0);
+            const h = (v == null) ? 4 : Math.max(8, Math.round((Math.abs(v) / maxA) * 62));
+            return '<div class="qcol">' +
+              '<div class="qval ' + (pos ? 'up' : 'down') + '">' + (v == null ? D : ((v < 0 ? '-' : '') + fmtCompactNum(Math.abs(v)))) + '</div>' +
+              '<div class="qtrk"><div class="qbar ' + (pos ? 'up' : 'down') + '" style="height:' + h + 'px"></div></div>' +
+              '<div class="qlbl"><span class="ltr">' + (r.year || D) + '</span></div></div>';
+          }).join('');
+          const g = [];
+          if(rs.length >= 2){
+            const a2 = rs[rs.length - 1].ni, b2 = rs[rs.length - 2].ni;
+            if(a2 != null && b2 != null && b2 !== 0){
+              const yoy = (a2 - b2) / Math.abs(b2) * 100;
+              g.push('<span class="' + (yoy >= 0 ? 'up' : 'down') + '"><span class="num">' + (yoy >= 0 ? '+' : '') + yoy.toFixed(1) + '%</span> ' + (ar ? 'سنوياً' : 'YoY') + '</span>');
+            }
+          }
+          if(rs.length >= 3){
+            const first = rs[0].ni, last = rs[rs.length - 1].ni, n = rs.length - 1;
+            if(first != null && last != null && first > 0 && last > 0){
+              const cagr = (Math.pow(last / first, 1 / n) - 1) * 100;
+              g.push('<span class="' + (cagr >= 0 ? 'up' : 'down') + '" dir="ltr" style="unicode-bidi:isolate">' + (cagr >= 0 ? '+' : '') + cagr.toFixed(1) + '% ' + (ar ? 'سنوياً مركّب' : 'CAGR') + '</span>');
+            }
+          }
+          return '<div class="fin-card"><div class="fin-hd"><span class="fin-title">' + (ar ? 'صافي الأرباح السنوية' : 'Annual Net Income') + '</span>' +
+            '<span class="fin-sub">' + (g.length ? g.join(' · ') : ((ar ? 'آخر ' : 'last ') + rs.length + (ar ? ' سنوات مالية' : ' fiscal years'))) + '</span></div>' +
+            '<div class="qbars">' + cols2 + '</div></div>';
+        })() +
         '<div class="fin-card">' +
           '<div class="fin-hd">' +
             '<span class="fin-title">' + (ar ? 'البيانات المالية والإحصائيات' : 'Financials & Key Stats') + '</span>' +
@@ -6233,11 +6269,17 @@ async function drawStock(tk, keepRange){
           '<div class="fin-grid">' +
             cell(ar ? 'مكرر الربحية (P/E)' : 'P/E Ratio', (peCalc != null || fd.pe != null) ? '<span class="ltr">' + fmt(peCalc != null ? peCalc : fd.pe) + 'x</span>' : D,
                  peCalc != null ? (ar ? 'السعر ÷ ربحية السهم' : 'price ÷ EPS') : '') +
-            cell(ar ? 'ربحية السهم (EPS)' : 'EPS (TTM)', fd.eps != null ? '<span class="ltr">' + fmt(fd.eps) + '</span>' + fCur : D, epsSub) +
+            cell(ar ? 'ربحية السهم (EPS)' : 'EPS (TTM)',
+                 fd.eps != null ? '<span class="ltr">' + fmt(fd.eps) + '</span>' + fCur
+                                : (fd.eps_fq != null ? '<span class="ltr">' + fmt(fd.eps_fq) + '</span>' + fCur : (ar ? 'مش منشور' : 'not published')),
+                 fd.eps != null ? epsSub : (fd.eps_fq != null ? (ar ? 'آخر ربع منشور' : 'last published quarter') : (ar ? 'المصدر مش بينشره' : 'not in the source'))) +
             cell(ar ? 'القيمة السوقية' : 'Market Cap', capTxt, capSub) +
             cell(ar ? 'توزيع الأرباح' : 'Dividend Yield', divVal, divSub, fd.pays_dividends === true ? 'up' : '') +
             cell(ar ? 'صافي الربح (سنوي)' : 'Net Income (TTM)', fmtMoney(fd.net_income_ttm), niSub, niCls) +
-            cell(ar ? 'الإيرادات (سنوي)' : 'Revenue (TTM)', fmtMoney(fd.revenue_ttm)) +
+            cell(ar ? 'الإيرادات (سنوي)' : 'Revenue (TTM)',
+                 (fd.revenue_ttm != null && fd.revenue_ttm !== 0) ? fmtMoney(fd.revenue_ttm)
+                   : (fd.revenue_fq != null ? fmtMoney(fd.revenue_fq) : (ar ? 'مش منشور' : 'not published')),
+                 (fd.revenue_ttm != null && fd.revenue_ttm !== 0) ? '' : (fd.revenue_fq != null ? (ar ? 'آخر ربع منشور' : 'last published quarter') : (ar ? 'المصدر مش بينشره' : 'not in the source'))) +
             cell(ar ? 'إجمالي الديون' : 'Total Debt', fmtMoney(fd.total_debt), debtSub) +
             cell(ar ? 'النقدية والسيولة' : 'Cash & Liquidity', cashKnown ? fmtMoney(fd.cash) : (ar ? 'غير متاح' : 'n/a'), cashSub) +
             cell(ar ? 'العائد على الملكية (ROE)' : 'ROE', fd.roe != null ? '<span class="ltr">' + fd.roe.toFixed(1) + '%</span>' : D) +

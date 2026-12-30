@@ -104,6 +104,7 @@ COLS = [
     'dividends_yield_current', 'dividends_per_share_fq',
     'total_revenue_ttm', 'total_revenue_fq', 'total_revenue_fq_h',
     'net_income_ttm', 'net_income_fq', 'net_income_fq_h',
+    'net_income_fy_h', 'total_revenue_fy_h',
     'net_margin_ttm', 'net_income_yoy_growth_fq', 'net_income_qoq_growth_fq',
     'total_debt_fq', 'debt_to_equity_fq', 'net_debt_fq', 'cash_n_short_term_invest_fq',
     'total_assets_fq', 'total_equity_fq',
@@ -155,6 +156,41 @@ def quarter_labels(rel_ts, count=4):
         return None
 
 
+def annual_series(y_ni_raw, y_rev_raw, q_ni, rel_ts, keep=5):
+    """The last five fiscal years, with the year label proved by matching four quarters.
+
+    TradingView returns fiscal-year totals newest first but no dates for them, so a year label
+    taken from the array position would be a guess. Each annual total is matched against the sum
+    of four consecutive quarters from the same series; when no window matches, that year's label
+    stays None and the app says so rather than printing a made-up year.
+    """
+    if not y_ni_raw:
+        return None, None, None
+    ql = quarter_labels(rel_ts, len(q_ni) if q_ni else 0) or []
+    ys, yr, yy = [], [], []
+    for idx, val in enumerate(y_ni_raw):
+        if val is None:
+            continue
+        year = None
+        if q_ni:
+            for k in range(0, max(0, len(q_ni) - 3)):
+                win = q_ni[k:k + 4]
+                if any(w is None for w in win):
+                    continue
+                tot = sum(win)
+                if tot and abs(tot - val) <= max(abs(val) * 0.02, 1):
+                    lbl = ql[k + 3] if len(ql) > k + 3 else None
+                    if lbl:
+                        year = 2000 + int(lbl.split(' ')[-1])
+                    break
+        ys.append(val)
+        yr.append(y_rev_raw[idx] if y_rev_raw and idx < len(y_rev_raw) else None)
+        yy.append(year)
+        if len(ys) >= keep:
+            break
+    return (ys or None), (yr or None), (yy or None)
+
+
 def main():
     payload = json.dumps({
         'filter': [{'left': 'exchange', 'operation': 'equal', 'right': 'EGX'}],
@@ -189,7 +225,11 @@ def main():
         elif div_ps is not None:
             pays_div = (div_ps > 0)
 
-        q_ni = clean_hist(rec.get('net_income_fq_h'), 4)
+        q_ni = clean_hist(rec.get('net_income_fq_h'), 20)
+        q_rev8 = clean_hist(rec.get('total_revenue_fq_h'), 20)
+        y_ni_raw = clean_hist(rec.get('net_income_fy_h'), 12)
+        y_rev_raw = clean_hist(rec.get('total_revenue_fy_h'), 12)
+        y_ni, y_rev, y_years = annual_series(y_ni_raw, y_rev_raw, q_ni, rec.get('earnings_release_date'))
         q_rev = clean_hist(rec.get('total_revenue_fq_h'), 4)
         q_lbl = quarter_labels(rec.get('earnings_release_date'), len(q_ni) if q_ni else 4)
 
@@ -216,6 +256,10 @@ def main():
             'ni_yoy_fq': clean_num(rec.get('net_income_yoy_growth_fq'), 1),
             'ni_qoq_fq': clean_num(rec.get('net_income_qoq_growth_fq'), 1),
             'q_ni': q_ni,
+            'q_rev': q_rev8,
+            'y_ni': y_ni,
+            'y_rev': y_rev,
+            'y_years': y_years,
             'q_rev': q_rev,
             'q_labels': q_lbl,
             'total_debt': clean_num(rec.get('total_debt_fq'), 0),
