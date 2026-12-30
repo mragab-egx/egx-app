@@ -1121,7 +1121,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '266 · أرباح تاريخية';
+window.__PREVIEW_ROUND__ = '267 · أخبار من غير سياسة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2617,8 +2617,16 @@ function isEconNews(it){
   if(GL_OFFTOPIC.test(txt)) return false;        /* topic veto first: a war or a football match is not a market story */
   return GL_ECON_CORE.test(txt);                 /* and the story itself has to be about markets or the economy */
 }
+/* a political story is not market news, whatever outlet carries it: the headline decides, and a
+   market word in the same headline keeps the story (oil rises on a war is still an oil story) */
+const POL_VETO = /(انتخابات|البرلمان|مجلس النواب|محاكمة|السيسي|وزير الخارجية|رئيس الوزراء|انقلاب|احتجاج|مظاهرات|حرب|هجوم|ضربات|قتلى|جرحى|صراع|غزة|أوكرانيا|السودان|كوبا|إيران|بعثة|سفير|قمة عربية|election|parliament|president|prime minister|foreign minister|coup|protest|\bwar\b|attack|strike|killed|dead|troops|military|missile|drone|ceasefire|prisoner swap|refugee|football|\bmatch\b|league|ronaldo|celebrity|\bfilm\b|music)/i;
+const MKT_STRONG = /(بورصة|الأسهم|أسهم|السوق|الأسواق|نفط|النفط|ذهب|الذهب|دولار|الدولار|تضخم|فائدة|اقتصاد|الاقتصاد|التداول|مؤشر|market|stocks?\b|shares?\b|equit|\boil\b|gold|dollar|inflation|interest rate|\bfed\b|gdp|earnings|bond|yield|opec|econom|index)/i;
+function isPoliticalNews(it){
+  const t2 = String((it.title || '') + ' ' + (it.title_ar || ''));
+  return POL_VETO.test(t2) && !MKT_STRONG.test(t2);
+}
 function newsItems(tab){
-  const arr = (S.news && S.news[tab]) || [];
+  const arr = ((S.news && S.news[tab]) || []).filter(it => !isPoliticalNews(it));
   /* newest first, keep at most 25 economic stories, and stay in date order */
   const list = (tab === 'global')
     ? arr.filter(isEconNews).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25)
