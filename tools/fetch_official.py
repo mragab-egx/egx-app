@@ -13,6 +13,9 @@ import csv, datetime, json, os, re, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "egx", "official_change.json")
+# The session record: the same official table, kept whole. This is the authority the app reads
+# for a closed session's headline price, change and liquidity — never the last hourly candle.
+SESS = os.path.join(ROOT, "data", "egx", "official_close.json")
 INBOX = os.path.join(ROOT, "data", "official", "inbox")
 TZ = datetime.timezone(datetime.timedelta(hours=2))
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -132,6 +135,53 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(payload, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     print("official: %d rows for %s from %s -> %s" % (len(rows), day, src, OUT))
+    try:
+        write_session(rows, day, src)
+    except Exception as e:
+        print("official-close: could not write the session record (%s)" % e)
+
+
+def write_session(rows, day, src):
+    """One complete record per name for the session, and a loud line about what moved.
+
+    The table carries close, the official change, volume and trades. It does not publish a
+    traded value, so that field is written as null and named in `missing` — a field is never
+    dropped silently, and never invented from close x volume.
+    """
+    fields = ["close", "chg", "volume", "trades", "value", "name"]
+    out = {}
+    for tk, r in rows.items():
+        try:
+            vol = int(str(r.get("volume", "")).replace(",", "") or 0)
+        except Exception:
+            vol = None
+        try:
+            tr = int(str(r.get("trades", "")).replace(",", "") or 0)
+        except Exception:
+            tr = None
+        out[tk] = {"close": r.get("close"), "chg": r.get("chg"),
+                   "volume": vol, "trades": tr, "value": None, "name": r.get("name")}
+    prev = {}
+    try:
+        old = json.load(open(SESS))
+        if old.get("date") == day:
+            prev = old.get("rows") or {}
+    except Exception:
+        pass
+    moved = [tk for tk, r in out.items()
+             if tk in prev and prev[tk].get("close") is not None and r.get("close") is not None
+             and abs(float(prev[tk]["close"]) - float(r["close"])) > 0.0001]
+    payload = {"date": day, "source": src,
+               "updated": datetime.datetime.now(TZ).isoformat(timespec="seconds"),
+               "count": len(out), "fields": fields, "missing": ["value"], "rows": out}
+    os.makedirs(os.path.dirname(SESS), exist_ok=True)
+    json.dump(payload, open(SESS, "w"), ensure_ascii=False, separators=(",", ":"))
+    print("official-close: wrote %d names for %s -> %s" % (len(out), day, SESS))
+    if prev:
+        print("official-close: %d name(s) differ from the previous record of this session%s"
+              % (len(moved), (": " + ", ".join(sorted(moved)[:12])) if moved else ""))
+    else:
+        print("official-close: first record for %s" % day)
 
 
 if __name__ == "__main__":

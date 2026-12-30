@@ -1067,7 +1067,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '255 · مسافة تحت الفريمات';
+window.__PREVIEW_ROUND__ = '256 · إغلاق رسمي مش شمعة ساعة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1615,6 +1615,8 @@ async function loadLive(){
 function liveQuoteFor(tk, isIdx){
   const L = S.live;
   if(!L || !tk) return null;
+  /* outside a running session a snapshot print is not the close: the official daily record is */
+  if(!sessionLive()) return null;
   const box = isIdx ? L.idx : L.egx;
   const row = box && box[tk];
   return (row && row.c != null && isFinite(row.c)) ? row.c : null;
@@ -5272,6 +5274,7 @@ function screenStock(tk){
      timeframe (D/W/M/15…) has no chip in the simple bar, so fall back to the chip's range */
   if(RNG_ORDER.indexOf(ANA.tf) < 0){ ANA.tf = idxRec ? '1M' : '1D'; anaSet(tk, ANA); }
   else if(idxRec && (ANA.tf === '1D' || ANA.tf === '1W')) ANA.tf = '1M';
+  if(!sessionLive() && INTRA_TFS.indexOf(ANA.tf) >= 0){ ANA.tf = '1D'; anaSet(tk, ANA); }
   const nm = (idxRec && IDX_NAME[tk]) ? (LANG === 'ar' ? IDX_NAME[tk][0] : IDX_NAME[tk][1]) : (LANG === 'ar' ? sym.name_ar : sym.name_en);
   const prevClose = (q.last != null && q.change_pct != null) ? q.last / (1 + q.change_pct / 100) : null;
   const diff = prevClose != null ? (q.last - prevClose) : null;
@@ -7394,6 +7397,7 @@ const RANGES = {
 const RNG_AR = { '60':'ساعة', '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ شهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنة' };
 const RNG_EN = { '60':'1H', '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
 const RNG_ORDER = ['60','1D','1W','1M','6M','1Y','5Y'];
+const INTRA_TFS = ['15','30','60','240'];   /* frames whose last bar is a session bar, not the day's close */
 function rngLabel(k){ if(k === '15') return t('rng_15m'); return (LANG === 'ar' ? RNG_AR[k] : RNG_EN[k]) || k; }
 function msOf(t){ return (typeof t === 'number') ? t * 1000 : Date.parse(t + 'T00:00:00Z'); }
 function sliceRange(bars, r){
