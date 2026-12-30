@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '348 · شموع ٣٩٠ · عدّات الأخبار · أرقام AMOC';
+window.__PREVIEW_ROUND__ = '349 · شموع ٣٩٠ · عدّات الأخبار · أرقام AMOC · بانو حجم أصغر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6513,10 +6513,17 @@ function kcMount(bars, tk, height){
   }
   host.innerHTML = '<div id="kcTip" style="font-size:11px;color:#94A3B8;padding:0 2px 4px;direction:rtl"></div>' +
     '<div id="kcChart" style="width:100%;height:' + (height || 320) + 'px"></div>';
+  /* how tall each indicator pane may be. The engine's default is 100px a pane, which at a 300px
+     phone chart is most of the box; the price pane keeps whatever is left, so a smaller pane
+     height is the only thing that gives the candles their room back. */
+  const H = (height || 320);
+  const narrow = (window.innerWidth < 480);
+  const paneH = narrow ? 52 : Math.max(48, Math.round(H * 0.16));
   try {
     if(KC && KC_TK === tk){ try { klinecharts.dispose('kcChart'); } catch(e){} }
     KC = klinecharts.init('kcChart', {
       timezone: 'Africa/Cairo',
+      layout: { pane: { height: paneH, minHeight: 36 } },
       styles: {
         grid: { horizontal: { color: 'rgba(148,163,184,.14)' }, vertical: { color: 'rgba(148,163,184,.10)' } },
         candle: { bar: { upColor: '#16A34A', downColor: '#DC2626', noChangeColor: '#94A3B8' }, tooltip: { showRule: 'none' } },
@@ -6535,16 +6542,14 @@ function kcMount(bars, tk, height){
     /* Every pane needs a height of its own. Left to itself klinecharts gave each indicator pane
        100px, and at a 300px chart three of them used the whole box: the price pane came out 0px
        tall and the candles drew nowhere. Fixed sizes leave the candles the biggest share. */
-    const H = (height || 320);
-    const narrow = (window.innerWidth < 480);
-    const volH = Math.max(40, Math.round(H * 0.16));
-    const macdH = Math.max(44, Math.round(H * 0.18));
-    const rsiH = Math.max(40, Math.round(H * 0.16));
+    const volH = paneH;
+    const macdH = paneH;
+    const rsiH = paneH;
     /* On a phone the price pane is what matters. Three indicator panes at the engine's own
        100px each filled the whole 300px box and left the candles 0px tall, so a narrow screen
        gets the volume pane only; the wider chart keeps all three. */
     if(narrow){
-      try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: 64 }); } catch(e){}
+      try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: paneH }); } catch(e){}
     } else {
       try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: volH }); } catch(e){}
       try { KC.createIndicator('MACD', false, { id: 'pane_macd', height: macdH }); } catch(e){}
@@ -6571,7 +6576,7 @@ function kcMount(bars, tk, height){
        when the box changes, and a split that gives the price pane nothing is the whole bug */
     const setPanes = () => {
       try { KC.setPaneOptions({ id: 'candle_pane', height: candleH }); } catch(e){}
-      try { KC.setPaneOptions({ id: 'pane_vol', height: narrow ? 64 : volH }); } catch(e){}
+      try { KC.setPaneOptions({ id: 'pane_vol', height: paneH }); } catch(e){}
       if(!narrow){
         try { KC.setPaneOptions({ id: 'pane_macd', height: macdH }); } catch(e){}
         try { KC.setPaneOptions({ id: 'pane_rsi', height: rsiH }); } catch(e){}
