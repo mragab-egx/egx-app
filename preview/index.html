@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '347 · شموع ٣٩٠ · عدّات الأخبار · أرقام AMOC';
+window.__PREVIEW_ROUND__ = '348 · شموع ٣٩٠ · عدّات الأخبار · أرقام AMOC';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7101,8 +7101,20 @@ async function drawStock(tk, keepRange){
           pills.push('<span class="fin-pill">' + (ar ? 'عليها ديون: ' : 'Debt: ') + fmtMoney(fd.total_debt) + '</span>');
         }
       }
+      /* the coupons actually paid in the last year over today's price: the source's own yield
+         added the last two coupons whatever their dates (AMOC read 10.7% against 3.6%) */
+      const divHist = ((typeof S !== 'undefined' && S.divs && S.divs[tk]) || []).filter(h => h && h.coupon != null && (h.type || 'cash') === 'cash');
+      const _now = Date.now(), _yr = _now - 365 * 86400000;
+      const divRecent = divHist.filter(h => {
+        const d = Date.parse(String(h.payout_start || h.last_cum_date || ''));
+        return isFinite(d) && d <= _now && d >= _yr;
+      });
+      const _px = (S.quotes && S.quotes[tk] && S.quotes[tk].last) || pxLast || null;
+      const divYear = divRecent.reduce((a, h) => a + Number(h.coupon || 0), 0);
+      const divCalc = (_px && divYear > 0) ? (divYear / _px * 100) : null;
       if(fd.pays_dividends === true){
-        pills.push('<span class="fin-pill ok">✓ ' + (ar ? 'توزّع أرباح' : 'Pays Dividends') + (fd.dividend_yield > 0 ? ' · ' + num(fd.dividend_yield.toFixed(1) + '%') : '') + '</span>');
+        const _dy = divCalc != null ? divCalc : fd.dividend_yield;
+        pills.push('<span class="fin-pill ok">✓ ' + (ar ? 'توزّع أرباح' : 'Pays Dividends') + (_dy > 0 ? ' · ' + num(_dy.toFixed(1) + '%') : '') + '</span>');
       } else if(fd.pays_dividends === false){
         pills.push('<span class="fin-pill">' + (ar ? 'لا توزّع أرباح حالياً' : 'No Current Dividend') + '</span>');
       }
@@ -7152,18 +7164,6 @@ async function drawStock(tk, keepRange){
           (sub ? '<div class="fin-v2">' + sub + '</div>' : '') +
         '</div>';
 
-      /* The source's yield adds the last two coupons whatever their dates: AMOC read 10.7%
-         while its only coupon in the last twelve months was 0.40 EGP on an 11.25 price (3.6%).
-         The yield here is the coupons actually paid in the last year over today's price. */
-      const divHist = ((typeof S !== 'undefined' && S.divs && S.divs[tk]) || []).filter(h => h && h.coupon != null && (h.type || 'cash') === 'cash');
-      const _now = Date.now(), _yr = _now - 365 * 86400000;
-      const divRecent = divHist.filter(h => {
-        const d = Date.parse(String(h.payout_start || h.last_cum_date || ''));
-        return isFinite(d) && d <= _now && d >= _yr;
-      });
-      const _px = (S.quotes && S.quotes[tk] && S.quotes[tk].last) || null;
-      const divYear = divRecent.reduce((a, h) => a + Number(h.coupon || 0), 0);
-      const divCalc = (_px && divYear > 0) ? (divYear / _px * 100) : null;
       const lastCoupon = divHist.slice().sort((a, b) => String(b.last_cum_date || '').localeCompare(String(a.last_cum_date || '')))[0];
       const divVal = divCalc != null
         ? num(divCalc.toFixed(2) + '%')
