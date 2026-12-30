@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '296 · بانلات مفصولة';
+window.__PREVIEW_ROUND__ = '297 · عمود السعر أضيق';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5937,7 +5937,10 @@ function kcMount(bars, tk, height){
         candle: { bar: { upColor: '#16A34A', downColor: '#DC2626', noChangeColor: '#94A3B8' }, tooltip: { showRule: 'none' } },
         /* the built-in indicator legend prints every MA on one line and overlaps itself at 390 */
         indicator: { tooltip: { showRule: 'none' } },
-        xAxis: { tickText: { color: '#94A3B8' } }, yAxis: { tickText: { color: '#94A3B8' } }
+        xAxis: { tickText: { color: '#94A3B8' } },
+        /* the price column takes too much of a 390 screen: 54px still holds «22,653.33» at 10px
+           and gives the candles the width back */
+        yAxis: { width: 54, tickText: { size: 10, color: '#94A3B8' } }
       }
     });
     if(!KC) return false;
