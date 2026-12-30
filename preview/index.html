@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '354 · قياس الإيدين ولمسة الشمعة على المحرّك · وسطر أرفع';
+window.__PREVIEW_ROUND__ = '355 · قياس الإيدين ولمسة الشمعة على المحرّك · وسطر أرفع';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6587,15 +6587,21 @@ function kcMount(bars, tk, height){
         ' ح <b class="ltr" dir="ltr">' + fv(d.volume) + '</b>';
     };
     try { KC.subscribeAction('onCrosshairChange', (o) => { if(o && o.kLineData) showBar(o.kLineData); }); } catch(e){}
+    host.__kcctx = { data: data, show: showBar, idx: idxOf };
     /* before he touches anything the line shows the last candle, so it is never an empty hint */
     try { if(data.length) showBar(data[data.length - 1]); } catch(e){}
     /* Two fingers measure a range: the same gesture the SVG chart had, now on the engine.
        A two-finger tap that does not move picks two candles and prints the range between them;
        moving the fingers apart or together stays a pinch zoom, which the engine owns. */
+    /* Touch on the engine: one finger reads the candle under it, two fingers that do not move
+       measure the range between them. The handlers live on the wrapper and run in the capture
+       phase so the engine cannot swallow them, and they read the CURRENT mount's data through
+       host.__kcctx — a handler bound to the first mount measured the wrong series. */
     if(!host.__kcm){
       host.__kcm = 1;
       let tf2 = false, d0 = 0, pinched = false, px0 = 0, px1 = 0, py0 = 0, py1 = 0;
       const dist2 = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      const ctx = () => host.__kcctx || {};
       const banner = (html) => {
         let el = document.getElementById('kcMeas');
         if(!el){
@@ -6615,15 +6621,16 @@ function kcMount(bars, tk, height){
         const first = root && root.firstElementChild;
         return first ? first.getBoundingClientRect().height : 0;
       };
-      /* the bar under a finger, found by the engine's own pixel mapping and then by timestamp */
       const barAt = (cx, cy) => {
+        const c = ctx();
+        if(!KC || !c.data || !c.idx) return null;
         try {
           const r = host.getBoundingClientRect();
           if((cy - r.top) > pricePaneH()) return null;
           const p = KC.convertFromPixel({ x: cx - r.left, y: cy - r.top }, 'candle_pane');
           if(!p) return null;
-          const i = idxOf(p.timestamp);
-          return i >= 0 ? data[i] : null;
+          const i = c.idx(p.timestamp);
+          return i >= 0 ? c.data[i] : null;
         } catch(e){ return null; }
       };
       host.addEventListener('touchstart', (e) => {
@@ -6633,14 +6640,14 @@ function kcMount(bars, tk, height){
           px1 = e.touches[1].clientX; py1 = e.touches[1].clientY;
         } else if(e.touches && e.touches.length === 1){
           const b = barAt(e.touches[0].clientX, e.touches[0].clientY);
-          if(b) showBar(b);
+          if(b && ctx().show) ctx().show(b);
         }
       }, { passive: true, capture: true });
       host.addEventListener('touchmove', (e) => {
         if(tf2 && e.touches && e.touches.length === 2){ if(Math.abs(dist2(e.touches) - d0) > 14) pinched = true; return; }
         if(e.touches && e.touches.length === 1){
           const b = barAt(e.touches[0].clientX, e.touches[0].clientY);
-          if(b) showBar(b);
+          if(b && ctx().show) ctx().show(b);
         }
       }, { passive: true, capture: true });
       host.addEventListener('touchend', (e) => {
@@ -6648,45 +6655,38 @@ function kcMount(bars, tk, height){
         if(e.touches && e.touches.length !== 0) return;
         tf2 = false;
         if(pinched) return;                       /* a pinch is a zoom, not a measure */
+        const c = ctx();
+        const data2 = c.data || [];
         try {
           const r = host.getBoundingClientRect();
-          const ph = pricePaneH();
-          /* the price pane only: a finger that lands on the volume pane measures nothing */
-          if((py0 - r.top) > ph || (py1 - r.top) > ph) return;
+          if((py0 - r.top) > pricePaneH() || (py1 - r.top) > pricePaneH()) return;
           const a = KC.convertFromPixel({ x: px0 - r.left, y: py0 - r.top }, 'candle_pane');
           const b = KC.convertFromPixel({ x: px1 - r.left, y: py1 - r.top }, 'candle_pane');
           if(!a || !b) return;
-          /* the engine's data index is not reliable across a timeframe switch — it can come back
-             as the last bar for every x — so the bar is found by its own timestamp first */
-          const clamp = (i) => Math.max(0, Math.min(data.length - 1, i | 0));
-          const idxOfTs = (ts) => {
-            if(ts == null) return -1;
-            for(let i = 0; i < data.length; i++){ if(data[i].timestamp === ts) return i; }
-            return -1;
-          };
-          let ia = idxOfTs(a.timestamp), ib = idxOfTs(b.timestamp);
+          const clamp = (i) => Math.max(0, Math.min(data2.length - 1, i | 0));
+          let ia = c.idx ? c.idx(a.timestamp) : -1, ib = c.idx ? c.idx(b.timestamp) : -1;
           if(ia < 0) ia = (a.dataIndex == null ? -1 : clamp(a.dataIndex));
           if(ib < 0) ib = (b.dataIndex == null ? -1 : clamp(b.dataIndex));
           if(ia < 0 || ib < 0) return;
           if(ia > ib){ const t2 = ia; ia = ib; ib = t2; }
-          const A = data[ia], B = data[ib];
+          const A = data2[ia], B = data2[ib];
           if(!A || !B || !A.close || !B.close) return;
           const chg = B.close - A.close;
           const pct = (chg / A.close) * 100;
           const bars2 = ib - ia;
           const f = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
           const ar2 = (LANG === 'ar');
-          window.__kcLastMeasure = { a: a.dataIndex, b: b.dataIndex, ia: ia, ib: ib, n: data.length, ta: a.timestamp, tb: b.timestamp };
           banner((ar2 ? 'قياس الفترة: ' : 'Range: ') +
             '<b class="ltr" dir="ltr">' + f(A.close) + ' → ' + f(B.close) + '</b> · ' +
             '<b class="' + (chg >= 0 ? 'up' : 'down') + ' ltr" dir="ltr">' + (chg >= 0 ? '+' : '') + f(chg) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)</b> · ' +
             '<span class="num">' + bars2 + '</span> ' + (ar2 ? 'شمعة' : 'bars') +
-            '<span class="dim" style="font-size:10px"> · ' + (ar2 ? 'دوسة واحدة تمسح' : 'one tap clears') + '</span>');
+            '<span class="dim" style="font-size:9px"> · ' + (ar2 ? 'دوسة واحدة تمسح' : 'one tap clears') + '</span>');
           setTimeout(clearBanner, 9000);
         } catch(err){}
       }, { passive: true, capture: true });
       host.addEventListener('pointerdown', () => { if(!tf2) clearBanner(); }, { passive: true, capture: true });
     }
+
     /* the container is still 0px tall at init inside the page layout, so the canvases came out
        0px high and nothing drew. Measure again once the box is on screen. */
     /* the pane heights are set again after every resize: klinecharts recalculates the split
