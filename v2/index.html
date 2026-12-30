@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '251 · إشعار الفرص';
+window.__PREVIEW_ROUND__ = '252 · إشعار حقيقي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3484,6 +3484,50 @@ async function setupsNotifyCheck(force){
     return true;
   } catch(e){ return false; }
 }
+/* A real push reaches the phone with the app closed. The browser makes the subscription and
+   keeps it; the run on the server signs the notification with the key that matches VAPID_PUB
+   below. The subscription has to travel from the phone to the repo once, so it is handed over
+   with one tap (share sheet) instead of a token living in the page. */
+const VAPID_PUB = 'BFrH7Lx-Tya3t03hWZZD35zGKVltiDXArOL2ed5lJOlUMq9nZ_2k_ZdSk0rXkJ5jUjxIBPsxDcgWRX6dXkGoaJo';
+function b64uToU8(s){
+  const pad = '='.repeat((4 - s.length % 4) % 4);
+  const b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+}
+async function pushSubscribe(){
+  try{
+    if(!('serviceWorker' in navigator) || !('PushManager' in window)) return { ok:false, why:'unsupported' };
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64uToU8(VAPID_PUB) });
+    return { ok:true, sub: sub.toJSON() };
+  } catch(e){ return { ok:false, why:String(e && e.message || e) }; }
+}
+function pushCode(sub){
+  try { return 'PUSHSUB:' + btoa(unescape(encodeURIComponent(JSON.stringify(sub)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  catch(e){ return 'PUSHSUB:' + JSON.stringify(sub); }
+}
+function pushHandoff(code){
+  const ar = (LANG === 'ar');
+  const old = document.getElementById('pushSheet'); if(old) old.remove();
+  const el = document.createElement('div');
+  el.id = 'pushSheet';
+  el.style.cssText = 'position:fixed;inset-inline:12px;inset-block-end:16px;z-index:300;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:430px;margin-inline:auto';
+  el.innerHTML = '<div style="font-weight:800;font-size:13px;margin-block-end:4px">' + (ar ? 'الإشعارات اتجهزت — خطوة أخيرة' : 'Alerts are ready — one last step') + '</div>' +
+    '<div class="dim" style="font-size:11.5px;line-height:1.5;margin-block-end:8px">' + (ar ? 'ابعت الكود ده لإنستنكت مرة واحدة عشان يربط إشعارات فرصك بالسيرفر.' : 'Send this code to Instinct once so your setups alerts are linked to the server.') + '</div>' +
+    '<div style="display:flex;gap:8px"><button class="tf on" id="pushShare" style="flex:1">' + (ar ? 'إرسال لإنستنكت' : 'Send to Instinct') + '</button>' +
+    '<button class="tf" id="pushCopy">' + (ar ? 'نسخ' : 'Copy') + '</button>' +
+    '<button class="tf" id="pushX">✕</button></div>';
+  document.body.appendChild(el);
+  const share = el.querySelector('#pushShare'), copy = el.querySelector('#pushCopy'), x = el.querySelector('#pushX');
+  if(share) share.onclick = async () => {
+    try { if(navigator.share) { await navigator.share({ text: code }); } else { await navigator.clipboard.writeText(code); } }
+    catch(e){}
+  };
+  if(copy) copy.onclick = async () => { try { await navigator.clipboard.writeText(code); copy.textContent = ar ? 'اتنسخ ✓' : 'Copied ✓'; } catch(e){} };
+  if(x) x.onclick = () => el.remove();
+  setTimeout(() => { if(el.parentNode) el.remove(); }, 45000);
+}
 async function oppsAskNotify(btn){
   const ar = (LANG === 'ar');
   try{
@@ -3495,7 +3539,12 @@ async function oppsAskNotify(btn){
                                            : (ar ? '🔕 الإشعارات مقفولة من المتصفح' : '🔕 Notifications blocked');
       btn.classList.toggle('on', p === 'granted');
     }
-    if(p === 'granted') await setupsNotifyCheck(true);
+    if(p === 'granted'){
+      const r = await pushSubscribe();
+      if(r.ok) pushHandoff(pushCode(r.sub));
+      else if(r.why && r.why !== 'unsupported') console.warn('push subscribe:', r.why);
+      await setupsNotifyCheck(true);
+    }
   } catch(e){}
 }
 async function screenOpps(){

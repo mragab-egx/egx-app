@@ -189,3 +189,14 @@ try:
     _aio2.run(_fa.main())
 except Exception as _e:
     print('adjusted series skipped:', _e)
+
+# The setups notification as a real Web Push, so it reaches the phone with the app closed
+# (tools/push_setups.py). Silently does nothing until a subscription is stored and the
+# VAPID secrets exist.
+try:
+    import os as _os3, sys as _sys3
+    _sys3.path.insert(0, _os3.path.join(_os3.path.dirname(_os3.path.abspath(__file__)), 'tools'))
+    import push_setups as _ps
+    _ps.main()
+except Exception as _e:
+    print('push skipped:', _e)
