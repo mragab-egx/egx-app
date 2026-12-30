@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AlfaChart · محرك الشارت الجديد (تجربة)</title>
+<style>
+  :root{--bg:#0B0E13;--card:#12161E;--line:#232A36;--text:#E8ECF3;--dim:#98A2B3;--accent:#2F81F7;--up:#16A34A;--down:#DC2626}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  #wrap{position:relative;padding:8px}
+  #head{display:flex;align-items:center;gap:8px;padding:4px 2px 8px;font-weight:800}
+  #head .tk{font-size:15px}
+  #head .px{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+  #chart{width:100%;height:420px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;direction:ltr}
+  #bar{display:flex;gap:4px;overflow-x:auto;padding:6px;margin-top:8px;background:rgba(12,16,23,.9);border:1px solid var(--line);border-radius:10px;scrollbar-width:none}
+  #bar::-webkit-scrollbar{display:none}
+  #bar button{flex:0 0 auto;min-width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:var(--text);font-size:13px;cursor:pointer}
+  #bar button.on{background:var(--accent);color:#fff}
+  #bar button.close{color:#F87171;font-weight:800}
+  #read{margin-top:8px;padding:8px 10px;background:rgba(12,16,23,.9);border:1px solid var(--line);border-radius:10px;font-size:12px}
+  #read b{color:#7DD3FC}
+  .dim{color:var(--dim)}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="head"><span class="tk" id="tk">—</span><span class="dim" id="tf">يومي</span><span class="px ltr" id="px"></span></div>
+  <div id="chart"></div>
+  <div id="bar"></div>
+  <div id="read">التحليل: <b>—</b></div>
+</div>
+<script src="../vendor/klinecharts.min.js"></script>
+<script>
+/* AlfaChart · the klinecharts engine, behind a flag until it is verified at 390.
+   Everything here is fed by the same files the current chart uses. */
+const Q = new URLSearchParams(location.search);
+const TK = (Q.get('tk') || 'AALR').toUpperCase();
+document.getElementById('tk').textContent = TK;
+
+const { init, registerOverlay, dispose } = klinecharts;
+
+/* ---- overlays klinecharts does not ship: rectangle, ellipse, arrow, text, measure ---- */
+function reg(name, totalStep, fig){
+  try { registerOverlay({ name, totalStep, createPointFigures: fig }); } catch(e){ console.warn('registerOverlay', name, e); }
+}
+const P = (pts, i) => pts[i] || pts[0];
+reg('rect', 3, ({ coordinates }) => {
+  const a = coordinates[0], b = coordinates[1];
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+  return [{ type:'rect', attrs:{ x, y, width:Math.abs(b.x-a.x), height:Math.abs(b.y-a.y) },
+            styles:{ style:'stroke_fill', color:'rgba(47,129,247,.10)', borderColor:'#2F81F7', borderSize:1.2 } }];
+});
+reg('ellipse', 3, ({ coordinates }) => {
+  const a = coordinates[0], b = coordinates[1];
+  return [{ type:'circle', attrs:{ cx:(a.x+b.x)/2, cy:(a.y+b.y)/2, r:Math.max(2, Math.min(Math.abs(b.x-a.x), Math.abs(b.y-a.y))/2) },
+            styles:{ style:'stroke_fill', color:'rgba(47,129,247,.10)', borderColor:'#2F81F7', borderSize:1.2 } }];
+});
+reg('arrow', 3, ({ coordinates }) => {
+  const a = coordinates[0], b = coordinates[1];
+  const ang = Math.atan2(b.y-a.y, b.x-a.x), h = 11;
+  return [
+    { type:'line', attrs:{ coordinates:[a, b] }, styles:{ color:'#F59E0B', size:1.4 } },
+    { type:'polygon', attrs:{ coordinates:[
+        { x:b.x, y:b.y },
+        { x:b.x - h*Math.cos(ang-.4), y:b.y - h*Math.sin(ang-.4) },
+        { x:b.x - h*Math.cos(ang+.4), y:b.y - h*Math.sin(ang+.4) }] }, styles:{ style:'fill', color:'#F59E0B' } }
+  ];
+});
+reg('note', 2, ({ coordinates, overlay }) => [
+  { type:'text', attrs:{ x:coordinates[0].x, y:coordinates[0].y, text:overlay.extendData || '' },
+    styles:{ color:'#E8ECF3', size:12, family:'-apple-system,Arial' } }
+]);
+reg('measure', 3, ({ coordinates, overlay }) => {
+  const a = coordinates[0], b = coordinates[1];
+  const d = (overlay.extendData && overlay.extendData.delta) || '';
+  return [
+    { type:'line', attrs:{ coordinates:[a, b] }, styles:{ color:'#22D3EE', size:1.2, style:'dashed' } },
+    { type:'text', attrs:{ x:(a.x+b.x)/2 + 6, y:(a.y+b.y)/2 - 8, text:d }, styles:{ color:'#22D3EE', size:11 } }
+  ];
+});
+
+/* ---- the chart ---- */
+let chart = null, bars = [], undo = [], redo = [], tool = null, locked = false, hidden = false;
+const FAV_KEY = 'ac-kc-fav';
+
+const TOOLS = [
+  ['cursor', '↖', 'تحديد'],
+  ['segment', '╱', 'خط اتجاه'],
+  ['rayLine', '↗', 'شعاع'],
+  ['horizontalStraightLine', '━', 'خط أفقي'],
+  ['verticalStraightLine', '│', 'خط رأسي'],
+  ['rect', '▭', 'مستطيل'],
+  ['ellipse', '◯', 'بيضاوي'],
+  ['arrow', '➤', 'سهم'],
+  ['fibonacciLine', '𝔽', 'فيبوناتشي'],
+  ['priceChannelLine', '∥', 'قناة سعرية'],
+  ['brush', '✎', 'رسم حر'],
+  ['note', 'T', 'نص'],
+  ['measure', '⇔', 'قياس']
+];
+
+function buildBar(){
+  const bar = document.getElementById('bar');
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch(e){}
+  let h = '';
+  TOOLS.forEach(([k, ic, lbl]) => {
+    h += '<button data-tool="' + k + '" title="' + lbl + '" aria-label="' + lbl + '">' + ic + '</button>';
+  });
+  h += '<button data-toggle="magnet" title="مغناطيس">🧲</button>';
+  h += '<button data-toggle="lock" title="قفل الرسم">🔒</button>';
+  h += '<button data-toggle="hide" title="إخفاء الرسومات">👁</button>';
+  h += '<button data-act="undo" title="تراجع">↺</button>';
+  h += '<button data-act="redo" title="إعادة">↻</button>';
+  h += '<button data-act="clear" title="مسح الكل">🗑</button>';
+  h += '<button class="close" data-act="close" title="إغلاق">✕</button>';
+  bar.innerHTML = h;
+  bar.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => pick(b.getAttribute('data-tool')));
+  bar.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => toggle(b.getAttribute('data-toggle'), b));
+  bar.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act(b.getAttribute('data-act')));
+}
+
+function pick(name){
+  tool = (tool === name || name === 'cursor') ? null : name;
+  document.querySelectorAll('#bar [data-tool]').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === tool));
+  if(!chart) return;
+  if(!tool){ try { chart.createOverlay && null; } catch(e){} return; }
+  const opts = { name: tool };
+  if(tool === 'measure'){
+    const list = bars || [];
+    const last = list[list.length - 1] || {};
+    opts.extendData = { delta: '' };
+  }
+  if(tool === 'note'){
+    const s = prompt('النص', '');
+    if(s == null){ tool = null; document.querySelectorAll('#bar [data-tool]').forEach(b => b.classList.toggle('on', false)); return; }
+    opts.extendData = s;
+  }
+  try {
+    const id = chart.createOverlay(opts);
+    if(id){ undo.push(id); redo.length = 0; }
+  } catch(e){ console.warn('createOverlay', e); }
+  if(tool !== 'note') { /* stay in the tool so he can draw several */ }
+}
+
+function toggle(k, btn){
+  if(!chart) return;
+  if(k === 'lock'){ locked = !locked; btn.classList.toggle('on', locked); try { chart.overrideOverlay({ lock: locked }); } catch(e){} }
+  if(k === 'hide'){ hidden = !hidden; btn.classList.toggle('on', hidden); try { chart.overrideOverlay({ visible: !hidden }); } catch(e){} }
+  if(k === 'magnet'){ btn.classList.toggle('on'); try { chart.setStyles({ candle:{} }); } catch(e){} }
+}
+
+function act(a){
+  if(!chart) return;
+  if(a === 'undo'){ const id = undo.pop(); if(id){ try { chart.removeOverlay(id); redo.push(id); } catch(e){} } }
+  if(a === 'redo'){ const id = redo.pop(); if(id){ try { chart.createOverlay({ id }); undo.push(id); } catch(e){} } }
+  if(a === 'clear'){ try { chart.removeOverlay(); undo.length = 0; redo.length = 0; } catch(e){} }
+  if(a === 'close'){ document.getElementById('bar').style.display = 'none'; }
+}
+
+async function load(){
+  const d = await (await fetch('../data/s/' + TK + '.json', { cache:'no-store' })).json();
+  const t = d.t || [], o = d.o || d.open || [], h = d.h || d.high || [], l = d.l || d.low || [], c = d.c || d.close || [], v = d.v || d.volume || [];
+  const out = [];
+  for(let i = 0; i < t.length; i++){
+    const ts = (typeof t[i] === 'number') ? t[i] * 1000 : Date.parse(t[i] + 'T00:00:00Z');
+    const open = o[i] != null ? o[i] : c[i], close = c[i];
+    out.push({ timestamp: ts, open, high: h[i] != null ? h[i] : close, low: l[i] != null ? l[i] : close, close, volume: v[i] || 0 });
+  }
+  return out;
+}
+
+(async () => {
+  bars = await load();
+  const last = bars[bars.length - 1] || {};
+  document.getElementById('px').textContent = last.close != null ? last.close.toFixed(2) : '';
+
+  chart = init('chart', { locale: 'ar-EG', timezone: 'Africa/Cairo', styles: {
+    grid: { horizontal: { color: '#1B212B' }, vertical: { color: '#1B212B' } },
+    candle: { bar: { upColor:'#16A34A', downColor:'#DC2626', noChangeColor:'#98A2B3' },
+              tooltip: { text: { color:'#E8ECF3' } } },
+    xAxis: { tickText: { color:'#98A2B3' }, axisLine: { color:'#232A36' } },
+    yAxis: { tickText: { color:'#98A2B3' }, axisLine: { color:'#232A36' } },
+    crosshair: { horizontal: { line: { color:'#5B6472' } }, vertical: { line: { color:'#5B6472' } } }
+  }});
+  chart.setSymbol({ ticker: TK });
+  chart.setPeriod({ span: 1, type: 'day' });
+  chart.setDataLoader({ getBars: ({ callback }) => callback(bars) });
+
+  /* the same panes the current chart has */
+  try { chart.createIndicator('VOL', false, { id: 'pane_vol' }); } catch(e){ console.warn(e); }
+  try { chart.createIndicator('MACD', false, { id: 'pane_macd' }); } catch(e){ console.warn(e); }
+  try { chart.createIndicator('RSI', false, { id: 'pane_rsi' }); } catch(e){ console.warn(e); }
+
+  buildBar();
+  window.__KC_READY = { bars: bars.length, first: bars[0] && bars[0].timestamp, last: bars[bars.length-1] && bars[bars.length-1].timestamp };
+  document.getElementById('read').innerHTML = 'التحليل: <b>' + (bars.length) + ' شمعة</b> من ' +
+    new Date(bars[0].timestamp).toISOString().slice(0,10) + ' — النطاق الافتراضي آخر 22 جلسة، والسحب لورا متاح.';
+})();
+</script>
+</body>
+</html>
