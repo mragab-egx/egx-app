@@ -1,15 +1,15 @@
 {
-"updated_at": "2026-12-29T19:54:29Z",
-"session": "2026-12-29",
+"updated_at": "2026-12-30T19:54:11Z",
+"session": "2026-12-30",
 "fib_scope": "watchlist",
 "basis": "daily close",
-"asof": "2026-12-29T14:18:25+00:00",
+"asof": "2026-12-30T14:21:02+00:00",
 "checked": {
 "symbols": 258,
 "levels": 4,
 "fib": 581
 },
-"count": 8,
+"count": 6,
 "alerts": [
 {
 "symbol": "BONY",
@@ -17,87 +17,65 @@
 "kind": "fib",
 "label": "فيبو 0.382",
 "price": 4.09,
-"side": "down",
-"prev_close": 4.09,
-"last_close": 4.04,
-"date": "2026-12-29"
-},
-{
-"symbol": "COSG",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 1.81,
 "side": "up",
-"prev_close": 1.8,
-"last_close": 1.83,
-"date": "2026-12-29"
+"prev_close": 4.04,
+"last_close": 4.12,
+"date": "2026-12-30"
 },
 {
-"symbol": "IFAP",
+"symbol": "CLHO",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.236",
-"price": 17.03,
+"price": 13.65,
 "side": "up",
-"prev_close": 16.57,
-"last_close": 17.1,
-"date": "2026-12-29"
+"prev_close": 13.56,
+"last_close": 13.66,
+"date": "2026-12-30"
 },
 {
-"symbol": "KABO",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 9.19,
-"side": "up",
-"prev_close": 8.79,
-"last_close": 9.29,
-"date": "2026-12-29"
-},
-{
-"symbol": "LUTS",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 0.53,
-"side": "up",
-"prev_close": 0.5,
-"last_close": 0.57,
-"date": "2026-12-29"
-},
-{
-"symbol": "MCRO",
+"symbol": "EPCO",
 "src": "fib",
 "kind": "fib",
 "label": "فيبو 0.236",
-"price": 1.24,
+"price": 8.57,
 "side": "up",
-"prev_close": 1.22,
-"last_close": 1.25,
-"date": "2026-12-29"
+"prev_close": 8.4,
+"last_close": 8.59,
+"date": "2026-12-30"
 },
 {
-"symbol": "ORAS",
-"src": "fib",
-"kind": "fib",
-"label": "فيبو 0.786",
-"price": 732.45,
-"side": "down",
-"prev_close": 740.8,
-"last_close": 727.51,
-"date": "2026-12-29"
+"symbol": "MBSC",
+"src": "levels",
+"kind": "stop",
+"label": "وقف الخسارة",
+"price": 319.01,
+"side": "up",
+"prev_close": 316.98,
+"last_close": 324.93,
+"date": "2026-12-30"
 },
 {
-"symbol": "UEFM",
+"symbol": "MBSC",
+"src": "levels",
+"kind": "support",
+"label": "دعم",
+"price": 322.61,
+"side": "up",
+"prev_close": 316.98,
+"last_close": 324.93,
+"date": "2026-12-30"
+},
+{
+"symbol": "MBSC",
 "src": "fib",
 "kind": "fib",
-"label": "فيبو 0",
-"price": 393.0,
+"label": "فيبو 0.618",
+"price": 322.61,
 "side": "up",
-"prev_close": 393.0,
-"last_close": 396.0,
-"date": "2026-12-29"
+"prev_close": 316.98,
+"last_close": 324.93,
+"date": "2026-12-30"
 }
 ]
 }
