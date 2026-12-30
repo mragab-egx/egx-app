@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '320 · شيب الساعة على ١٠ جلسات';
+window.__PREVIEW_ROUND__ = '321 · تنبيهات الجلسة على الأداة بس';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2409,13 +2409,16 @@ function alertNoticeHtml(tk){
   return '<div dir="auto" style="margin:6px 0 2px;border:1px solid #E0A800;border-radius:10px;padding:7px 10px;font-size:var(--f11);color:#E0A800">' +
     (LANG === 'ar' ? 'تنبيه وصل: ' : 'Alert hit: ') + hit.map(a => ltrTxt((a.dir === 'above' ? '≥ ' : '≤ ') + fmt(a.p))).join(' · ') + '</div>';
 }
-function sessAlertsHtml(){
+function sessAlertsHtml(only){
   const d = S.sessAlerts;
-  const list = (d && d.alerts && d.alerts.length) ? d.alerts : [];
-  if(!list.length) return '';   /* no file, empty file: the section simply is not there */
+  /* the session file is a market-wide list: on a single instrument's sheet only its own rows
+     belong there, otherwise an AMOC sheet shows alerts for BONY, COSG and everyone else */
+  let list = (d && d.alerts && d.alerts.length) ? d.alerts : [];
+  if(only) list = list.filter(a => String(a.symbol || '').toUpperCase() === String(only).toUpperCase());
+  if(!list.length) return '';   /* no file, empty file, or nothing for this name: no section */
   const side = a => (a.side === 'down' || a.dir === 'below') ? (LANG === 'ar' ? 'تحت' : 'below') : (LANG === 'ar' ? 'فوق' : 'above');
   const cls = a => (a.side === 'down' || a.dir === 'below') ? 'down' : 'up';
-  let h = '<div class="sech">' + t('session_alerts') + '</div>';
+  let h = '<div class="sech">' + (only ? (LANG === 'ar' ? 'تنبيهات الجلسة على ' + esc(only) : 'Session alerts on ' + esc(only)) : t('session_alerts')) + '</div>';
   h += '<div class="dim" style="font-size:10px;margin-block-end:6px">' + t('session_alerts_note') +
        (d.session ? ' · ' + String(d.session) : '') + '</div>';
   list.slice(0, 20).forEach(a => {
@@ -2476,7 +2479,7 @@ function alertSheet(tk){
     '<button class="btn primary" id="alertSave" style="width:100%">' + (LANG === 'ar' ? 'احفظ التنبيه' : 'Save alert') + '</button>' +
     (rows ? '<div style="margin-block-start:6px">' + rows + '</div>'
           : '<div class="dim" style="font-size:var(--f11);margin-block-start:6px">' + t('no_alerts_tk') + '</div>') +
-    sessAlertsHtml();
+    sessAlertsHtml(tk);
   document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
   if(!sh) return;
