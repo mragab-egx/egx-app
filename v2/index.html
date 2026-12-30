@@ -846,7 +846,10 @@
   html[data-theme="light"] #fstop .dv{background:var(--line)}
 
   /* Left Vertical Drawing Tool Rail (always on physical left edge, like TradingView) */
-  body.chartfs #fsrail{display:flex;position:fixed;left:0;top:calc(88px + var(--sat));bottom:0;width:44px;z-index:316;
+  /* one tools bar only: the vertical rail is gone, its controls live in the bar */
+  body.chartfs #fsrail{display:none}
+  body.chartfs #fsRailTab{display:none}
+  body.chartfs #fsrail.legacy{display:flex;position:fixed;left:0;top:calc(88px + var(--sat));bottom:0;width:44px;z-index:316;
     flex-direction:column;align-items:center;gap:3px;padding:6px 4px calc(10px + var(--sab));background:#07080B;color:#D1D5DB;
     border-right:1px solid #1C1F26;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;transition:transform .18s ease}
   html[data-theme="light"] body.chartfs #fsrail{background:#F8F9FB;color:#1F2937;border-right-color:var(--line)}
@@ -890,6 +893,7 @@
   /* the drawing bar belongs to the pro chart, and it can be put away */
   body.chartfs .dtbar{display:none;max-width:calc(100% - 60px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
   body.chartfs .dtbar.on{display:flex}
+  body.chartfs.dt-open #chart{margin-block-start:34px}
   body.chartfs .dtbar::-webkit-scrollbar{display:none}
   body.chartfs .tfs, body.chartfs #qbar{display:none}
   body.chartfs #legend{top:calc(46px + var(--sat) + 66px);left:6px;inset-inline-start:auto;max-width:calc(100% - 68px);overflow:hidden;cursor:default;pointer-events:none;z-index:322}
@@ -1163,7 +1167,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '288 · ترتيب أزرار الدرج';
+window.__PREVIEW_ROUND__ = '289 · شريط أدوات واحد';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6752,9 +6756,12 @@ async function drawStock(tk, keepRange){
     const hid = lgHidden();
     LEG.forEach(x => { if(x.val == null || !isFinite(x.val)) return;
       lh += '<div class="lgi' + (hid.indexOf(x.label) >= 0 ? ' hid' : '') + '" data-lg="' + x.label + '" style="color:' + x.color + '">' +
-        '<span>' + x.label + ' <b>' + fmt(x.val) + '</b></span><span class="lgt" data-lgt="' + x.label + '">\u25be</span></div>'; });
+        '<span style="unicode-bidi:isolate;white-space:nowrap">' + x.label + ' <b>' + fmt(x.val) + '</b></span><span class="lgt" data-lgt="' + x.label + '">\u25be</span></div>'; });
+    /* each label and its number are one isolated unit: in an RTL line the bidi algorithm
+       otherwise pulls a trailing number across the separator onto the next label */
+    const unit = (x) => '<span style="color:' + x.color + ';unicode-bidi:isolate;white-space:nowrap;direction:ltr">' + x.label + ' <b>' + fmt(x.val) + '</b></span>';
     const mini = LEG.filter(x => x.val != null && isFinite(x.val) && hid.indexOf(x.label) < 0)
-      .map(x => '<span style="color:' + x.color + '">' + x.label + ' <b>' + fmt(x.val) + '</b></span>').join('<span style="opacity:.45"> · </span>');
+      .map(unit).join('<span style="opacity:.45"> · </span>');
     lh += '</div><div id="legMini">' + (mini || (LANG === 'ar' ? 'مفيش مؤشر شغال' : 'no indicator on')) + '</div>' +
       '<div class="lgfoot"><button class="legtog" id="legTog" aria-label="indicators">' + (col2 ? '\u2304' : '\u2303') + '</button></div>';
     lgel.innerHTML = lh;
@@ -6887,7 +6894,7 @@ function stkSetFs(on, tk, noPush){
     } catch(e){}
     if(!STK.simpleTf) STK.simpleTf = ANA.tf;
     document.body.classList.add('chartfs');
-    try { const bar = document.getElementById('dtbar'); if(bar && localStorage.getItem('ac-dtbar') !== '0') bar.classList.add('on'); } catch(e){}
+    try { const bar = document.getElementById('dtbar'); if(bar && localStorage.getItem('ac-dtbar') !== '0'){ bar.classList.add('on'); document.body.classList.add('dt-open'); } } catch(e){}
     if(!noPush){ try { history.pushState({ chartfs:1 }, ''); } catch(e){} }
   } else {
     document.body.classList.remove('chartfs');
@@ -7382,6 +7389,12 @@ function drawBar(tk){
   const box = document.getElementById('dtbar'); if(!box) return;
   let h = '';
   DRAW_TOOLS.forEach(x => { h += '<button data-dtool="' + x[0] + '"' + (DRAW_TOOL === x[0] ? ' class="on"' : '') + ' title="' + drawLabel(x[0]) + '" aria-label="' + drawLabel(x[0]) + '">' + x[1] + '</button>'; });
+  const st = (typeof fstGet === 'function') ? fstGet() : {};
+  h += '<span style="width:1px;background:rgba(255,255,255,.18);margin:0 2px"></span>';
+  h += '<button data-dtog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'مغناطيس' : 'Magnet') + '">🧲</button>';
+  h += '<button data-dtog="lock" class="' + (st.lock ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'قفل الرسم' : 'Lock drawings') + '">🔒</button>';
+  h += '<button data-dtog="hide" class="' + (st.hide ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'إخفاء الرسومات' : 'Hide drawings') + '">👁</button>';
+  h += '<button data-dclear="1" title="' + (LANG === 'ar' ? 'مسح كل الرسومات' : 'Clear drawings') + '">🗑</button>';
   h += '<button data-dundo="1" title="' + (LANG === 'ar' ? 'تراجع' : 'Undo') + '" aria-label="undo">↺</button>';
   h += '<button data-dredo="1" title="' + (LANG === 'ar' ? 'إعادة' : 'Redo') + '" aria-label="redo">↻</button>';
   h += '<button data-dclose="1" title="' + (LANG === 'ar' ? 'قفل شريط الأدوات' : 'Close tools') + '" aria-label="close" style="color:#F87171;font-weight:800">✕</button>';
@@ -7395,6 +7408,13 @@ function drawBar(tk){
   if(u) u.onclick = () => { fsDrawUndo(tk); renderDraw(); };
   const rd = box.querySelector('[data-dredo]');
   if(rd) rd.onclick = () => { fsDrawRedo(tk); renderDraw(); };
+  box.querySelectorAll('[data-dtog]').forEach(b => b.onclick = (ev) => {
+    ev.stopPropagation();
+    const k = b.getAttribute('data-dtog');
+    if(typeof fstToggle === 'function'){ fstToggle(k); b.classList.toggle('on', !!fstGet()[k]); renderDraw(); }
+  });
+  const dc = box.querySelector('[data-dclear]');
+  if(dc) dc.onclick = (ev) => { ev.stopPropagation(); try { STK.main.removeOverlay && 0; } catch(e){}; const it = drawItems(tk); if(it.length && confirm(LANG === 'ar' ? 'مسح كل الرسومات؟' : 'Clear all drawings?')){ drawSave(tk, []); renderDraw(); } };
   const cl = box.querySelector('[data-dclose]');
   if(cl) cl.onclick = (ev) => { ev.stopPropagation(); DRAW_TOOL = null; DRAW_PEND = null; box.classList.remove('on'); try { localStorage.setItem('ac-dtbar', '0'); } catch(e){} renderDraw(); };
 }
