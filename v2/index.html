@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '316 · يوم = ساعة على أسبوع، أسبوع = ٤ ساعات على شهر';
+window.__PREVIEW_ROUND__ = '317 · الشيب = فاصل + مدى + سطر الفولباك';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6485,6 +6485,24 @@ async function drawStock(tk, keepRange){
      chart carries the one-line note instead of an hourly label over daily candles */
   if(wantHourlyChip && !intraday && (STK.isIdx || STK.isGlobal || (typeof GOPEN !== 'undefined' && GOPEN))) intraFallback = true;
   STK.intraday = intraday;
+  /* the page chart carries the same one line the advanced chart does: an hourly chip over daily
+     bars has to say so on the chart itself, not only in the fullscreen view */
+  try {
+    let sn = document.getElementById('simpleNote');
+    const needNote = intraFallback && (STK.isIdx || STK.isGlobal || (typeof GOPEN !== 'undefined' && GOPEN));
+    if(needNote){
+      const sw = document.getElementById('simpleWrap');
+      if(!sn && sw && sw.parentNode){
+        sn = document.createElement('div'); sn.id = 'simpleNote'; sn.className = 'dim';
+        sn.style.cssText = 'font-size:10.5px;margin:2px 4px 6px';
+        sw.parentNode.insertBefore(sn, sw);
+      }
+      if(sn){
+        sn.textContent = (LANG === 'ar') ? 'مفيش بيانات ساعية للمؤشر — معروض يومي' : 'No hourly data for this instrument — showing daily';
+        sn.style.display = 'block';
+      }
+    } else if(sn){ sn.style.display = 'none'; }
+  } catch(e){}
   const fullCloses = indBars.map(b => b.close);
   try {
     const cb2 = document.getElementById('coBlock');
