@@ -1131,7 +1131,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '275 · اتجاه النص من الجذر';
+window.__PREVIEW_ROUND__ = '276 · توقيت القاهرة دايماً';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4906,6 +4906,13 @@ function tickFmt(time, type){
   if(typeof time === 'number') d = new Date(time * 1000);
   else if(time && time.year) d = new Date(Date.UTC(time.year, (time.month || 1) - 1, time.day || 1));
   else d = new Date(String(time) + 'T00:00:00Z');
+  const cz = (typeof time === 'number') ? _cairoObj(time) : null;   /* a chart time is always Cairo wall clock */
+  if(cz){
+    if(type === 0) return String(cz.y);
+    if(type === 1) return M[cz.mo] + ' ' + String(cz.y);
+    if(type === 2) return cz.da + ' ' + M[cz.mo];
+    return cz.hh + ':' + cz.mm;
+  }
   if(type === 0) return String(d.getUTCFullYear());
   if(type === 1) return M[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear());
   if(type === 2) return d.getUTCDate() + ' ' + M[d.getUTCMonth()];
@@ -4914,7 +4921,7 @@ function tickFmt(time, type){
 function crossTimeFmt(time){
   const M = (LANG === 'ar') ? MONTHS_AR : MONTHS_EN;
   if(typeof time === 'number'){
-    if(!GOPEN){
+    {
       const c = _cairoObj(time);
       if(c) return STK.intraday ? (c.da + ' ' + M[c.mo] + ' ' + c.hh + ':' + c.mm) : (c.da + ' ' + M[c.mo] + ' ' + c.y);
     }
