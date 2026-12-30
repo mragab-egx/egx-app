@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '344 · إعدادات الرادار: النطاق والمواعيد ومحتوى الرسالة · والسبب في السجل';
+window.__PREVIEW_ROUND__ = '345 · إشعارات المحفظة من سعر الدخول · وموقفي في صفحة السهم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3835,7 +3835,7 @@ function localState(){
     signals: (function(){ try { return JSON.parse(localStorage.getItem('ac-signals-v1') || '[]'); } catch(e){ return []; } })(),
     settings: { lang: LANG, theme: (function(){ try { return localStorage.getItem('ac-theme') || 'dark'; } catch(e){ return 'dark'; } })(),
                 notify: (function(){ try { return localStorage.getItem('ac-notify') || 'on'; } catch(e){ return 'on'; } })(),
-                radar: radarCfg() }
+                radar: radarCfg(), pfnotif: pfNotifCfg() }
   };
 }
 function applyState(st){
@@ -3848,6 +3848,7 @@ function applyState(st){
     if(s.theme) localStorage.setItem('ac-theme', s.theme);
     if(s.notify) localStorage.setItem('ac-notify', s.notify);
     if(s.radar && typeof s.radar === 'object') localStorage.setItem('ac-radar-v1', JSON.stringify(s.radar));
+    if(s.pfnotif && typeof s.pfnotif === 'object') localStorage.setItem('ac-pfnotif-v1', JSON.stringify(s.pfnotif));
   } catch(e){}
 }
 
@@ -4127,6 +4128,85 @@ function screenList(){
 }
 
 /* ============ Feature 1: My Portfolio + Sector Allocation + Averaging Calculator ============ */
+/* ---- portfolio alerts: tied to his own entry price, not to the market ---- */
+const PFN_KEY = 'ac-pfnotif-v1';
+function pfNotifCfg(){
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(PFN_KEY) || 'null'); } catch(e){}
+  if(!c || typeof c !== 'object') c = {};
+  if(typeof c.pct !== 'number' || !(c.pct > 0)) c.pct = 2;
+  if(c.on == null) c.on = true;
+  return c;
+}
+function pfNotifSet(c){ try { localStorage.setItem(PFN_KEY, JSON.stringify(c)); } catch(e){} try { sbSyncSoon(); } catch(e){} }
+
+/* one place that decides what a position is doing, so the screen and the alert agree */
+function pfStatus(p, last){
+  const ar = (LANG === 'ar');
+  const out = { dp:null, diff:null, st:'', tone:'' };
+  if(last == null || !p.avg) return out;
+  out.diff = last - p.avg;
+  out.dp = (out.diff / p.avg) * 100;
+  const near = (p.stop && last <= p.stop * 1.01) ? 'stop' : ((p.target && last >= p.target * 0.99) ? 'target' : '');
+  if(near === 'stop'){ out.st = ar ? 'قرب الوقف' : 'Near stop'; out.tone = 'down'; }
+  else if(near === 'target'){ out.st = ar ? 'قرب الهدف' : 'Near target'; out.tone = 'up'; }
+  else if(out.dp >= 0){ out.st = ar ? 'رابح' : 'In profit'; out.tone = 'up'; }
+  else { out.st = ar ? 'خسران' : 'In loss'; out.tone = 'down'; }
+  return out;
+}
+function pfSay(title, body, tag){
+  try {
+    if(notifyOn() && ('Notification' in window) && Notification.permission === 'granted'){
+      try { new Notification(title, { body: body, tag: tag, icon: 'icon-192.png' }); return; } catch(e){}
+    }
+    showToast({ kind:'general', tk:'', meta: (LANG === 'ar' ? 'محفظتي' : 'Portfolio'), title: title, sub: body });
+  } catch(e){}
+}
+/* runs on every price refresh: a move of his threshold from his own entry, or price closing in on
+   the stop or the target he recorded. One message per position per side per day, never a stream. */
+function pfWatch(){
+  const ar = (LANG === 'ar');
+  const c = pfNotifCfg();
+  if(!c.on) return;
+  let sent = {};
+  try { sent = JSON.parse(localStorage.getItem('ac-pf-sent') || '{}'); } catch(e){ sent = {}; }
+  const day = (function(){ try { return new Date().toLocaleDateString('en-CA', { timeZone:'Africa/Cairo' }); } catch(e){ return new Date().toISOString().slice(0,10); } })();
+  const once = (k) => { if(sent[k] === day) return false; sent[k] = day; return true; };
+  let touched = false;
+  openPositions().forEach(p => {
+    const q = qOf(p.ticker), last = (q.last != null ? q.last : null);
+    if(last == null || !p.avg) return;
+    const st = pfStatus(p, last);
+    const nm = symName(p.ticker);
+    if(Math.abs(st.dp) >= c.pct){
+      const side = st.dp >= 0 ? 'up' : 'down';
+      if(once(p.ticker + '|move|' + side)){
+        touched = true;
+        const sign = st.dp >= 0 ? '+' : '';
+        pfSay(
+          ar ? (p.ticker + ' ' + sign + st.dp.toFixed(1) + '% من دخولك')
+             : (p.ticker + ' ' + sign + st.dp.toFixed(1) + '% from your entry'),
+          ar ? ('دخول ' + fmt(p.avg) + ' · دلوقتي ' + fmt(last) + ' · ' + sign + fmt(st.diff) + ' ج.م للسهم')
+             : ('Entry ' + fmt(p.avg) + ' · now ' + fmt(last) + ' · ' + sign + fmt(st.diff) + ' EGP a share'),
+          'pf-' + p.ticker + '-' + side);
+      }
+    }
+    if(p.stop && last <= p.stop * 1.01 && once(p.ticker + '|stop')){
+      touched = true;
+      pfSay(ar ? (p.ticker + ' قرب الوقف') : (p.ticker + ' near your stop'),
+            ar ? ('الوقف ' + fmt(p.stop) + ' · دلوقتي ' + fmt(last)) : ('Stop ' + fmt(p.stop) + ' · now ' + fmt(last)),
+            'pf-' + p.ticker + '-stop');
+    }
+    if(p.target && last >= p.target * 0.99 && once(p.ticker + '|target')){
+      touched = true;
+      pfSay(ar ? (p.ticker + ' قرب الهدف') : (p.ticker + ' near your target'),
+            ar ? ('الهدف ' + fmt(p.target) + ' · دلوقتي ' + fmt(last)) : ('Target ' + fmt(p.target) + ' · now ' + fmt(last)),
+            'pf-' + p.ticker + '-target');
+    }
+  });
+  if(touched){ try { localStorage.setItem('ac-pf-sent', JSON.stringify(sent)); } catch(e){} }
+}
+
 function screenPortfolio(){
   setActive('egx');
   const ar = (LANG === 'ar');
@@ -4213,6 +4293,24 @@ function screenPortfolio(){
     '</div>';
   }
 
+  /* his own threshold: how far from his entry a position has to move before the phone rings */
+  const pfn = pfNotifCfg();
+  const pfnCard = '<div class="card" style="margin-block-end:10px">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+      '<b style="font-size:12.5px">' + (ar ? '🔔 إشعارات المحفظة' : '🔔 Portfolio alerts') + '</b>' +
+      '<button class="pill ' + (pfn.on ? '' : 'flat') + '" id="pfnOn" style="font-size:10.5px;padding:3px 9px;' + (pfn.on ? 'background:var(--accent);color:#fff;border-color:var(--accent);' : '') + '">' +
+        (pfn.on ? (ar ? 'شغالة' : 'on') : (ar ? 'مقفولة' : 'off')) + '</button>' +
+    '</div>' +
+    '<div class="dim" style="font-size:11px;line-height:1.6;margin-block:6px">' +
+      (ar ? 'بيوصلك إشعار لما أي مركز يتحرك من سعر دخولك بالنسبة دي، أو يقرب من الوقف أو الهدف المسجل.'
+          : 'An alert when a position moves this far from your entry, or gets near its stop or target.') + '</div>' +
+    '<div style="display:flex;align-items:center;gap:8px">' +
+      '<span style="font-size:12px">' + (ar ? 'الحركة من الدخول' : 'Move from entry') + '</span>' +
+      '<input id="pfnPct" type="number" min="0.5" step="0.5" value="' + pfn.pct + '" style="width:78px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px" />' +
+      '<span class="dim" style="font-size:12px">%</span>' +
+      '<button class="btn" id="pfnSave" style="margin-inline-start:auto;padding:4px 10px;font-size:11px">' + (ar ? 'حفظ' : 'Save') + '</button>' +
+    '</div></div>';
+
   /* Averaging Calculator (حاسبة متوسط السعر) */
   const firstP = st.open[0] || { qty: 1000, avg: 10 };
   const firstLast = (st.open[0] && qOf(st.open[0].ticker).last) ? qOf(st.open[0].ticker).last : 8.5;
@@ -4255,7 +4353,20 @@ function screenPortfolio(){
       '<div class="pf-kpi"><span class="k">' + (ar ? 'أرباح محققة' : 'Realised P/L') + '</span><span class="v num ' + cls(st.realised) + '">' + (st.realised >= 0 ? '+' : '') + money(st.realised) + '</span></div>' +
       '<div class="pf-kpi"><span class="k">' + (ar ? 'المراكز المفتوحة' : 'Open Positions') + '</span><span class="v num">' + st.open.length + '</span></div>' +
     '</div>' +
-    secHtml + posHtml + avgCalcHtml + closedHtml;
+    secHtml + pfnCard + posHtml + avgCalcHtml + closedHtml;
+
+  const pfnOnBtn = document.getElementById('pfnOn');
+  if(pfnOnBtn) pfnOnBtn.onclick = () => { const c = pfNotifCfg(); c.on = !c.on; pfNotifSet(c); screenPortfolio(); };
+  const pfnSaveBtn = document.getElementById('pfnSave');
+  if(pfnSaveBtn) pfnSaveBtn.onclick = () => {
+    const c = pfNotifCfg();
+    const v = parseFloat((document.getElementById('pfnPct') || {}).value);
+    if(v > 0) c.pct = Math.min(50, v);
+    pfNotifSet(c);
+    pfnSaveBtn.textContent = (LANG === 'ar' ? 'اتحفظ ✓' : 'Saved ✓');
+    setTimeout(() => { try { screenPortfolio(); } catch(e){} }, 700);
+  };
+  try { pfWatch(); } catch(e){}
 
   const updAvg = () => {
     const q1 = Math.max(0, parseFloat((document.getElementById('avgQ1') || {}).value) || 0);
@@ -6091,6 +6202,7 @@ function screenStock(tk){
   thStatsFill(q, 40);
   wireRng(tk);
   wireThTabs(tk);
+  try { wirePosCard(tk); } catch(e){}
   wireThAnaControls(tk);
   const tmb = document.getElementById('thMicBtn');
   if(tmb) tmb.onclick = openVoiceSheet;
@@ -8948,15 +9060,29 @@ function thPosHtml(tk){
   const pos = openPositions().filter(p => p.ticker === tk);
   const px = (S.quotes[tk] || {}).last;
   const als = alertsOf(tk);
+  const egp = t('egp_unit');
   let h = '<div class="card">';
   if(!pos.length){
     h += '<div class="empty" style="margin-block-end:8px">' + (ar ? 'مفيش مركز مفتوح على السهم ده' : 'No open position on this stock') + '</div>';
   } else {
     h += pos.map(p => {
-      const pl = (px && p.avg) ? ((px - p.avg) / p.avg * 100) : null;
-      return '<div class="kv" style="border-block-end:1px solid var(--line)">' +
-        '<span>' + (ar ? 'دخول ' : 'Entry ') + fmt(p.avg) + (p.qty ? ' · ' + fmt(p.qty) + (ar ? ' سهم' : ' sh') : '') + '</span>' +
-        '<b class="num ' + (pl == null ? '' : (pl >= 0 ? 'up' : 'down')) + '">' + (pl == null ? '—' : pct(pl)) + '</b>' +
+      const st = pfStatus(p, px);
+      const has = st.dp != null;
+      const sign = (st.dp != null && st.dp >= 0) ? '+' : '';
+      const line = (k, v, cls2) => '<div class="kv" style="border-block-end:1px solid var(--line)"><span class="dim" style="font-size:11.5px">' + k + '</span><b class="num ' + (cls2 || '') + '" style="font-size:12.5px">' + v + '</b></div>';
+      return '<div style="margin-block-end:10px">' +
+        line(ar ? 'سعر الدخول' : 'Entry price', fmt(p.avg) + ' ' + egp + (p.qty ? ' · ' + fmt(p.qty, 0) + (ar ? ' سهم' : ' sh') : '')) +
+        line(ar ? 'الفرق دلوقتي' : 'Difference now',
+             has ? (sign + fmt(st.diff) + ' ' + egp + ' (' + sign + st.dp.toFixed(2) + '%)') : '—',
+             has ? (st.dp >= 0 ? 'up' : 'down') : '') +
+        line(ar ? 'الوقف' : 'Stop', p.stop ? fmt(p.stop) + ' ' + egp : (ar ? 'مش محدد' : 'not set')) +
+        line(ar ? 'الهدف' : 'Target', p.target ? fmt(p.target) + ' ' + egp : (ar ? 'مش محدد' : 'not set')) +
+        line(ar ? 'الحالة' : 'Status', st.st || '—', st.tone) +
+        '<div style="display:flex;gap:6px;margin-block-start:7px;align-items:center">' +
+          '<input type="number" step="any" min="0" data-pos-stop="' + esc(p.id) + '" placeholder="' + (ar ? 'الوقف' : 'stop') + '" value="' + (p.stop || '') + '" style="flex:1;min-width:0;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12px" />' +
+          '<input type="number" step="any" min="0" data-pos-tgt="' + esc(p.id) + '" placeholder="' + (ar ? 'الهدف' : 'target') + '" value="' + (p.target || '') + '" style="flex:1;min-width:0;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12px" />' +
+          '<button class="btn" data-pos-save="' + esc(p.id) + '" style="padding:5px 10px;font-size:11px">' + (ar ? 'حفظ' : 'Save') + '</button>' +
+        '</div>' +
       '</div>';
     }).join('');
   }
@@ -8967,6 +9093,24 @@ function thPosHtml(tk){
   h += '<button class="btn primary" id="posAddBtn" data-pos-tk="' + esc(tk) + '" style="width:100%;margin-block-start:10px">' +
     (ar ? '+ ضيف مركز' : '+ Add position') + '</button>';
   return h + '</div>';
+}
+function wirePosCard(tk){
+  document.querySelectorAll('[data-pos-save]').forEach(b => b.onclick = () => {
+    const id = b.getAttribute('data-pos-save');
+    const sv = document.querySelector('[data-pos-stop="' + id + '"]');
+    const tv = document.querySelector('[data-pos-tgt="' + id + '"]');
+    const port = getPort();
+    const p = port.find(x => String(x.id) === String(id));
+    if(!p) return;
+    const stp = parseFloat(sv && sv.value), tgt = parseFloat(tv && tv.value);
+    p.stop = (isFinite(stp) && stp > 0) ? stp : null;
+    p.target = (isFinite(tgt) && tgt > 0) ? tgt : null;
+    setPort(port);
+    const box = document.getElementById('thPos');
+    if(box) box.innerHTML = thPosHtml(tk);
+    wirePosCard(tk);
+    try { pfWatch(); } catch(e){}
+  });
 }
 function thNewsHtml(tab, tk, sym){
   const src = tab || 'eg';
@@ -11825,7 +11969,7 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     /* inside the session the app refreshes from the worker every 2 minutes; outside it, it does not poll at all */
     const refreshLive = () => {
       if(sessionState('egx') === 'closed') return;
-      loadLive().then(d => { if(d) try { route(); } catch(e){} });
+      loadLive().then(d => { if(d){ try { route(); } catch(e){} try { pfWatch(); } catch(e){} } });
     };
     refreshLive();
     try { setInterval(refreshLive, 120000); } catch(e){}
