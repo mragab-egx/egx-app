@@ -385,6 +385,13 @@
 .goba-card .gr-line{font-size:12px;line-height:1.75;margin-block-start:2px}
 .goba-card .gr-warn{margin:4px 0;font-size:11.5px;color:#F59E0B}
 .goba-card .gr-facts{display:flex;flex-wrap:wrap;gap:4px 10px;margin-block-start:6px;font-size:11px;opacity:.85}
+  /* a way back that never scrolls away: on every inner page the header arrow leaves the screen
+     as soon as the page scrolls, so a floating one takes over only while it is out of view */
+  #floatBack{position:fixed;inset-inline-start:10px;top:calc(8px + var(--sat,0px));z-index:295;display:none;
+    width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;padding:0;
+    background:var(--card,#101826);border:1px solid var(--line);color:var(--text);
+    box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer}
+  #floatBack svg{width:18px;height:18px}
   .shal-grid{display:flex;flex-wrap:wrap;gap:5px 6px;margin-block-start:4px}
   .shal-c{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
   .shal-c.ok{color:#22C55E;border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.10)}
@@ -1071,6 +1078,33 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 
+/* the back control that stays: appears only when the page's own arrow has scrolled off */
+(function(){
+  let el = null;
+  function ensure(){
+    if(el) return el;
+    el = document.createElement('button');
+    el.id = 'floatBack';
+    el.setAttribute('aria-label', (typeof t === 'function') ? t('back') : 'back');
+    el.innerHTML = (typeof backChevSvg === 'function') ? backChevSvg() : '‹';
+    el.onclick = function(){ try { history.back(); } catch(e){ location.hash = '#/'; } };
+    document.body.appendChild(el);
+    return el;
+  }
+  function upd(){
+    try{
+      const own = document.querySelector('.th-back, .backbtn, .stockhead .backbtn');
+      if(!own){ if(el) el.style.display = 'none'; return; }
+      const r = own.getBoundingClientRect();
+      if(r.bottom < 6){ const b = ensure(); b.style.display = 'flex'; }
+      else if(el){ el.style.display = 'none'; }
+    }catch(e){}
+  }
+  window.addEventListener('scroll', upd, { passive:true });
+  document.addEventListener('scroll', upd, { passive:true, capture:true });
+  try { setInterval(upd, 800); } catch(e){}
+})();
+
 /* The installed Android app draws edge to edge and its WebView reports env(safe-area-inset-top)
    as 0, so a header lands under the status bar. Probe the real inset; when it is zero inside the
    app, fall back to a conservative top inset instead of letting content sit under the clock. */
@@ -1087,7 +1121,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '264 · شارة الأجندة';
+window.__PREVIEW_ROUND__ = '265 · رجوع ثابت';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
