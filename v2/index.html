@@ -1131,7 +1131,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '276 · توقيت القاهرة دايماً';
+window.__PREVIEW_ROUND__ = '277 · إشارات وأرقام معزولة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2044,7 +2044,7 @@ function setInflChip(){
   const v = inf ? (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi)) : null;
   if(v == null && !el.__retry){ el.__retry = 1; setTimeout(() => { el.__retry = 0; try { setInflChip(); } catch(e){} }, 1200); }
   const arL = (LANG === 'ar');
-  const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ((arL ? 'تضخم ' : 'CPI ') + num(fmt(v, 1) + '%'));
+  const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ltrTxt((arL ? 'تضخم ' : 'CPI ') + fmt(v, 1) + '%');
   el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">' + (arL ? 'التضخم في مصر' : 'Egyptian Inflation') + '</span>';
   el.style.display = 'inline-flex';
 }
@@ -2054,7 +2054,7 @@ function inflationLine(){
   const v = (inf.value != null ? inf.value : (inf.annual != null ? inf.annual : inf.cpi));
   if(v == null) return '';
   const m = (LANG === 'en' ? (inf.month_en || inf.month) : (inf.month_ar || inf.month)) || '';
-  return '<div class="infline"><a href="#/inflation">' + t('inflation') + ' ' + num(fmt(v, 1) + '%') + (m ? ' · ' + m : '') + (LANG === 'ar' ? ' ‹' : ' ›') + '</a></div>';
+  return '<div class="infline"><a href="#/inflation">' + t('inflation') + ' ' + ltrTxt(fmt(v, 1) + '%') + (m ? ' · ' + m : '') + (LANG === 'ar' ? ' ‹' : ' ›') + '</a></div>';
 }
 function sessLabel(){
   const m = S.meta || {};
@@ -3192,7 +3192,7 @@ function screenOverview(){
   const uPct = (unchanged / tot * 100).toFixed(2);
   const lPct = (losers / tot * 100).toFixed(2);
   const buckets = (ov.buckets && ov.buckets.length === 7) ? ov.buckets : [0, 0, gainers, unchanged, losers, 0, 0];
-  const labels = (ov.bucket_labels && ov.bucket_labels.length === 7) ? ov.bucket_labels : ['15.0% >', '10.0%', '5.0%', '0', '-5.0%', '-10.0%', '< -15.0%'];
+  const labels = (ov.bucket_labels && ov.bucket_labels.length === 7) ? ov.bucket_labels : ['> 15.0%', '10.0%', '5.0%', '0', '-5.0%', '-10.0%', '< -15.0%'];
   const maxB = Math.max(1, ...buckets);
   const live = sessionLive();
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -3207,7 +3207,7 @@ function screenOverview(){
     return '<div class="ov-col">' +
       '<div class="ov-cnt">' + cnt + '</div>' +
       '<div class="ov-track"><div class="ov-bar ' + tone + '" style="height:' + hPx + 'px"></div></div>' +
-      '<div class="ov-lbl">' + labels[i] + '</div>' +
+      '<div class="ov-lbl">' + ltrTxt(labels[i]) + '</div>' +
     '</div>';
   }).join('');
 
@@ -3334,9 +3334,9 @@ function screenOverview(){
         '<div class="ov-seg r" style="flex:' + Math.max(0.5, losers) + '"></div>' +
       '</div>' +
       '<div class="ov-segstats">' +
-        '<div class="ov-stcol"><div class="ov-stnum">' + gainers + '</div><div class="ov-stpct">' + t('gainer_lbl') + ': ' + num(gPct + '%') + '</div></div>' +
-        '<div class="ov-stcol c"><div class="ov-stnum">' + unchanged + '</div><div class="ov-stpct">' + t('unchanged_lbl') + ': ' + num(uPct + '%') + '</div></div>' +
-        '<div class="ov-stcol r"><div class="ov-stnum">' + losers + '</div><div class="ov-stpct">' + t('loser_lbl') + ': ' + num(lPct + '%') + '</div></div>' +
+        '<div class="ov-stcol"><div class="ov-stnum">' + gainers + '</div><div class="ov-stpct">' + ltrTxt(t('gainer_lbl') + ': ' + gPct + '%') + '</div></div>' +
+        '<div class="ov-stcol c"><div class="ov-stnum">' + unchanged + '</div><div class="ov-stpct">' + ltrTxt(t('unchanged_lbl') + ': ' + uPct + '%') + '</div></div>' +
+        '<div class="ov-stcol r"><div class="ov-stnum">' + losers + '</div><div class="ov-stpct">' + ltrTxt(t('loser_lbl') + ': ' + lPct + '%') + '</div></div>' +
       '</div>' +
     '</div>' +
     pendingBanner +
