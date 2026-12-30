@@ -1087,7 +1087,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '261 · هامش الحافة العلوية';
+window.__PREVIEW_ROUND__ = '262 · بيانات مش من الكاش';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -10663,6 +10663,14 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
         const m = await r.json();
         const a = String(m.last_update || m.session_date || ''), b = stamp();
         if(!a || a === b) return false;
+        /* the worker serves data files from its cache first: drop it, or the reload below
+           reads the same stale copy that made the page wrong in the first place */
+        try {
+          if(typeof caches !== 'undefined'){
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+        } catch(e){}
         await loadData();
         try { route(); } catch(e){}
         try { updateNotifDot(); } catch(e){}
