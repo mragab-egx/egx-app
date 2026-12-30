@@ -1131,7 +1131,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '273 · المتفقّل من الفرص';
+window.__PREVIEW_ROUND__ = '274 · روابط الإشعار والكاش';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3642,7 +3642,9 @@ async function setupsNotifyCheck(force){
     const body = ar ? (a.body_ar || '') : (a.body_en || '');
     let reg = null;
     try { reg = await navigator.serviceWorker.getRegistration(); } catch(e){}
-    if(reg && reg.active) reg.active.postMessage({ type:'SHOW_NOTIFICATION', title: title, body: body, url:'../#/opps', tag:'setups' });
+    /* an absolute URL, so the worker cannot resolve it outside the app */
+    const here = (location.origin + location.pathname).replace(/[^/]*$/, '');
+    if(reg && reg.active) reg.active.postMessage({ type:'SHOW_NOTIFICATION', title: title, body: body, url: here + '#/opps', tag:'setups' });
     else new Notification(title, { body: body });
     return true;
   } catch(e){ return false; }

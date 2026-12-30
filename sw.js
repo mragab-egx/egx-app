@@ -1,7 +1,7 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
 // HTML is network-first: a new deploy must win over a cached page, otherwise a phone keeps the old build.
-const CACHE_VERSION = 'ac-2026-12-28-r273';
+const CACHE_VERSION = 'ac-2026-12-28-r274';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js'];
 
@@ -50,9 +50,24 @@ self.addEventListener('fetch', e => {
     return;
   }
 
+  /* the session files are the ones a price comes from: network first, cache only when the
+     network fails, otherwise a phone keeps showing a cached quote while the session moves */
+  const isLive = /\/(live|live_bars|meta|setups_alert|setups_history|opportunities|official_change|official_close|version|quotes|indices|annuals|fundamentals)\.json$/i.test(u.pathname) ||
+                 /\/data\/(meta|index|version)\.json$/i.test(u.pathname);
+
   if (isData) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
+      if (isLive) {
+        try {
+          const r = await fetch(new Request(e.request, { cache: 'no-store' }));
+          if (r && r.ok) c.put(e.request, r.clone()).catch(() => {});
+          return r;
+        } catch (err) {
+          const hit = await c.match(e.request, { ignoreSearch: true });
+          return hit || new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+      }
       const cached = await c.match(e.request, { ignoreSearch: true });
       const net = fetch(e.request).then(r => { c.put(e.request, r.clone()).catch(() => {}); return r; }).catch(() => null);
       if (cached) return cached;
@@ -84,6 +99,20 @@ self.addEventListener('fetch', e => {
    Two ways in, same handler: a real Web Push from the worker (when it sends one), or the page
    asking for a local notification when it opens and finds a newer setups file. Tapping either
    one opens the Setups tab. */
+/* A notification's link and icons are resolved by the worker, so a relative path here goes
+   wherever the worker's own URL points — outside the app entirely. Build them from the scope. */
+const SCOPE = self.registration.scope;
+function abs(p2, fallback){
+  try { return new URL(p2 || fallback, SCOPE).href; } catch(e){ return new URL(fallback, SCOPE).href; }
+}
+function notifUrl(u){
+  const raw = u || './v2/#/opps';
+  try {
+    const out = new URL(raw, SCOPE);
+    /* a link that lands outside the app is a 404 for the person tapping it */
+    return (out.href.indexOf(SCOPE) === 0) ? out.href : new URL('./v2/#/opps', SCOPE).href;
+  } catch(e){ return new URL('./v2/#/opps', SCOPE).href; }
+}
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch(err){ d = {}; }
@@ -91,10 +120,10 @@ self.addEventListener('push', e => {
   const body = d.body || '';
   e.waitUntil(self.registration.showNotification(title, {
     body: body,
-    icon: '../icon-192.png',
-    badge: '../icon-192.png',
+    icon: abs('./icon-192.png'),
+    badge: abs('./icon-192.png'),
     tag: d.tag || 'setups',
-    data: { url: d.url || '../#/opps' }
+    data: { url: notifUrl(d.url) }
   }));
 });
 
@@ -103,16 +132,16 @@ self.addEventListener('message', e => {
   if(d.type !== 'SHOW_NOTIFICATION') return;
   e.waitUntil(self.registration.showNotification(d.title || 'AlfaChart', {
     body: d.body || '',
-    icon: '../icon-192.png',
-    badge: '../icon-192.png',
+    icon: abs('./icon-192.png'),
+    badge: abs('./icon-192.png'),
     tag: d.tag || 'setups',
-    data: { url: d.url || '../#/opps' }
+    data: { url: notifUrl(d.url) }
   }));
 });
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '../#/opps';
+  const url = notifUrl(e.notification.data && e.notification.data.url);
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for(const c of all){
