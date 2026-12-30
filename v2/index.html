@@ -904,6 +904,17 @@
   #fsfly .mv{margin-inline-start:auto;opacity:.75;font-size:14px;padding:0 4px}
   #fsfly .mv.starred{color:#FACC15;opacity:1}
 
+  /* On a phone the tools must sit in the 44px gutter the chart already leaves for them,
+     not float across the candles: same left rail, opened and closed by the arrow. */
+  @media (max-width:560px){
+    body.chartfs #fsFavBar{flex-direction:column;align-items:center;top:calc(72px + var(--sat));left:var(--sal);right:auto;
+      width:40px;padding:4px 3px;border-radius:10px;gap:2px;overflow-y:auto;overflow-x:hidden;
+      max-height:calc(100dvh - 96px - var(--sat) - var(--sab));touch-action:auto}
+    body.chartfs #fsFavBar .fav-tool{width:34px;height:30px;flex:0 0 auto}
+    body.chartfs #fsFavBar .fav-grip{width:30px;height:14px;flex:0 0 auto}
+    body.chartfs.fs-tools-off #fsFavBar{display:none}
+  }
+
   body:not(.chartfs) .dtbar{display:none}
   /* the drawing bar belongs to the pro chart, and it can be put away */
   body.chartfs .dtbar{display:none;max-width:calc(100% - 60px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
@@ -1189,7 +1200,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '335 · الدخول بيسحب ويحفظ المحفظة والقائمة على الحساب';
+window.__PREVIEW_ROUND__ = '336 · أدوات الرسم رجعت للجنب الشمال في الشارت الكبير · والنص مابقاش ملزوق';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5682,7 +5693,9 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
 
   /* the plan: entry only with the structure, never against it */
   let plan = '';
-  const tfTag = ' <span class="dim" style="font-size:10px">(' + tfc + ')</span>';
+  /* a plain space before the tag is swallowed between an LTR number and an RTL bracket, so the
+     gap comes from a margin and the tag is its own isolated run */
+  const tfTag = '<span class="dim tf-tag" style="font-size:10px;margin-inline-start:4px;unicode-bidi:isolate">(' + tfc + ')</span>';
   if(cur.state === 'up' && cur.lastH != null){
     const lvl = cur.lastH;
     const lo = lvl * 0.99, hiP = lvl * 1.01;
