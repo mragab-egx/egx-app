@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '313 · نافذة الشارت بتحترم شيب المدى';
+window.__PREVIEW_ROUND__ = '314 · الشيب = فاصل الشمعة + المدى';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -8076,13 +8076,15 @@ const RANGES = {
   'D':{agg:'D',days:180},
   'W':{agg:'W',days:null},
   'M':{agg:'M',days:null},
+  /* a chip is a candle interval plus a span, not a slice of the same daily series: the interval
+     is what makes the candles readable, the span is what fills the screen with them */
   '1D':{agg:'D',days:22},
   '1W':{agg:'D',days:10},
-  '1M':{agg:'D',days:31},
-  '6M':{agg:'D',days:185},
+  '1M':{agg:'D',days:365},        /* شهر: daily candles over a year */
+  '6M':{agg:'W',days:730},        /* ٦ شهور: weekly candles over two years */
   'YTD':{agg:'D',ytd:true},
-  '1Y':{agg:'D',days:365},
-  '5Y':{agg:'W',days:1826}
+  '1Y':{agg:'W',days:730},        /* سنة: weekly candles over two years */
+  '5Y':{agg:'M',days:1826}        /* ٥ سنين: monthly candles over five years */
 };
 const RNG_AR = { '60':'ساعة', '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ شهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنة' };
 const RNG_EN = { '60':'1H', '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
