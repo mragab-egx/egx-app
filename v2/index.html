@@ -1070,8 +1070,24 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 </head>
 <body>
 <script>
+
+/* The installed Android app draws edge to edge and its WebView reports env(safe-area-inset-top)
+   as 0, so a header lands under the status bar. Probe the real inset; when it is zero inside the
+   app, fall back to a conservative top inset instead of letting content sit under the clock. */
+(function(){
+  try{
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;height:0;width:0;padding-block-start:env(safe-area-inset-top,0px)';
+    document.documentElement.appendChild(probe);
+    const real = parseFloat(getComputedStyle(probe).paddingBlockStart) || 0;
+    probe.remove();
+    if(real === 0 && window.AlfaAndroid){
+      document.documentElement.style.setProperty('--sat', '24px');
+    }
+  }catch(e){}
+})();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '260 · أعلام وأيقونات الأسواق';
+window.__PREVIEW_ROUND__ = '261 · هامش الحافة العلوية';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
