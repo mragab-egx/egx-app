@@ -1131,7 +1131,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '277 · إشارات وأرقام معزولة';
+window.__PREVIEW_ROUND__ = '278 · وحدات معزولة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2691,7 +2691,7 @@ function thStatsFill(q, tries){
     [ar ? 'إغلاق سابق' : 'Prev', prevC != null ? fmt(prevC) : '—']
   ];
   if(!(typeof STK !== 'undefined' && STK && STK.isIdx)){
-    bits.push([ar ? 'حجم' : 'Vol', volNow != null ? fmtCompactNum(volNow) + ' <i class="u">' + (ar ? 'سهم' : 'shares') + '</i>' : '—']);
+    bits.push([ar ? 'حجم' : 'Vol', volNow != null ? ltrTxt(fmtCompactNum(volNow) + ' ' + (ar ? 'سهم' : 'shares')) : '—']);
     bits.push([ar ? 'قيمة' : 'Value', valNow != null ? fmtCompactNum(valNow) + ' <i class="u">' + (ar ? 'ج.م' : 'EGP') + '</i>' : '—']);
   }
   const rowOf = (arr) => '<div class="srow">' + arr.map(b => '<span class="sv"><i>' + b[0] + '</i><b class="num">' + b[1] + '</b></span>').join('') + '</div>';
@@ -6271,7 +6271,7 @@ async function drawStock(tk, keepRange){
         const growthBits = [];
         if(fd.ni_yoy_fq != null && isFinite(fd.ni_yoy_fq)){
           const c = fd.ni_yoy_fq >= 0 ? 'up' : 'down';
-          growthBits.push('<span class="' + c + '"><span class="num">' + (fd.ni_yoy_fq >= 0 ? '+' : '') + fd.ni_yoy_fq.toFixed(1) + '%</span> ' + (ar ? 'سنوياً' : 'YoY') + '</span>');
+          growthBits.push('<span class="' + c + '">' + ltrTxt((fd.ni_yoy_fq >= 0 ? '+' : '') + fd.ni_yoy_fq.toFixed(1) + '% ' + (ar ? 'سنوياً' : 'YoY')) + '</span>');
         }
         if(fd.ni_qoq_fq != null && isFinite(fd.ni_qoq_fq)){
           const c = fd.ni_qoq_fq >= 0 ? 'up' : 'down';
@@ -6333,7 +6333,7 @@ async function drawStock(tk, keepRange){
             const a2 = rs[rs.length - 1].ni, b2 = rs[rs.length - 2].ni;
             if(a2 != null && b2 != null && b2 !== 0){
               const yoy = (a2 - b2) / Math.abs(b2) * 100;
-              g.push('<span class="' + (yoy >= 0 ? 'up' : 'down') + '"><span class="num">' + (yoy >= 0 ? '+' : '') + yoy.toFixed(1) + '%</span> ' + (ar ? 'سنوياً' : 'YoY') + '</span>');
+              g.push('<span class="' + (yoy >= 0 ? 'up' : 'down') + '">' + ltrTxt((yoy >= 0 ? '+' : '') + yoy.toFixed(1) + '% ' + (ar ? 'سنوياً' : 'YoY')) + '</span>');
             }
           }
           if(rs.length >= 3){
@@ -7920,7 +7920,7 @@ function thDivHtml(tk){
       return (v < 1) ? v.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') : String(v);
     })();
     const couponTxt = isCash
-      ? (fmt(h.coupon) + ' ' + (isEgp ? t('egp_unit') : (curCode === 'USD' ? (ar ? 'دولار' : 'USD') : curCode)) + (ar ? ' / سهم' : ' / share'))
+      ? ltrTxt(fmt(h.coupon) + ' ' + (isEgp ? t('egp_unit') : (curCode === 'USD' ? (ar ? 'دولار' : 'USD') : curCode)) + (ar ? ' / سهم' : ' / share'))
       : (stockQty + (ar ? ' سهم لكل سهم' : ' share / share'));
     /* a dollar coupon against an EGP price is not a yield */
     const yld = (isCash && isEgp && px && h.coupon) ? (h.coupon / px * 100) : null;
