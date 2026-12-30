@@ -340,8 +340,8 @@ def main():
         "hourly": payload["count_60"],
         "rule": payload.get("rule"),
         "min_value": payload.get("min_value"),
-        "names": [x.get("t") for x in rows_out if x.get("t")][:120],
-        "top": [x.get("t") for x in top if x.get("t")],
+        "names": [x.get("ticker") for x in rows_out if x.get("ticker")][:120],
+        "top": [x.get("ticker") for x in top if x.get("ticker")],
     }
     log["days"] = [d for d in log["days"] if d.get("date") != today]
     log["days"].insert(0, entry)
