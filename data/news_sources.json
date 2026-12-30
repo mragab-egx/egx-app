@@ -1,5 +1,5 @@
 {
- "updated": 1798628612,
+ "updated": 1798631895,
  "sources": [
   {
    "tab": "eg",
@@ -45,11 +45,11 @@
    "tab": "eg",
    "source": "Google News",
    "url": "https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&hl=ar&gl=EG&ceid=EG:ar",
-   "fetched": 0,
-   "kept": 0,
-   "error": "HTTP Error 429: Too Many Requests",
+   "fetched": 102,
+   "kept": 4,
+   "error": "",
    "zero_hours": 0.0,
-   "status": "صفر مؤقت"
+   "status": "ok"
   },
   {
    "tab": "global",
@@ -106,7 +106,7 @@
    "source": "Bloomberg",
    "url": "https://feeds.bloomberg.com/markets/news.rss",
    "fetched": 20,
-   "kept": 7,
+   "kept": 8,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -115,8 +115,8 @@
    "tab": "global",
    "source": "Bloomberg",
    "url": "https://feeds.bloomberg.com/economics/news.rss",
-   "fetched": 12,
-   "kept": 3,
+   "fetched": 11,
+   "kept": 2,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -126,7 +126,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_11.rss",
    "fetched": 10,
-   "kept": 3,
+   "kept": 1,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -136,7 +136,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_1.rss",
    "fetched": 10,
-   "kept": 2,
+   "kept": 0,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -146,7 +146,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_25.rss",
    "fetched": 10,
-   "kept": 5,
+   "kept": 9,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
