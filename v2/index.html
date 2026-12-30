@@ -1125,7 +1125,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '268 · حافة القائمة';
+window.__PREVIEW_ROUND__ = '269 · ثمانية أرباع';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6178,7 +6178,7 @@ async function drawStock(tk, keepRange){
       /* 2) Quarterly Net Income Bar Chart (last 4 quarters) */
       let qHtml = '';
       if(Array.isArray(fd.q_ni) && fd.q_ni.some(v => v != null && isFinite(v))){
-        const qVals = fd.q_ni.slice(0, 4).reverse();
+        const qVals = fd.q_ni.slice(0, 8).reverse();   /* eight quarters read as a trend, four read as a snapshot */
         const rawLbls = Array.isArray(fd.q_labels) && fd.q_labels.length >= qVals.length
           ? fd.q_labels.slice(0, qVals.length).reverse()
           : qVals.map((_, i) => 'Q' + (i + 1));
