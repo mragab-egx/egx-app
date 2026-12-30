@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '352 · قياس الفترة بإصبعين · وسطر بيانات الشمعة';
+window.__PREVIEW_ROUND__ = '353 · قياس الفترة بإصبعين · وسطر بيانات الشمعة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6636,12 +6636,18 @@ function kcMount(bars, tk, height){
           const a = KC.convertFromPixel({ x: px0 - r.left, y: py0 - r.top }, 'candle_pane');
           const b = KC.convertFromPixel({ x: px1 - r.left, y: py1 - r.top }, 'candle_pane');
           if(!a || !b) return;
-          /* the engine answers with a data index that can sit past the last loaded bar, so both
-             ends are clamped into the series before anything is read from it */
+          /* the engine's data index is not reliable across a timeframe switch — it can come back
+             as the last bar for every x — so the bar is found by its own timestamp first */
           const clamp = (i) => Math.max(0, Math.min(data.length - 1, i | 0));
-          let ia = (a.dataIndex == null ? null : clamp(a.dataIndex));
-          let ib = (b.dataIndex == null ? null : clamp(b.dataIndex));
-          if(ia == null || ib == null) return;
+          const idxOfTs = (ts) => {
+            if(ts == null) return -1;
+            for(let i = 0; i < data.length; i++){ if(data[i].timestamp === ts) return i; }
+            return -1;
+          };
+          let ia = idxOfTs(a.timestamp), ib = idxOfTs(b.timestamp);
+          if(ia < 0) ia = (a.dataIndex == null ? -1 : clamp(a.dataIndex));
+          if(ib < 0) ib = (b.dataIndex == null ? -1 : clamp(b.dataIndex));
+          if(ia < 0 || ib < 0) return;
           if(ia > ib){ const t2 = ia; ia = ib; ib = t2; }
           const A = data[ia], B = data[ib];
           if(!A || !B || !A.close || !B.close) return;
@@ -6650,6 +6656,7 @@ function kcMount(bars, tk, height){
           const bars2 = ib - ia;
           const f = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
           const ar2 = (LANG === 'ar');
+          window.__kcLastMeasure = { a: a.dataIndex, b: b.dataIndex, ia: ia, ib: ib, n: data.length, ta: a.timestamp, tb: b.timestamp };
           banner((ar2 ? 'قياس الفترة: ' : 'Range: ') +
             '<b class="ltr" dir="ltr">' + f(A.close) + ' → ' + f(B.close) + '</b> · ' +
             '<b class="' + (chg >= 0 ? 'up' : 'down') + ' ltr" dir="ltr">' + (chg >= 0 ? '+' : '') + f(chg) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)</b> · ' +
