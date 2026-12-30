@@ -1,0 +1,57 @@
+--- a/android/src/com/alfachart/egx/MainActivity.java	2026-12-30 13:01:59.907945256 +0200
++++ b/android/src/com/alfachart/egx/MainActivity.java	2026-12-30 15:16:05.346178179 +0200
+@@ -42,8 +42,13 @@
+ import java.util.Map;
+ 
+ public class MainActivity extends Activity {
++    /* the site is the app: a fix reaches the phone without a new install, and the data is
++       always the newest refresh. The bundled copy under assets/ is only the offline fallback. */
++    private static final String LIVE_HOST = "mragab-egx.github.io";
++    private static final String LIVE_URL = "https://" + LIVE_HOST + "/egx-app/preview/index.html";
+     private static final String VIRTUAL_HOST = "app.alfachart.local";
+-    private static final String START_URL = "https://" + VIRTUAL_HOST + "/preview/index.html";
++    private static final String OFFLINE_URL = "https://" + VIRTUAL_HOST + "/preview/index.html";
++    private static final String START_URL = LIVE_URL;
+     private static final int REQ_VOICE = 1001;
+     private static final int REQ_MIC_PERM = 1002;
+ 
+@@ -97,8 +102,8 @@
+                 if (uri == null) return false;
+                 String scheme = uri.getScheme();
+                 if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+-                    if (VIRTUAL_HOST.equalsIgnoreCase(uri.getHost())) {
+-                        return false;
++                    if (VIRTUAL_HOST.equalsIgnoreCase(uri.getHost()) || LIVE_HOST.equalsIgnoreCase(uri.getHost())) {
++                        return false;   /* the app's own pages stay inside the app */
+                     }
+                     try {
+                         Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+@@ -110,6 +115,15 @@
+                 }
+                 return false;
+             }
++
++            @Override
++            public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
++                /* only the page itself: a missing logo is not a reason to swap to the offline copy */
++                if (request == null || !request.isForMainFrame()) return;
++                String now = view.getUrl();
++                if (now != null && now.startsWith("https://" + VIRTUAL_HOST)) return;   /* already offline */
++                view.loadUrl(OFFLINE_URL);
++            }
+         });
+ 
+         webView.setWebChromeClient(new WebChromeClient() {
+--- a/android/AndroidManifest.xml	2026-12-30 13:01:59.907945256 +0200
++++ b/android/AndroidManifest.xml	2026-12-30 15:16:01.884880016 +0200
+@@ -1,8 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+     package="com.alfachart.egx"
+-    android:versionCode="3"
+-    android:versionName="2.1.0">
++    android:versionCode="4"
++    android:versionName="3.0.0">
+ 
+     <uses-permission android:name="android.permission.INTERNET" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
