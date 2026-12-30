@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '351 · قياس الفترة بإصبعين · وسطر بيانات الشمعة';
+window.__PREVIEW_ROUND__ = '352 · قياس الفترة بإصبعين · وسطر بيانات الشمعة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6561,7 +6561,7 @@ function kcMount(bars, tk, height){
     /* one thin line above the chart carries the candle he is on: open, high, low, close, the
        change against the bar before it, and the volume. It sits in the flow, not over the candles. */
     const strip = document.getElementById('kcTip');
-    if(strip) strip.style.cssText = 'font-size:10.5px;color:#94A3B8;padding:0 2px 3px;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    if(strip) strip.style.cssText = 'font-size:10px;color:#94A3B8;padding:0 2px 3px;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     const idxOf = (d) => {
       for(let i = 0; i < data.length; i++){ if(data[i].timestamp === d.timestamp) return i; }
       return -1;
@@ -6569,8 +6569,9 @@ function kcMount(bars, tk, height){
     const showBar = (d) => {
       if(!strip || !d) return;
       const dt = new Date(d.timestamp);
-      const ds = dt.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' });
+      const ds = '<span class="num">' + dt.getDate() + '/' + (dt.getMonth() + 1) + '</span>';
       const f = (v) => (v == null ? '—' : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)));
+      const fv = (v) => (v == null ? '—' : (Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : Math.round(v).toLocaleString('en-US'))));
       const i = idxOf(d);
       const prev = (i > 0) ? data[i - 1].close : null;
       const chg = (prev != null && d.close != null) ? (d.close - prev) : null;
@@ -6578,12 +6579,12 @@ function kcMount(bars, tk, height){
       const chgHtml = (pct == null) ? '' :
         ' · <b class="' + (chg >= 0 ? 'up' : 'down') + '" style="direction:ltr;unicode-bidi:isolate">' +
         (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%</b>';
-      strip.innerHTML = '<span>' + ds + '</span>' +
-        ' · ف <b class="ltr">' + f(d.open) + '</b>' +
-        ' · أ <b class="ltr">' + f(d.high) + '</b>' +
-        ' · د <b class="ltr">' + f(d.low) + '</b>' +
-        ' · إ <b class="ltr">' + f(d.close) + '</b>' + chgHtml +
-        ' · ح <b class="ltr">' + (d.volume ? Math.round(d.volume).toLocaleString('en-US') : '—') + '</b>';
+      strip.innerHTML = ds +
+        ' · ف <b class="ltr" dir="ltr">' + f(d.open) + '</b>' +
+        ' · أ <b class="ltr" dir="ltr">' + f(d.high) + '</b>' +
+        ' · د <b class="ltr" dir="ltr">' + f(d.low) + '</b>' +
+        ' · إ <b class="ltr" dir="ltr">' + f(d.close) + '</b>' + chgHtml +
+        ' · ح <b class="ltr" dir="ltr">' + fv(d.volume) + '</b>';
     };
     try { KC.subscribeAction('onCrosshairChange', (o) => { if(o && o.kLineData) showBar(o.kLineData); }); } catch(e){}
     /* before he touches anything the line shows the last candle, so it is never an empty hint */
@@ -6650,8 +6651,8 @@ function kcMount(bars, tk, height){
           const f = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
           const ar2 = (LANG === 'ar');
           banner((ar2 ? 'قياس الفترة: ' : 'Range: ') +
-            '<b class="ltr">' + f(A.close) + ' → ' + f(B.close) + '</b> · ' +
-            '<b class="' + (chg >= 0 ? 'up' : 'down') + ' ltr">' + (chg >= 0 ? '+' : '') + f(chg) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)</b> · ' +
+            '<b class="ltr" dir="ltr">' + f(A.close) + ' → ' + f(B.close) + '</b> · ' +
+            '<b class="' + (chg >= 0 ? 'up' : 'down') + ' ltr" dir="ltr">' + (chg >= 0 ? '+' : '') + f(chg) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)</b> · ' +
             '<span class="num">' + bars2 + '</span> ' + (ar2 ? 'شمعة' : 'bars') +
             '<span class="dim" style="font-size:10px"> · ' + (ar2 ? 'دوسة واحدة تمسح' : 'one tap clears') + '</span>');
           setTimeout(clearBanner, 9000);
