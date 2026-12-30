@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '334 · لينك الدخول بيرجع للتطبيق نفسه · والقائمة والصفوف أوضح';
+window.__PREVIEW_ROUND__ = '335 · الدخول بيسحب ويحفظ المحفظة والقائمة على الحساب';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2262,12 +2262,12 @@ function wireTape(){
 const PORT_KEY = 'ac-port-v1', LIST_KEY = 'ac-list-v1';
 const SEED_LIST = ["AALR", "ACGC", "ADCI", "AIFI", "AJWA", "ALUM", "AMES", "AMII", "AMOC", "APSW", "ARCC", "ATQA", "AXPH", "BIGP", "BIOC", "BONY", "CERA", "CIRA", "CLHO", "COSG", "CPCI", "CRST", "DGTZ", "EALR", "EEII", "EFIC", "EFID", "EGAL", "EGAS", "EPCO", "ETEL", "ETRS", "FCMD", "FNAR", "GGRN", "GOUR", "ICFC", "IEEC", "IFAP", "INEG", "INFI", "ISMA", "ISPH", "JUFO", "KABO", "KRDI", "LCSW", "LUTS", "MBEG", "MBSC", "MCQE", "MCRO", "MILS", "MOED", "MOSC", "MPCI", "MPCO", "MTIE", "NEDA", "NIPH", "OBRI", "OCPH", "OLFI", "ORAS", "ORWE", "PRCL", "RACC", "RMDA", "ROTO", "RUBX", "SCEM", "SIPC", "SKPC", "SMFR", "SPIN", "SPMD", "SVCE", "SWDY", "TALM", "UEFM", "VERT", "ZEOT", "SUGR", "MASR"];
 function getPort(){ try { return JSON.parse(localStorage.getItem(PORT_KEY)) || []; } catch(e){ return []; } }
-function setPort(v){ localStorage.setItem(PORT_KEY, JSON.stringify(v)); }
+function setPort(v){ localStorage.setItem(PORT_KEY, JSON.stringify(v)); try { sbSyncSoon(); } catch(e){} }
 function getList(){
   try { const raw = localStorage.getItem(LIST_KEY); if(raw === null) return SEED_LIST.slice(); return JSON.parse(raw) || []; }
   catch(e){ return SEED_LIST.slice(); }
 }
-function setList(v){ localStorage.setItem(LIST_KEY, JSON.stringify(v)); }
+function setList(v){ localStorage.setItem(LIST_KEY, JSON.stringify(v)); try { sbSyncSoon(); } catch(e){} }
 function symName(tk){ const r = S.symbols.find(x => x.ticker === tk); if(!r) return tk; return LANG === 'ar' ? (r.name_ar || tk) : (r.name_en || tk); }
 function qOf(tk){ return S.quotes[tk] || {}; }
 function openPositions(){ return getPort().filter(p => !p.closed); }
@@ -11680,7 +11680,15 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     route();
     setTimeout(() => { try { setupsNotifyCheck(); } catch(e){} }, 1500);
     setTimeout(() => { try { versionCheck(); } catch(e){} }, 4000);
-    setTimeout(() => { try { sbHandleRedirect().then(function(done){ if(done) route(); }); } catch(e){} }, 600);
+    /* a link just signed us in: pull the account state and merge this phone's data into it
+       before drawing, so the portfolio does not look empty for a second */
+    setTimeout(() => { try { sbHandleRedirect().then(async function(done){
+      if(!done) return;
+      try { await sbFirstSync(); } catch(e){}
+      try { route(); } catch(e){}
+    }); } catch(e){} }, 600);
+    /* already signed in from a past session: the account is the truth across devices */
+    setTimeout(() => { try { if(sbSignedIn()) sbFirstSync().then(function(){ try { route(); } catch(e){} }); } catch(e){} }, 1600);
     setTimeout(() => { try { showWatchlistNewsToast(); if(!document.getElementById('wnToast')) showSessionAlertToast(); } catch(e){} }, 500);
     /* inside the session the app refreshes from the worker every 2 minutes; outside it, it does not poll at all */
     const refreshLive = () => {
