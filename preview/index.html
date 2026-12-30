@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '323 · الحاسبة مستويات ونسب بس';
+window.__PREVIEW_ROUND__ = '324 · امسح محفظتي + تاريخ كل مركز';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4002,6 +4002,7 @@ function screenPortfolio(){
     posHtml = '<div class="card" style="margin-block-end:10px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
         '<div style="font-size:12px;font-weight:700">' + (ar ? 'المراكز المفتوحة' : 'Open Positions') + ' (<span class="num">' + st.open.length + '</span>)</div>' +
+        '<button class="btn" id="pfClearAll" style="font-size:10.5px;padding:4px 9px;color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,var(--line))">' + (ar ? 'امسح محفظتي' : 'Clear my portfolio') + '</button>' +
         '<select id="pfSort" class="cc-sel" style="font-size:11px;padding:4px 6px;max-width:150px" aria-label="' + (ar ? 'ترتيب المراكز' : 'Sort positions') + '">' +
           ['pl','loss','weight','name'].map(k => '<option value="' + k + '"' + (pfSortGet() === k ? ' selected' : '') + '>' +
             ({pl: ar ? 'أكبر ربح' : 'Top gain', loss: ar ? 'أكبر خسارة' : 'Top loss', weight: ar ? 'أكبر وزن' : 'Top weight', name: ar ? 'أبجدي' : 'A-Z'})[k] + '</option>').join('') +
@@ -4019,6 +4020,10 @@ function screenPortfolio(){
             '<div style="min-width:0">' +
               '<div style="font-weight:700;font-size:13.5px"><span class="ltr">' + esc(p.ticker) + '</span> <span class="dim" style="font-weight:500;font-size:11px">' + esc(symName(p.ticker)).slice(0, 22) + '</span></div>' +
               '<div class="dim" style="font-size:11px"><span class="num">' + fmt(p.qty, 0) + '</span> × <span class="num">' + fmt(p.avg) + '</span> · ' + (ar ? 'آخر سعر ' : 'Last ') + '<span class="num">' + fmt(last) + '</span></div>' +
+              /* a row with no date cannot pass as a current holding: it says so quietly */
+              '<div class="dim" style="font-size:10px;opacity:.75">' +
+                (p.added ? ((ar ? 'أُضيف ' : 'Added ') + esc(String(p.added).slice(0, 10))) : (ar ? 'غير مؤكد — مش مسجّل تاريخ إضافته' : 'Unconfirmed — no date recorded')) +
+              '</div>' +
             '</div>' +
           '</a>' +
           '<div style="text-align:end;flex:0 0 auto">' +
@@ -4104,6 +4109,21 @@ function screenPortfolio(){
   });
   const sortSel = document.getElementById('pfSort');
   if(sortSel) sortSel.onchange = () => { pfSortSet(sortSel.value); route(); };
+  /* clearing the portfolio is his call alone, and it takes a second tap to mean it */
+  const clr = document.getElementById('pfClearAll');
+  if(clr) clr.onclick = () => {
+    const ar2 = (LANG === 'ar');
+    if(clr.__armed){
+      clr.__armed = false;
+      try { setPort([]); } catch(e){}
+      route();
+      return;
+    }
+    clr.__armed = true;
+    const was = clr.textContent;
+    clr.textContent = ar2 ? 'متأكد؟ دوس تاني للمسح' : 'Sure? tap again to clear';
+    setTimeout(() => { clr.__armed = false; if(clr.isConnected) clr.textContent = was; }, 4000);
+  };
   document.querySelectorAll('[data-pfavg]').forEach(b => b.onclick = () => {
     const parts = b.getAttribute('data-pfavg').split(':');
     const q1 = document.getElementById('avgQ1'), p1 = document.getElementById('avgP1'), q2 = document.getElementById('avgQ2'), p2 = document.getElementById('avgP2');
