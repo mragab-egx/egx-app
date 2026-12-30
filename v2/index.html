@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '295 · ليجند الفوليوم';
+window.__PREVIEW_ROUND__ = '296 · بانلات مفصولة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5945,6 +5945,11 @@ function kcMount(bars, tk, height){
     KC.setPeriod({ span: 1, type: 'day' });
     KC.setDataLoader({ getBars: ({ callback }) => callback(data) });
     try { KC.createIndicator({ name: 'VOL', calcParams: [], styles: {} }, false, { id: 'pane_vol' }); } catch(e){ try { KC.createIndicator('VOL', false, { id: 'pane_vol' }); } catch(e2){} }
+    /* one pane per indicator, with its own height: the price keeps most of the chart and no
+       pane draws over another. 60/90/80 px is about 15-18% each at a 300-420px chart. */
+    try { KC.createIndicator('MACD', false, { id: 'pane_macd' }); } catch(e){}
+    try { KC.createIndicator('RSI', false, { id: 'pane_rsi' }); } catch(e){}
+    try { KC.setPaneOptions([{ id: 'pane_vol', height: 60 }, { id: 'pane_macd', height: 90 }, { id: 'pane_rsi', height: 80 }]); } catch(e){}
     KC_TK = tk;
     return true;
   } catch(e){ return false; }
