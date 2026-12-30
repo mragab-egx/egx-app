@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '328 · مين حرّك المؤشر — على الصفحة';
+window.__PREVIEW_ROUND__ = '329 · حساب بالإيميل — دخول ومزامنة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3737,6 +3737,164 @@ function versionCheck(){
     };
     document.body.appendChild(el);
   }).catch(() => {});
+}
+/* ---- accounts ---------------------------------------------------------------
+   One row per person in the project's own table, keyed by the auth user id, and row level
+   security is what keeps it private: the key below is publishable and ships in the bundle.
+   Signing in is never required to read the market — it only makes the four things that are his
+   follow him: portfolio, watchlist, signal log and settings. */
+const SB_URL = 'https://ytdrvbxdglhnnteqwkcc.supabase.co';
+const SB_KEY = 'sb_publishable_FM_ypEKh6YTVCSXYc1bEzQ_o9q5BNJM';
+const SB_SESS = 'ac-sb-session';
+
+function sbSession(){
+  try {
+    const s = JSON.parse(localStorage.getItem(SB_SESS) || 'null');
+    if(!s || !s.access_token) return null;
+    return s;
+  } catch(e){ return null; }
+}
+function sbSaveSession(s){
+  try { s ? localStorage.setItem(SB_SESS, JSON.stringify(s)) : localStorage.removeItem(SB_SESS); } catch(e){}
+}
+function sbSignedIn(){ return !!sbSession(); }
+
+async function sbSendLink(email){
+  const r = await fetch(SB_URL + '/auth/v1/otp', {
+    method:'POST',
+    headers: { 'apikey': SB_KEY, 'Content-Type':'application/json' },
+    body: JSON.stringify({ email: email, create_user: true })
+  });
+  return r.ok;
+}
+
+/* the link comes back with the session in the hash: take it, store it, clean the address bar */
+async function sbHandleRedirect(){
+  const h = String(location.hash || '');
+  if(h.indexOf('access_token=') < 0) return false;
+  const p = new URLSearchParams(h.replace(/^#/, ''));
+  const tok = p.get('access_token');
+  if(!tok) return false;
+  const s = { access_token: tok, refresh_token: p.get('refresh_token') || null,
+              expires_at: Date.now() + (Number(p.get('expires_in') || 3600) * 1000) };
+  try {
+    const r = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok } });
+    if(r.ok){ const u = await r.json(); s.user_id = u && u.id; s.email = u && u.email; }
+  } catch(e){}
+  if(!s.user_id) return false;
+  sbSaveSession(s);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  return true;
+}
+
+async function sbRefresh(){
+  const s = sbSession();
+  if(!s || !s.refresh_token) return null;
+  if(s.expires_at && Date.now() < s.expires_at - 60000) return s;
+  try {
+    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method:'POST', headers: { apikey: SB_KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
+    });
+    if(!r.ok) return null;
+    const j = await r.json();
+    const next = { access_token: j.access_token, refresh_token: j.refresh_token, user_id: s.user_id, email: s.email,
+                   expires_at: Date.now() + (Number(j.expires_in || 3600) * 1000) };
+    sbSaveSession(next);
+    return next;
+  } catch(e){ return null; }
+}
+
+async function sbRest(path, opts){
+  let s = await sbRefresh();
+  if(!s) return { ok:false, status:401 };
+  const r = await fetch(SB_URL + '/rest/v1/' + path, Object.assign({
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type':'application/json' }
+  }, opts || {}));
+  let body = null;
+  try { body = await r.json(); } catch(e){}
+  return { ok: r.ok, status: r.status, body };
+}
+
+/* what travels: exactly four things, nothing else leaves the phone */
+function localState(){
+  return {
+    portfolio: getPort(),
+    watchlist: getList(),
+    signals: (function(){ try { return JSON.parse(localStorage.getItem('ac-signals-v1') || '[]'); } catch(e){ return []; } })(),
+    settings: { lang: LANG, theme: (function(){ try { return localStorage.getItem('ac-theme') || 'dark'; } catch(e){ return 'dark'; } })(),
+                notify: (function(){ try { return localStorage.getItem('ac-notify') || 'on'; } catch(e){ return 'on'; } })() }
+  };
+}
+function applyState(st){
+  if(!st) return;
+  try { if(Array.isArray(st.watchlist)) setList(st.watchlist); } catch(e){}
+  try { if(Array.isArray(st.portfolio)) setPort(st.portfolio); } catch(e){}
+  try { if(Array.isArray(st.signals)) localStorage.setItem('ac-signals-v1', JSON.stringify(st.signals)); } catch(e){}
+  try {
+    const s = st.settings || {};
+    if(s.theme) localStorage.setItem('ac-theme', s.theme);
+    if(s.notify) localStorage.setItem('ac-notify', s.notify);
+  } catch(e){}
+}
+
+/* the first sign-in must not lose or duplicate anything: union, newest wins, never overwrite */
+function mergeState(local, remote){
+  const out = {};
+  const wl = new Set([].concat(local.watchlist || [], remote.watchlist || []));
+  out.watchlist = [].concat([...wl]);
+  const key = (p) => String(p && (p.id || (p.ticker + '|' + (p.added || ''))));
+  const byKey = new Map();
+  [].concat(remote.portfolio || [], local.portfolio || []).forEach(p => {
+    const k = key(p); const cur = byKey.get(k);
+    if(!cur) byKey.set(k, p);
+    else byKey.set(k, Object.assign({}, cur, p));
+  });
+  out.portfolio = [...byKey.values()];
+  const sigKey = (s) => String(s && (s.id || (s.tk + '|' + (s.date || ''))));
+  const sm = new Map();
+  [].concat(remote.signals || [], local.signals || []).forEach(s => sm.set(sigKey(s), s));
+  out.signals = [...sm.values()];
+  out.settings = Object.assign({}, local.settings || {}, remote.settings || {});
+  return out;
+}
+
+async function sbPull(){
+  const s = sbSession(); if(!s) return null;
+  const r = await sbRest('user_state?user_id=eq.' + encodeURIComponent(s.user_id) + '&select=*');
+  if(!r.ok || !Array.isArray(r.body) || !r.body.length) return null;
+  return r.body[0];
+}
+async function sbPush(state){
+  const s = sbSession(); if(!s) return false;
+  const row = { user_id: s.user_id, portfolio: state.portfolio || [], watchlist: state.watchlist || [],
+                signals: state.signals || [], settings: state.settings || {}, updated_at: new Date().toISOString() };
+  const r = await sbRest('user_state', { method:'POST',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + (s.access_token || ''), 'Content-Type':'application/json',
+               Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify(row) });
+  return r.ok;
+}
+
+/* first sign-in: server empty -> the phone's data goes up as it is; server has data -> merge */
+async function sbFirstSync(){
+  const local = localState();
+  const remote = await sbPull();
+  if(!remote){
+    await sbPush(local);
+    return 'uploaded';
+  }
+  const merged = mergeState(local, remote);
+  applyState(merged);
+  await sbPush(merged);
+  return 'merged';
+}
+
+let SB_SYNC_T = null;
+function sbSyncSoon(){
+  if(!sbSignedIn()) return;
+  clearTimeout(SB_SYNC_T);
+  SB_SYNC_T = setTimeout(async () => { try { await sbPush(localState()); } catch(e){} }, 4000);
 }
 async function setupsNotifyCheck(){
   try{
@@ -7565,6 +7723,96 @@ function indexMoversHtml(code){
         : 'Contribution = weight x the stock change, in percentage points of the index move. Published weights as of ' + esc(String(m.as_of || '—'))) +
     '</div></div>';
 }
+/* the sign-in screen: candles drawing themselves and one line moving over them, calm, behind
+   the card. It stops when the tab is hidden, respects prefers-reduced-motion, and the form works
+   with the animation switched off entirely. */
+function signInArt(cv){
+  try {
+    const ctx = cv.getContext('2d');
+    if(!ctx) return null;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = cv.clientWidth || 300, H = cv.clientHeight || 150;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.scale(dpr, dpr);
+    const N = 26, bw = W / (N + 2);
+    const bars = [];
+    let v = H * 0.55;
+    for(let i = 0; i < N; i++){
+      v += (Math.sin(i * 0.9) * 0.5 + Math.cos(i * 1.7) * 0.5) * (H * 0.045);
+      v = Math.max(H * 0.2, Math.min(H * 0.8, v));
+      bars.push({ x: bw * (i + 1), y: v, h: Math.max(4, Math.abs(Math.sin(i)) * H * 0.12) });
+    }
+    let t0 = 0, raf = 0, stopped = false;
+    const draw = (ts) => {
+      if(!t0) t0 = ts;
+      const el = (ts - t0) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      const shown = reduce ? N : Math.min(N, Math.floor(el * 9));
+      ctx.lineWidth = Math.max(2, bw * 0.5);
+      for(let i = 0; i < shown; i++){
+        const b = bars[i], up = i % 3 !== 0;
+        ctx.strokeStyle = up ? 'rgba(34,197,94,.35)' : 'rgba(239,68,68,.30)';
+        ctx.beginPath(); ctx.moveTo(b.x, b.y - b.h); ctx.lineTo(b.x, b.y + b.h); ctx.stroke();
+      }
+      if(shown > 1){
+        ctx.strokeStyle = 'rgba(250,204,21,.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for(let i = 0; i < shown; i++){ const b = bars[i]; i ? ctx.lineTo(b.x, b.y) : ctx.moveTo(b.x, b.y); }
+        ctx.stroke();
+        const last = bars[shown - 1];
+        ctx.fillStyle = 'rgba(250,204,21,.9)';
+        ctx.beginPath(); ctx.arc(last.x, last.y, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      if(!reduce && !stopped && (shown < N || el < 6)) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden){ stopped = true; cancelAnimationFrame(raf); }
+      else if(!reduce){ stopped = false; t0 = 0; raf = requestAnimationFrame(draw); }
+    });
+    return () => { stopped = true; cancelAnimationFrame(raf); };
+  } catch(e){ return null; }
+}
+
+function openSignIn(){
+  const ar = (LANG === 'ar');
+  const s = sbSession();
+  const body = s
+    ? ('<h3>' + (ar ? 'حسابك' : 'Your account') + '</h3>' +
+       '<div class="dim" style="font-size:11.5px;margin-block-end:10px">' + esc(s.email || '') + '</div>' +
+       '<div class="dim" style="font-size:11px;line-height:1.6;margin-block-end:10px">' +
+         (ar ? 'محفظتك وقائمتك وسجل إشاراتك وإعداداتك بتتزامن على حسابك.' : 'Your portfolio, watchlist, signal log and settings sync to your account.') + '</div>' +
+       '<button class="btn" id="sbOut" style="width:100%">' + (ar ? 'تسجيل الخروج' : 'Sign out') + '</button>')
+    : ('<h3>' + (ar ? 'تسجيل الدخول' : 'Sign in') + '</h3>' +
+       '<canvas id="sbArt" style="width:100%;height:130px;display:block;margin-block-end:8px;border-radius:12px;background:rgba(255,255,255,.02)"></canvas>' +
+       '<div class="dim" style="font-size:11.5px;line-height:1.6;margin-block-end:10px">' +
+         (ar ? 'اكتب إيميلك ونبعتلك لينك دخول — مفيش باسورد. والتطبيق شغال عادي من غير حساب.'
+             : 'Enter your email and we send you a sign-in link — no password. The app works fine without an account.') + '</div>' +
+       '<input id="sbEmail" type="email" inputmode="email" placeholder="you@example.com" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;margin-block-end:8px" />' +
+       '<button class="btn primary" id="sbSend" style="width:100%">' + (ar ? 'ابعتلي لينك الدخول' : 'Send me a sign-in link') + '</button>' +
+       '<div id="sbMsg" class="dim" style="font-size:11px;margin-block-start:8px;min-height:16px"></div>');
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
+  if(!sh) return;
+  const art = sh.querySelector('#sbArt'); const stopArt = art ? signInArt(art) : null;
+  const out = sh.querySelector('#sbOut');
+  if(out) out.onclick = async () => { sbSaveSession(null); closeSheet(); try { route(); } catch(e){} };
+  const send = sh.querySelector('#sbSend');
+  if(send) send.onclick = async () => {
+    const em = (sh.querySelector('#sbEmail').value || '').trim();
+    const msg = sh.querySelector('#sbMsg');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ if(msg) msg.textContent = ar ? 'الإيميل مش مظبوط' : 'That email does not look right'; return; }
+    send.disabled = true;
+    if(msg) msg.textContent = ar ? 'بنبعت…' : 'Sending…';
+    const ok = await sbSendLink(em);
+    if(msg) msg.textContent = ok
+      ? (ar ? 'اتبعت — افتح الرسالة ودوس على اللينك وارجع للتطبيق' : 'Sent — open the email, tap the link, then come back')
+      : (ar ? 'مقدرتش أبعت دلوقتي — جرب تاني بعد شوية' : 'Could not send right now — try again in a moment');
+    if(!ok) send.disabled = false;
+  };
+}
 function membersHtml(code){
   let m = (S.members && S.members[code]) || null;
   if(!m && code === 'EGX100' && S.members && S.members.EGX30 && S.members.EGX70){
@@ -10696,6 +10944,7 @@ function openSettings(){
         item('mnPort', ico.port, ar ? 'محفظتي (Portfolio)' : 'My Portfolio', cntBadge(portCnt, ar ? 'مركز' : 'position', ar ? 'مراكز' : 'positions'), true) +
         item('mnSaved', ico.save, ar ? 'قائمتي المحفوظة' : 'Saved Items', cntBadge(wlCnt, ar ? 'سهم' : 'stock', ar ? 'سهم' : 'stocks')) +
         item('mnAlerts', ico.bell, ar ? 'التنبيهات والإشعارات' : 'Alerts', unreadCnt ? '<span class="mn-badge gold">' + unreadCnt + '</span>' : '') +
+        item('mnAccount', ico.save, ar ? 'حسابي' : 'My account', sbSignedIn() ? (sbSession().email || '') : (ar ? 'تسجيل الدخول' : 'Sign in')) +
       '</div>' +
       /* ٣) أدوات */
       '<div class="mn-sec">' + (ar ? 'أدوات' : 'Tools') + '</div>' +
@@ -10750,6 +10999,7 @@ function openSettings(){
   on('mnCardPine', () => { closeSheet(); openPineEditor(null, STK && STK.tk ? STK.tk : null); });
   on('mnPort', () => { closeSheet(); location.hash = '#/portfolio'; });
   on('mnAlerts', () => { closeSheet(); openNotifSheet(); });
+  on('mnAccount', () => { closeSheet(); openSignIn(); });
   on('mnSaved', () => { closeSheet(); location.hash = '#/mine'; });
   on('mnInd', () => { closeSheet(); openIndSheet(STK && STK.tk ? STK.tk : null); });
   on('mnDivs', () => { closeSheet(); location.hash = '#/dividends'; });
@@ -11409,6 +11659,7 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     route();
     setTimeout(() => { try { setupsNotifyCheck(); } catch(e){} }, 1500);
     setTimeout(() => { try { versionCheck(); } catch(e){} }, 4000);
+    setTimeout(() => { try { sbHandleRedirect().then(function(done){ if(done) route(); }); } catch(e){} }, 600);
     setTimeout(() => { try { showWatchlistNewsToast(); if(!document.getElementById('wnToast')) showSessionAlertToast(); } catch(e){} }, 500);
     /* inside the session the app refreshes from the worker every 2 minutes; outside it, it does not poll at all */
     const refreshLive = () => {
