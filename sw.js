@@ -1,7 +1,7 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
 // HTML is network-first: a new deploy must win over a cached page, otherwise a phone keeps the old build.
-const CACHE_VERSION = 'ac-2026-12-28-r306';
+const CACHE_VERSION = 'ac-2026-12-30-r307';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js'];
 
@@ -123,6 +123,12 @@ self.addEventListener('push', e => {
     icon: abs(d.icon || './icon-192.png'),
     badge: abs(d.badge || './icon-badge.png'),
     tag: d.tag || 'setups',
+    /* a tag makes a new alert replace the old one instead of stacking; renotify and
+       requireInteraction are the two flags Chrome's spam heuristics weigh against a site,
+       so both stay off and the text stays short */
+    renotify: false,
+    requireInteraction: false,
+    silent: false,
     data: { url: notifUrl(d.url) }
   }));
 });
@@ -135,6 +141,9 @@ self.addEventListener('message', e => {
     icon: abs(d.icon || './icon-192.png'),
     badge: abs(d.badge || './icon-badge.png'),
     tag: d.tag || 'setups',
+    renotify: false,
+    requireInteraction: false,
+    silent: false,
     data: { url: notifUrl(d.url) }
   }));
 });

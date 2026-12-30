@@ -1183,7 +1183,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '306 · أزرار الدرج على حرف الشيت';
+window.__PREVIEW_ROUND__ = '307 · إشعار واحد في اليوم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3701,24 +3701,38 @@ function oppBody(){
 /* the alert is what closes the loop: a notification after the run that says how many setups
    landed, and tapping it opens this tab. A real Web Push arrives when the worker sends one; until
    then the same notification is raised the moment the app opens and finds a newer file. */
-async function setupsNotifyCheck(force){
+/* One notification a day, at most. Chrome on Android runs an on-device model over the
+   notification's own text and warns the phone with "Possible spam" when a site reads like a
+   signal-spam sender, so the copy stays plain: what is ready, no superlatives, no ticker list,
+   no multipliers. Re-raising the same alert on every open is the repetition signal that trains
+   that model against the site, so a day key and a version key both gate it, and the page
+   session can only raise one. */
+async function setupsNotifyCheck(){
   try{
     if(!('Notification' in window)) return false;
     if(Notification.permission !== 'granted') return false;
+    if(window.__acNotifDone) return false;
     const a = await jget('../data/egx/setups_alert.json');
     if(!a || !a.updated) return false;
-    const seen = (function(){ try { return localStorage.getItem('ac-setups-seen'); } catch(e){ return null; } })();
-    if(!force && seen === a.updated) return true;
-    try { localStorage.setItem('ac-setups-seen', a.updated); } catch(e){}
+    const day = (function(){ try { return new Date().toLocaleDateString('en-CA', { timeZone:'Africa/Cairo' }); } catch(e){ return new Date().toISOString().slice(0,10); } })();
+    let seen = null, shownDay = null;
+    try { seen = localStorage.getItem('ac-setups-seen'); shownDay = localStorage.getItem('ac-setups-day'); } catch(e){}
+    if(seen === a.updated || shownDay === day) return true;
+    window.__acNotifDone = true;
+    try { localStorage.setItem('ac-setups-seen', a.updated); localStorage.setItem('ac-setups-day', day); } catch(e){}
     const ar = (LANG === 'ar');
-    const title = ar ? (a.title_ar || 'فرص النهاردة') : (a.title_en || "Today's setups");
-    const body = ar ? (a.body_ar || '') : (a.body_en || '');
+    const n = Number(a.count) || 0, d = Number(a.daily) || 0, h = Number(a.hourly) || 0;
+    const title = n ? (ar ? ('تقرير فرص اليوم جاهز — ' + n + ' فرصة') : ("Today's setups report is ready — " + n))
+                    : (ar ? 'تقرير فرص اليوم جاهز' : "Today's setups report is ready");
+    const body = n ? (ar ? (d + ' على اليومي · ' + h + ' على الساعة\nالتفاصيل في تاب الفرص')
+                         : (d + ' daily · ' + h + ' hourly\nOpen the Setups tab for details'))
+                   : (ar ? 'مفيش نموذج فني مطابق النهاردة\nالتفاصيل في تاب الفرص'
+                         : 'No matching setups today\nOpen the Setups tab for details');
     let reg = null;
     try { reg = await navigator.serviceWorker.getRegistration(); } catch(e){}
     /* an absolute URL, so the worker cannot resolve it outside the app */
     const here = (location.origin + location.pathname).replace(/[^/]*$/, '');
     if(reg && reg.active) reg.active.postMessage({ type:'SHOW_NOTIFICATION', title: title, body: body, url: here + '#/opps', tag:'setups' });
-    else new Notification(title, { body: body });
     return true;
   } catch(e){ return false; }
 }
@@ -10880,12 +10894,9 @@ function showWatchlistNewsToast(){
     el.remove();
     updateNotifDot();
   };
-  /* Optional native OS/Android notification if user granted permission */
-  try {
-    if('Notification' in window && Notification.permission === 'granted'){
-      new Notification('AlfaChart · ' + top.tk, { body: itemTitle(top.it), icon: '../icon-192.png' });
-    }
-  } catch(e){}
+  /* No system notification from here any more: the toast is already on screen, and an extra
+     untagged notification on every open is exactly the repetition Chrome's on-device spam
+     model scores against a site. One notification a day is raised by setupsNotifyCheck. */
   setTimeout(() => { if(el && el.parentNode) el.remove(); }, 11000);
 }
 function openNotifSheet(){
