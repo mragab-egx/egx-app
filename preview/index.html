@@ -1173,7 +1173,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '290 · صف الفريمات يتمدّد';
+window.__PREVIEW_ROUND__ = '291 · مكتبة الأدوات والنجمة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -7334,6 +7334,39 @@ function wireIndCfg(root, redraw){
 const DRAW_KEY = 'ac-draw-v1';
 const DRAW_TOOLS = [['h','━'],['v','│'],['tl','╱'],['ray','↗'],['rect','▭'],['ell','◯'],['arrow','➤'],['fib','𝔽'],['txt','T'],['brush','✎']];
 const DRAW_LIST = [['h','━','خط أفقي','Horizontal line'],['v','│','خط رأسي','Vertical line'],['tl','╱','خط اتجاه','Trendline'],['ray','↗','شعاع','Ray'],['rect','▭','مستطيل','Rectangle'],['ell','◯','بيضاوي','Ellipse'],['arrow','➤','سهم','Arrow'],['fib','𝔽','فيبوناتشي','Fibonacci'],['txt','T','نص','Text'],['measure','⇔','قياس','Measure'],['brush','🖌','رسم حر','Brush']];
+/* The library. Only the tools the drawing engine really implements are offered; the rest are
+   listed as coming, so nothing in the list is an icon that does nothing. */
+const TOOL_LIB = [
+  { g:'trend',  ar:'أدوات الاتجاه', en:'Trend' },
+  { id:'tl',    ar:'خط اتجاه',        en:'Trend line' },
+  { id:'ray',   ar:'شعاع',            en:'Ray' },
+  { id:'h',     ar:'خط أفقي',         en:'Horizontal line' },
+  { id:'v',     ar:'خط رأسي',         en:'Vertical line' },
+  { g:'shape',  ar:'أشكال هندسية',    en:'Geometric' },
+  { id:'rect',  ar:'مستطيل',          en:'Rectangle' },
+  { id:'ell',   ar:'بيضاوي',          en:'Ellipse' },
+  { id:'brush', ar:'رسم حر',          en:'Brush' },
+  { g:'annot',  ar:'تعليقات',         en:'Annotation' },
+  { id:'arrow', ar:'سهم',             en:'Arrow' },
+  { id:'txt',   ar:'نص',              en:'Text' },
+  { g:'fib',    ar:'فيبوناتشي',       en:'Fibonacci' },
+  { id:'fib',   ar:'ارتداد فيبوناتشي',en:'Fib retracement' },
+  { g:'meas',   ar:'قياس',            en:'Measure' },
+  { id:'measure', ar:'قياس المسافة',  en:'Measure' }
+];
+const FAV_KEY2 = 'ac-draw-fav';
+function drawFavs(){
+  try { const a = JSON.parse(localStorage.getItem(FAV_KEY2) || 'null'); if(Array.isArray(a) && a.length) return a; } catch(e){}
+  return ['tl','h','v','rect','ell','arrow','fib','txt','brush'];
+}
+function drawFavSet(a){ try { localStorage.setItem(FAV_KEY2, JSON.stringify(a)); } catch(e){} }
+function drawFavToggle(id){
+  const a = drawFavs().slice();
+  const i = a.indexOf(id);
+  if(i >= 0) a.splice(i, 1); else a.push(id);
+  drawFavSet(a);
+  return i < 0;
+}
 function drawLabel(k){ const x = DRAW_LIST.find(y => y[0] === k); return x ? (LANG === 'ar' ? x[2] : x[3]) : k; }
 function drawGlyph(k){ const x = DRAW_LIST.find(y => y[0] === k); return x ? x[1] : '?'; }
 let DRAW_TOOL = null, DRAW_PEND = null, DSEL = -1, DDRAG = null, BRUSH = null, DRAW_REDO = [];
@@ -7394,7 +7427,9 @@ function drawColor(){ return C().drawline || '#FFFFFF'; }
 function drawBar(tk){
   const box = document.getElementById('dtbar'); if(!box) return;
   let h = '';
-  DRAW_TOOLS.forEach(x => { h += '<button data-dtool="' + x[0] + '"' + (DRAW_TOOL === x[0] ? ' class="on"' : '') + ' title="' + drawLabel(x[0]) + '" aria-label="' + drawLabel(x[0]) + '">' + x[1] + '</button>'; });
+  const favs = drawFavs();
+  favs.forEach(k => { h += '<button data-dtool="' + k + '"' + (DRAW_TOOL === k ? ' class="on"' : '') + ' title="' + drawLabel(k) + '" aria-label="' + drawLabel(k) + '">' + drawGlyph(k) + '</button>'; });
+  h += '<button data-dlib="1" title="' + (LANG === 'ar' ? 'مكتبة الأدوات' : 'Tools library') + '" aria-label="library">▦</button>';
   const st = (typeof fstGet === 'function') ? fstGet() : {};
   h += '<span style="width:1px;background:rgba(255,255,255,.18);margin:0 2px"></span>';
   h += '<button data-dtog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'مغناطيس' : 'Magnet') + '">🧲</button>';
@@ -7405,6 +7440,8 @@ function drawBar(tk){
   h += '<button data-dredo="1" title="' + (LANG === 'ar' ? 'إعادة' : 'Redo') + '" aria-label="redo">↻</button>';
   h += '<button data-dclose="1" title="' + (LANG === 'ar' ? 'قفل شريط الأدوات' : 'Close tools') + '" aria-label="close" style="color:#F87171;font-weight:800">✕</button>';
   box.innerHTML = h;
+  const libBtn = box.querySelector('[data-dlib]');
+  if(libBtn) libBtn.onclick = (ev) => { ev.stopPropagation(); openDrawLibrary(tk); };
   box.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => {
     const k = b.getAttribute('data-dtool');
     DRAW_TOOL = (DRAW_TOOL === k) ? null : k; DRAW_PEND = null;
@@ -7423,6 +7460,39 @@ function drawBar(tk){
   if(dc) dc.onclick = (ev) => { ev.stopPropagation(); try { STK.main.removeOverlay && 0; } catch(e){}; const it = drawItems(tk); if(it.length && confirm(LANG === 'ar' ? 'مسح كل الرسومات؟' : 'Clear all drawings?')){ drawSave(tk, []); renderDraw(); } };
   const cl = box.querySelector('[data-dclose]');
   if(cl) cl.onclick = (ev) => { ev.stopPropagation(); DRAW_TOOL = null; DRAW_PEND = null; box.classList.remove('on'); try { localStorage.setItem('ac-dtbar', '0'); } catch(e){} renderDraw(); };
+}
+/* The full library, with a star per tool. Starred tools are the ones on his quick bar. */
+function openDrawLibrary(tk){
+  const ar = (LANG === 'ar');
+  const rows = () => {
+    const favs = drawFavs();
+    return TOOL_LIB.map(x => {
+      if(x.g) return '<div class="favhead">' + (ar ? x.ar : x.en) + '</div>';
+      const fav = favs.indexOf(x.id) >= 0;
+      return '<div class="favrow"><span class="lbl" data-libpick="' + x.id + '" style="cursor:pointer">' +
+        drawGlyph(x.id) + '&nbsp; ' + drawLabel(x.id) + '</span>' +
+        '<button class="star' + (fav ? ' on' : '') + '" data-libstar="' + x.id + '" aria-label="favourite">' + (fav ? '★' : '☆') + '</button></div>';
+    }).join('');
+  };
+  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + (ar ? 'مكتبة الأدوات' : 'Tools library') + '</h3>' +
+    '<div class="dim" style="font-size:12px;margin:-4px 0 8px">' + (ar ? 'دوس على ★ عشان الأداة تظهر على شريطك السريع.' : 'Tap ★ to put a tool on your quick bar.') + '</div>' +
+    '<div id="libRows">' + rows() + '</div>'));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
+  const wire = () => {
+    sh.querySelectorAll('[data-libstar]').forEach(b => b.onclick = (ev) => {
+      ev.stopPropagation();
+      const on = drawFavToggle(b.getAttribute('data-libstar'));
+      b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on);
+      const bar = document.getElementById('dtbar'); if(bar) drawBar(tk);
+    });
+    sh.querySelectorAll('[data-libpick]').forEach(el => el.onclick = () => {
+      DRAW_TOOL = el.getAttribute('data-libpick'); DRAW_PEND = null;
+      const bar = document.getElementById('dtbar');
+      if(bar) bar.querySelectorAll('[data-dtool]').forEach(x => x.classList.toggle('on', x.getAttribute('data-dtool') === DRAW_TOOL));
+      closeSheet();
+    });
+  };
+  wire();
 }
 function renderDraw(){
   const svg = document.getElementById('drawSvg'), box = document.getElementById('chart');
