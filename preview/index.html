@@ -1131,7 +1131,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '272 · تاريخ الفرصة ونتيجتها';
+window.__PREVIEW_ROUND__ = '273 · المتفقّل من الفرص';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3600,6 +3600,14 @@ function oppBody(){
     (rows.length
       ? rows.map(oppRow).join('')
       : '<div class="empty">' + (ar ? 'مفيش فرصة فنية النهاردة' : 'No technical setups today') + '</div>') +
+    (function(){
+      /* yesterday's cards do not vanish with their day: the settled ones keep their result here */
+      const h = OPPS_HIST; if(!h || !h.closed || !h.closed.length) return '';
+      const recent = h.closed.slice(-6).reverse();
+      return '<div class="opp-sum" style="margin-block-start:12px"><b>' + (ar ? 'آخر الفرص المتفقّلة' : 'Recently settled') + '</b>' +
+        '<span class="dim">' + (ar ? 'بالنتيجة والتاريخ' : 'result and date') + '</span></div>' +
+        recent.map(oppRow).join('');
+    })() +
     '<div class="dim" style="font-size:10.5px;line-height:1.6;margin:6px 2px 14px">' +
       (ar ? 'الشرط: كسر مستوى قريب من السعر بإغلاق + حجم ≥ 0.8× متوسط 20 جلسة، أو ارتداد مع اتجاه EMA. الأرقام من إغلاقات فعلية، ومفيش توصية شراء أو بيع.'
           : 'Rule: a close through a nearby level on at least 0.8x the 20-bar average volume, or a pullback inside the EMA trend. Real closes only; this is not a recommendation.') +

@@ -7,7 +7,7 @@ app already writes (tools/opps.py -> data/egx/setups_alert.json) to every stored
 Keys: VAPID_PRIVATE_KEY (PEM), VAPID_PUBLIC_KEY, VAPID_SUBJECT come from repository secrets.
 Nothing here is guessed: if a piece is missing the run says so and moves on.
 """
-import json, os, sys, subprocess
+import datetime, json, os, sys, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALERT = os.path.join(ROOT, "data", "egx", "setups_alert.json")
@@ -46,6 +46,12 @@ def main():
         subs = []
     if not subs:
         print("push: no subscriptions stored yet — nothing to send")
+        return
+    # the scan settles in the afternoon; a notification at 15:25 would land before the close report
+    # he reads, so the send waits for the 16:00 window and any earlier run says why it is quiet
+    _now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
+    if _now.hour * 60 + _now.minute < 15 * 60 + 50:
+        print("push: before the 16:00 window (%02d:%02d Cairo) — nothing sent" % (_now.hour, _now.minute))
         return
     key = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
     if not key:
