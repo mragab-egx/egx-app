@@ -733,7 +733,14 @@
     line-height:1.55;white-space:normal;text-align:start;letter-spacing:0}
   .mn-item:has(.mn-badge.long){flex-wrap:wrap;row-gap:0;align-items:flex-start}
   .mn-item:has(.mn-badge.long) .mn-il{align-items:center}
-  .mn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding-block-end:12px;border-block-end:1px solid var(--line)}
+  /* the controls sit at the far LEFT whatever the page direction: back first, then settings,
+     then the language switch. The name and the logo keep the right side. */
+  .mn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding-block-end:12px;
+    border-block-end:1px solid var(--line);direction:ltr}
+  .mn-topacts{display:flex;align-items:center;gap:8px;order:1}
+  .mn-prof{order:2}
+  html[dir="rtl"] .mn-prof{direction:rtl}
+  html[dir="ltr"] .mn-prof{direction:ltr}
   .mn-prof{min-width:0}
   .mn-top .mn-back{margin-inline-start:2px}
   .mn-top .mn-back svg{transform:scaleX(-1)}   /* the way back points into the app, not out of the screen */
@@ -1152,7 +1159,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '286 · الجلسة تتبع الساعة';
+window.__PREVIEW_ROUND__ = '287 · أزرار الدرج على الشمال';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -10251,8 +10258,9 @@ function openSettings(){
     const hd = sh && sh.querySelector('.sheethead');
     if(bk && mt && hd){
       hd.style.display = 'none'; bk.classList.add('mn-back');
-      const prof = mt.querySelector('.mn-prof');
-      if(prof) prof.appendChild(bk); else mt.insertBefore(bk, mt.firstChild);
+      const acts = mt.querySelector('.mn-topacts');
+      if(acts) acts.insertBefore(bk, acts.firstChild);   /* far left, next to settings */
+      else { const prof = mt.querySelector('.mn-prof'); if(prof) prof.appendChild(bk); else mt.insertBefore(bk, mt.firstChild); }
     }
   } catch(e){}
   const on = (id, fn) => { const el = document.getElementById(id); if(el) el.onclick = fn; };
