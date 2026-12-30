@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '319 · الشيب في الشارت المحترف كمان';
+window.__PREVIEW_ROUND__ = '320 · شيب الساعة على ١٠ جلسات';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6485,7 +6485,9 @@ async function drawStock(tk, keepRange){
            falling back to days under an hourly chip */
         bars = (oneDay && sliced.length < 2) ? allIntra.slice(-10) : sliced;
       } else {
-        bars = allIntra;
+        /* an intraday chip is an interval and a span as well: the hour chip was drawing every
+           hourly bar we hold (120 of them), which on a phone is as dense as 15-minute candles */
+        bars = (srcKey === '60' || srcKey === '30' || srcKey === '15') ? sliceLastSessions(allIntra, 10) : allIntra;
       }
       bars.forEach((b, i) => { b.lastI = i; });
       indBars = bars;
