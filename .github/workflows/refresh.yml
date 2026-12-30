@@ -6,6 +6,8 @@ on:
     - cron: '15,45 8-12 * * 0-4'
     # once after the close (15:25 Cairo), keeps the end-of-day bar
     - cron: '25 13 * * 0-4'
+    # the automatic radar: after the 4pm close, scan with the saved rules and log the signals
+    - cron: '20 14 * * 0-4'
 permissions:
   contents: write
 jobs:
@@ -19,6 +21,10 @@ jobs:
           python-version: '3.10'
       - run: pip install websockets
       - run: python3 fetch_data.py
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
       - run: python3 tools/build_v2_data.py
       - run: python3 tools/fetch_index_series.py
         continue-on-error: true
