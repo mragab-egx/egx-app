@@ -242,7 +242,7 @@ DEFAULT_RULES = {
     "scope": "market",          # market | watch | list
     "tickers": [],              # used when scope is "list"
     "slots": ["open", "h1", "close"],
-    "message": "full",          # names | full
+    "message": "names",         # names | full
     "rule": "close through a swing or range level with volume >= 0.8x the 20-bar average, "
             "or a pullback holding EMA 50 inside the trend",
     "min_value": MIN_VALUE,
@@ -393,7 +393,18 @@ def main():
         "body_ar": ("%d على اليومي · %d على الساعة\nالتفاصيل في تاب الفرص" % (payload["count_D"], payload["count_60"])) if payload["count"] else "مفيش نموذج فني مطابق النهاردة\nالتفاصيل في تاب الفرص",
         "body_en": ("%d daily · %d hourly\nOpen the Setups tab for details" % (payload["count_D"], payload["count_60"])) if payload["count"] else "No matching setups today\nOpen the Setups tab for details",
         "url": "../#/opps",
+        # the three strongest, with the reason, for a message that carries more than a count
+        "items": [{"t": x["ticker"], "why": x.get("why"), "e": x.get("entry"), "s": x.get("stop")}
+                  for x in top],
     }
+    # «محتوى الرسالة» decides how much of the reason travels: a count, or the names with why
+    if rules.get("message") == "full" and top:
+        def _one(x):
+            return "%s: %s" % (x["ticker"], x.get("why") or "")
+        alert["body_ar"] = ("\n".join(_one(x) for x in top[:2]) +
+                            ("\nو%d غيرهم في تاب الفرص" % (payload["count"] - 2) if payload["count"] > 2 else ""))
+        alert["body_en"] = ("\n".join("%s: %s" % (x["ticker"], x.get("why_en") or "") for x in top[:2]) +
+                            ("\n%d more in the Setups tab" % (payload["count"] - 2) if payload["count"] > 2 else ""))
     json.dump(alert, open(os.path.join(os.path.dirname(OUT), "setups_alert.json"), "w"),
               ensure_ascii=False, separators=(",", ":"))
     # The log is the point of running this on a schedule: what came out each day, with the names,

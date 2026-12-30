@@ -53,6 +53,19 @@ def main():
     if _now.hour * 60 + _now.minute < 16 * 60:
         print("push: before the 16:00 window (%02d:%02d Cairo) — nothing sent" % (_now.hour, _now.minute))
         return
+    # «مواعيد الفحص» picks which scan of the day is allowed to reach the phone. Anything outside
+    # those windows still computes and logs; it just does not ring.
+    try:
+        _rules = json.load(open(os.path.join(ROOT, "data", "egx", "radar_rules.json")))
+    except Exception:
+        _rules = {}
+    _slots = _rules.get("slots") if isinstance(_rules.get("slots"), list) else None
+    _m = _now.hour * 60 + _now.minute
+    _slot = "open" if _m < 11 * 60 else ("h1" if _m < 12 * 60 else ("close" if _m >= 16 * 60 else None))
+    if _slots and (_slot is None or _slot not in _slots):
+        print("push: %02d:%02d is not one of the chosen scan times (%s) — logged, not sent"
+              % (_now.hour, _now.minute, ",".join(_slots)))
+        return
     key = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
     if not key:
         print("push: VAPID_PRIVATE_KEY secret is not set — skipping")
