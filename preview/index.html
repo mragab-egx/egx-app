@@ -1148,7 +1148,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '280 · السكرول جوه اللوحة';
+window.__PREVIEW_ROUND__ = '284 · شارات المؤشرات وتاريخ الخبر';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1908,9 +1908,11 @@ function hueOf(tk){
   for(let i = 0; i < String(tk).length; i++) h = (h * 31 + String(tk).charCodeAt(i)) % 360;
   return h;
 }
-const NO_LOGO = new Set(['BQDC','NFCI','OCAP','SPRK','TOUR']);
+/* no logo file on disk: asking for one only produces a 404 and a blank circle, so these fall
+   straight to the initials badge (the four indices included — they never had an image) */
+const NO_LOGO = new Set(['BQDC','NFCI','OCAP','SPRK','TOUR','EGX30','EGX70','EGX100','SHARIA','EGX33','EGX35']);
 function logoHtml(tk, txt){
-  const ini = (txt || tk || '').slice(0, 4);
+  const ini = ((txt || tk || '') + '').trim().slice(0, 4) || String(tk || '').slice(0, 4);
   const h = hueOf(tk);
   const img = (tk && !NO_LOGO.has(tk)) ? ('<img src="../v2/assets/logos/' + tk + '.png" alt="" loading="lazy" onerror="this.remove()" />') : '';
   return '<span class="circ mono">' + ini + img + '</span>';
@@ -2648,6 +2650,9 @@ function newsWhen(it){
      which threw a ReferenceError and took the whole screen down */
   const day = d.getDate();
   const mLbl = t('month' + (d.getMonth() + 1));
+  /* the month label comes from the dictionary: when it is missing the whole segment is dropped
+     rather than printed as «ديسمبر ·» with nothing after the separator */
+  if(!mLbl || mLbl === ('month' + (d.getMonth() + 1)) || !isFinite(day)) return '';
   if(hh === '00' && mm === '00') return '<span class="ltr">' + day + '</span> ' + mLbl;
   return '<span class="ltr">' + day + '</span> ' + mLbl + ' · <span class="ltr">' + hh + ':' + mm + '</span>';
 }
@@ -2837,6 +2842,8 @@ function newsRowHtml(it, tab, i, withDay){
 }
 function screenNews(tab){
   NEWS_TAB = tab;
+  /* the bottom bar follows the screen: the news pages sit under Global, so Global stays lit */
+  setActive(tab === 'global' ? 'global' : 'egx');
   $('#screenTitle').textContent = t('news');
   const items = newsItems(tab);
   const tabs = '<div class="newstabs">' +
@@ -4050,7 +4057,9 @@ function screenDividends(){
       '<span class="pill flat num" style="margin-inline-start:auto">' + flat.length + '</span></div>' +
     '<div class="search"><input id="divQ" placeholder="' + (ar ? 'ابحث برمز أو اسم الشركة...' : 'Search ticker or company...') + '" value="' + esc(DIV_Q) + '">' +
       ((DIV_Q || DIV_FILT !== 'all') ? '<span class="dim num" style="font-size:11px">' + list.length + '</span>' : '') + '</div>' +
-    '<div class="chips">' + chips.map(c => '<span class="chip ' + (DIV_FILT === c[0] ? 'on' : '') + '" data-df="' + c[0] + '">' + c[1] + '</span>').join('') + '</div>' +
+    /* five chips on a 390 screen: wrapping beats a row that scrolls, because the last chip
+       was the one cut off at the left edge in Arabic */
+    '<div class="chips" style="flex-wrap:wrap">' + chips.map(c => '<span class="chip ' + (DIV_FILT === c[0] ? 'on' : '') + '" data-df="' + c[0] + '">' + c[1] + '</span>').join('') + '</div>' +
     (list.length ? '<div class="card">' + rowsHtml + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const dq = document.getElementById('divQ');
   if(dq) dq.oninput = (e) => { DIV_Q = e.target.value; const p = e.target.selectionStart; screenDividends(); const n = document.getElementById('divQ'); if(n){ n.focus(); n.setSelectionRange(p, p); } };
