@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '301 · شموع klinecharts راجعة';
+window.__PREVIEW_ROUND__ = '302 · قياس الشارت بعد الرسم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5968,6 +5968,10 @@ function kcMount(bars, tk, height){
     };
     try { KC.subscribeAction('onCrosshairChange', (o) => { if(o && o.kLineData) showBar(o.kLineData); }); } catch(e){}
     if(strip) strip.innerHTML = '<span style="opacity:.75">المس أي شمعة تشوف افتتاحها وأعلى وأدنى وإغلاقها</span>';
+    /* the container is still 0px tall at init inside the page layout, so the canvases came out
+       0px high and nothing drew. Measure again once the box is on screen. */
+    const kick = () => { try { KC.resize(); } catch(e){} };
+    requestAnimationFrame(kick); setTimeout(kick, 120); setTimeout(kick, 420);
     KC_TK = tk;
     return true;
   } catch(e){ return false; }
