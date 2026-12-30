@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '343 · إعدادات الرادار (النطاق والمواعيد والسبب) · والسبب في السجل';
+window.__PREVIEW_ROUND__ = '344 · إعدادات الرادار: النطاق والمواعيد ومحتوى الرسالة · والسبب في السجل';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4315,7 +4315,7 @@ const RS_SLOTS = [
 ];
 function radarCfg(){
   try { const c = JSON.parse(localStorage.getItem('ac-radar-v1') || 'null'); if(c && typeof c === 'object') return c; } catch(e){}
-  return { scope:'market', tickers:[], slots:['open','h1','close'], message:'full' };
+  return { scope:'market', tickers:[], slots:['open','h1','close'], message:'names' };
 }
 function radarSet(c){ try { localStorage.setItem('ac-radar-v1', JSON.stringify(c)); } catch(e){} try { sbSyncSoon(); } catch(e){} }
 
@@ -4339,22 +4339,28 @@ async function screenSignals(){
   const msgChip = (k, label) => chip(cfg.message === k, label, 'data-rs-msg="' + k + '"');
   const slotRow = (k, lab) => '<label style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12.5px">' +
     '<input type="checkbox" data-rs-slot="' + k + '"' + ((cfg.slots || []).includes(k) ? ' checked' : '') + '>' + lab + '</label>';
-  const liveTxt = live ? ('<div class="dim num" style="font-size:10.5px;margin-block-start:6px">' +
-      (ar ? 'الفحص الأوتوماتيك دلوقتي: ' : 'Automatic run now: ') +
-      esc((live.scope || 'market')) + ' · ' + esc((live.slots || []).join(', ')) + ' · ' + esc(live.message || '') + '</div>') : '';
+  const SCOPE_AR = { market:'كل السوق', watch:'اللي بتابعها', list:'أسهم معينة' };
+  const SLOT_AR = { open:'أول الجلسة', h1:'بعد ساعة', close:'بعد الإغلاق' };
+  const MSG_AR = { names:'الأسماء بس', full:'الاسم + السبب + الدخول والوقف' };
+  const liveTxt = live ? ('<div class="dim" style="font-size:10.5px;line-height:1.6;margin-block-start:8px;padding-block-start:7px;border-block-start:1px solid var(--line)">' +
+      (ar ? 'شغّال دلوقتي على الفحص الأوتوماتيك: ' : 'The automatic run uses: ') +
+      esc(ar ? (SCOPE_AR[live.scope] || live.scope || 'كل السوق') : (live.scope || 'market')) + ' · ' +
+      esc((live.slots || []).map(k => ar ? (SLOT_AR[k] || k) : k).join('، ')) + ' · ' +
+      esc(ar ? (MSG_AR[live.message] || live.message || '') : (live.message || '')) +
+      (ar ? '<br>أي تغيير بتحفظه هنا بيتحفظ في حسابك، وبيوصل للفحص الأوتوماتيك مع أول تشغيل بعد تثبيته.' : '') + '</div>') : '';
   const settings = !RADAR_OPEN ? '' : '<div class="card" id="rsCard" style="margin-block-end:8px">' +
     '<div class="kv" style="border-block-end:0"><b>' + (ar ? 'إعدادات الرادار' : 'Radar settings') + '</b>' +
       '<span class="pill flat" style="font-size:10px">' + (ar ? 'أوتوماتيك' : 'auto') + '</span></div>' +
-    '<div class="dim" style="font-size:11px;margin-block:2px 6px">' + (ar ? '١) نطاق الأسهم' : '1) Stock scope') + '</div>' +
+    '<div class="dim" style="font-size:11px;margin-block:2px 6px">' + (ar ? '١ · نطاق الأسهم' : '1 · Stock scope') + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:6px">' + scopeChip('watch', ar ? 'اللي بتابعها بس' : 'My list') +
       scopeChip('list', ar ? 'أسهم معينة' : 'Specific stocks') + scopeChip('market', ar ? 'كل السوق' : 'Whole market') + '</div>' +
     (cfg.scope === 'list' ? '<div style="margin-block-start:8px"><input id="rsTix" class="ltr" placeholder="COMI, HRHO, ETEL" value="' +
         esc((cfg.tickers || []).join(', ')) + '" style="width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px"></div>' : '') +
     (cfg.scope === 'watch' ? '<div class="dim" style="font-size:10.5px;margin-block-start:6px">' +
         esc(ar ? ((getList() || []).length ? ((getList() || []).length + ' سهم في قائمتك') : 'قائمتك فاضية') : '') + '</div>' : '') +
-    '<div class="dim" style="font-size:11px;margin-block:10px 2px">' + (ar ? '٢) مواعيد الفحص' : '2) Scan times') + '</div>' +
+    '<div class="dim" style="font-size:11px;margin-block:10px 2px">' + (ar ? '٢ · مواعيد الفحص' : '2 · Scan times') + '</div>' +
     RS_SLOTS.map(s => slotRow(s[0], ar ? s[1] : s[2])).join('') +
-    '<div class="dim" style="font-size:11px;margin-block:10px 2px">' + (ar ? '٣) محتوى الرسالة' : '3) Message content') + '</div>' +
+    '<div class="dim" style="font-size:11px;margin-block:10px 2px">' + (ar ? '٣ · محتوى الرسالة' : '3 · Message content') + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:6px">' + msgChip('names', ar ? 'الأسماء بس' : 'Names only') +
       msgChip('full', ar ? 'الاسم + السبب + الدخول والوقف' : 'Name + reason + entry/stop') + '</div>' +
     '<button class="btn" id="rsSave" style="margin-block-start:12px;width:100%">' + (ar ? 'حفظ' : 'Save') + '</button>' +
