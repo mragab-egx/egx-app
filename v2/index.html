@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '302 · قياس الشارت بعد الرسم';
+window.__PREVIEW_ROUND__ = '303 · الشارت بيتبع مقاس الصندوق';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5900,7 +5900,7 @@ window.__simSelect = simSelect; window.__simClear = simClearSel;
 /* ---- interactive page chart (klinecharts) ----------------------------------------------
    The SVG stays only where a thumbnail belongs. On the stock and index pages the chart is a
    real one: drag to pan, wheel/pinch to zoom, crosshair with a price axis. */
-let KC = null, KC_TK = null, KC_LOADING = false;
+let KC = null, KC_TK = null, KC_LOADING = false, KC_RO = null;
 function kcBars(bars){
   return (bars || []).map(b => {
     let ts = b.time;
@@ -5972,6 +5972,13 @@ function kcMount(bars, tk, height){
        0px high and nothing drew. Measure again once the box is on screen. */
     const kick = () => { try { KC.resize(); } catch(e){} };
     requestAnimationFrame(kick); setTimeout(kick, 120); setTimeout(kick, 420);
+    /* the box can be 0 tall while the screen is still being built: follow it until it has size */
+    try {
+      if(!KC_RO){
+        KC_RO = new ResizeObserver(() => { try { if(KC) KC.resize(); } catch(e){} });
+        KC_RO.observe(document.getElementById('kcChart'));
+      }
+    } catch(e){}
     KC_TK = tk;
     return true;
   } catch(e){ return false; }
