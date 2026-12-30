@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '329 · حساب بالإيميل — دخول ومزامنة';
+window.__PREVIEW_ROUND__ = '330 · الرادار من غير مبالغ (كل الصفوف) + تاريخ المركز';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2554,7 +2554,8 @@ function openAddPos(preTk){
     const qty = parseFloat(document.getElementById('posQty').value);
     if(!PICK || !(avg > 0) || !(qty > 0)) return;
     const port = getPort();
-    port.push({id: 'p' + Date.now(), ticker: PICK, avg: avg, qty: qty, opened: new Date().toISOString().slice(0, 10), closed: false});
+    port.push({id: 'p' + Date.now(), ticker: PICK, avg: avg, qty: qty, opened: new Date().toISOString().slice(0, 10),
+               added: new Date().toISOString().slice(0, 10), closed: false});
     setPort(port); closeSheet(); route();
   };
   const inp = document.getElementById('pickQ');
@@ -3509,7 +3510,8 @@ function openScreener(){
       const L = (x) => '<span class="ltr">' + x + '</span>';
       if(p === 'lo52' && fd.low_52w > 0 && q.last != null) w.push((ar ? 'قاع ٥٢ أسبوع · +' : '52W low · +') + L(Math.round((q.last / fd.low_52w - 1) * 100) + '%'));
       if(p === 'hi52' && fd.high_52w > 0 && q.last != null) w.push((ar ? 'قمة ٥٢ أسبوع · −' : '52W high · −') + L(Math.abs(Math.round((q.last / fd.high_52w - 1) * 100)) + '%'));
-      if(p === 'surge'){ const tv = tvOf(r.ticker); if(tv > 0) w.push((ar ? 'سيولة ' : 'Turnover ') + L(bigN(tv)) + (ar ? ' ج.م' : ' EGP')); }
+      /* the radar reads in words, not in pounds: no turnover figure, no share count */
+      if(p === 'surge'){ const tv = tvOf(r.ticker); if(tv > 0) w.push((ar ? 'تداول نشط' : 'Actively traded')); }
       if(p === 'value'){ if(fd.dividend_yield) w.push((ar ? 'توزيعات ' : 'Yield ') + L(fd.dividend_yield.toFixed(1) + '%')); if(fd.pe) w.push((ar ? 'مكرر ' : 'P/E ') + L(fd.pe.toFixed(1))); }
       if(p === 'cash') w.push(ar ? 'صافي نقد موجب' : 'Net cash positive');
       if(S.scrDir === 'up' && (q.change_pct || 0) > 0) w.push((ar ? 'رابح +' : 'Gainer +') + L(q.change_pct.toFixed(2) + '%'));
@@ -4181,7 +4183,7 @@ function screenPortfolio(){
               '<div class="dim" style="font-size:11px"><span class="num">' + fmt(p.qty, 0) + '</span> × <span class="num">' + fmt(p.avg) + '</span> · ' + (ar ? 'آخر سعر ' : 'Last ') + '<span class="num">' + fmt(last) + '</span></div>' +
               /* a row with no date cannot pass as a current holding: it says so quietly */
               '<div class="dim" style="font-size:10px;opacity:.75">' +
-                (p.added ? ((ar ? 'أُضيف ' : 'Added ') + esc(String(p.added).slice(0, 10))) : (ar ? 'غير مؤكد — مش مسجّل تاريخ إضافته' : 'Unconfirmed — no date recorded')) +
+                ((p.added || p.opened) ? ((ar ? 'أُضيف ' : 'Added ') + esc(String(p.added || p.opened).slice(0, 10))) : (ar ? 'غير مؤكد — مش مسجّل تاريخ إضافته' : 'Unconfirmed — no date recorded')) +
               '</div>' +
             '</div>' +
           '</a>' +
