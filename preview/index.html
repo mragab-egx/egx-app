@@ -1131,7 +1131,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '274 · روابط الإشعار والكاش';
+window.__PREVIEW_ROUND__ = '275 · اتجاه النص من الجذر';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1439,6 +1439,10 @@ const fmt = (v, d) => {
 const pct = (v) => { if(v === null || v === undefined) return '—'; const x = Math.abs(Number(v)) < 0.005 ? 0 : Number(v); return (x > 0 ? '+' : '') + x.toFixed(2) + '%'; };
 const cls = (v) => (v === null || v === undefined) ? 'flat' : (v > 0 ? 'up' : (v < 0 ? 'down' : 'flat'));
 const num = (s) => '<span class="num">' + s + '</span>';
+/* A mixed Arabic+number string in an RTL paragraph mirrors its operators (">" reads "<") and
+   flips its unit. Force the base direction LTR on the element and isolate it: the Arabic words
+   keep their own order, the signs and units stop flipping. Use this for any figure+operator text. */
+const ltrTxt = (s) => '<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' + s + '</span>';
 
 let READY = false;
 const BOOT_T0 = Date.now();
@@ -2337,7 +2341,7 @@ function alertNoticeHtml(tk){
   const hit = alertsOf(tk).filter(alertHit);
   if(!hit.length) return '';
   return '<div dir="auto" style="margin:6px 0 2px;border:1px solid #E0A800;border-radius:10px;padding:7px 10px;font-size:var(--f11);color:#E0A800">' +
-    (LANG === 'ar' ? 'تنبيه وصل: ' : 'Alert hit: ') + hit.map(a => (a.dir === 'above' ? '≥ ' : '≤ ') + fmt(a.p)).join(' · ') + '</div>';
+    (LANG === 'ar' ? 'تنبيه وصل: ' : 'Alert hit: ') + hit.map(a => ltrTxt((a.dir === 'above' ? '≥ ' : '≤ ') + fmt(a.p))).join(' · ') + '</div>';
 }
 function sessAlertsHtml(){
   const d = S.sessAlerts;
@@ -5174,7 +5178,7 @@ async function shalCardInto(hostId, tk){
     const pct = (r.pct != null) ? Number(r.pct) : 0;
     const cls = pct >= 75 ? 'up' : (pct >= 60 ? 'flat' : 'dn');
     const conds = (r.conds || []).map((v, i) => '<span class="shal-c ' + (v ? 'ok' : 'no') + '">' +
-      (v ? '✓' : '✕') + ' ' + (SHAL_COND[i] ? SHAL_COND[i][ar ? 0 : 1] : ('#' + (i + 1))) + '</span>').join('');
+      (v ? '✓' : '✕') + ' ' + ltrTxt(SHAL_COND[i] ? SHAL_COND[i][ar ? 0 : 1] : ('#' + (i + 1))) + '</span>').join('');
     const f = [];
     if(r.close != null) f.push((ar ? 'إغلاق ' : 'Close ') + fmt(r.close));
     if(r.upper_cloud != null && r.lower_cloud != null) f.push((ar ? 'سحابة ' : 'Cloud ') + fmt(r.lower_cloud) + '–' + fmt(r.upper_cloud));
@@ -6929,8 +6933,8 @@ function gUnit(sym){
   const S2 = String(sym || '').toUpperCase();
   /* a yield is a percentage, an index is points, a metal is dollars an ounce: each one says its own unit */
   if(S2 === '^TNX' || S2 === '^FVX' || S2 === '^TYX' || S2 === '^IRX') return '%';
-  if(S2 === 'GC=F' || S2 === 'SI=F' || S2 === 'PL=F' || S2 === 'HG=F' || S2 === 'XAU' || S2 === 'XAG') return ar ? '$/أونصة' : '$/oz';
-  if(S2 === 'CL=F' || S2 === 'BZ=F' || S2 === 'NG=F') return ar ? '$/برميل' : '$/bbl';
+  if(S2 === 'GC=F' || S2 === 'SI=F' || S2 === 'PL=F' || S2 === 'HG=F' || S2 === 'XAU' || S2 === 'XAG') return ar ? '\u200e$/أونصة\u200e' : '$/oz';
+  if(S2 === 'CL=F' || S2 === 'BZ=F' || S2 === 'NG=F') return ar ? '\u200e$/برميل\u200e' : '$/bbl';
   if(/BTC|ETH|SOL|XRP|DOGE/.test(S2)) return ar ? '$' : 'USD';
   if(S2.charAt(0) === '^' || /\.SS$/.test(S2) || S2.indexOf('DX-') === 0) return ar ? 'نقطة' : 'pts';
   if(/=X$/.test(S2)) return '';

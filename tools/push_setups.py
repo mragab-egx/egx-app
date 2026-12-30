@@ -50,7 +50,7 @@ def main():
     # the scan settles in the afternoon; a notification at 15:25 would land before the close report
     # he reads, so the send waits for the 16:00 window and any earlier run says why it is quiet
     _now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
-    if _now.hour * 60 + _now.minute < 15 * 60 + 50:
+    if _now.hour * 60 + _now.minute < 16 * 60:
         print("push: before the 16:00 window (%02d:%02d Cairo) — nothing sent" % (_now.hour, _now.minute))
         return
     key = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
