@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '326 · الرادار من غير مبالغ ولا أعداد أسهم';
+window.__PREVIEW_ROUND__ = '327 · مين حرّك المؤشر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7520,6 +7520,49 @@ const IDX_RULE = {
   EGX100: { ar:'مؤشر مركب = EGX30 + EGX70 معاً: 100 سهم، مرجّح بالقيمة السوقية للأسهم الحرة.',
             en:'A composite of the EGX30 and EGX70 together: 100 stocks, weighted by free-float market cap.' }
 };
+/* Who moved the index: weight x change, in index percentage points, from the published weights
+   only. Where a weight is not published (EGX70, EGX100 in our data) there is nothing to compute,
+   and the card says that rather than dressing an estimate up as fact. */
+function indexMoversHtml(code){
+  const ar = (LANG === 'ar');
+  const m = (S.members && S.members[code]) || null;
+  const iq = (S.indices || []).find(x => x.code === code) || {};
+  const rows = [];
+  ((m && m.members) || []).forEach(x => {
+    if(x.w == null) return;
+    const q = S.quotes[x.t] || {};
+    if(q.change_pct == null) return;
+    rows.push({ t:x.t, chg:q.change_pct, w:x.w, c:(x.w / 100) * q.change_pct });
+  });
+  const head = '<div class="kv" style="border-block-end:0"><span>' + (ar ? 'مين حرّك المؤشر النهاردة' : 'What moved the index today') + '</span>' +
+    (iq.change_pct != null ? '<span class="num ' + cls(iq.change_pct) + '">' + num(pct(iq.change_pct)) + '</span>' : '') + '</div>';
+  if(!rows.length){
+    return '<div class="card" style="margin-block-start:12px">' + head +
+      '<div class="dim" style="font-size:11px;line-height:1.5">' +
+      (ar ? 'أوزان المؤشر ده مش منشورة عندنا، فمفيش مساهمة محسوبة — مش بنقدّرها.'
+          : 'The weights for this index are not published in our data, so no contribution is computed — we do not estimate it.') +
+      '</div></div>';
+  }
+  rows.sort((a, b) => b.c - a.c);
+  const top = rows.slice(0, 5);
+  const lead = top[0];
+  const line = (ar ? 'أكبر مساهمة: ' : 'Biggest contribution: ') + '<b class="ltr">' + lead.t + '</b> ' +
+    '<span class="num">' + (lead.c >= 0 ? '+' : '') + lead.c.toFixed(2) + '</span>' +
+    (ar ? ' نقطة من حركة المؤشر' : ' pts of the index move');
+  const row = (x) => '<a class="kv" href="#/stock/' + encodeURIComponent(x.t) + '" style="border-block-end:1px solid var(--line);text-decoration:none">' +
+    '<span><b class="ltr">' + esc(x.t) + '</b> <span class="dim" style="font-size:10.5px">' + (ar ? 'وزن ' : 'weight ') + '<span class="num">' + x.w.toFixed(2) + '%</span></span></span>' +
+    '<span style="display:flex;gap:8px;align-items:center">' +
+      '<span class="dim num" style="font-size:10.5px">' + (x.chg >= 0 ? '+' : '') + x.chg.toFixed(2) + '%</span>' +
+      '<span class="num ' + cls(x.c) + '" style="font-size:11.5px;font-weight:700">' + (x.c >= 0 ? '+' : '') + x.c.toFixed(2) + '</span>' +
+    '</span></a>';
+  return '<div class="card" style="margin-block-start:12px">' + head +
+    '<div style="font-size:11.5px;line-height:1.5;margin-block:4px 8px">' + line + '</div>' +
+    top.map(row).join('') +
+    '<div class="dim" style="font-size:10px;margin-block-start:8px;line-height:1.4">' +
+    (ar ? 'المساهمة = الوزن × تغير السهم، بالنقاط المئوية من حركة المؤشر. الأوزان المنشورة بتاريخ ' + esc(String(m.as_of || '—'))
+        : 'Contribution = weight x the stock change, in percentage points of the index move. Published weights as of ' + esc(String(m.as_of || '—'))) +
+    '</div></div>';
+}
 function membersHtml(code){
   let m = (S.members && S.members[code]) || null;
   if(!m && code === 'EGX100' && S.members && S.members.EGX30 && S.members.EGX70){
@@ -7574,7 +7617,7 @@ function screenIndex(code){
       '<span class="tf" id="itfBtn">' + idxTfLabel(idxtfGet(code)) + ' <span style="opacity:.55;font-size:10px">\u25be</span></span>' +
       '<a class="tf" href="#/stock/' + code + '" style="margin-inline-start:6px">' + (LANG === 'ar' ? 'التحليل' : 'Analysis') + '</a></div>' +
       '<div id="ichart" style="height:210px;direction:ltr"></div></div>' +
-    membersHtml(code);
+    membersHtml(code) + indexMoversHtml(code);
   renderIdxChart(code);
   { const tb = document.getElementById('itfBtn'); if(tb) tb.onclick = () => openIdxTfSheet(code);
     const fb = document.getElementById('ifsBtn'); if(fb) fb.onclick = () => idxFsToggle(code); }
