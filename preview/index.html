@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '294 · الشارت التفاعلي اختياري';
+window.__PREVIEW_ROUND__ = '295 · ليجند الفوليوم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5935,6 +5935,8 @@ function kcMount(bars, tk, height){
       styles: {
         grid: { horizontal: { color: 'rgba(148,163,184,.14)' }, vertical: { color: 'rgba(148,163,184,.10)' } },
         candle: { bar: { upColor: '#16A34A', downColor: '#DC2626', noChangeColor: '#94A3B8' }, tooltip: { showRule: 'none' } },
+        /* the built-in indicator legend prints every MA on one line and overlaps itself at 390 */
+        indicator: { tooltip: { showRule: 'none' } },
         xAxis: { tickText: { color: '#94A3B8' } }, yAxis: { tickText: { color: '#94A3B8' } }
       }
     });
@@ -5942,7 +5944,7 @@ function kcMount(bars, tk, height){
     KC.setSymbol({ ticker: tk });
     KC.setPeriod({ span: 1, type: 'day' });
     KC.setDataLoader({ getBars: ({ callback }) => callback(data) });
-    try { KC.createIndicator('VOL', false, { id: 'pane_vol' }); } catch(e){}
+    try { KC.createIndicator({ name: 'VOL', calcParams: [], styles: {} }, false, { id: 'pane_vol' }); } catch(e){ try { KC.createIndicator('VOL', false, { id: 'pane_vol' }); } catch(e2){} }
     KC_TK = tk;
     return true;
   } catch(e){ return false; }
