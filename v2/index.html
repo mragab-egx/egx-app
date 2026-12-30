@@ -1115,13 +1115,17 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
     document.documentElement.appendChild(probe);
     const real = parseFloat(getComputedStyle(probe).paddingBlockStart) || 0;
     probe.remove();
-    if(real === 0 && window.AlfaAndroid){
+    const standalone = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches ||
+                        window.matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
+    if(real === 0 && (window.AlfaAndroid || standalone)){
+      /* the installed app and an installed PWA both draw under the status bar and report 0:
+         the same inset is then used by the page header and by the drawer header */
       document.documentElement.style.setProperty('--sat', '24px');
     }
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '267 · أخبار من غير سياسة';
+window.__PREVIEW_ROUND__ = '268 · حافة القائمة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
