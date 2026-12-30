@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '252 · إشعار حقيقي';
+window.__PREVIEW_ROUND__ = '253 · بطاقة القراءة والبيانات الطازجة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4992,7 +4992,16 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
      instead, and every number then says يومي because that is where it was computed */
   if(!bars || bars.length < 30){
     if(dailyBars && dailyBars.length >= 30){ bars = dailyBars; tf = 'D'; }
-    else return '';
+    else {
+      /* no series behind the reading: say so on the card instead of leaving a hole in the page */
+      const nB = (bars && bars.length) || 0, nD = (dailyBars && dailyBars.length) || 0;
+      return '<div class="goba-card"><div class="gr-hd"><span class="gr-state flat">' +
+        (ar ? 'القراءة مش متاحة دلوقتي' : 'Reading unavailable right now') + '</span></div>' +
+        '<div class="gr-line dim">' + (ar
+          ? ('مفيش سلسلة كافية للقراءة: ' + nB + ' شمعة على الفريم و' + nD + ' على اليومي، والمحتاج 30 على الأقل. غالباً البيانات لسه بتتحمّل — اسحب لتحديث الصفحة.')
+          : ('Not enough series to read: ' + nB + ' bars on the frame and ' + nD + ' on the daily, 30 needed. The data is probably still loading — pull to refresh.')) +
+        '</div></div>';
+    }
   }
   const tfN = gobaNormTf(tf);
   const tfc = gobaTfName(tfN);
@@ -10537,6 +10546,25 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     };
     refreshLive();
     try { setInterval(refreshLive, 120000); } catch(e){}
+    /* a phone keeps the app open for days: when the data files move on, the page must follow
+       instead of showing yesterday's close under today's badge */
+    const stamp = () => String((S.meta && (S.meta.last_update || S.meta.session_date)) || '');
+    window.__dataRefresh = async function(){
+      try{
+        if(document.querySelector('#sheetModal')) return false;      /* never under an open sheet */
+        const r = await fetch('../data/meta.json?ts=' + Date.now(), { cache:'no-store' });
+        if(!r.ok) return false;
+        const m = await r.json();
+        const a = String(m.last_update || m.session_date || ''), b = stamp();
+        if(!a || a === b) return false;
+        await loadData();
+        try { route(); } catch(e){}
+        try { updateNotifDot(); } catch(e){}
+        return true;
+      } catch(e){ return false; }
+    };
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') window.__dataRefresh(); });
+    try { setInterval(() => window.__dataRefresh(), 600000); } catch(e){}
   }, wait);
 });
 </script>

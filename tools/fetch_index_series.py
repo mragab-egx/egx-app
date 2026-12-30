@@ -37,7 +37,7 @@ async def series(sym, n=2000):
                     return bars
 
 
-for sym, out in (("EGX:EGX30", "EGX30"), ("EGX:EGX70EWI", "EGX70"), ("EGX:EGX100EWI", "EGX100")):
+for sym, out in (("EGX:EGX30", "EGX30"), ("EGX:EGX70EWI", "EGX70"), ("EGX:EGX100EWI", "EGX100"), ("EGX:SHARIAH", "SHARIA")):
     try:
         b = asyncio.run(series(sym, 2000))
         if not b:
