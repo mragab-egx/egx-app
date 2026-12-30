@@ -223,6 +223,26 @@ def main():
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(payload, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+    # the one thing a notification needs: how many, split by frame, and the three strongest.
+    # An empty day says so in words instead of staying silent.
+    top = rows_out[:3]
+    alert = {
+        "date": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat(),
+        "updated": payload["updated"],
+        "count": payload["count"],
+        "daily": payload["count_D"],
+        "hourly": payload["count_60"],
+        "empty": payload["count"] == 0,
+        "title_ar": ("فرص النهاردة جاهزة — %d" % payload["count"]) if payload["count"] else "مفيش فرصة فنية النهاردة",
+        "title_en": ("Today's setups are ready — %d" % payload["count"]) if payload["count"] else "No technical setups today",
+        "body_ar": (("%d يومي · %d ساعة" % (payload["count_D"], payload["count_60"])) +
+                    (" — أقواها: " + " · ".join(x["ticker"] for x in top) if top else "")),
+        "body_en": (("%d daily · %d hourly" % (payload["count_D"], payload["count_60"])) +
+                    (" — strongest: " + " · ".join(x["ticker"] for x in top) if top else "")),
+        "url": "../#/opps",
+    }
+    json.dump(alert, open(os.path.join(os.path.dirname(OUT), "setups_alert.json"), "w"),
+              ensure_ascii=False, separators=(",", ":"))
     print("opportunities: %d (daily %d, hourly %d) -> %s"
           % (payload["count"], payload["count_D"], payload["count_60"], OUT))
 

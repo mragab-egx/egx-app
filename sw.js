@@ -1,7 +1,7 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
 // HTML is network-first: a new deploy must win over a cached page, otherwise a phone keeps the old build.
-const CACHE_VERSION = 'ac-2026-12-28-r250';
+const CACHE_VERSION = 'ac-2026-12-28-r251';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js'];
 
@@ -77,5 +77,47 @@ self.addEventListener('fetch', e => {
       const shell = await c.match('./index.html', { ignoreSearch: true });
       return shell || new Response('offline', { status: 503 });
     }
+  })());
+});
+
+/* ---------- notifications ----------
+   Two ways in, same handler: a real Web Push from the worker (when it sends one), or the page
+   asking for a local notification when it opens and finds a newer setups file. Tapping either
+   one opens the Setups tab. */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch(err){ d = {}; }
+  const title = d.title || 'AlfaChart';
+  const body = d.body || '';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: '../icon-192.png',
+    badge: '../icon-192.png',
+    tag: d.tag || 'setups',
+    data: { url: d.url || '../#/opps' }
+  }));
+});
+
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if(d.type !== 'SHOW_NOTIFICATION') return;
+  e.waitUntil(self.registration.showNotification(d.title || 'AlfaChart', {
+    body: d.body || '',
+    icon: '../icon-192.png',
+    badge: '../icon-192.png',
+    tag: d.tag || 'setups',
+    data: { url: d.url || '../#/opps' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '../#/opps';
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for(const c of all){
+      try { if('focus' in c){ await c.focus(); if('navigate' in c) await c.navigate(url); return; } } catch(err){}
+    }
+    await self.clients.openWindow(url);
   })());
 });

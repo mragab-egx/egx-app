@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '250 · معدّل بمتوسط 200 كامل';
+window.__PREVIEW_ROUND__ = '251 · إشعار الفرص';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3462,6 +3462,42 @@ function oppBody(){
   box.querySelectorAll('[data-opptf]').forEach(b => b.onclick = () => { OPPS_TF = b.getAttribute('data-opptf'); oppBody(); });
   box.querySelectorAll('[data-opp]').forEach(b => b.onclick = () => { location.hash = '#/stock/' + encodeURIComponent(b.getAttribute('data-opp')); });
 }
+/* the alert is what closes the loop: a notification after the run that says how many setups
+   landed, and tapping it opens this tab. A real Web Push arrives when the worker sends one; until
+   then the same notification is raised the moment the app opens and finds a newer file. */
+async function setupsNotifyCheck(force){
+  try{
+    if(!('Notification' in window)) return false;
+    if(Notification.permission !== 'granted') return false;
+    const a = await jget('../data/egx/setups_alert.json');
+    if(!a || !a.updated) return false;
+    const seen = (function(){ try { return localStorage.getItem('ac-setups-seen'); } catch(e){ return null; } })();
+    if(!force && seen === a.updated) return true;
+    try { localStorage.setItem('ac-setups-seen', a.updated); } catch(e){}
+    const ar = (LANG === 'ar');
+    const title = ar ? (a.title_ar || 'فرص النهاردة') : (a.title_en || "Today's setups");
+    const body = ar ? (a.body_ar || '') : (a.body_en || '');
+    let reg = null;
+    try { reg = await navigator.serviceWorker.getRegistration(); } catch(e){}
+    if(reg && reg.active) reg.active.postMessage({ type:'SHOW_NOTIFICATION', title: title, body: body, url:'../#/opps', tag:'setups' });
+    else new Notification(title, { body: body });
+    return true;
+  } catch(e){ return false; }
+}
+async function oppsAskNotify(btn){
+  const ar = (LANG === 'ar');
+  try{
+    if(!('Notification' in window)) return;
+    let p = Notification.permission;
+    if(p === 'default') p = await Notification.requestPermission();
+    if(btn){
+      btn.textContent = (p === 'granted') ? (ar ? '🔔 إشعارات الفرص شغالة' : '🔔 Setups alerts on')
+                                           : (ar ? '🔕 الإشعارات مقفولة من المتصفح' : '🔕 Notifications blocked');
+      btn.classList.toggle('on', p === 'granted');
+    }
+    if(p === 'granted') await setupsNotifyCheck(true);
+  } catch(e){}
+}
 async function screenOpps(){
   const ar = (LANG === 'ar');
   setActive('opps');
@@ -3469,7 +3505,17 @@ async function screenOpps(){
   v.innerHTML = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
     '<b>' + (ar ? 'فرص اليوم الفنية' : "Today's Setups") + '</b></div>' +
     '<div class="dim" style="font-size:11px;margin:2px 2px 4px" id="oppsUpd"></div>' +
+    '<div class="opp-chips" style="margin:0 2px 6px"><button class="tf" id="oppsBell"></button></div>' +
     '<div id="oppsBody"><div class="empty">…</div></div>';
+  const bell = document.getElementById('oppsBell');
+  if(bell){
+    const ar2 = (LANG === 'ar');
+    const granted = ('Notification' in window) && Notification.permission === 'granted';
+    bell.textContent = granted ? (ar2 ? '🔔 إشعارات الفرص شغالة' : '🔔 Setups alerts on')
+                               : (ar2 ? '🔔 شغّل إشعارات الفرص' : '🔔 Turn on setups alerts');
+    bell.classList.toggle('on', granted);
+    bell.onclick = () => oppsAskNotify(bell);
+  }
   if(!OPPS){
     try { OPPS = await jget('../data/egx/opportunities.json'); } catch(e){ OPPS = null; }
   }
@@ -10433,6 +10479,7 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     READY = true;
     document.querySelectorAll('a[href="#/inflation"]').forEach(a => { a.style.display = S.inflation ? '' : 'none'; });
     route();
+    setTimeout(() => { try { setupsNotifyCheck(); } catch(e){} }, 1500);
     setTimeout(() => { try { showWatchlistNewsToast(); if(!document.getElementById('wnToast')) showSessionAlertToast(); } catch(e){} }, 500);
     /* inside the session the app refreshes from the worker every 2 minutes; outside it, it does not poll at all */
     const refreshLive = () => {
