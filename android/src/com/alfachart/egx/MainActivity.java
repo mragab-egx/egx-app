@@ -42,8 +42,13 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
+    /* the site is the app: a fix reaches the phone without a new install, and the data is
+       always the newest refresh. The bundled copy under assets/ is only the offline fallback. */
+    private static final String LIVE_HOST = "mragab-egx.github.io";
+    private static final String LIVE_URL = "https://" + LIVE_HOST + "/egx-app/preview/index.html";
     private static final String VIRTUAL_HOST = "app.alfachart.local";
-    private static final String START_URL = "https://" + VIRTUAL_HOST + "/preview/index.html";
+    private static final String OFFLINE_URL = "https://" + VIRTUAL_HOST + "/preview/index.html";
+    private static final String START_URL = LIVE_URL;
     private static final int REQ_VOICE = 1001;
     private static final int REQ_MIC_PERM = 1002;
 
@@ -97,8 +102,8 @@ public class MainActivity extends Activity {
                 if (uri == null) return false;
                 String scheme = uri.getScheme();
                 if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
-                    if (VIRTUAL_HOST.equalsIgnoreCase(uri.getHost())) {
-                        return false;
+                    if (VIRTUAL_HOST.equalsIgnoreCase(uri.getHost()) || LIVE_HOST.equalsIgnoreCase(uri.getHost())) {
+                        return false;   /* the app's own pages stay inside the app */
                     }
                     try {
                         Intent intent = new Intent(Intent.ACTION_VIEW, uri);
@@ -109,6 +114,15 @@ public class MainActivity extends Activity {
                     }
                 }
                 return false;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                /* only the page itself: a missing logo is not a reason to swap to the offline copy */
+                if (request == null || !request.isForMainFrame()) return;
+                String now = view.getUrl();
+                if (now != null && now.startsWith("https://" + VIRTUAL_HOST)) return;   /* already offline */
+                view.loadUrl(OFFLINE_URL);
             }
         });
 
