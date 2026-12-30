@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '299 · ارتفاع البانلات نسبي';
+window.__PREVIEW_ROUND__ = '300 · SVG افتراضي لحد ما الشموع ترجع';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6582,8 +6582,11 @@ async function drawStock(tk, keepRange){
     const refP = (ANA.tf === '1D' && STK.prevClose != null) ? STK.prevClose : (bars[0] ? bars[0].close : null);
     /* the interactive engine is the page chart; the SVG stays behind ?svg=1 as the fallback */
     const kcH = (window.innerWidth >= 1100) ? 420 : 300;
-    const wantSvg = /(?:^|[?&])svg=1/.test(location.search);
-    if(!(!wantSvg && kcMount(bars, tk, kcH))) renderSimpleChart(bars, refP, intraday);
+    /* The klinecharts page chart is NOT the default yet: at 390 the price pane renders empty
+       (volume/MACD/RSI draw, the candles do not), so the SVG stays the chart everyone gets and
+       the engine is reached with ?kc=1 until that is fixed and measured. */
+    const wantKc = /(?:^|[?&])kc=1/.test(location.search);
+    if(!(wantKc && kcMount(bars, tk, kcH))) renderSimpleChart(bars, refP, intraday);
     /* the read card belongs on the page the phone opens, not only in the fullscreen chart */
     const gs = document.getElementById('gobaRead');
     if(gs){
