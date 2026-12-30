@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '355 · قياس الإيدين ولمسة الشمعة على المحرّك · وسطر أرفع';
+window.__PREVIEW_ROUND__ = '356 · قياس الإيدين ولمسة الشمعة على المحرّك · وسطر أرفع';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6586,7 +6586,25 @@ function kcMount(bars, tk, height){
         ' إغ <b class="ltr" dir="ltr">' + f(d.close) + '</b>' + chgHtml +
         ' ح <b class="ltr" dir="ltr">' + fv(d.volume) + '</b>';
     };
-    try { KC.subscribeAction('onCrosshairChange', (o) => { if(o && o.kLineData) showBar(o.kLineData); }); } catch(e){}
+    /* the engine's own crosshair action fires on touch too and overwrites the line with the last
+       bar, so the line is driven by the finger itself (below) and by the mouse on a desktop */
+    host.addEventListener('pointermove', (e) => {
+      if(e.pointerType !== 'mouse') return;
+      const c = host.__kcctx || {};
+      if(!c.data || !c.idx || !KC) return;
+      try {
+        const r = host.getBoundingClientRect();
+        const box = document.getElementById('kcChart');
+        const root = box && box.firstElementChild;
+        const first = root && root.firstElementChild;
+        const ph = first ? first.getBoundingClientRect().height : 0;
+        if((e.clientY - r.top) > ph) return;
+        const p2 = KC.convertFromPixel({ x: e.clientX - r.left, y: e.clientY - r.top }, 'candle_pane');
+        if(!p2) return;
+        const i2 = c.idx(p2.timestamp);
+        if(i2 >= 0) c.show(c.data[i2]);
+      } catch(err){}
+    }, { passive: true });
     host.__kcctx = { data: data, show: showBar, idx: idxOf };
     /* before he touches anything the line shows the last candle, so it is never an empty hint */
     try { if(data.length) showBar(data[data.length - 1]); } catch(e){}
