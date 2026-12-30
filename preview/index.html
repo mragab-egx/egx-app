@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '325 · رسالة المايك بالعربي + أوامر أوضح';
+window.__PREVIEW_ROUND__ = '326 · الرادار من غير مبالغ ولا أعداد أسهم';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -2016,7 +2016,7 @@ function rowHtml(r){
     '</a>';
 }
 const RADAR_PRESETS = {
-  value: { ar:'💎 قيمة وتوزيعات', en:'💎 Value & Dividends', sub_ar:'مكرر ≤ 9 · عائد ≥ 6% · رابحة', sub_en:'P/E ≤ 9 · Yield ≥ 6% · Profitable' },
+  value: { ar:'💎 قيمة وتوزيعات', en:'💎 Value & Dividends', sub_ar:'شركات رابحة وبتوزّع أرباح', sub_en:'Profitable dividend payers' },
   surge: { ar:'🔥 سيولة وزخم صاعد', en:'🔥 High Liquidity Surge', sub_ar:'أعلى تداولات مع صعود', sub_en:'Top turnover & green' },
   hi52:  { ar:'🚀 قرب قمة 52 أسبوع', en:'🚀 Near 52W High', sub_ar:'في نطاق 10% من قمة السنة', sub_en:'Within 10% of 52W high' },
   lo52:  { ar:'🏷️ قرب قاع 52 أسبوع', en:'🏷️ Near 52W Low', sub_ar:'في نطاق 15% من قاع السنة', sub_en:'Within 15% of 52W low' },
@@ -3525,8 +3525,9 @@ function openScreener(){
       const c = (q.change_pct == null) ? '' : (q.change_pct > 0 ? 'up' : (q.change_pct < 0 ? 'down' : ''));
       const why = whyFor(r), tv = tvOf(r.ticker), meta = [];
       const L2 = (x) => '<span class="ltr">' + x + '</span>';
-      if(tv > 0) meta.push((ar ? 'قيمة ' : 'Value ') + L2(bigN(tv)) + (ar ? ' ج.م' : ''));
-      if((q.volume || 0) > 0) meta.push((ar ? 'حجم ' : 'Vol ') + L2(bigN(q.volume)));
+      /* no money figures and no share counts on a radar row: the read is the level and the reason,
+         not how many pounds changed hands */
+      if(tv > 0) meta.push((ar ? 'تداول نشط' : 'Actively traded'));
       return '<button class="scr-row' + (mute ? ' mute' : '') + '" data-tk="' + r.ticker + '">' +
         '<span class="scr-l1">' +
           '<span class="scr-tk">' + r.ticker + '</span>' +
