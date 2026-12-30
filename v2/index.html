@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '318 · تحديث النسخة بضغطة';
+window.__PREVIEW_ROUND__ = '319 · الشيب في الشارت المحترف كمان';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6463,7 +6463,9 @@ async function drawStock(tk, keepRange){
   /* an index and a global instrument have no hourly series at all: the hourly chips fall back to
      daily, and the chart says so in one line instead of pretending it drew hours */
   const wantHourlyChip = (ANA.tf === '1D' || ANA.tf === '1W');
-  const wantSimpleIntra = (!proMode && !STK.isIdx && !GOPEN && (ANA.tf === '1D' || ANA.tf === '1W'));
+  /* the advanced chart uses the same chips, so it has to honour the same interval: an hourly
+     chip there used to draw daily candles because this whole path was skipped in pro mode */
+  const wantSimpleIntra = (!STK.isIdx && !GOPEN && (ANA.tf === '1D' || ANA.tf === '1W'));
   if((rng.intra || wantSimpleIntra) && !STK.isIdx && !GOPEN){
     const intraKey = wantSimpleIntra ? 'h1' : ((srcKey === '60' || srcKey === '240') ? 'h1' : 'm15');
     const fetchTf = (intraKey === 'h1') ? '60' : '15';
@@ -6489,7 +6491,7 @@ async function drawStock(tk, keepRange){
       indBars = bars;
       intraday = true;
     } else {
-      intraFallback = !wantSimpleIntra;
+      intraFallback = true;   /* no hourly series at all: say so, never draw days silently */
       bars = wantSimpleIntra ? dailyBars.slice(ANA.tf === '1D' ? -22 : -7) : sliceRange(dailyBars, RANGES['1D']);
       if(!bars.length) bars = dailyBars.slice();
     }
@@ -6513,7 +6515,7 @@ async function drawStock(tk, keepRange){
      bars has to say so on the chart itself, not only in the fullscreen view */
   try {
     let sn = document.getElementById('simpleNote');
-    const needNote = intraFallback && (STK.isIdx || STK.isGlobal || (typeof GOPEN !== 'undefined' && GOPEN));
+    const needNote = intraFallback;
     if(needNote){
       const sw = document.getElementById('simpleWrap');
       if(!sn && sw && sw.parentNode){
@@ -6522,7 +6524,10 @@ async function drawStock(tk, keepRange){
         sw.parentNode.insertBefore(sn, sw);
       }
       if(sn){
-        sn.textContent = (LANG === 'ar') ? 'مفيش بيانات ساعية للمؤشر — معروض يومي' : 'No hourly data for this instrument — showing daily';
+        const isIdx = STK.isIdx || STK.isGlobal || (typeof GOPEN !== 'undefined' && GOPEN);
+        sn.textContent = (LANG === 'ar')
+          ? (isIdx ? 'مفيش بيانات ساعية للمؤشر — معروض يومي' : 'مفيش بيانات ساعية للسهم — معروض يومي')
+          : (isIdx ? 'No hourly data for this instrument — showing daily' : 'No hourly data for this stock — showing daily');
         sn.style.display = 'block';
       }
     } else if(sn){ sn.style.display = 'none'; }
@@ -6942,7 +6947,7 @@ async function drawStock(tk, keepRange){
       const noHourly = (STK && (STK.isIdx || STK.isGlobal)) || (typeof GOPEN !== 'undefined' && GOPEN);
       vn.textContent = noHourly
         ? (LANG === 'ar' ? 'مفيش بيانات ساعية للمؤشر — معروض يومي' : 'No hourly data for this instrument — showing daily')
-        : t('no_intraday');
+        : (LANG === 'ar' ? 'مفيش بيانات ساعية للسهم — معروض يومي' : 'No hourly data for this stock — showing daily');
       vn.style.display = 'block';
     }
     else if(intraday && srcKey === '15'){ vn.textContent = t('intra_delayed'); vn.style.display = 'block'; }
