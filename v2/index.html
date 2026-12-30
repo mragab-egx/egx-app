@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '314 · الشيب = فاصل الشمعة + المدى';
+window.__PREVIEW_ROUND__ = '315 · الأوامر الصوتية تفهم أسماء السوق';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4790,7 +4790,10 @@ const VOICE_ALIASES = Object.assign({
   'ايثريوم':'ETH-USD','إيثريوم':'ETH-USD','eth':'ETH-USD','اس اند بي':'^GSPC','sp500':'^GSPC',
   'البترول':'BZ=F','النفط':'BZ=F','برنت':'BZ=F','oil':'BZ=F','brent':'BZ=F',
   'المؤشر الرئيسي':'EGX30','الثلاثيني':'EGX30','التلاتيني':'EGX30','egx30':'EGX30',
-  'السبعيني':'EGX70','egx70':'EGX70','egx100':'EGX100'
+  'السبعيني':'EGX70','egx70':'EGX70','egx100':'EGX100',
+  /* the names he actually says: «موكا» and «موبكو» are both MFPC, and the recogniser hands back
+     «موك» when it drops the last letter — the fuzzy pass below catches that */
+  'موكا':'MFPC','موكوا':'MFPC','موبكو':'MFPC','mbco':'MFPC'
 }, NAME_ALIASES);
 /* the search box speaks the same language as the assistant */
 function aliasTickerOf(q){
@@ -4827,6 +4830,15 @@ function findVoiceTarget(raw){
     const hit = (S.symbols || []).find(s => norm(s.name_ar).indexOf(w) >= 0 || norm(s.name_en).indexOf(w) >= 0);
     if(hit) return { kind:'stock', key:hit.ticker, label:hit.ticker };
   }
+  /* a recogniser drops the last letter of a short word («موكا» comes back «موك»), so a 3+ letter
+     stem of the word is enough: the ticker, the Arabic name or the English name may start with it */
+  for(const w of meaningful){
+    const stem = w.slice(0, Math.max(3, w.length - 1));
+    if(stem.length < 3) continue;
+    const hit = (S.symbols || []).find(s => [norm(s.ticker), norm(s.name_ar), norm(s.name_en)]
+      .some(c => c && (c.indexOf(stem) === 0 || c.indexOf(w) === 0)));
+    if(hit) return { kind:'stock', key:hit.ticker, label:hit.ticker };
+  }
   return null;
 }
 function execVoiceCommand(text){
@@ -4846,7 +4858,13 @@ function execVoiceCommand(text){
   else if(/اليوت|إليوت|elliott/.test(q)) reqSchool = 'elliott';
   else if(/هارمونيك|harmonic/.test(q)) reqSchool = 'harmonic';
 
-  const target = findVoiceTarget(text);
+  /* nothing resolved, but the command is about what is already on screen: run it on the open
+     instrument instead of answering "symbol not found" — he is asking about the page he is on */
+  const onScreen = (typeof STK !== 'undefined' && STK && STK.tk)
+    ? { kind: STK.isIdx ? 'index' : (STK.isGlobal ? 'global' : 'stock'), key: STK.tk, label: STK.tk }
+    : null;
+  const wantsCurrent = isAnalyze || /(شارت|تحليل|مستويات|chart|analyz|levels)/.test(q);
+  const target = findVoiceTarget(text) || (wantsCurrent ? onScreen : null);
   if(target){
     if(isFollow && target.kind === 'stock'){
       const list = getList();
