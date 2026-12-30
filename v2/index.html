@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '315 · الأوامر الصوتية تفهم أسماء السوق';
+window.__PREVIEW_ROUND__ = '316 · يوم = ساعة على أسبوع، أسبوع = ٤ ساعات على شهر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6436,9 +6436,12 @@ async function drawStock(tk, keepRange){
   const dailyBars = aggBars(raw, 'D');
   dailyBars.forEach((b, i) => { b.lastI = i; });
   let bars, indBars = dailyBars, intraday = false, intraFallback = false;
+  /* an index and a global instrument have no hourly series at all: the hourly chips fall back to
+     daily, and the chart says so in one line instead of pretending it drew hours */
+  const wantHourlyChip = (ANA.tf === '1D' || ANA.tf === '1W');
   const wantSimpleIntra = (!proMode && !STK.isIdx && !GOPEN && (ANA.tf === '1D' || ANA.tf === '1W'));
   if((rng.intra || wantSimpleIntra) && !STK.isIdx && !GOPEN){
-    const intraKey = (srcKey === '60' || srcKey === '240') ? 'h1' : 'm15';
+    const intraKey = wantSimpleIntra ? 'h1' : ((srcKey === '60' || srcKey === '240') ? 'h1' : 'm15');
     const fetchTf = (intraKey === 'h1') ? '60' : '15';
     let iraw = STK.cache['intra_' + intraKey];
     if(iraw === undefined){
@@ -6446,12 +6449,15 @@ async function drawStock(tk, keepRange){
       STK.cache['intra_' + intraKey] = iraw || null;
     }
     if(iraw && iraw.t && iraw.t.length >= 2){
-      const allIntra = aggBars(iraw, wantSimpleIntra ? '15' : srcKey);
+      /* a chip is an interval and a span, not a slice of the same daily series:
+         يوم = 1-hour candles across a week, أسبوع = 4-hour candles across a month */
+      const oneDay = (ANA.tf === '1D');
+      const allIntra = aggBars(iraw, wantSimpleIntra ? (oneDay ? '60' : '240') : srcKey);
       if(wantSimpleIntra){
-        const sliced = sliceLastSessions(allIntra, ANA.tf === '1D' ? 1 : 5);
-        /* early in the session there are only a few candles: draw today's session anyway, and
-           only fall back to a slice of the previous sessions when today has barely started */
-        bars = (ANA.tf === '1D' && sliced.length < 2) ? allIntra.slice(-18) : sliced;
+        const sliced = sliceLastSessions(allIntra, oneDay ? 5 : 22);
+        /* early in the session there are only a few candles: draw what exists rather than
+           falling back to days under an hourly chip */
+        bars = (oneDay && sliced.length < 2) ? allIntra.slice(-10) : sliced;
       } else {
         bars = allIntra;
       }
@@ -6475,6 +6481,9 @@ async function drawStock(tk, keepRange){
     if(!bars.length) bars = fullBars.slice();
     intraday = (typeof raw.t[0] === 'number' && raw.t.length > 1 && (raw.t[1] - raw.t[0]) < 43200);
   }
+  /* the hourly chips on an index or a global instrument land on daily bars: flag it so the
+     chart carries the one-line note instead of an hourly label over daily candles */
+  if(wantHourlyChip && !intraday && (STK.isIdx || STK.isGlobal || (typeof GOPEN !== 'undefined' && GOPEN))) intraFallback = true;
   STK.intraday = intraday;
   const fullCloses = indBars.map(b => b.close);
   try {
@@ -6887,7 +6896,13 @@ async function drawStock(tk, keepRange){
   });
   const vn = document.getElementById('vwapNote');
   if(vn){
-    if(intraFallback){ vn.textContent = t('no_intraday'); vn.style.display = 'block'; }
+    if(intraFallback){
+      const noHourly = (STK && (STK.isIdx || STK.isGlobal)) || (typeof GOPEN !== 'undefined' && GOPEN);
+      vn.textContent = noHourly
+        ? (LANG === 'ar' ? 'مفيش بيانات ساعية للمؤشر — معروض يومي' : 'No hourly data for this instrument — showing daily')
+        : t('no_intraday');
+      vn.style.display = 'block';
+    }
     else if(intraday && srcKey === '15'){ vn.textContent = t('intra_delayed'); vn.style.display = 'block'; }
     else { vn.style.display = 'none'; }
   }
@@ -8098,7 +8113,7 @@ const RANGES = {
      is what makes the candles readable, the span is what fills the screen with them */
   '1D':{agg:'D',days:22},
   '1W':{agg:'D',days:10},
-  '1M':{agg:'D',days:365},        /* شهر: daily candles over a year */
+  '1M':{agg:'D',days:92},         /* شهر: daily candles over three months */
   '6M':{agg:'W',days:730},        /* ٦ شهور: weekly candles over two years */
   'YTD':{agg:'D',ytd:true},
   '1Y':{agg:'W',days:730},        /* سنة: weekly candles over two years */
