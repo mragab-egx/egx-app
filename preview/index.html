@@ -392,6 +392,9 @@
 .goba-card .gr-state.dn{background:rgba(239,68,68,.14);color:#EF4444}
 .goba-card .gr-state.flat{background:rgba(245,158,11,.14);color:#F59E0B}
 .goba-card .gr-tf{font-size:11px;opacity:.7}
+  /* one public name per engine, in Latin, wherever it appears: Alpha Analyze V1 / V2 */
+  .goba-card .gr-name{font-size:10.5px;font-weight:800;letter-spacing:.2px;padding:2px 8px;border-radius:999px;
+    border:1px solid var(--line);opacity:.92;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .goba-card .gr-line{font-size:12px;line-height:1.75;margin-block-start:2px}
 .goba-card .gr-warn{margin:4px 0;font-size:11.5px;color:#F59E0B}
 .goba-card .gr-facts{display:flex;flex-wrap:wrap;gap:4px 10px;margin-block-start:6px;font-size:11px;opacity:.85}
@@ -1192,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '339 · النص في كارت التحليل مابقاش يتقطع في نص الكلمة';
+window.__PREVIEW_ROUND__ = '340 · الأسماء بقت Alpha Analyze V1 و V2';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5594,7 +5597,7 @@ async function shalCardInto(hostId, tk){
     if(r.inv_tot != null) f.push((ar ? 'الاستثمار ' : 'Investment ') + r.inv_tot);
     host.insertAdjacentHTML('beforeend',
       '<div class="goba-card" id="shalCard">' +
-        '<div class="gr-hd"><span class="gr-state ' + cls + '">' + (ar ? 'شلبوكا ' : 'Shalboka ') + pct.toFixed(1) + '%</span>' +
+        '<div class="gr-hd"><span class="gr-name">Alpha Analyze V1</span><span class="gr-state ' + cls + '">' + pct.toFixed(1) + '%</span>' +
         '<span class="gr-tf">' + (ar ? 'يومي' : 'Daily') + ' · ' + (r.cnt != null ? r.cnt : 0) + '/9 · ' + (r.date || '') + '</span></div>' +
         '<div class="shal-grid">' + conds + '</div>' +
         (r.verdict ? '<div class="gr-line"><b>' + (ar ? 'الحكم ' : 'Verdict ') + esc(r.verdict) + '</b></div>' : '') +
@@ -5742,7 +5745,7 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
                   : 'Unadjusted — no dividend-adjusted series for this name')) + '</div>'
     : '';
   return '<div class="goba-card">' +
-    '<div class="gr-hd"><span class="gr-state ' + stateCls + '">' + stateTxt + '</span></div>' +
+    '<div class="gr-hd"><span class="gr-name">Alpha Analyze V2</span><span class="gr-state ' + stateCls + '">' + stateTxt + '</span></div>' +
     adjNote +
     warn + plan +
     '<div class="gr-facts">' + facts.map(x => '<span>' + x + '</span>').join('') + '</div>' +
