@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '340 · الأسماء بقت Alpha Analyze V1 و V2';
+window.__PREVIEW_ROUND__ = '341 · سجل الإشارات: كل يوم بيحفظ الفرص اللي طلعت والجوب بيكتبه لوحده';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4301,6 +4301,43 @@ function screenPortfolio(){
     updAvg();
     const card = document.getElementById('avgCalcCard'); if(card) card.scrollIntoView({ behavior:'smooth', block:'center' });
   });
+}
+
+
+/* ---- Signal log: what the automatic post-close run produced, day by day ---- */
+async function screenSignals(){
+  setActive('egx');
+  const ar = (LANG === 'ar');
+  $('#screenTitle').textContent = ar ? 'سجل الإشارات' : 'Signal Log';
+  let d = null;
+  try { d = await jget('../data/egx/signal_log.json'); } catch(e){}
+  const days = (d && Array.isArray(d.days)) ? d.days : [];
+  const head = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+    '<b>' + (ar ? 'سجل الإشارات' : 'Signal Log') + '</b>' +
+    '<span class="pill flat num" style="margin-inline-start:auto">' + days.length + ' ' + (ar ? 'يوم' : 'days') + '</span></div>';
+  const ruleTxt = (d && d.rule) ? String(d.rule) : '';
+  const note = '<div class="dim" style="font-size:11.5px;line-height:1.6;margin-block:4px 8px">' +
+    (ar ? 'ده اللي الرادار طلعه بعد كل إغلاق. الفحص بيشتغل لوحده بعد 4 العصر بنفس الشروط، وكل يوم بيتحفظ هنا.'
+        : 'What the radar found after each close. It runs by itself after 4pm with the same rules, and every day is kept here.') +
+    (ruleTxt ? '<br>' + (ar ? 'الشروط: ' : 'Rules: ') + '<span class="ltr">' + esc(ruleTxt) + '</span>' : '') + '</div>';
+  if(!days.length){
+    $('#view').innerHTML = head + note + '<div class="empty">' + (ar ? 'لسه مفيش يوم متسجل — أول تشغيل بعد الإغلاق هيتحفظ هنا' : 'No day logged yet — the first post-close run lands here') + '</div>';
+    return;
+  }
+  const rows = days.map(x => {
+    const names = (x.names || []).slice(0, 40);
+    const chips = names.map(nk => '<a class="pill flat ltr" style="font-size:11px;padding:2px 7px" href="#/stock/' + encodeURIComponent(nk) + '">' + esc(nk) + '</a>').join('');
+    const more = (x.names || []).length > names.length ? '<span class="dim" style="font-size:11px">+ ' + ((x.names || []).length - names.length) + '</span>' : '';
+    return '<div class="card" style="margin-block-end:8px">' +
+      '<div class="kv" style="border-block-end:0"><span class="num ltr">' + esc(x.date || '') + '</span>' +
+        '<span class="num">' + (x.count != null ? x.count : 0) + ' ' + (ar ? 'فرصة' : 'setups') + '</span></div>' +
+      '<div class="dim num" style="font-size:11px;margin-block-end:6px">' +
+        (x.daily != null ? x.daily + (ar ? ' يومي' : ' daily') : '') +
+        (x.hourly != null ? ' · ' + x.hourly + (ar ? ' ساعة' : ' hourly') : '') + '</div>' +
+      (names.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' + chips + more + '</div>' : '') +
+      '</div>';
+  }).join('');
+  $('#view').innerHTML = head + note + rows;
 }
 
 /* ============ Feature 2: Full EGX Dividends Calendar (#/dividends) ============ */
@@ -10981,6 +11018,7 @@ function openSettings(){
         item('mnInd', ico.ind, ar ? 'مؤشرات (Indicators)' : 'Indicators', indSummary(d) + (cCount ? ' · +' + cCount : ''), false, 'long') +
         item('mnHm', ico.hm, ar ? 'الخريطة الحرارية' : 'Heatmap', hmBadge) +
         item('mnDivs', ico.div, ar ? 'أجندة التوزيعات' : 'Dividends Calendar', divBadge, true) +
+        item('mnSignals', ico.bell, ar ? 'سجل الإشارات' : 'Signal Log', '') +
         item('mnCrypto', ico.btc, ar ? 'العملات والعالمية' : 'Currencies & Global', '') +
         item('mnConv', ico.conv, ar ? 'محوّل العملات والذهب' : 'Currency Converter', '') +
         item('mnScreener', ico.scr, ar ? 'رادار الفرص وفاحص الأسهم' : 'Screener & Radar', '⚡') +
@@ -11032,6 +11070,7 @@ function openSettings(){
   on('mnSaved', () => { closeSheet(); location.hash = '#/mine'; });
   on('mnInd', () => { closeSheet(); openIndSheet(STK && STK.tk ? STK.tk : null); });
   on('mnDivs', () => { closeSheet(); location.hash = '#/dividends'; });
+  on('mnSignals', () => { closeSheet(); location.hash = '#/signals'; });
   on('mnCrypto', () => { closeSheet(); location.hash = '#/global'; });
   on('mnTrending', () => { closeSheet(); HOME_SEC = 'active'; location.hash = '#/egx'; route(); });
   on('mnOverview', () => { closeSheet(); location.hash = '#/overview'; });
@@ -11546,6 +11585,7 @@ function routeInner(){
   if(h.startsWith('#/overview')) return screenOverview();
   if(h.startsWith('#/portfolio')) return screenPortfolio();
   if(h.startsWith('#/dividends')) return screenDividends();
+  if(h.startsWith('#/signals')) return screenSignals();
   if(h.startsWith('#/heatmap')) return screenHeatmap();
   if(h.startsWith('#/list')){ if(S.chip === 'mine') S.chip = 'all'; return screenList(); }
   if(h.startsWith('#/mine')){ S.chip = 'mine'; return screenList(); }

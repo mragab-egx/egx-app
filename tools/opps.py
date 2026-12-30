@@ -322,6 +322,39 @@ def main():
     }
     json.dump(alert, open(os.path.join(os.path.dirname(OUT), "setups_alert.json"), "w"),
               ensure_ascii=False, separators=(",", ":"))
+    # The log is the point of running this on a schedule: what came out each day, with the names,
+    # so the app can show a history instead of only today. One entry per date, newest first.
+    log_path = os.path.join(os.path.dirname(OUT), "signal_log.json")
+    try:
+        log = json.load(open(log_path))
+    except Exception:
+        log = {"days": []}
+    if not isinstance(log.get("days"), list):
+        log["days"] = []
+    today = alert["date"]
+    entry = {
+        "date": today,
+        "updated": payload["updated"],
+        "count": payload["count"],
+        "daily": payload["count_D"],
+        "hourly": payload["count_60"],
+        "rule": payload.get("rule"),
+        "min_value": payload.get("min_value"),
+        "names": [x.get("t") for x in rows_out if x.get("t")][:120],
+        "top": [x.get("t") for x in top if x.get("t")],
+    }
+    log["days"] = [d for d in log["days"] if d.get("date") != today]
+    log["days"].insert(0, entry)
+    log["days"] = log["days"][:120]
+    log["updated"] = payload["updated"]
+    json.dump(log, open(log_path, "w"), ensure_ascii=False, separators=(",", ":"))
+    # the rules the automatic run uses, written where they can be read and edited in one place
+    rules_path = os.path.join(os.path.dirname(OUT), "radar_rules.json")
+    if not os.path.exists(rules_path):
+        json.dump({"updated": payload["updated"], "rule": payload.get("rule"),
+                   "min_value": payload.get("min_value"),
+                   "note": "الشروط اللي الرادار الأوتوماتيك بيشتغل بيها بعد الإغلاق"},
+                  open(rules_path, "w"), ensure_ascii=False, separators=(",", ":"))
     print("opportunities: %d (daily %d, hourly %d) -> %s"
           % (payload["count"], payload["count_D"], payload["count_60"], OUT))
 
