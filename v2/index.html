@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '312 · الشارت يفتح على ٦ شهور';
+window.__PREVIEW_ROUND__ = '313 · نافذة الشارت بتحترم شيب المدى';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6076,7 +6076,12 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   const tfNow = (typeof gobaNormTf === 'function') ? gobaNormTf(ANA.tf) : String(ANA.tf || 'D');
   const SIM_DEF_N = { D: 130, W: 104, M: 0, '60': 120, '15': 96, '30': 96, '240': 96 };
   const fullBars = bars;
-  let winN = (window.__simWin && window.__simWin.tf === tfNow) ? window.__simWin.n : (SIM_DEF_N[tfNow] || 0);
+  /* the range chip already worked out how many bars the opening view should hold and stored it
+     as STK.defWin; the chart was then handed the whole series and ignored it, which is why a
+     six-month pick still drew every bar back to 2020 */
+  const winKey = tfNow + '|' + ((typeof STK !== 'undefined' && STK && STK.tk) ? STK.tk : '');
+  let winN = (window.__simWin && window.__simWin.tf === winKey) ? window.__simWin.n
+           : (((typeof STK !== 'undefined' && STK && STK.defWin) ? STK.defWin : 0) || SIM_DEF_N[tfNow] || 0);
   if(winN && winN >= fullBars.length) winN = 0;
   if(winN && winN >= 8) bars = fullBars.slice(-winN);
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
@@ -6358,7 +6363,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
         const ratio = pinchD0 / Math.max(1, pinchD1);
         let next = Math.round(pinchN0 * ratio);
         next = Math.max(20, Math.min(full, next));
-        window.__simWin = { tf: tfNow, n: (next >= full ? 0 : next) };
+        window.__simWin = { tf: winKey, n: (next >= full ? 0 : next) };
         if(SIM && SIM.full) renderSimpleChart(SIM.full, SIM.refP, SIM.intra);
       } else if(pinchX){
         simSelect(idxAtX(pinchX[0]), idxAtX(pinchX[1]));
