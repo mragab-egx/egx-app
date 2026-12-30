@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '345 · إشعارات المحفظة من سعر الدخول · وموقفي في صفحة السهم';
+window.__PREVIEW_ROUND__ = '346 · شموع ٣٩٠ · عدّات الأخبار · أرقام AMOC';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2737,8 +2737,18 @@ function isPoliticalNews(it){
   const t2 = String((it.title || '') + ' ' + (it.title_ar || ''));
   return POL_VETO.test(t2) && !MKT_STRONG.test(t2);
 }
+/* an Egyptian feed that counts a Canadian bond-yield story is a wrong count, not a wide net:
+   a story goes to the Egyptian tab only if it names Egypt, or at least carries nothing foreign */
+const EG_MARK = /مصر|البورصة المصرية|جنيه|EGX|القاهرة|الإسكندرية|الرقابة المالية|المصري/;
+const FOREIGN_MARK = /كندي|تركيا|الأمريك|أمريكا|الصين|أوروب|وول ستريت|اليابان|الهند|السعودي|الإمارات|الدولار|اليورو|النفط|الذهب|بريطانيا|فرنسا|ألمانيا/;
+function isEgyptNews(it){
+  const txt = ((it && (it.title_ar || it.title || '')) + ' ' + (it.summary || '') + ' ' + (it.source || ''));
+  if(EG_MARK.test(txt)) return true;
+  return !FOREIGN_MARK.test(txt);
+}
 function newsItems(tab){
-  const arr = ((S.news && S.news[tab]) || []).filter(it => !isPoliticalNews(it));
+  let arr = ((S.news && S.news[tab]) || []).filter(it => !isPoliticalNews(it));
+  if(tab === 'eg') arr = arr.filter(isEgyptNews);
   /* newest first, keep at most 25 economic stories, and stay in date order */
   const list = (tab === 'global')
     ? arr.filter(isEconNews).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25)
@@ -6522,13 +6532,18 @@ function kcMount(bars, tk, height){
     KC.setSymbol({ ticker: tk });
     KC.setPeriod({ span: 1, type: 'day' });
     KC.setDataLoader({ getBars: ({ callback }) => callback(data) });
-    try { KC.createIndicator({ name: 'VOL', calcParams: [], styles: {} }, false, { id: 'pane_vol' }); } catch(e){ try { KC.createIndicator('VOL', false, { id: 'pane_vol' }); } catch(e2){} }
-    /* one pane per indicator, with its own height: the price keeps most of the chart and no
-       pane draws over another. 60/90/80 px is about 15-18% each at a 300-420px chart. */
-    try { KC.createIndicator('MACD', false, { id: 'pane_macd' }); } catch(e){}
-    try { KC.createIndicator('RSI', false, { id: 'pane_rsi' }); } catch(e){}
-    /* no explicit pane heights: klinecharts sizes the price pane itself, and forcing them
-       left it empty at 390. Volume/MACD/RSI get their own panes, which is what was asked. */
+    /* Every pane needs a height of its own. Left to itself klinecharts gave each indicator pane
+       100px, and at a 300px chart three of them used the whole box: the price pane came out 0px
+       tall and the candles drew nowhere. Fixed sizes leave the candles the biggest share. */
+    const H = (height || 320);
+    const volH = Math.max(40, Math.round(H * 0.16));
+    const macdH = Math.max(44, Math.round(H * 0.18));
+    const rsiH = Math.max(40, Math.round(H * 0.16));
+    const candleH = Math.max(80, H - volH - macdH - rsiH - 24);
+    try { KC.createIndicator({ name: 'VOL', calcParams: [], styles: {} }, false, { id: 'pane_vol', height: volH }); } catch(e){ try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: volH }); } catch(e2){} }
+    try { KC.createIndicator('MACD', false, { id: 'pane_macd', height: macdH }); } catch(e){}
+    try { KC.createIndicator('RSI', false, { id: 'pane_rsi', height: rsiH }); } catch(e){}
+    try { KC.setPaneOptions({ id: 'candle_pane', height: candleH }); } catch(e){}
     /* tapping a candle still shows its own open/high/low/close: the read-out the SVG had */
     const strip = document.getElementById('kcTip');
     const showBar = (d) => {
@@ -7102,10 +7117,27 @@ async function drawStock(tk, keepRange){
           (sub ? '<div class="fin-v2">' + sub + '</div>' : '') +
         '</div>';
 
-      const divVal = fd.pays_dividends === true
-        ? (fd.dividend_yield > 0 ? num(fd.dividend_yield.toFixed(2) + '%') : (ar ? 'توزّع' : 'Yes'))
-        : (fd.pays_dividends === false ? (ar ? 'لا توزّع' : 'None') : D);
-      const divSub = fd.pays_dividends === true ? (ar ? 'توزّع أرباح' : 'Pays dividends') : '';
+      /* The source's yield adds the last two coupons whatever their dates: AMOC read 10.7%
+         while its only coupon in the last twelve months was 0.40 EGP on an 11.25 price (3.6%).
+         The yield here is the coupons actually paid in the last year over today's price. */
+      const divHist = ((typeof S !== 'undefined' && S.divs && S.divs[tk]) || []).filter(h => h && h.coupon != null && (h.type || 'cash') === 'cash');
+      const _now = Date.now(), _yr = _now - 365 * 86400000;
+      const divRecent = divHist.filter(h => {
+        const d = Date.parse(String(h.payout_start || h.last_cum_date || ''));
+        return isFinite(d) && d <= _now && d >= _yr;
+      });
+      const _px = (S.quotes && S.quotes[tk] && S.quotes[tk].last) || null;
+      const divYear = divRecent.reduce((a, h) => a + Number(h.coupon || 0), 0);
+      const divCalc = (_px && divYear > 0) ? (divYear / _px * 100) : null;
+      const lastCoupon = divHist.slice().sort((a, b) => String(b.last_cum_date || '').localeCompare(String(a.last_cum_date || '')))[0];
+      const divVal = divCalc != null
+        ? num(divCalc.toFixed(2) + '%')
+        : (divHist.length ? (ar ? 'مفيش توزيع في آخر سنة' : 'None in the last year')
+                          : (fd.pays_dividends === true ? (fd.dividend_yield > 0 ? num(fd.dividend_yield.toFixed(2) + '%') : (ar ? 'توزّع' : 'Yes'))
+                                                       : (fd.pays_dividends === false ? (ar ? 'لا توزّع' : 'None') : D)));
+      const divSub = divCalc != null
+        ? (ar ? ('آخر سنة: ' + fmt(divYear) + ' ج.م/سهم') : ('last 12m: ' + fmt(divYear) + ' EGP/sh'))
+        : (lastCoupon ? (ar ? ('آخر كوبون ' + fmt(lastCoupon.coupon) + ' ج.م') : ('last coupon ' + fmt(lastCoupon.coupon) + ' EGP')) : '');
       const niSub = marginCalc != null ? ((ar ? 'هامش صافي ' : 'Net margin ') + num(marginCalc.toFixed(1) + '%')) : '';
       const epsSub = fd.eps_fq != null ? ((ar ? 'آخر ربع: ' : 'Last Q: ') + fmt(fd.eps_fq) + fCur) : '';
       const debtSub = fd.debt_to_equity != null ? ((ar ? 'الديون/الملكية: ' : 'Debt/Eq: ') + fd.debt_to_equity.toFixed(2) + 'x') : '';
@@ -7233,10 +7265,9 @@ async function drawStock(tk, keepRange){
     const refP = (ANA.tf === '1D' && STK.prevClose != null) ? STK.prevClose : (bars[0] ? bars[0].close : null);
     /* the interactive engine is the page chart; the SVG stays behind ?svg=1 as the fallback */
     const kcH = (window.innerWidth >= 1100) ? 420 : 300;
-    /* The klinecharts page chart is NOT the default yet: at 390 the price pane renders empty
-       (volume/MACD/RSI draw, the candles do not), so the SVG stays the chart everyone gets and
-       the engine is reached with ?kc=1 until that is fixed and measured. */
-    const wantKc = /(?:^|[?&])kc=1/.test(location.search);
+    /* The engine is the page chart now: the zero-height price pane at 390 is fixed by giving
+       every pane its own height, and it is measured at 390. ?svg=1 still asks for the old one. */
+    const wantKc = !/(?:^|[?&])svg=1/.test(location.search);
     if(!(wantKc && kcMount(bars, tk, kcH))) renderSimpleChart(bars, refP, intraday);
     /* the read card belongs on the page the phone opens, not only in the fullscreen chart */
     const gs = document.getElementById('gobaRead');
