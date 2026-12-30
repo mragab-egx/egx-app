@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '293 · شارت تفاعلي في الصفحة';
+window.__PREVIEW_ROUND__ = '294 · الشارت التفاعلي اختياري';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6546,9 +6546,12 @@ async function drawStock(tk, keepRange){
   } catch(e){}
   if(!proMode){
     const refP = (ANA.tf === '1D' && STK.prevClose != null) ? STK.prevClose : (bars[0] ? bars[0].close : null);
-    /* the page chart is interactive: drag pans, wheel zooms. The SVG is only the fallback. */
+    /* The SVG keeps its tap-a-candle and two-finger range. The klinecharts engine is opt-in
+       (?kc=1) until its drag is proven on a real device: swapping the renderer must not take a
+       working interaction away. */
     const kcH = (window.innerWidth >= 1100) ? 420 : 300;
-    if(!kcMount(bars, tk, kcH)) renderSimpleChart(bars, refP, intraday);
+    const wantKc = /(?:^|[?&])kc=1/.test(location.search);
+    if(!(wantKc && kcMount(bars, tk, kcH))) renderSimpleChart(bars, refP, intraday);
     /* the read card belongs on the page the phone opens, not only in the fullscreen chart */
     const gs = document.getElementById('gobaRead');
     if(gs){
