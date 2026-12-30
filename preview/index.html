@@ -738,6 +738,10 @@
   .mn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding-block-end:12px;
     border-block-end:1px solid var(--line);direction:ltr}
   .mn-topacts{display:flex;align-items:center;gap:8px;order:1}
+  /* back, then settings, then the language switch — the same left-to-right order in both languages */
+  .mn-topacts #sheetBack{order:1}
+  .mn-topacts #mnGearBtn{order:2}
+  .mn-topacts #mnLangBtn{order:3}
   .mn-prof{order:2}
   html[dir="rtl"] .mn-prof{direction:rtl}
   html[dir="ltr"] .mn-prof{direction:ltr}
@@ -1159,7 +1163,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '287 · أزرار الدرج على الشمال';
+window.__PREVIEW_ROUND__ = '288 · ترتيب أزرار الدرج';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
