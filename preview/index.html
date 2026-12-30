@@ -243,7 +243,7 @@
   .row.grow5{grid-template-columns:40px minmax(0,1fr) 64px auto}
   .spk{display:grid;place-items:center;direction:ltr;min-width:0}
   /* global rows: same visual order in both languages, icon left, name, spark, badge, value */
-  .row.growltr{direction:ltr}
+  .row.growltr{direction:inherit}
   .row.growltr .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:520px){
     .row.growltr .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:10.5px;line-height:1.2;overflow-wrap:normal;word-break:keep-all;text-wrap:balance}
@@ -1071,7 +1071,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '259 · ساعة السوق العالمي';
+window.__PREVIEW_ROUND__ = '260 · أعلام وأيقونات الأسواق';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -1820,13 +1820,13 @@ function logoHtml(tk, txt){
   return '<span class="circ mono">' + ini + img + '</span>';
 }
 const GMARK = {
-  'GC=F':['drop','#C9A227'], 'SI=F':['drop','#93A1AE'], 'BZ=F':['drop','#3B6E8F'], 'CL=F':['drop','#555B63'],
+  'GC=F':['au','#C9A227'], 'SI=F':['ag','#93A1AE'], 'BZ=F':['oil','#3B6E8F'], 'CL=F':['oil','#555B63'],
   'BTC-USD':['btc','#F7931A'], 'ETH-USD':['eth','#627EEA'],
   'DX-Y.NYB':['usd','#2E7D32'], 'EGP=X':['usd','#8C6239'],
   '^TNX':['pct','#6B7280'], '^VIX':['wave','#B91C1C'],
-  '^DJI':['line','#1D4ED8'], '^NDX':['line','#0EA5E9'], '^GSPC':['line','#0F766E'],
-  '^N225':['line','#DC2626'], '^HSI':['line','#7C3AED'], '000001.SS':['line','#B45309'],
-  '^TASI.SR':['line','#047857']
+  '^DJI':['us','#1D4ED8'], '^NDX':['us','#0EA5E9'], '^GSPC':['us','#0F766E'], '^VIX':['us','#B91C1C'], '^TNX':['pct','#6B7280'],
+  '^N225':['jp','#DC2626'], '^HSI':['hk','#7C3AED'], '000001.SS':['cn','#B45309'],
+  '^TASI.SR':['sa','#047857']
 };
 function gmark(sym){
   const m = GMARK[sym] || ['line', '#4F46E5'];
@@ -1838,6 +1838,16 @@ function gmark(sym){
     usd:'<circle cx="12" cy="12" r="9" fill="COL"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">$</text>',
     pct:'<circle cx="12" cy="12" r="9" fill="COL"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">%</text>',
     wave:'<path d="M3 14.5l4-6.5 3 4 3-7 4 9 4-5" fill="none" stroke="COL" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    /* country flags for the indices, and a readable badge for each commodity — a row should say
+       what it is at a glance, not carry the same generic line for seven different markets */
+    us:'<rect x="2" y="5" width="20" height="14" rx="2.5" fill="#B22234"/><rect x="2" y="8" width="20" height="1.6" fill="#fff"/><rect x="2" y="11.2" width="20" height="1.6" fill="#fff"/><rect x="2" y="14.4" width="20" height="1.6" fill="#fff"/><rect x="2" y="5" width="9" height="8" rx="1.4" fill="#3C3B6E"/>',
+    jp:'<rect x="2" y="5" width="20" height="14" rx="2.5" fill="#fff" stroke="#E5E7EB" stroke-width=".8"/><circle cx="12" cy="12" r="4" fill="#BC002D"/>',
+    hk:'<rect x="2" y="5" width="20" height="14" rx="2.5" fill="#DE2910"/><circle cx="12" cy="12" r="3.1" fill="#fff"/><circle cx="12" cy="12" r="1.5" fill="#DE2910"/>',
+    cn:'<rect x="2" y="5" width="20" height="14" rx="2.5" fill="#DE2910"/><path d="M7 8.2l.9 2.1 2.2.2-1.7 1.5.5 2.2-1.9-1.2-1.9 1.2.5-2.2-1.7-1.5 2.2-.2z" fill="#FFDE00"/>',
+    sa:'<rect x="2" y="5" width="20" height="14" rx="2.5" fill="#006C35"/><rect x="6" y="10.4" width="12" height="1.5" rx=".7" fill="#fff"/><rect x="6" y="13.4" width="8" height="1.3" rx=".6" fill="#fff"/>',
+    au:'<circle cx="12" cy="12" r="9" fill="COL"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">Au</text>',
+    ag:'<circle cx="12" cy="12" r="9" fill="COL"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">Ag</text>',
+    oil:'<circle cx="12" cy="12" r="9" fill="COL"/><text x="12" y="15.4" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">OIL</text>',
     line:'<path d="M3 17l5-6 4 3 5-8 4 4" fill="none" stroke="COL" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   const svg = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">' +
