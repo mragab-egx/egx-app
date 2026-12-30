@@ -385,6 +385,10 @@
 .goba-card .gr-line{font-size:12px;line-height:1.75;margin-block-start:2px}
 .goba-card .gr-warn{margin:4px 0;font-size:11.5px;color:#F59E0B}
 .goba-card .gr-facts{display:flex;flex-wrap:wrap;gap:4px 10px;margin-block-start:6px;font-size:11px;opacity:.85}
+  .shal-grid{display:flex;flex-wrap:wrap;gap:5px 6px;margin-block-start:4px}
+  .shal-c{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
+  .shal-c.ok{color:#22C55E;border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.10)}
+  .shal-c.no{color:#EF4444;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08);opacity:.9}
 .srow .sv .u{font-style:normal;font-size:10.5px;font-weight:500;opacity:.6;margin-inline-start:2px}
 .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;max-width:100%;flex-wrap:wrap;row-gap:3px}
   @media (max-width:400px){ .th-sess .srow{gap:8px} .th-sess .sv b{font-size:10px} .th-sess .sv i{font-size:8.5px} }
@@ -1067,7 +1071,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '256 · إغلاق رسمي مش شمعة ساعة';
+window.__PREVIEW_ROUND__ = '257 · بطاقة شلبوكا';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4991,6 +4995,49 @@ function gobaState(bars){
   }
   return { state: state, lastH: lastH, lastL: lastL, last: last, piv: piv };
 }
+
+/* ---- Shalboka read: the same nine conditions its Pine indicator counts, read from the file our
+   own Python port writes (shalboka.py -> data/shal.json). Nothing is recomputed in the page, so a
+   number here is the number the job wrote; the card says which frame it belongs to. ---- */
+const SHAL_COND = [['الاتجاه صاعد','Trend up'],['فوق EMA20','Above EMA20'],['EMA20 > EMA50','EMA20 > EMA50'],
+                   ['فوق سحابة إيشيموكو','Above Ichimoku cloud'],['Tenkan > Kijun','Tenkan > Kijun'],['فوق EMA200','Above EMA200'],
+                   ['حجم > 1.2× المتوسط','Volume > 1.2× avg'],['RSI بين 50 و75','RSI 50–75'],['MACD فوق الإشارة','MACD above signal']];
+const SHAL_CACHE = { at:0, data:null };
+async function shalData(){
+  if(SHAL_CACHE.data && (Date.now() - SHAL_CACHE.at) < 600000) return SHAL_CACHE.data;
+  const d = await jget('../data/shal.json');
+  SHAL_CACHE.data = d || {}; SHAL_CACHE.at = Date.now();
+  return SHAL_CACHE.data;
+}
+async function shalCardInto(hostId, tk){
+  try{
+    const host = document.getElementById(hostId); if(!host || !tk) return;
+    const d = await shalData(); const r = d[tk]; if(!r) return;
+    if(document.getElementById('shalCard')) return;
+    const ar = (LANG === 'ar');
+    const pct = (r.pct != null) ? Number(r.pct) : 0;
+    const cls = pct >= 75 ? 'up' : (pct >= 60 ? 'flat' : 'dn');
+    const conds = (r.conds || []).map((v, i) => '<span class="shal-c ' + (v ? 'ok' : 'no') + '">' +
+      (v ? '✓' : '✕') + ' ' + (SHAL_COND[i] ? SHAL_COND[i][ar ? 0 : 1] : ('#' + (i + 1))) + '</span>').join('');
+    const f = [];
+    if(r.close != null) f.push((ar ? 'إغلاق ' : 'Close ') + fmt(r.close));
+    if(r.upper_cloud != null && r.lower_cloud != null) f.push((ar ? 'سحابة ' : 'Cloud ') + fmt(r.lower_cloud) + '–' + fmt(r.upper_cloud));
+    if(r.rsi != null) f.push('RSI ' + num(r.rsi, 1));
+    if(r.atr != null) f.push('ATR ' + fmt(r.atr));
+    if(r.new_sl != null) f.push((ar ? 'وقف ' : 'Stop ') + fmt(r.new_sl));
+    if(r.new_tp && r.new_tp.length) f.push((ar ? 'أهداف ' : 'Targets ') + r.new_tp.map(x => fmt(x)).join(' · '));
+    if(r.sharia != null) f.push((ar ? 'الشريعة ' : 'Sharia ') + r.sharia + '/8');
+    if(r.inv_tot != null) f.push((ar ? 'الاستثمار ' : 'Investment ') + r.inv_tot);
+    host.insertAdjacentHTML('beforeend',
+      '<div class="goba-card" id="shalCard">' +
+        '<div class="gr-hd"><span class="gr-state ' + cls + '">' + (ar ? 'شلبوكا ' : 'Shalboka ') + pct.toFixed(1) + '%</span>' +
+        '<span class="gr-tf">' + (ar ? 'يومي' : 'Daily') + ' · ' + (r.cnt != null ? r.cnt : 0) + '/9 · ' + (r.date || '') + '</span></div>' +
+        '<div class="shal-grid">' + conds + '</div>' +
+        (r.verdict ? '<div class="gr-line"><b>' + (ar ? 'الحكم ' : 'Verdict ') + esc(r.verdict) + '</b></div>' : '') +
+        (f.length ? '<div class="gr-facts">' + f.map(x => '<span>' + x + '</span>').join('') + '</div>' : '') +
+      '</div>');
+  } catch(e){}
+}
 function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   const ar = (LANG === 'ar');
   /* a running session has a handful of candles and no history of its own: read the daily series
@@ -6174,6 +6221,7 @@ async function drawStock(tk, keepRange){
       try {
         const cb = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily : bars;
         gs.innerHTML = gobaReadCard(cb, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
+        try { shalCardInto('gobaRead', STK && STK.tk); } catch(e){}
       }
       catch(e){ gs.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
       /* one card answers: drop the older quick-read box as soon as the card is on the page */
@@ -6508,6 +6556,7 @@ async function drawStock(tk, keepRange){
     try {
       const cb2 = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily : bars;
       gbox.innerHTML = gobaReadCard(cb2, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
+      try { shalCardInto('gobaRead', STK && STK.tk); } catch(e){}
     }
     catch(e){ gbox.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
     const qrEl2 = document.getElementById('quickRead');
