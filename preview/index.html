@@ -1064,7 +1064,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '253 · بطاقة القراءة والبيانات الطازجة';
+window.__PREVIEW_ROUND__ = '254 · الفريمات فوق البطاقة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5325,9 +5325,9 @@ function screenStock(tk){
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
       '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10.5px;margin-block-start:4px;display:none"></div>' +
+      '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
       '<div id="gobaRead"></div>' +
       '<div id="anaBox"></div>' +
-      '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
       '<div id="quickRead" class="qrbox"></div>' +
       '<div id="coBlock"></div>' +
     '</div></div>';
@@ -10047,9 +10047,9 @@ async function screenGlobalDetail(sym){
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
       '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10.5px;margin-block-start:4px;display:none"></div>' +
+      '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
       '<div id="gobaRead"></div>' +
       '<div id="anaBox"></div>' +
-      '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
       '<div id="quickRead" class="qrbox"></div>' +
     '</div></div>';
   $('#view').innerHTML = head + detailsBlock +
