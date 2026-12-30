@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '321 · تنبيهات الجلسة على الأداة بس';
+window.__PREVIEW_ROUND__ = '322 · مفيش ملاحظات إنجليزية داخلية في الواجهة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7508,7 +7508,7 @@ function membersHtml(code){
       '<div class="dim" style="font-size:var(--f11);margin-block-end:6px">' +
         (m.members[0] && m.members[0].w != null ? t('weights_asof') + ' ' + monthYearTxt(m.as_of)
           : (LANG === 'ar' ? 'المكونات — ' : 'Constituents — ') + monthYearTxt(m.as_of)) +
-        (m.source ? ' · ' + (LANG === 'ar' ? 'المصدر: ' : 'Source: ') + esc(srcLabel(m.source)) : '') + '</div>' +
+        (m.note_ar ? ' · ' + esc(m.note_ar) : '') + '</div>' +
       m.members.map(x => {
         const q = qOf(x.t);
         const q2 = x.t2 ? qOf(x.t2) : null;
