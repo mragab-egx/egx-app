@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '324 · امسح محفظتي + تاريخ كل مركز';
+window.__PREVIEW_ROUND__ = '325 · رسالة المايك بالعربي + أوامر أوضح';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4900,7 +4900,9 @@ function execVoiceCommand(text){
     ? { kind: STK.isIdx ? 'index' : (STK.isGlobal ? 'global' : 'stock'), key: STK.tk, label: STK.tk }
     : null;
   const wantsCurrent = isAnalyze || /(شارت|تحليل|مستويات|chart|analyz|levels)/.test(q);
-  const target = findVoiceTarget(text) || (wantsCurrent ? onScreen : null);
+  /* «ضيف كذا للمحفظة» is its own intent, not a follow */
+  const isAddPos = /(ضيف|أضف|اضف|أضيف|زود|add)/.test(q) && /(محفظ|محفظه|محفظتي|portfolio)/.test(q);
+  const target = findVoiceTarget(text) || (wantsCurrent || isAddPos ? onScreen : null);
   if(target){
     if(isFollow && target.kind === 'stock'){
       const list = getList();
@@ -4915,6 +4917,12 @@ function execVoiceCommand(text){
       if(idx >= 0){ list.splice(idx, 1); setList(list); }
       closeSheet();
       return { ok:true, msg: (ar ? 'تمت إزالة ' : 'Removed ') + target.key + (ar ? ' من المتابعة' : ' from Watchlist') };
+    }
+    if(isAddPos){
+      closeSheet();
+      location.hash = '#/portfolio';
+      setTimeout(() => { try { openAddPos(target.key); } catch(e){} }, 400);
+      return { ok:true, msg: (ar ? 'إضافة ' : 'Adding ') + target.label + (ar ? ' للمحفظة' : ' to the portfolio') };
     }
     if(isAnalyze){
       const p = anaPresetGet();
@@ -4957,6 +4965,11 @@ function execVoiceCommand(text){
     runAnalyzeNow(STK.tk, true);
     return { ok:true, msg: (ar ? 'تطبيق التحليل على ' : 'Analyzing ') + STK.tk };
   }
+  /* the intent was clear but the instrument was not: one short question, never a dead end */
+  if(isAnalyze || isFollow || isUnfollow || isAddPos)
+    return { ok:false, msg: ar
+      ? 'فاهم الطلب — ناقص اسم الأداة. قول اسم السهم أو المؤشر أو رمزه وأنا أنفذ على طول'
+      : 'I understand the request — I just need the instrument. Say the name or the ticker and I will run it' };
   return { ok:false, msg: ar ? 'جرب تقول: «افتح شارت أموك» أو «حلل الدهب SMC» أو «تابع فوري»' : 'Try: "Open AMOC", "Analyze Gold SMC", or "Follow COMI"' };
 }
 let _VOICE_REC = null;
@@ -5055,7 +5068,14 @@ function openVoiceSheet(){
       };
       rec.onerror = (ev) => {
         stopRec();
-        if(stEl) stEl.textContent = ar ? ('تعذر استخدام المايك (' + (ev.error || 'permission') + ') — يمكنك كتابة الأمر بالأسفل') : ('Mic error (' + (ev.error || 'permission') + ') — type below');
+        /* never a browser error code: one plain sentence and the next step */
+        if(stEl) stEl.textContent = (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')
+          ? (ar ? 'المايك مقفول من إعدادات المتصفح — دوس على 🔒 جنب العنوان واسمح بالمايك، وبعدها دوس على المايك تاني'
+                : 'The mic is blocked in the browser — tap the lock beside the address, allow the microphone, then tap the mic again')
+          : (ev.error === 'no-speech')
+            ? (ar ? 'مسموش صوت واضح — دوس على المايك وجرب تاني' : 'No clear speech heard — tap the mic and try again')
+            : (ar ? 'المايك مش راضي يشتغل دلوقتي — تقدر تكتب الأمر تحت في الصندوق'
+                  : 'The mic is not working right now — you can type the command in the box below');
       };
       rec.onend = () => { stopRec(); };
       rec.start();
