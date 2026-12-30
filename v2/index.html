@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '357 · قياس الإيدين ولمسة الشمعة على المحرّك · وسطر أرفع';
+window.__PREVIEW_ROUND__ = '358 · سطر الشمعة بالحروف اللاتينية O H L C V';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6589,11 +6589,11 @@ function kcMount(bars, tk, height){
         ' <b class="' + (chg >= 0 ? 'up' : 'down') + '" style="direction:ltr;unicode-bidi:isolate">' +
         (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%</b>';
       strip.innerHTML = ds +
-        ' ف <b class="ltr" dir="ltr">' + f(d.open) + '</b>' +
-        ' أع <b class="ltr" dir="ltr">' + f(d.high) + '</b>' +
-        ' أد <b class="ltr" dir="ltr">' + f(d.low) + '</b>' +
-        ' إغ <b class="ltr" dir="ltr">' + f(d.close) + '</b>' + chgHtml +
-        ' ح <b class="ltr" dir="ltr">' + fv(d.volume) + '</b>';
+        ' <b class="ltr" dir="ltr" style="opacity:.75">O</b> <b class="ltr" dir="ltr">' + f(d.open) + '</b>' +
+        ' <b class="ltr" dir="ltr" style="opacity:.75">H</b> <b class="ltr" dir="ltr">' + f(d.high) + '</b>' +
+        ' <b class="ltr" dir="ltr" style="opacity:.75">L</b> <b class="ltr" dir="ltr">' + f(d.low) + '</b>' +
+        ' <b class="ltr" dir="ltr" style="opacity:.75">C</b> <b class="ltr" dir="ltr">' + f(d.close) + '</b>' + chgHtml +
+        ' <b class="ltr" dir="ltr" style="opacity:.75">V</b> <b class="ltr" dir="ltr">' + fv(d.volume) + '</b>';
     };
     /* the engine's own crosshair action fires on touch too and overwrites the line with the last
        bar, so the line is driven by the finger itself (below) and by the mouse on a desktop */
