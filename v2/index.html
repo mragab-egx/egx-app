@@ -6646,8 +6646,9 @@ function kcMount(bars, tk, height){
           const r = host.getBoundingClientRect();
           if((cy - r.top) > pricePaneH()) return null;
           const p = KC.convertFromPixel({ x: cx - r.left, y: cy - r.top }, 'candle_pane');
-          if(!p) return null;
+          if(!p){ window.__kcDbg = { why: 'nopixel' }; return null; }
           const i = c.idx(p.timestamp);
+          window.__kcDbg = { i: i, ts: p.timestamp, rel: Math.round(cy - r.top), ph: Math.round(pricePaneH()), n: c.data.length };
           return i >= 0 ? c.data[i] : null;
         } catch(e){ return null; }
       };
