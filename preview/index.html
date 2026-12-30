@@ -1184,7 +1184,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '308 · إشعار واحد في اليوم + تثبيت';
+window.__PREVIEW_ROUND__ = '309 · إشعار واحد في اليوم + زرار إشعارات حقيقي';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3690,11 +3690,7 @@ function oppBody(){
   (function(){
     const bell = document.getElementById('oppsBell');
     if(!bell) return;
-    const granted = ('Notification' in window) && Notification.permission === 'granted';
-    bell.textContent = granted ? '🔔' : '🔔';
-    bell.title = granted ? (LANG === 'ar' ? 'إشعارات الفرص شغالة' : 'Setups alerts on')
-                         : (LANG === 'ar' ? 'شغّل إشعارات الفرص' : 'Turn on setups alerts');
-    bell.classList.toggle('on', granted);
+    notifyBellLabel(bell);
     bell.onclick = (ev) => { ev.stopPropagation(); oppsAskNotify(bell); };
   })();
   box.querySelectorAll('[data-opp]').forEach(b => b.onclick = () => { location.hash = '#/stock/' + encodeURIComponent(b.getAttribute('data-opp')); });
@@ -3712,6 +3708,8 @@ async function setupsNotifyCheck(){
   try{
     if(!('Notification' in window)) return false;
     if(Notification.permission !== 'granted') return false;
+    /* the app switch wins over the browser permission: off means no notification at all */
+    if(!notifyOn()) return false;
     if(window.__acNotifDone) return false;
     const a = await jget('../data/egx/setups_alert.json');
     if(!a || !a.updated) return false;
@@ -3781,23 +3779,77 @@ function pushHandoff(code){
   if(x) x.onclick = () => el.remove();
   setTimeout(() => { if(el.parentNode) el.remove(); }, 45000);
 }
+/* The bell is an app switch, not a read-out of the browser permission. Three things have to
+   line up before an alert can arrive: the app switch is on, the browser permission is granted,
+   and a push subscription exists. Turning it off really stops delivery — the subscription is
+   cancelled, and the push service answers 410 for an endpoint that no longer exists, so no
+   sender can reach it. Turning it on subscribes again and hands the endpoint over once more. */
+function notifyOn(){
+  let v = null;
+  try { v = localStorage.getItem('ac-notify'); } catch(e){}
+  if(v === 'on' || v === 'off') return v === 'on';
+  /* nothing stored yet: follow what the browser already allows */
+  return ('Notification' in window) && Notification.permission === 'granted';
+}
+function notifySet(on){
+  try { localStorage.setItem('ac-notify', on ? 'on' : 'off'); } catch(e){}
+}
+function notifyBlocked(){
+  return !('Notification' in window) || Notification.permission === 'denied';
+}
+function notifyBellLabel(btn){
+  if(!btn) return;
+  const ar = (LANG === 'ar');
+  const blocked = notifyBlocked();
+  const on = notifyOn() && !blocked;
+  btn.textContent = on ? (ar ? '🔔 إشعارات الفرص شغالة' : '🔔 Setups alerts on')
+                       : (ar ? '🔕 إشعارات الفرص مقفولة' : '🔕 Setups alerts off');
+  btn.title = blocked ? (ar ? 'الإشعارات مقفولة من المتصفح — اسمح بها للموقع من إعدادات كروم'
+                            : 'Blocked in the browser — allow notifications for this site in Chrome')
+                      : (on ? (ar ? 'اضغط لإيقاف الإشعارات' : 'Tap to turn alerts off')
+                            : (ar ? 'اضغط لتشغيل الإشعارات' : 'Tap to turn alerts on'));
+  btn.classList.toggle('on', on);
+  btn.classList.toggle('blocked', blocked);
+}
 async function oppsAskNotify(btn){
   const ar = (LANG === 'ar');
   try{
     if(!('Notification' in window)) return;
-    let p = Notification.permission;
-    if(p === 'default') p = await Notification.requestPermission();
-    if(btn){
-      btn.textContent = (p === 'granted') ? (ar ? '🔔 إشعارات الفرص شغالة' : '🔔 Setups alerts on')
-                                           : (ar ? '🔕 الإشعارات مقفولة من المتصفح' : '🔕 Notifications blocked');
-      btn.classList.toggle('on', p === 'granted');
+    /* a permission Chrome has blocked is not something the app can flip: say it, change nothing */
+    if(notifyBlocked()){
+      notifySet(false);
+      notifyBellLabel(btn);
+      try { showToast({ kind:'general', tk:'', meta: ar ? 'إشعارات' : 'Notifications',
+        title: ar ? 'الإشعارات مقفولة من المتصفح' : 'Notifications are blocked in the browser',
+        sub: ar ? 'إعدادات كروم ← إعدادات الموقع ← الإشعارات ← اسمح' : 'Chrome → site settings → Notifications → Allow' }); } catch(e){}
+      return;
     }
-    if(p === 'granted'){
-      const r = await pushSubscribe();
-      if(r.ok) pushHandoff(pushCode(r.sub));
-      else if(r.why && r.why !== 'unsupported') console.warn('push subscribe:', r.why);
-      await setupsNotifyCheck(true);
+    if(notifyOn()){
+      /* off: cancel the subscription, which is the only thing that actually stops a delivery */
+      notifySet(false);
+      try{
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        if(sub) await sub.unsubscribe();
+        try { localStorage.removeItem('ac-push-sent'); } catch(e){}
+      }catch(e){}
+      notifyBellLabel(btn);
+      return;
     }
+    notifySet(true);
+    if(Notification.permission === 'default') await Notification.requestPermission();
+    if(Notification.permission !== 'granted'){ notifySet(false); notifyBellLabel(btn); return; }
+    const r = await pushSubscribe();
+    if(r.ok){
+      /* the endpoint is what the sender needs: hand it over again only when it changed */
+      let sent = null;
+      try { sent = localStorage.getItem('ac-push-sent'); } catch(e){}
+      if(!sent || sent !== r.sub.endpoint){
+        try { localStorage.setItem('ac-push-sent', r.sub.endpoint); } catch(e){}
+        pushHandoff(pushCode(r.sub));
+      }
+    } else if(r.why && r.why !== 'unsupported') console.warn('push subscribe:', r.why);
+    notifyBellLabel(btn);
   } catch(e){}
 }
 async function screenOpps(){
@@ -3810,12 +3862,8 @@ async function screenOpps(){
     '<div id="oppsBody"><div class="empty">…</div></div>';
   const bell = document.getElementById('oppsBell');
   if(bell){
-    const ar2 = (LANG === 'ar');
-    const granted = ('Notification' in window) && Notification.permission === 'granted';
-    bell.textContent = granted ? (ar2 ? '🔔 إشعارات الفرص شغالة' : '🔔 Setups alerts on')
-                               : (ar2 ? '🔔 شغّل إشعارات الفرص' : '🔔 Turn on setups alerts');
-    bell.classList.toggle('on', granted);
-    bell.onclick = () => oppsAskNotify(bell);
+    notifyBellLabel(bell);
+    bell.onclick = (ev) => { if(ev) ev.stopPropagation(); oppsAskNotify(bell); };
   }
   if(!OPPS){
     try { OPPS = await jget('../data/egx/opportunities.json'); } catch(e){ OPPS = null; }
