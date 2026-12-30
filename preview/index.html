@@ -1195,7 +1195,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '341 · سجل الإشارات: كل يوم بيحفظ الفرص اللي طلعت والجوب بيكتبه لوحده';
+window.__PREVIEW_ROUND__ = '342 · الرادار الأوتوماتيك بعد الإغلاق · وسجل الإشارات بمواعيده';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -4329,7 +4329,7 @@ async function screenSignals(){
     const chips = names.map(nk => '<a class="pill flat ltr" style="font-size:11px;padding:2px 7px" href="#/stock/' + encodeURIComponent(nk) + '">' + esc(nk) + '</a>').join('');
     const more = (x.names || []).length > names.length ? '<span class="dim" style="font-size:11px">+ ' + ((x.names || []).length - names.length) + '</span>' : '';
     return '<div class="card" style="margin-block-end:8px">' +
-      '<div class="kv" style="border-block-end:0"><span class="num ltr">' + esc(x.date || '') + '</span>' +
+      '<div class="kv" style="border-block-end:0"><span class="num ltr">' + esc(x.date || '') + (x.slot ? ' · ' + esc(x.slot) : '') + '</span>' +
         '<span class="num">' + (x.count != null ? x.count : 0) + ' ' + (ar ? 'فرصة' : 'setups') + '</span></div>' +
       '<div class="dim num" style="font-size:11px;margin-block-end:6px">' +
         (x.daily != null ? x.daily + (ar ? ' يومي' : ' daily') : '') +

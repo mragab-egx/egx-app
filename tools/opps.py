@@ -332,8 +332,13 @@ def main():
     if not isinstance(log.get("days"), list):
         log["days"] = []
     today = alert["date"]
+    # a day can be scanned more than once (session open, an hour in, after the 4pm close):
+    # each scan is its own line, so the log shows what each slot found, not only the last one.
+    now_cairo = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
+    slot = now_cairo.strftime("%H:%M")
     entry = {
         "date": today,
+        "slot": slot,
         "updated": payload["updated"],
         "count": payload["count"],
         "daily": payload["count_D"],
@@ -343,7 +348,7 @@ def main():
         "names": [x.get("ticker") for x in rows_out if x.get("ticker")][:120],
         "top": [x.get("ticker") for x in top if x.get("ticker")],
     }
-    log["days"] = [d for d in log["days"] if d.get("date") != today]
+    log["days"] = [d for d in log["days"] if not (d.get("date") == today and d.get("slot") == slot)]
     log["days"].insert(0, entry)
     log["days"] = log["days"][:120]
     log["updated"] = payload["updated"]
