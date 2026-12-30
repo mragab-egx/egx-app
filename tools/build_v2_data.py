@@ -196,13 +196,15 @@ overview = {
     'unchanged': mkt_flat,
     'losers': mkt_dn,
     'buckets': mkt_buckets,
-    'bucket_labels': ['15.0% >', '10.0%', '5.0%', '0', '-5.0%', '-10.0%', '< -15.0%'],
+    'bucket_labels': ['> 15.0%', '10.0%', '5.0%', '0', '-5.0%', '-10.0%', '< -15.0%'],
     'investors': investors_val,
     'source': prev_ov.get('source') if (same_ov and prev_ov.get('investors')) else 'EGX daily bars',
 }
 
 json.dump({'session_date': sess.isoformat(),
-           'session_state': 'closed' if now.hour >= 15 or now.weekday() in (4, 5) else 'open',
+           # the EGX session ends at 14:30, so the half hour after the close is still "closed".
+           # this said 15:00, which is why the post-close run at 14:4x reported the market open.
+           'session_state': 'closed' if (now.hour * 60 + now.minute) >= 14 * 60 + 30 or now.weekday() in (4, 5) else 'open',
            'last_update': now.isoformat(timespec='seconds'),
            'source': 'TradingView + Yahoo Finance',
            'session_close': '14:30',

@@ -26,6 +26,7 @@
 <body>
 <div id="wrap">
   <div id="head"><span class="tk" id="tk">—</span><span class="dim" id="tf">يومي</span><span class="px ltr" id="px"></span></div>
+  <div id="ohlc" style="font-size:11.5px;color:#98A2B3;padding:0 2px 6px;direction:rtl"></div>
   <div id="chart"></div>
   <div id="bar"></div>
   <div id="read">التحليل: <b>—</b></div>
@@ -179,7 +180,7 @@ async function load(){
   chart = init('chart', { locale: 'ar-EG', timezone: 'Africa/Cairo', styles: {
     grid: { horizontal: { color: '#1B212B' }, vertical: { color: '#1B212B' } },
     candle: { bar: { upColor:'#16A34A', downColor:'#DC2626', noChangeColor:'#98A2B3' },
-              tooltip: { text: { color:'#E8ECF3' } } },
+              tooltip: { showRule: 'none' } },
     xAxis: { tickText: { color:'#98A2B3' }, axisLine: { color:'#232A36' } },
     yAxis: { tickText: { color:'#98A2B3' }, axisLine: { color:'#232A36' } },
     crosshair: { horizontal: { line: { color:'#5B6472' } }, vertical: { line: { color:'#5B6472' } } }
@@ -192,6 +193,24 @@ async function load(){
   try { chart.createIndicator('VOL', false, { id: 'pane_vol' }); } catch(e){ console.warn(e); }
   try { chart.createIndicator('MACD', false, { id: 'pane_macd' }); } catch(e){ console.warn(e); }
   try { chart.createIndicator('RSI', false, { id: 'pane_rsi' }); } catch(e){ console.warn(e); }
+
+  /* an Arabic OHLC strip, the way the app already reads: every label Arabic, every number isolated LTR */
+  const ohlc = document.getElementById('ohlc');
+  const fmt = (v) => v == null ? '—' : (Math.abs(v) >= 1000 ? v.toFixed(0) : v.toFixed(2));
+  const show = (bar) => {
+    if(!bar) return;
+    ohlc.innerHTML = '<span>' + new Date(bar.timestamp).toLocaleDateString('ar-EG', { timeZone:'Africa/Cairo', day:'numeric', month:'long' }) + '</span>' +
+      ' · افتتاح <b class="ltr" style="color:#E8ECF3">' + fmt(bar.open) + '</b>' +
+      ' · أعلى <b class="ltr" style="color:#E8ECF3">' + fmt(bar.high) + '</b>' +
+      ' · أدنى <b class="ltr" style="color:#E8ECF3">' + fmt(bar.low) + '</b>' +
+      ' · إغلاق <b class="ltr" style="color:#E8ECF3">' + fmt(bar.close) + '</b>' +
+      ' · حجم <b class="ltr" style="color:#E8ECF3">' + (bar.volume ? Math.round(bar.volume).toLocaleString('en-US') : '—') + '</b>' +
+      ' <span style="opacity:.7">· بتوقيت القاهرة</span>';
+  };
+  show(bars[bars.length - 1]);
+  try {
+    chart.subscribeAction('onCrosshairChange', (d) => { if(d && d.kLineData) show(d.kLineData); });
+  } catch(e){ console.warn('crosshair', e); }
 
   buildBar();
   window.__KC_READY = { bars: bars.length, first: bars[0] && bars[0].timestamp, last: bars[bars.length-1] && bars[bars.length-1].timestamp };
