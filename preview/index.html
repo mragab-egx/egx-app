@@ -1089,7 +1089,14 @@
     .app{grid-template-columns:76px 1fr}
     nav.rail{width:76px}
     nav.rail a{width:60px}
-    .stockpage{grid-template-columns:1fr 336px 300px}
+    .stockpage{grid-template-columns:minmax(0,1fr) 336px 300px}
+    /* desktop is its own layout, not a stretched phone: a centred column, a chart with height,
+       and body text at a size that is readable across a 1366 screen */
+    main{max-width:1280px;padding-inline:28px}
+    #chart{height:420px;min-height:420px}
+    .goba-card, #gobaRead{font-size:13px;line-height:1.6}
+    .goba-card .goba-line, .goba-card li{font-size:13px}
+    .homewrap{grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"top news" "rest news"}
   }
   @media (max-height:480px) and (orientation:landscape){
     nav.rail{display:none}
@@ -1173,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '291 · مكتبة الأدوات والنجمة';
+window.__PREVIEW_ROUND__ = '292 · ليَاوت الديسكتوب';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
