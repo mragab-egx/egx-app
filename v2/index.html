@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '297 · عمود السعر أضيق';
+window.__PREVIEW_ROUND__ = '298 · المحرك التفاعلي افتراضي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5927,7 +5927,8 @@ function kcMount(bars, tk, height){
     }
     return false;
   }
-  host.innerHTML = '<div id="kcChart" style="width:100%;height:' + (height || 320) + 'px"></div>';
+  host.innerHTML = '<div id="kcTip" style="font-size:11px;color:#94A3B8;padding:0 2px 4px;direction:rtl"></div>' +
+    '<div id="kcChart" style="width:100%;height:' + (height || 320) + 'px"></div>';
   try {
     if(KC && KC_TK === tk){ try { klinecharts.dispose('kcChart'); } catch(e){} }
     KC = klinecharts.init('kcChart', {
@@ -5953,6 +5954,19 @@ function kcMount(bars, tk, height){
     try { KC.createIndicator('MACD', false, { id: 'pane_macd' }); } catch(e){}
     try { KC.createIndicator('RSI', false, { id: 'pane_rsi' }); } catch(e){}
     try { KC.setPaneOptions([{ id: 'pane_vol', height: 60 }, { id: 'pane_macd', height: 90 }, { id: 'pane_rsi', height: 80 }]); } catch(e){}
+    /* tapping a candle still shows its own open/high/low/close: the read-out the SVG had */
+    const strip = document.getElementById('kcTip');
+    const showBar = (d) => {
+      if(!strip || !d) return;
+      const dt = new Date(d.timestamp);
+      const ds = dt.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long' });
+      const f = (v) => (v == null ? '—' : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)));
+      strip.innerHTML = '<span>' + ds + '</span> · افتتاح <b class="ltr">' + f(d.open) + '</b> · أعلى <b class="ltr">' + f(d.high) +
+        '</b> · أدنى <b class="ltr">' + f(d.low) + '</b> · إغلاق <b class="ltr">' + f(d.close) + '</b>' +
+        ' · حجم <b class="ltr">' + (d.volume ? Math.round(d.volume).toLocaleString('en-US') : '—') + '</b>';
+    };
+    try { KC.subscribeAction('onCrosshairChange', (o) => { if(o && o.kLineData) showBar(o.kLineData); }); } catch(e){}
+    if(strip) strip.innerHTML = '<span style="opacity:.75">المس أي شمعة تشوف افتتاحها وأعلى وأدنى وإغلاقها</span>';
     KC_TK = tk;
     return true;
   } catch(e){ return false; }
@@ -6556,12 +6570,10 @@ async function drawStock(tk, keepRange){
   } catch(e){}
   if(!proMode){
     const refP = (ANA.tf === '1D' && STK.prevClose != null) ? STK.prevClose : (bars[0] ? bars[0].close : null);
-    /* The SVG keeps its tap-a-candle and two-finger range. The klinecharts engine is opt-in
-       (?kc=1) until its drag is proven on a real device: swapping the renderer must not take a
-       working interaction away. */
+    /* the interactive engine is the page chart; the SVG stays behind ?svg=1 as the fallback */
     const kcH = (window.innerWidth >= 1100) ? 420 : 300;
-    const wantKc = /(?:^|[?&])kc=1/.test(location.search);
-    if(!(wantKc && kcMount(bars, tk, kcH))) renderSimpleChart(bars, refP, intraday);
+    const wantSvg = /(?:^|[?&])svg=1/.test(location.search);
+    if(!(!wantSvg && kcMount(bars, tk, kcH))) renderSimpleChart(bars, refP, intraday);
     /* the read card belongs on the page the phone opens, not only in the fullscreen chart */
     const gs = document.getElementById('gobaRead');
     if(gs){
