@@ -13,6 +13,7 @@ import datetime, json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "egx", "opportunities.json")
+ROOT_DATA = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/data"
 MIN_VALUE = 2_000_000          # EGP traded today; below this a stock cannot be entered cleanly
 VOL_RULE = 0.8                 # volume must be at least this much of the 20-session average
 SWING = 3                      # bars either side of a pivot
@@ -166,7 +167,74 @@ def bars_from(d, h1=False):
     return out
 
 
+HIST = os.path.join(os.path.dirname(OUT), "setups_history.json")
+
+
+def _bars_for(tk, tf):
+    """The bars a setup is judged on: the hourly series for an hourly card, daily otherwise."""
+    try:
+        if tf == "60":
+            d = json.load(open(os.path.join(ROOT_DATA, "i", tk + "_h1.json")))
+        else:
+            d = json.load(open(os.path.join(ROOT_DATA, "s", tk + ".json")))
+    except Exception:
+        return None
+    t = d.get("t") or []
+    out = []
+    for k in range(len(t)):
+        day = t[k] if isinstance(t[k], str) else datetime.datetime.utcfromtimestamp(t[k]).date().isoformat()
+        out.append({"day": day, "h": d["h"][k], "l": d["l"][k], "c": d["c"][k]})
+    return out
+
+
+def track_history(rows, today):
+    """Keep every setup, and settle it against the bars that came after it.
+
+    A card that only lives for a day cannot answer «did it work?». Each setup is stored with the
+    day it was found and then marked hit or stopped on the first bar that touches its target or
+    its stop — the price and the day are the bar's own, never an assumption.
+    """
+    hist = {"updated": today, "open": {}, "closed": []}
+    try:
+        old = json.load(open(HIST))
+        hist["open"] = old.get("open") or {}
+        hist["closed"] = old.get("closed") or []
+    except Exception:
+        pass
+    for r in rows:
+        k = "%s|%s|%s" % (r["ticker"], r["tf"], r.get("date") or today)
+        if k not in hist["open"]:
+            hist["open"][k] = {kk: r[kk] for kk in ("ticker", "name_ar", "name_en", "tf", "type",
+                                                   "why_ar", "why_en", "close", "level", "vol_ratio",
+                                                   "entry", "stop", "target", "score", "date") if kk in r}
+            hist["open"][k]["state"] = "open"
+    for k in list(hist["open"].keys()):
+        st = hist["open"][k]
+        bars = _bars_for(st["ticker"], st["tf"])
+        if not bars:
+            continue
+        after = [b for b in bars if b["day"] > (st.get("date") or today)]
+        for b in after:
+            tgt, stp = st.get("target"), st.get("stop")
+            up = st.get("type") != "breakdown"
+            hit = (b["h"] >= tgt) if (up and tgt is not None) else ((b["l"] <= tgt) if tgt is not None else False)
+            out = (b["l"] <= stp) if (up and stp is not None) else ((b["h"] >= stp) if stp is not None else False)
+            if hit:
+                st.update({"state": "hit", "closed_on": b["day"], "closed_price": tgt})
+                break
+            if out:
+                st.update({"state": "stopped", "closed_on": b["day"], "closed_price": stp})
+                break
+        if st["state"] != "open":
+            hist["closed"].append(hist["open"].pop(k))
+    hist["closed"] = hist["closed"][-80:]
+    hist["updated"] = today
+    json.dump(hist, open(HIST, "w"), ensure_ascii=False, separators=(",", ":"))
+    print("setups history: %d open, %d closed" % (len(hist["open"]), len(hist["closed"])))
+
+
 def main():
+    TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat()
     syms = load(os.path.join(ROOT, "data", "egx", "symbols.json")) or []
     names_ar = {r["ticker"]: (r.get("name_ar") or r.get("name") or r["ticker"]) for r in syms}
     names_en = {r["ticker"]: (r.get("name_en") or r.get("name") or r["ticker"]) for r in syms}
@@ -208,10 +276,16 @@ def main():
                 "vol_ratio": round(s["vr"], 2), "rsi": round(s["rsi"], 1) if s["rsi"] else None,
                 "entry": [round(elo, 4), round(ehi, 4)], "stop": round(stop, 4), "target": round(tgt, 4),
                 "value": int(value_today),
+                "date": TODAY,
                 "score": round(min(s["vr"], 3.0) * 1.2 + (1.4 if tf == "D" else 0.7), 2),
             })
     # the strongest first: volume behind it, then the frame that agrees with the daily trend
     rows_out.sort(key=lambda x: (-x["score"], -x["vol_ratio"]))
+    # --- the setups are kept across days, so a card can say when it was found and how it ended ---
+    try:
+        track_history(rows_out, TODAY)
+    except Exception as _e:
+        print("setups history skipped:", _e)
     payload = {
         "updated": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).isoformat(timespec="seconds"),
         "rule": "close through a swing or range level with volume >= 0.8x the 20-bar average, or a pullback holding EMA 50 inside the trend",

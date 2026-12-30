@@ -683,6 +683,12 @@
   .scr-btns .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
   /* ---- opportunities tab ---- */
   nav.bottom{grid-template-columns:repeat(4,1fr)}
+  .opp-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;margin-block-start:2px}
+  .opp-date{color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+  .opp-out{font-weight:700}
+  .opp-out.up{color:#22C55E}
+  .opp-out.down{color:#EF4444}
+  .opp-bell{margin-inline-start:auto}
   .opp-card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-block-end:8px;color:var(--text);font:inherit;cursor:pointer}
   .opp-card:active{background:color-mix(in srgb,var(--accent) 8%,var(--card))}
   .opp-hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%}
@@ -1125,7 +1131,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '271 · نسبة الجلسة من تغذية الجلسة';
+window.__PREVIEW_ROUND__ = '272 · تاريخ الفرصة ونتيجتها';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -3520,7 +3526,7 @@ function mineCount(){
   return l.filter(t => syms.some(r => r.ticker === t)).length;
 }
 /* ============ opportunities: today's technical setups, computed by the job ============ */
-let OPPS = null, OPPS_TF = 'all';
+let OPPS = null, OPPS_TF = 'all', OPPS_HIST = null;
 function oppTfName(tf){
   const ar = (LANG === 'ar');
   return tf === '60' ? (ar ? 'ساعة' : '1H') : (ar ? 'يومي' : '1D');
@@ -3528,6 +3534,20 @@ function oppTfName(tf){
 function oppNum(v){
   if(v == null || !isFinite(v)) return '—';
   return (Math.abs(v) >= 1000) ? String(Math.round(v)) : String(Math.round(v * 100) / 100);
+}
+function oppDay(d0){
+  const d1 = String(d0 || '');
+  return d1 ? '<span class="ltr">' + d1.slice(8, 10) + '/' + d1.slice(5, 7) + '</span>' : '';
+}
+/* the history file settles a card against the bars that came after it, so a card can say how it
+   ended instead of vanishing with its day */
+function OPP_STATE(o){
+  const h = OPPS_HIST;
+  if(!h || !o) return null;
+  const k = o.ticker + '|' + o.tf + '|' + (o.date || '');
+  if(h.open && h.open[k] && h.open[k].state && h.open[k].state !== 'open') return h.open[k];
+  if(h.closed) for(let i = 0; i < h.closed.length; i++){ const c = h.closed[i]; if(c.ticker === o.ticker && c.tf === o.tf && c.date === o.date) return c; }
+  return null;
 }
 function oppRow(o){
   const ar = (LANG === 'ar');
@@ -3548,6 +3568,15 @@ function oppRow(o){
     '</span>' +
     '<span class="opp-why ' + (up ? 'up' : 'down') + '">' + why + '</span>' +
     '<span class="opp-plan">' + plan + '</span>' +
+    (function(){
+      const d0 = o.date ? String(o.date) : '';
+      const dd = d0 ? (d0.slice(8, 10) + '/' + d0.slice(5, 7)) : '';
+      const st = OPP_STATE(o);
+      let line = '';
+      if(st && st.state === 'hit') line = '<span class="opp-out up">' + (ar ? 'حققت الهدف ' : 'Target hit ') + oppDay(st.closed_on) + ' · ' + L(oppNum(st.closed_price)) + '</span>';
+      else if(st && st.state === 'stopped') line = '<span class="opp-out down">' + (ar ? 'اتقفلت بالوقف ' : 'Stopped out ') + oppDay(st.closed_on) + ' · ' + L(oppNum(st.closed_price)) + '</span>';
+      return '<span class="opp-meta">' + (dd ? '<span class="opp-date">' + (ar ? 'فرصة ' : 'setup ') + L(dd) + '</span>' : '') + line + '</span>';
+    })() +
   '</button>';
 }
 function oppBody(){
@@ -3566,7 +3595,7 @@ function oppBody(){
   const sum = num(rows.length) + ' ' + (ar ? 'فرصة' : 'setups') +
     (OPPS_TF === 'all' ? (ar ? ' — ' : ' — ') + num(nD) + (ar ? ' يومي · ' : ' daily · ') + num(nH) + (ar ? ' ساعة' : ' hourly') : '');
   box.innerHTML =
-    '<div class="opp-chips">' + chips + '</div>' +
+    '<div class="opp-chips">' + chips + '<button class="tf opp-bell" id="oppsBell"></button></div>' +
     '<div class="opp-sum"><b>' + sum + '</b><span class="dim">' + (ar ? 'الأقوى الأول' : 'strongest first') + '</span></div>' +
     (rows.length
       ? rows.map(oppRow).join('')
@@ -3576,6 +3605,16 @@ function oppBody(){
           : 'Rule: a close through a nearby level on at least 0.8x the 20-bar average volume, or a pullback inside the EMA trend. Real closes only; this is not a recommendation.') +
     '</div>';
   box.querySelectorAll('[data-opptf]').forEach(b => b.onclick = () => { OPPS_TF = b.getAttribute('data-opptf'); oppBody(); });
+  (function(){
+    const bell = document.getElementById('oppsBell');
+    if(!bell) return;
+    const granted = ('Notification' in window) && Notification.permission === 'granted';
+    bell.textContent = granted ? '🔔' : '🔔';
+    bell.title = granted ? (LANG === 'ar' ? 'إشعارات الفرص شغالة' : 'Setups alerts on')
+                         : (LANG === 'ar' ? 'شغّل إشعارات الفرص' : 'Turn on setups alerts');
+    bell.classList.toggle('on', granted);
+    bell.onclick = (ev) => { ev.stopPropagation(); oppsAskNotify(bell); };
+  })();
   box.querySelectorAll('[data-opp]').forEach(b => b.onclick = () => { location.hash = '#/stock/' + encodeURIComponent(b.getAttribute('data-opp')); });
 }
 /* the alert is what closes the loop: a notification after the run that says how many setups
@@ -3670,7 +3709,6 @@ async function screenOpps(){
   v.innerHTML = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
     '<b>' + (ar ? 'فرص اليوم الفنية' : "Today's Setups") + '</b></div>' +
     '<div class="dim" style="font-size:11px;margin:2px 2px 4px" id="oppsUpd"></div>' +
-    '<div class="opp-chips" style="margin:0 2px 6px"><button class="tf" id="oppsBell"></button></div>' +
     '<div id="oppsBody"><div class="empty">…</div></div>';
   const bell = document.getElementById('oppsBell');
   if(bell){
@@ -3683,6 +3721,7 @@ async function screenOpps(){
   }
   if(!OPPS){
     try { OPPS = await jget('../data/egx/opportunities.json'); } catch(e){ OPPS = null; }
+    try { OPPS_HIST = await jget('../data/egx/setups_history.json'); } catch(e){ OPPS_HIST = null; }
   }
   const u = document.getElementById('oppsUpd');
   if(u) u.textContent = (OPPS && OPPS.updated) ? (ar ? 'آخر تحديث ' : 'Updated ') + String(OPPS.updated).slice(11, 16) + (ar ? ' · من نفس محرك التحليل' : ' · same engine as the read card') : '';
