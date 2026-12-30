@@ -829,7 +829,13 @@
   body.chartfs #fstop{display:flex;position:fixed;inset-inline:0;inset-block-start:calc(46px + var(--sat));height:42px;z-index:318;
     align-items:center;gap:4px;padding:0 6px;background:#07080B;color:#E5E7EB;border-block-end:1px solid #1C1F26}
   html[data-theme="light"] body.chartfs #fstop{background:#F8F9FB;color:#14161A;border-block-end-color:var(--line)}
-  #fstop .mid{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;padding-inline:2px}
+  #fstop .mid{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:2px}
+  /* the chips keep their width, so the row really overflows and pans instead of squeezing */
+  #fstop .mid > *{flex:0 0 auto}
+  /* a touch smaller: the row has to hold timeframes and the indicator control at 390 */
+  #fstop .tf{font-size:12px;padding:5px 8px}
+  #fstop .tf.ico{padding:5px 8px;font-size:12px}
   #fstop .mid::-webkit-scrollbar{display:none}
   @media (max-width:430px){
     #fstop{height:40px}
@@ -1167,7 +1173,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '289 · شريط أدوات واحد';
+window.__PREVIEW_ROUND__ = '290 · صف الفريمات يتمدّد';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
