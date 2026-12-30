@@ -1,5 +1,5 @@
 {
- "updated": 1798634696,
+ "updated": 1798636712,
  "sources": [
   {
    "tab": "eg",
@@ -45,7 +45,7 @@
    "tab": "eg",
    "source": "Google News",
    "url": "https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&hl=ar&gl=EG&ceid=EG:ar",
-   "fetched": 102,
+   "fetched": 101,
    "kept": 4,
    "error": "",
    "zero_hours": 0.0,
@@ -56,7 +56,7 @@
    "source": "CNBC",
    "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
    "fetched": 30,
-   "kept": 9,
+   "kept": 8,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -66,7 +66,7 @@
    "source": "CNBC",
    "url": "https://www.cnbc.com/id/100727362/device/rss/rss.html",
    "fetched": 30,
-   "kept": 1,
+   "kept": 2,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -106,7 +106,7 @@
    "source": "Bloomberg",
    "url": "https://feeds.bloomberg.com/markets/news.rss",
    "fetched": 20,
-   "kept": 7,
+   "kept": 8,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -116,7 +116,7 @@
    "source": "Bloomberg",
    "url": "https://feeds.bloomberg.com/economics/news.rss",
    "fetched": 10,
-   "kept": 3,
+   "kept": 2,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -126,7 +126,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_11.rss",
    "fetched": 10,
-   "kept": 2,
+   "kept": 0,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -146,7 +146,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_25.rss",
    "fetched": 10,
-   "kept": 8,
+   "kept": 10,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
