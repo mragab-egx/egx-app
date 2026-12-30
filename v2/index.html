@@ -1180,7 +1180,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '292 · ليَاوت الديسكتوب';
+window.__PREVIEW_ROUND__ = '293 · شارت تفاعلي في الصفحة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5897,6 +5897,56 @@ function fitTipBox(tip){
 }
 function simHideTip(){ const tip = document.getElementById('simpleTip'); if(tip){ tip.style.display = 'none'; tip.innerHTML = ''; } }
 window.__simSelect = simSelect; window.__simClear = simClearSel;
+/* ---- interactive page chart (klinecharts) ----------------------------------------------
+   The SVG stays only where a thumbnail belongs. On the stock and index pages the chart is a
+   real one: drag to pan, wheel/pinch to zoom, crosshair with a price axis. */
+let KC = null, KC_TK = null, KC_LOADING = false;
+function kcBars(bars){
+  return (bars || []).map(b => {
+    let ts = b.time;
+    if(typeof ts === 'string') ts = Date.parse(ts.length <= 10 ? ts + 'T00:00:00Z' : ts);
+    else if(typeof ts === 'number' && ts < 1e12) ts = ts * 1000;
+    const close = b.close;
+    return { timestamp: ts, open: (b.open != null ? b.open : close), high: (b.high != null ? b.high : close),
+             low: (b.low != null ? b.low : close), close: close, volume: b.volume || 0 };
+  }).filter(x => isFinite(x.timestamp) && isFinite(x.close));
+}
+function kcMount(bars, tk, height){
+  const host = document.getElementById('simpleWrap');
+  if(!host) return false;
+  const data = kcBars(bars);
+  if(data.length < 2) return false;
+  if(!window.klinecharts){
+    if(!KC_LOADING){
+      KC_LOADING = true;
+      const sc = document.createElement('script');
+      sc.src = '../vendor/klinecharts.min.js';
+      sc.onload = () => { KC_LOADING = false; try { drawStock(STK.tk, true); } catch(e){} };
+      sc.onerror = () => { KC_LOADING = false; };
+      document.head.appendChild(sc);
+    }
+    return false;
+  }
+  host.innerHTML = '<div id="kcChart" style="width:100%;height:' + (height || 320) + 'px"></div>';
+  try {
+    if(KC && KC_TK === tk){ try { klinecharts.dispose('kcChart'); } catch(e){} }
+    KC = klinecharts.init('kcChart', {
+      timezone: 'Africa/Cairo',
+      styles: {
+        grid: { horizontal: { color: 'rgba(148,163,184,.14)' }, vertical: { color: 'rgba(148,163,184,.10)' } },
+        candle: { bar: { upColor: '#16A34A', downColor: '#DC2626', noChangeColor: '#94A3B8' }, tooltip: { showRule: 'none' } },
+        xAxis: { tickText: { color: '#94A3B8' } }, yAxis: { tickText: { color: '#94A3B8' } }
+      }
+    });
+    if(!KC) return false;
+    KC.setSymbol({ ticker: tk });
+    KC.setPeriod({ span: 1, type: 'day' });
+    KC.setDataLoader({ getBars: ({ callback }) => callback(data) });
+    try { KC.createIndicator('VOL', false, { id: 'pane_vol' }); } catch(e){}
+    KC_TK = tk;
+    return true;
+  } catch(e){ return false; }
+}
 function renderSimpleChart(bars, refPrice, isIntraday){
   const svg = document.getElementById('simpleChart');
   const wrap = document.getElementById('simpleWrap');
@@ -6496,7 +6546,9 @@ async function drawStock(tk, keepRange){
   } catch(e){}
   if(!proMode){
     const refP = (ANA.tf === '1D' && STK.prevClose != null) ? STK.prevClose : (bars[0] ? bars[0].close : null);
-    renderSimpleChart(bars, refP, intraday);
+    /* the page chart is interactive: drag pans, wheel zooms. The SVG is only the fallback. */
+    const kcH = (window.innerWidth >= 1100) ? 420 : 300;
+    if(!kcMount(bars, tk, kcH)) renderSimpleChart(bars, refP, intraday);
     /* the read card belongs on the page the phone opens, not only in the fullscreen chart */
     const gs = document.getElementById('gobaRead');
     if(gs){
