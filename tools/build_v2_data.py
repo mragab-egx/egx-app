@@ -60,6 +60,25 @@ def last_bar(sid):
         pass
     return None
 
+# EGX halts a name that moves more than ±20% in a session, so a change beyond that is not a price
+# move: it is an unadjusted corporate action or a bad bar. Printing it would tell the reader that a
+# stock that rose 17% crashed 33%. Beyond the limit we publish no change and log the ticker.
+EGX_DAILY_LIMIT = 20.0
+GATED = []
+
+
+def sane_change(tk, last, prev):
+    if last is None or not prev:
+        return None
+    try:
+        chg = round((float(last) - float(prev)) / float(prev) * 100, 2)
+    except Exception:
+        return None
+    if abs(chg) > EGX_DAILY_LIMIT:
+        GATED.append((tk, chg, prev, last))
+        return None
+    return chg
+
 symbols, quotes = [], []
 for s in STOCKS:
     sid = s['id']
@@ -80,8 +99,7 @@ for s in STOCKS:
         'ticker': sid,
         'last': it.get('last'),
         'prev_close': it.get('prev'),
-        'change_pct': (round((it['last'] - it['prev']) / it['prev'] * 100, 2)
-                       if it.get('last') is not None and it.get('prev') else None),
+        'change_pct': sane_change(sid, it.get('last'), it.get('prev')),
         'volume': _vol,
         'value': (round(_vol * it['last'], 2) if (_vol is not None and it.get('last') is not None) else None),
         'bars': it.get('n') or 0,
@@ -94,9 +112,7 @@ indices = []
 for k in ('EGX30', 'EGX70', 'EGX100', 'SHARIA'):
     it = items.get(k)
     if it:
-        chg = None
-        if it.get('last') is not None and it.get('prev'):
-            chg = round((it['last'] - it['prev']) / it['prev'] * 100, 2)
+        chg = sane_change(k, it.get('last'), it.get('prev'))
         indices.append({'code': k, 'value': it.get('last'), 'change_pct': chg})
 
 glob = []
@@ -241,4 +257,10 @@ else:
 print('symbols', len(symbols), 'active', sum(1 for x in symbols if x['status'] == 'active'),
       'quotes', len(quotes), 'indices', len(indices), 'global', glob_count, 'session', sess,
       'liquidity', round(mkt_val / 1e9, 3), 'B EGP', round(mkt_vol / 1e9, 3), 'B sh', 'buckets', mkt_buckets)
+if GATED:
+    # a name over the exchange's daily limit is a corporate action or a bad bar, never a price move
+    print('change gated beyond ±%g%%: %d -> %s' % (EGX_DAILY_LIMIT, len(GATED),
+          ', '.join('%s %+.1f%%' % (g[0], g[1]) for g in GATED)))
+else:
+    print('change gated beyond ±%g%%: none' % EGX_DAILY_LIMIT)
 
