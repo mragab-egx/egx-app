@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '332 · أجندة التوزيعات: قادم الأول';
+window.__PREVIEW_ROUND__ = '333 · العدّات: رقم واحد بوحدته · العقارات مش بنوك';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4386,9 +4386,9 @@ function screenDividends(){
   $('#view').innerHTML =
     '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
       '<b>' + (ar ? 'أجندة توزيعات البورصة' : 'EGX Dividends Calendar') + '</b>' +
-      '<span class="pill flat num" style="margin-inline-start:auto">' + flat.length + '</span></div>' +
+      '<span class="pill flat num" style="margin-inline-start:auto">' + flat.length + ' ' + (ar ? 'توزيع' : 'divs') + '</span></div>' +
     '<div class="search"><input id="divQ" placeholder="' + (ar ? 'ابحث برمز أو اسم الشركة...' : 'Search ticker or company...') + '" value="' + esc(DIV_Q) + '">' +
-      ((DIV_Q || DIV_FILT !== 'all') ? '<span class="dim num" style="font-size:11px">' + list.length + '</span>' : '') + '</div>' +
+      ((DIV_Q || DIV_FILT !== 'all') ? '<span class="dim ltr num" style="font-size:11px">' + list.length + ' / ' + flat.length + '</span>' : '') + '</div>' +
     /* five chips on a 390 screen: wrapping beats a row that scrolls, because the last chip
        was the one cut off at the left edge in Arabic */
     '<div class="chips" style="flex-wrap:wrap">' + chips.map(c => '<span class="chip ' + (DIV_FILT === c[0] ? 'on' : '') + '" data-df="' + c[0] + '">' + c[1] + '</span>').join('') + '</div>' +

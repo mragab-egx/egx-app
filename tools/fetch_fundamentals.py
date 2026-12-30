@@ -19,6 +19,7 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
 
 SECTOR_AR = {
     'Finance': 'الخدمات المالية والبنوك',
+    'Real Estate': 'العقارات والتطوير العقاري',
     'Process Industries': 'الصناعات التحويلية والكيماويات',
     'Consumer Non-Durables': 'الأغذية والمنتجات الاستهلاكية',
     'Industrial Services': 'الخدمات الصناعية والإنشاءات',
@@ -38,6 +39,13 @@ SECTOR_AR = {
     'Electronic Technology': 'التكنولوجيا الإلكترونية',
     'Health Services': 'الخدمات الصحية والمستشفيات',
     'Miscellaneous': 'متنوع',
+}
+
+# TradingView files property developers under its 'Finance' sector, so 33 companies
+# (TMGH, PHDC, AALR ...) were grouped with the banks on the heatmap and the stock card.
+# The industry is the specific truth, so it wins for these.
+SECTOR_FROM_INDUSTRY = {
+    'Real Estate Development': 'Real Estate',
 }
 
 INDUSTRY_AR = {
@@ -217,6 +225,8 @@ def main():
             continue
         sec = rec.get('sector') or None
         ind = rec.get('industry') or None
+        if ind in SECTOR_FROM_INDUSTRY:
+            sec = SECTOR_FROM_INDUSTRY[ind]
         div_y = clean_num(rec.get('dividends_yield_current'), 2)
         div_ps = clean_num(rec.get('dividends_per_share_fq'), 4)
         pays_div = None
