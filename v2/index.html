@@ -610,7 +610,10 @@
   body:not(.chartfs) .chartwrap{display:none}
   body.chartfs .simplewrap{display:none}
 
-  .rngbar{display:flex;flex-direction:column;gap:6px;margin-block-start:8px;overflow:visible}
+  .rngbar{display:flex;flex-direction:column;gap:6px;margin-block-start:8px;margin-block-end:14px;overflow:visible}
+  /* the read card follows the timeframe row now, so it needs its own air instead of sitting flush */
+  #gobaRead{margin-block-start:2px}
+  #gobaRead .goba-card{margin-block-start:0}
   .rngrow{display:flex;gap:4px;align-items:center;min-width:0}
   .rngbar .rngchips{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:center;-webkit-overflow-scrolling:touch;padding-inline:1px}
   .ctbtn{position:relative;flex:0 0 auto;min-width:38px;height:36px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;z-index:2}
@@ -1064,7 +1067,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
 <body>
 <script>
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '254 · الفريمات فوق البطاقة';
+window.__PREVIEW_ROUND__ = '255 · مسافة تحت الفريمات';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
