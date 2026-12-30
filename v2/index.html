@@ -1087,7 +1087,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '262 · بيانات مش من الكاش';
+window.__PREVIEW_ROUND__ = '263 · شارات القائمة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -9907,6 +9907,16 @@ function openSettings(){
       (badgeHtml ? '<span class="mn-badge' + (badgeCls ? ' ' + badgeCls : '') + '">' + badgeHtml + '</span>' : '') +
     '</button>';
   const cntBadge = (n2, one, many) => (n2 ? '<span class="mn-badge">' + n2 + ' ' + (n2 === 1 ? one : many) + '</span>' : '');
+  /* a badge says how much is inside, never a bare ticker: a lone «EGX» reads as a bug */
+  const hmBadge = (function(){
+    const n = Object.keys(S.quotes || {}).length;
+    return n ? '<span class="mn-badge">' + n + ' ' + (ar ? 'سهم' : 'stocks') + '</span>' : '';
+  })();
+  const divBadge = (function(){
+    const d = S.divs || {};
+    const n = Object.keys(d).filter(k => d[k] && (d[k].date || d[k].ex_date || d[k].yield)).length;
+    return n ? '<span class="mn-badge">' + n + ' ' + (ar ? 'سهم' : 'stocks') + '</span>' : '';
+  })();
 
   document.body.insertAdjacentHTML('beforeend', sheetHtml(
     '<div class="mn-sheet">' +
@@ -9935,8 +9945,8 @@ function openSettings(){
       '<div class="mn-sec">' + (ar ? 'أدوات' : 'Tools') + '</div>' +
       '<div class="mn-list">' +
         item('mnInd', ico.ind, ar ? 'مؤشرات (Indicators)' : 'Indicators', indSummary(d) + (cCount ? ' · +' + cCount : ''), false, 'long') +
-        item('mnHm', ico.hm, ar ? 'الخريطة الحرارية' : 'Heatmap', 'EGX') +
-        item('mnDivs', ico.div, ar ? 'أجندة التوزيعات' : 'Dividends Calendar', 'EGX', true) +
+        item('mnHm', ico.hm, ar ? 'الخريطة الحرارية' : 'Heatmap', hmBadge) +
+        item('mnDivs', ico.div, ar ? 'أجندة التوزيعات' : 'Dividends Calendar', divBadge, true) +
         item('mnCrypto', ico.btc, ar ? 'العملات والعالمية' : 'Currencies & Global', '') +
         item('mnConv', ico.conv, ar ? 'محوّل العملات والذهب' : 'Currency Converter', '') +
         item('mnScreener', ico.scr, ar ? 'رادار الفرص وفاحص الأسهم' : 'Screener & Radar', '⚡') +
