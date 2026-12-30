@@ -1189,7 +1189,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '327 · مين حرّك المؤشر';
+window.__PREVIEW_ROUND__ = '328 · مين حرّك المؤشر — على الصفحة';
 document.title = '[معاينة] ' + document.title;
 (function(){
   function rewrite(im){
@@ -5776,7 +5776,9 @@ function screenStock(tk){
     '<div id="thNews" style="display:none">' + thNewsHtml('eg', tk, sym) + '</div>' +
     (idxRec ? '' : '<div id="thDiv" style="display:none">' + thDivHtml(tk) + '</div>' +
                   '<div id="thPos" style="display:none">' + thPosHtml(tk) + '</div>') +
-    (idxRec ? '<div id="thComp" style="display:none">' + membersHtml(tk) + '</div>' : '');
+    /* the movers card sits on the page itself, not behind the composition tab: it is the first
+       thing he asked to see when he opens an index */
+    (idxRec ? '<div id="thComp" style="display:none">' + membersHtml(tk) + '</div>' + indexMoversHtml(tk) : '');
   wireTfBar(tk);
   thStatsFill(q, 40);
   wireRng(tk);
