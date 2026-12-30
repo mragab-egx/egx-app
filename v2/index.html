@@ -1087,7 +1087,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '263 · شارات القائمة';
+window.__PREVIEW_ROUND__ = '264 · شارة الأجندة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -9914,7 +9914,7 @@ function openSettings(){
   })();
   const divBadge = (function(){
     const d = S.divs || {};
-    const n = Object.keys(d).filter(k => d[k] && (d[k].date || d[k].ex_date || d[k].yield)).length;
+    const n = Object.keys(d).filter(k => Array.isArray(d[k]) ? d[k].length : !!d[k]).length;
     return n ? '<span class="mn-badge">' + n + ' ' + (ar ? 'سهم' : 'stocks') + '</span>' : '';
   })();
 
