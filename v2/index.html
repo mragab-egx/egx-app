@@ -10579,7 +10579,7 @@ function rplCtlSync(){
     box.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => {
       const a = b.getAttribute('data-rp');
       if(a === 'play'){ rplPlay(); }
-      else if(a === 'exit'){ rplStop(); }
+      else if(a === 'exit'){ rplStop(); setTimeout(() => { try { if(typeof stkFsOn === 'function' && stkFsOn()) fsTopBuild(STK.tk); } catch(e){} }, 0); }
       else { if(RPL.t){ clearInterval(RPL.t); RPL.t = null; } rplStep(a === 'fwd' ? 1 : -1); }
       rplCtlSync();
     });
@@ -14486,6 +14486,16 @@ function openCompareSheet(tk){
 function fsTopBuild(tk){
   const bar = document.getElementById('fstop'); if(!bar) return;
   const ar = (LANG === 'ar');
+  /* while the bar replay runs the top bar carries only its controls: the frame chips and the
+     icon commands would push the row past 390 and the replay is the only thing being read */
+  if(RPL.on){
+    bar.innerHTML = '<div class="mid" style="gap:4px">' +
+      '<span data-rplbox="1" style="display:flex;gap:3px;align-items:center"></span>' +
+      '<span style="font-size:10px;color:#94A3B8;padding-inline-start:4px;white-space:nowrap">' + (ar ? 'إعادة الشريط' : 'Replay') + '</span>' +
+      '</div>';
+    rplCtlSync();
+    return;
+  }
   const dailyOnly = !!(STK && (STK.isIdx || STK.isGlobal));
   const f = favGet();
   const orderTf = dailyOnly ? ['D', 'W', 'M'] : ['15', '30', '60', '240', 'D', 'W', 'M'];
@@ -14533,7 +14543,7 @@ function fsTopBuild(tk){
   const ub = bar.querySelector('[data-fsundo]');
   if(ub) ub.onclick = () => fsDrawUndo(tk);
   const rpb = bar.querySelector('[data-fsrpl]');
-  if(rpb) rpb.onclick = () => { if(RPL.on){ rplStop(); } else { rplStart(); } rplCtlSync(); };
+  if(rpb) rpb.onclick = () => { if(RPL.on){ rplStop(); } else { rplStart(); } rplCtlSync(); fsTopBuild(tk); };
   rplCtlSync();
   const rb = bar.querySelector('[data-fsredo]');
   if(rb) rb.onclick = () => fsDrawRedo(tk);
