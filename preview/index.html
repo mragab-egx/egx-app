@@ -1371,7 +1371,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '482 · جدول المستثمرين بيوري آخر تقرير منشور بتاريخه';
+window.__PREVIEW_ROUND__ = '483 · عدّاد الفرص: كل رقم في جريان معزول';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4320,7 +4320,11 @@ function oppBody(){
   const sum = ((!OPPS_SHOWALL && rowsAll.length > rows.length)
       ? (num(rows.length) + (ar ? ' من ' : ' of ') + num(rowsAll.length))
       : num(rows.length)) + ' ' + (ar ? 'فرصة' : 'setups') +
-    (OPPS_TF === 'all' ? (ar ? ' — ' : ' — ') + num(nD) + (ar ? ' يومي · ' : ' daily · ') + num(nH) + (ar ? ' ساعة' : ' hourly') : '');
+    /* each count is its own run: «23 يومي · 47 ساعة» used to render as «يومي · 47 ساعة 23» */
+    (OPPS_TF === 'all'
+      ? (ar ? ' — ' + '<bdi dir="ltr">' + nD + '</bdi>' + ' يومي · ' + '<bdi dir="ltr">' + nH + '</bdi>' + ' ساعة'
+            : ' — ' + nD + ' daily · ' + nH + ' hourly')
+      : '');
   box.innerHTML =
     '<div class="opp-chips">' + chips + '<button class="tf opp-bell" id="oppsBell"></button></div>' +
     '<div class="opp-sum"><b>' + sum + '</b><span class="dim">' + (ar ? 'الأقوى الأول' : 'strongest first') + '</span></div>' +
