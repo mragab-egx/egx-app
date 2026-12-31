@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '383 · زرار نوع الشارت بيقلب الرسم فعلاً بين شموع وخط';
+window.__PREVIEW_ROUND__ = '384 · الجلسات المحشوة بتتشال من الشارت، والمقفولة بتفضل';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6721,10 +6721,26 @@ function kcBars(bars){
              low: (b.low != null ? b.low : close), close: close, volume: b.volume || 0 };
   }).filter(x => isFinite(x.timestamp) && isFinite(x.close));
 }
+/* a filled session is not a trading day: open = high = low = close, no volume, and the same
+   price as the bar before it. A limit-locked session has the same flat range but real volume,
+   so it is kept — that flat close is information, not a hole. */
+function kcDropFilled(bars){
+  const out = [];
+  for(let i = 0; i < bars.length; i++){
+    const b = bars[i];
+    const flat = (b.open != null && b.open === b.high && b.high === b.low && b.low === b.close);
+    const vol = b.volume || 0;
+    const prev = out.length ? out[out.length - 1] : null;
+    const repeats = prev && prev.close != null && Math.abs(prev.close - b.close) < 1e-9;
+    if(flat && vol <= 0 && repeats) continue;
+    out.push(b);
+  }
+  return out;
+}
 function kcMount(bars, tk, height){
   const host = document.getElementById('simpleWrap');
   if(!host) return false;
-  const data = kcBars(bars);
+  const data = kcDropFilled(kcBars(bars));
   if(data.length < 2) return false;
   if(!window.klinecharts){
     if(!KC_LOADING){
