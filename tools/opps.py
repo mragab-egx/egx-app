@@ -15,7 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "egx", "opportunities.json")
 ROOT_DATA = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/data"
 MIN_VALUE = 2_000_000          # EGP traded today; below this a stock cannot be entered cleanly
-VOL_RULE = 0.8                 # volume must be at least this much of the 20-session average
+VOL_RULE = 1.2                 # volume must be at least this much of the 20-session average
+AVG_MIN = 1_000_000            # EGP a session on average: below this a name is too thin to enter
 SWING = 3                      # bars either side of a pivot
 LOOK = 120
 
@@ -342,6 +343,10 @@ def main():
             continue
         value_today = (daily[-1]["c"] or 0) * (daily[-1]["v"] or 0)
         if (daily[-1]["v"] or 0) <= 0 or value_today < MIN_VALUE:
+            continue
+        # the money a name trades on an ordinary day: a 20x day on a thin name is not a setup
+        _recent = [((daily[i]["c"] or 0) * (daily[i]["v"] or 0)) for i in range(max(0, len(daily) - 21), len(daily)) if (daily[i].get("v") or 0) > 0]
+        if not _recent or (sum(_recent) / len(_recent)) < AVG_MIN:
             continue
         frames = [("D", daily)]
         h1 = bars_from(load(os.path.join(ROOT, "data", "i", tk + "_h1.json")), True)
