@@ -133,33 +133,117 @@ def fill_from_series(rows, day):
     return added
 
 
+LIQUID = ("COMI", "HRHO", "ETEL", "SWDY", "TMGH", "EAST", "ABUK", "MFPC")
+
+
+def newest_series_date():
+    """The newest daily bar we hold, read from a handful of liquid names."""
+    best = None
+    for tk in LIQUID:
+        try:
+            d = json.load(open(os.path.join(ROOT, "data", "s", tk + ".json")))
+        except Exception:
+            continue
+        t = d.get("t") or []
+        if t:
+            day = str(t[-1])[:10]
+            if best is None or day > best:
+                best = day
+    return best
+
+
+def from_series(day):
+    """The whole session from our own daily series, for the sessions the exchange publishes nothing.
+
+    Nothing here is official: every row is starred and the record says where it came from. A name
+    whose newest bar is not this session is left out rather than stamped with an older close, and a
+    name we hold no series for at all (FCMD trades under FCMI now) keeps the row we already have
+    with its own as_of, so the list does not lose it.
+    """
+    rows = {}
+    try:
+        syms = json.load(open(os.path.join(ROOT, "data", "egx", "symbols.json")))
+    except Exception:
+        syms = []
+    for s in syms:
+        tk = (s or {}).get("ticker")
+        if not tk:
+            continue
+        try:
+            d = json.load(open(os.path.join(ROOT, "data", "s", tk + ".json")))
+        except Exception:
+            continue
+        tt = d.get("t") or []
+        cc = d.get("c") or []
+        vv = d.get("v") or []
+        if not tt or not cc or cc[-1] is None or str(tt[-1])[:10] != day:
+            continue
+        i = len(cc) - 1
+        close = cc[i]
+        prev = cc[i - 1] if i > 0 else None
+        chg = round((close - prev) / prev * 100, 4) if (prev not in (None, 0) and close is not None) else None
+        rows[tk] = {"close": close, "chg": chg, "volume": (vv[i] if i < len(vv) else None),
+                    "trades": None, "name": s.get("name_ar") or tk,
+                    "unofficial": True, "as_of": day, "chg_source": "computed"}
+    try:
+        prev = json.load(open(SESS))
+        old = prev.get("rows") or {}
+        old_day = prev.get("date")
+    except Exception:
+        old, old_day = {}, None
+    for tk, r in old.items():
+        if tk in rows:
+            continue
+        c = dict(r)
+        c["unofficial"] = True
+        c["carried"] = True
+        # the row keeps the day it was actually taken from, so the app can never print an old
+        # close under today's date
+        if not c.get("as_of"):
+            c["as_of"] = old_day
+        rows[tk] = c
+    return rows
+
+
 def main():
+    series_day = newest_series_date()
     rows, src = from_api(), "beta.egx.com.eg market watch"
-    if not rows:
+    filled = 0
+    if rows:
+        day = datetime.datetime.now(TZ).date().isoformat()
+        official = True
+        filled = fill_from_series(rows, day)
+    else:
         rows, relayed = from_inbox()
-        if rows:
+        # A relayed table older than the session our series already holds is not this session's
+        # official table. Mixing it with our own closes under its old date is what left a record
+        # stamped 29/12 while it carried 30/12 and 31/12 closes. Below that line the record is our
+        # own series alone and says so, instead of borrowing an old date to look official.
+        if rows and relayed and (series_day is None or relayed[0] >= series_day):
             src = "relay: " + relayed[1]
             day = relayed[0]
+            official = True
+            filled = fill_from_series(rows, day)
         else:
-            print("official: no rows from the exchange and no relayed CSV; rendering the page")
-            rows, relayed = from_browser()
-            if rows:
-                src = "rendered: " + relayed[1]
-                day = relayed[0]
-            else:
+            # the exchange's page renders no table in a real browser either (see official_down), so
+            # there is no third source to try: from_browser() stays available by hand, and the
+            # automatic path is our own series, named as such
+            day = series_day or datetime.datetime.now(TZ).date().isoformat()
+            rows = from_series(day)
+            if not rows:
                 print("official: nothing to write; keeping the last file")
                 return
-    else:
-        day = datetime.datetime.now(TZ).date().isoformat()
-    # the exchange's own endpoint answered 404 on 31/12/2026 and its page renders no table, so
-    # the session record says where it came from and what had to be filled from our own series
-    filled = fill_from_series(rows, day)
-    payload = {"date": day, "source": src,
+            src = "our own daily series — not the exchange's official table"
+            official = False
+            filled = len(rows)
+            print("official: the exchange published nothing for %s; the record is our series (%d names)"
+                  % (day, len(rows)))
+    payload = {"date": day, "source": src, "official": official,
                "updated": datetime.datetime.now(TZ).isoformat(timespec="seconds"),
                "count": len(rows), "rows": rows,
                "official_down": {"at": "2026-12-31", "what": "beta.egx.com.eg/api/bff/egx/market-watch returns HTTP 404; the page renders no table in a real browser either"},
                "filled_from_series": filled}
-    if filled:
+    if filled and official:
         print("official: filled %d name(s) from our own series, marked unofficial" % filled)
     try:
         old = json.load(open(OUT))
@@ -172,12 +256,12 @@ def main():
     json.dump(payload, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     print("official: %d rows for %s from %s -> %s" % (len(rows), day, src, OUT))
     try:
-        write_session(rows, day, src)
+        write_session(rows, day, src, official)
     except Exception as e:
         print("official-close: could not write the session record (%s)" % e)
 
 
-def write_session(rows, day, src):
+def write_session(rows, day, src, official=True):
     """One complete record per name for the session, and a loud line about what moved.
 
     The table carries close, the official change, volume and trades. It does not publish a
@@ -212,12 +296,16 @@ def write_session(rows, day, src):
              if tk in prev and prev[tk].get("close") is not None and r.get("close") is not None
              and abs(float(prev[tk]["close"]) - float(r["close"])) > 0.0001]
     n_un = len([1 for r in out.values() if r.get("unofficial")])
-    payload = {"date": day, "source": src,
+    payload = {"date": day, "source": src, "official": official,
                "updated": datetime.datetime.now(TZ).isoformat(timespec="seconds"),
                "count": len(out), "fields": fields, "missing": ["value"], "rows": out,
                "unofficial_count": n_un,
-               "note_ar": ("%d اسم من %d مش منشورين من البورصة — الإغلاق من سلسلتنا ومعلَّم بنجمة" % (n_un, len(out))) if n_un else None,
-               "note_en": ("%d of %d names are not published by the exchange — the close comes from our own series and is starred" % (n_un, len(out))) if n_un else None}
+               "note_ar": (None if official else
+                           ("سجل جلسة %s من سلسلتنا اليومية — البورصة مش منشورة ليه، وكل الأسماء معلّمة بنجمة" % day)) or
+                          (("%d اسم من %d مش منشورين من البورصة — الإغلاق من سلسلتنا ومعلَّم بنجمة" % (n_un, len(out))) if n_un else None),
+               "note_en": (None if official else
+                           ("Session %s comes from our own daily series — the exchange published nothing for it, and every name is starred" % day)) or
+                          (("%d of %d names are not published by the exchange — the close comes from our own series and is starred" % (n_un, len(out))) if n_un else None)}
     os.makedirs(os.path.dirname(SESS), exist_ok=True)
     json.dump(payload, open(SESS, "w"), ensure_ascii=False, separators=(",", ":"))
     print("official-close: wrote %d names for %s -> %s" % (len(out), day, SESS))

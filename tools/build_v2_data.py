@@ -11,12 +11,42 @@ items = {i['id']: i for i in IDX.get('items', [])}
 def cairo_now():
     return dt.datetime.now(TZ)
 
+def newest_bar_day():
+    """The newest daily bar we hold, read from a handful of liquid names (no full scan)."""
+    best = None
+    for tk in ('COMI', 'HRHO', 'ETEL', 'SWDY', 'TMGH', 'EAST', 'ABUK', 'MFPC'):
+        try:
+            d = json.load(open('data/s/%s.json' % tk))
+        except Exception:
+            continue
+        t = d.get('t') or []
+        if t:
+            day = str(t[-1])[:10]
+            if best is None or day > best:
+                best = day
+    try:
+        return dt.date.fromisoformat(best) if best else None
+    except Exception:
+        return None
+
+
 def expected_session(now):
+    """The session our data belongs to — the field the page shows as «آخر جلسة».
+
+    The EGX closes at 14:30, so the day flips at 14:30, not at 15:00: the post-close run lands at
+    14:3x, which is exactly when this field is read, and a 15:00 cutover stamped it with the
+    previous session every single evening. When the day has flipped but the newest bar we hold is
+    still the previous session (the exchange publishes late), the field names the session we
+    actually have instead of claiming one we do not.
+    """
     x = now.date()
-    if now.hour < 15:
+    if (now.hour, now.minute) < (14, 30):
         x -= dt.timedelta(days=1)
     while x.weekday() in (4, 5):
         x -= dt.timedelta(days=1)
+    newest = newest_bar_day()
+    if newest and newest < x:
+        x = newest
     return x
 
 now = cairo_now()
@@ -267,7 +297,9 @@ try:
         quotes.append({'ticker': 'FCMI', 'last': _close, 'prev_close': _prev,
                        'change_pct': (round(_chg / _prev * 100, 2) if _prev else None),
                        'volume': _src.get('volume') or 0, 'value': _src.get('value') or 0,
-                       'bars': 0, 'last_trade': _oc.get('date'), 'stale': True,
+                       # the row carries the day its close was taken from, which is not necessarily
+                       # the record's session (a name carried from an older file)
+                       'bars': 0, 'last_trade': (_src.get('as_of') or _oc.get('date')), 'stale': True,
                        'src': 'official', 'spark': []})
         print('official-only added: FCMI', _close, _chg)
 except Exception as _e:
