@@ -1241,7 +1241,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '375 · تغيير السوق العالمي بيتحسب من السلسلة نفسها، مش من إغلاق قديم';
+window.__PREVIEW_ROUND__ = '376 · الوركر بيحسب التغيير من آخر نقطتين، ومفيش رقم من غير إغلاق سابق';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1788,6 +1788,9 @@ async function loadLive(){
         const at = (Math.abs(sp[sp.length - 1] - row.last) <= Math.abs(row.last) * 1e-4) ? sp.length - 2 : sp.length - 1;
         const pv = sp[at];
         if(pv) g.change_pct = (row.last - pv) / pv * 100;
+      } else if(row.change_pct == null){
+        /* no previous close and no series to derive one: print a dash, never a stale number */
+        g.change_pct = null;
       }
       if(row.market_time) g.mt = row.market_time;
       if(row.market_state) g.ms = row.market_state;
