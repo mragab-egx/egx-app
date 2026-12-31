@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '428 · رقم واحد للذهب · سطر الشمعة بيلتف · محور قصير';
+window.__PREVIEW_ROUND__ = '429 · مين حرّك المؤشر بالأسماء · نسختا التحليل تحت بعض';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6246,7 +6246,21 @@ async function shalData(){
 async function shalCardInto(hostId, tk){
   try{
     const host = document.getElementById(hostId); if(!host || !tk) return;
-    const d = await shalData(); const r = d[tk]; if(!r) return;
+    const d = await shalData(); const r = d[tk];
+    if(!r){
+      /* شلبوكة is computed for stocks only: on an index or a global instrument the card still
+         appears, and says why it carries no verdict instead of leaving one version on the page */
+      if(document.getElementById('shalCard')) return;
+      if(STK && (STK.isIdx || STK.isGlobal)){
+        host.insertAdjacentHTML('beforeend',
+          '<div class="goba-card" id="shalCard"><div class="gr-hd"><span class="gr-name">Alpha Analyze V1</span>' +
+          '<span class="gr-state flat">' + (LANG === 'ar' ? 'مش محسوبة' : 'not computed') + '</span></div>' +
+          '<div class="gr-line dim">' + (LANG === 'ar'
+            ? 'نسخة شلبوكة بتتحسب على الأسهم بس — المؤشرات والأصول العالمية مش في جدولها، فمفيش حكم من غير رقم.'
+            : 'The V1 (Shalboka) read is computed for stocks only — indices and global instruments are not in its table, so there is no verdict rather than an invented one.') + '</div></div>');
+      }
+      return;
+    }
     if(document.getElementById('shalCard')) return;
     const ar = (LANG === 'ar');
     const pct = (r.pct != null) ? Number(r.pct) : 0;
@@ -8843,12 +8857,29 @@ function indexMoversHtml(code){
   const m = (S.members && S.members[code]) || null;
   const iq = (S.indices || []).find(x => x.code === code) || {};
   const rows = [];
+  let est = false, estKnown = 0, estTotal = 0;
   ((m && m.members) || []).forEach(x => {
     if(x.w == null) return;
     const q = S.quotes[x.t] || {};
     if(q.change_pct == null) return;
     rows.push({ t:x.t, chg:q.change_pct, w:x.w, c:(x.w / 100) * q.change_pct });
   });
+  /* the 70 and the 100 publish no weights in our data, but every name carries a market cap:
+     weight = its cap over the caps we hold. That is an estimate, and the card says so. */
+  if(!rows.length && m && m.members){
+    const mem = m.members.map(x => x.t);
+    const caps = mem.map(t => {
+      const fd = (S.fund && S.fund[t]) || {};
+      const q = S.quotes[t] || {};
+      return { t:t, cap:(fd.market_cap > 0 ? fd.market_cap : 0), chg:(q.change_pct == null ? null : q.change_pct) };
+    });
+    const known = caps.filter(x => x.cap > 0 && x.chg != null);
+    const total = known.reduce((a, b) => a + b.cap, 0);
+    if(known.length >= 5 && total > 0){
+      est = true; estKnown = known.length; estTotal = mem.length;
+      known.forEach(x => rows.push({ t:x.t, chg:x.chg, w:(x.cap / total) * 100, c:(x.cap / total) * x.chg }));
+    }
+  }
   const head = '<div class="kv" style="border-block-end:0"><span>' + (ar ? 'مين حرّك المؤشر النهاردة' : 'What moved the index today') + '</span>' +
     (iq.change_pct != null ? '<span class="num ' + cls(iq.change_pct) + '">' + num(pct(iq.change_pct)) + '</span>' : '') + '</div>';
   if(!rows.length){
@@ -8864,18 +8895,28 @@ function indexMoversHtml(code){
   const line = (ar ? 'أكبر مساهمة: ' : 'Biggest contribution: ') + '<b class="ltr">' + lead.t + '</b> ' +
     '<span class="num">' + (lead.c >= 0 ? '+' : '') + lead.c.toFixed(2) + '</span>' +
     (ar ? ' نقطة من حركة المؤشر' : ' pts of the index move');
-  const row = (x) => '<a class="kv" href="#/stock/' + encodeURIComponent(x.t) + '" style="border-block-end:1px solid var(--line);text-decoration:none">' +
+  /* the contribution in index points as well as in per cent, so the card answers «مين حرّك» with
+     a number he can check against the index move */
+  const iLvl = (iq.value != null) ? iq.value : null;
+  const row = (x) => {
+    const pts = (iLvl != null) ? (iLvl * x.c / 100) : null;
+    return '<a class="kv" href="#/stock/' + encodeURIComponent(x.t) + '" style="border-block-end:1px solid var(--line);text-decoration:none">' +
     '<span><b class="ltr">' + esc(x.t) + '</b> <span class="dim" style="font-size:10.5px">' + (ar ? 'وزن ' : 'weight ') + '<span class="num">' + x.w.toFixed(2) + '%</span></span></span>' +
     '<span style="display:flex;gap:8px;align-items:center">' +
       '<span class="dim num" style="font-size:10.5px">' + (x.chg >= 0 ? '+' : '') + x.chg.toFixed(2) + '%</span>' +
-      '<span class="num ' + cls(x.c) + '" style="font-size:11.5px;font-weight:700">' + (x.c >= 0 ? '+' : '') + x.c.toFixed(2) + '</span>' +
+      (pts != null ? '<span class="num ' + cls(pts) + '" style="font-size:10.5px;opacity:.85">' + (pts >= 0 ? '+' : '') + pts.toFixed(2) + (ar ? ' نقطة' : ' pts') + '</span>' : '') +
+      '<span class="num ' + cls(x.c) + '" style="font-size:11.5px;font-weight:700">' + (x.c >= 0 ? '+' : '') + x.c.toFixed(2) + '%</span>' +
     '</span></a>';
+  };
   return '<div class="card" style="margin-block-start:12px">' + head +
     '<div style="font-size:11.5px;line-height:1.5;margin-block:4px 8px">' + line + '</div>' +
     top.map(row).join('') +
     '<div class="dim" style="font-size:10px;margin-block-start:8px;line-height:1.4">' +
-    (ar ? 'المساهمة = الوزن × تغير السهم، بالنقاط المئوية من حركة المؤشر. الأوزان المنشورة بتاريخ ' + esc(String(m.as_of || '—'))
-        : 'Contribution = weight x the stock change, in percentage points of the index move. Published weights as of ' + esc(String(m.as_of || '—'))) +
+    (est
+      ? (ar ? 'الوزن تقديري: القيمة السوقية للسهم ÷ مجموع القيم السوقية للمكونات المتاحة (' + estKnown + ' من ' + estTotal + ' مكوّن عندهم قيمة سوقية). مش الوزن الرسمي — الأوزان الرسمية للمؤشر ده مش منشورة عندنا.'
+            : 'Estimated weight: the stock market cap over the caps we hold (' + estKnown + ' of ' + estTotal + ' constituents have one). Not the official weight, which our data does not publish for this index.')
+      : (ar ? 'المساهمة = الوزن × تغير السهم، بالنقاط المئوية من حركة المؤشر. الأوزان المنشورة بتاريخ ' + esc(String(m.as_of || '—'))
+            : 'Contribution = weight x the stock change, in percentage points of the index move. Published weights as of ' + esc(String(m.as_of || '—')))) +
     '</div></div>';
 }
 /* the sign-in screen: candles drawing themselves and one line moving over them, calm, behind
