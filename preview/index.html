@@ -591,6 +591,15 @@
   .th-anabtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
   .th-anabtn:hover,.th-anabtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .th-anacfg{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--dim);display:grid;place-items:center;cursor:pointer;padding:0;font-size:14px}
+  /* the analysis screen's own bottom bar: indicators, candle type, settings — the three things
+     the chart needs while it is open, one tap each, nothing that opens an empty sheet */
+  .ana-bot{display:flex;gap:6px;padding:6px 8px;border-block-start:1px solid var(--line);background:var(--card);position:sticky;bottom:0;z-index:6;flex:0 0 auto}
+  .ana-bot button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:11.5px;cursor:pointer;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ana-bot button:active{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  .ana-bot button .ctn{color:var(--dim);font-size:10px}
+  .ctgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-block-start:6px}
+  .ctpick{height:38px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+  .ctpick.on{border-color:var(--accent);color:var(--accent);font-weight:700}
   .th-anacfg:hover{border-color:var(--accent);color:var(--text)}
   .fs-anabtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,#334155);background:rgba(99,102,241,.16);color:#E2E8F0;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
   .fs-anabtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -1245,7 +1254,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '395 · الأدوات على الشريط الجانبي بس، ومفيش شريط أفقي';
+window.__PREVIEW_ROUND__ = '396 · شريط سفلي في شاشة التحليل: مؤشرات وشموع وضبط';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8228,6 +8237,8 @@ async function drawStock(tk, keepRange){
     } catch(e){}
   }
   STK.charts = charts;
+  /* the bar belongs to the analysis screen only: the simple stock chart keeps its own row */
+  try { if(proMode){ anaBottomBar(tk); } else { const _ab = document.getElementById('anaBotBar'); if(_ab) _ab.remove(); } } catch(e){}
   /* the read card lives on the stock page itself, not inside #anaBox (which the fullscreen chart hides) */
   const gbox = document.getElementById('gobaRead');
   if(gbox){
@@ -11855,6 +11866,48 @@ function openPineEditor(sym, editId){
     if(sym && document.getElementById('chart')) drawStock(sym, true);
     openIndSheet(sym);
   };
+}
+/* the bar under the analysis chart. Every button opens something that already exists: the
+   indicator sheet, the candle-type list, and the analysis settings — no dead controls. */
+function anaCtypeSheet(tk){
+  const ar = (LANG === 'ar');
+  const cur = ctype();
+  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + (ar ? 'نوع الشموع' : 'Candle type') + '</h3>' +
+    '<div class="ctgrid">' + CT_LIST.map(x => '<button class="ctpick' + (x[0] === cur ? ' on' : '') + '" data-ctpick="' + x[0] + '">' + t(x[1]) + '</button>').join('') + '</div>'));
+  const sh = [...document.querySelectorAll('#sheetModal')].pop();
+  if(!sh) return;
+  sh.querySelectorAll('[data-ctpick]').forEach(b => b.onclick = () => {
+    ctypeSet(b.getAttribute('data-ctpick'));
+    try { closeSheet(); } catch(e){}
+    if(tk && document.getElementById('chart')) drawStock(tk, true);
+  });
+}
+function anaBottomBar(tk){
+  const ar = (LANG === 'ar');
+  const wrap = document.querySelector('.chartwrap');
+  if(!wrap || !wrap.parentNode) return;
+  let bar = document.getElementById('anaBotBar');
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'anaBotBar';
+    bar.className = 'ana-bot';
+    wrap.parentNode.insertBefore(bar, wrap.nextSibling);
+  }
+  const cur = ctype();
+  const inds = (typeof indGet === 'function') ? indGet() : {};
+  const nInd = ['vol','macd','rsi','ema50','ema200'].filter(k => inds && inds[k]).length;
+  bar.innerHTML =
+    '<button data-ab="ind" title="' + (ar ? 'المؤشرات' : 'Indicators') + '">▤ ' + (ar ? 'المؤشرات' : 'Indicators') +
+      ' <span class="ctn">' + nInd + '</span></button>' +
+    '<button data-ab="ct" title="' + (ar ? 'نوع الشموع' : 'Candle type') + '">▥ ' + (ar ? 'الشموع' : 'Candles') +
+      ' <span class="ctn">' + ctLabel(cur) + '</span></button>' +
+    '<button data-ab="cfg" title="' + (ar ? 'الضبط' : 'Settings') + '">⚙ ' + (ar ? 'الضبط' : 'Settings') + '</button>';
+  const b1 = bar.querySelector('[data-ab="ind"]');
+  const b2 = bar.querySelector('[data-ab="ct"]');
+  const b3 = bar.querySelector('[data-ab="cfg"]');
+  if(b1) b1.onclick = (e) => { e.stopPropagation(); openIndSheet(tk); };
+  if(b2) b2.onclick = (e) => { e.stopPropagation(); anaCtypeSheet(tk); };
+  if(b3) b3.onclick = (e) => { e.stopPropagation(); openAnaSheet(tk); };
 }
 function openIndSheet(sym){
   const ar = (LANG === 'ar');
