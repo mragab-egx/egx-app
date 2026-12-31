@@ -1367,7 +1367,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '475 · ملخص التحليل: مجموعات وصفوف مستقلة + سويتش V1/V2';
+window.__PREVIEW_ROUND__ = '476 · ملخص التحليل: مجموعات وصفوف + سويتش V1/V2 شغال';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6633,9 +6633,11 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   /* the three groups, in the order the reading is made: averages, then indicators, then levels */
   const avgRows = [];
   if(v1 != null) avgRows.push(rowNum('<bdi dir="ltr">EMA ' + (cfg.ema1 || 50) + '</bdi>', fmt(v1), last > v1 ? 'up' : 'dn'));
-  if(v2 != null) avgRows.push(rowNum('<bdi dir="ltr">EMA ' + (cfg.ema2 || 200) + '</bdi>', fmt(v2), last > v2 ? 'up' : 'dn'));
+  /* a 200-period average needs 200 bars: on a short frame the number would be a seeded average
+     wearing the name of a 200 EMA, so the row says why there is no number instead */
+  if(v2 != null && bars.length >= (cfg.ema2 || 200)) avgRows.push(rowNum('<bdi dir="ltr">EMA ' + (cfg.ema2 || 200) + '</bdi>', fmt(v2), last > v2 ? 'up' : 'dn'));
   else avgRows.push(rowTxt('<bdi dir="ltr">EMA ' + (cfg.ema2 || 200) + '</bdi>',
-    ar ? 'مش كفاية شموع على الفريم' : 'not enough bars on this frame', 'flat'));
+    ar ? ('مش كفاية شموع على الفريم (' + bars.length + ' من ' + (cfg.ema2 || 200) + ')') : ('not enough bars on this frame (' + bars.length + ' of ' + (cfg.ema2 || 200) + ')'), 'flat'));
 
   const indRows = [];
   if(rsi != null) indRows.push(rowNum('RSI', rsi.toFixed(0), 'flat'));
@@ -8814,6 +8816,8 @@ async function drawStock(tk, keepRange){
       const cb2 = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily : bars;
       gbox.innerHTML = gobaReadCard(cb2, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
       try { shalCardInto('gobaRead', STK && STK.tk); } catch(e){}
+      /* which engine is on the page is decided here, every render: without it both cards showed */
+      try { gbox.setAttribute('data-ver', anaVerGet()); } catch(e){}
     }
     catch(e){ gbox.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
     try { fsReadStripInto(); } catch(e){}
