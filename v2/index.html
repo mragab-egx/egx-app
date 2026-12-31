@@ -1347,7 +1347,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '469 · سويتش V1/V2 في ملخص التحليل';
+window.__PREVIEW_ROUND__ = '470 · فرص: شراء بس · سعر واحد للاسم · أقوى ٨';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4134,6 +4134,19 @@ function OPP_STATE(o){
   if(h.closed) for(let i = 0; i < h.closed.length; i++){ const c = h.closed[i]; if(c.ticker === o.ticker && c.tf === o.tf && c.date === o.date) return c; }
   return null;
 }
+/* the price of a name is the quote on the device, not the last bar of whichever frame found the
+   setup: INFI read 145.02 on the daily row and 138.48 on the hourly one */
+function oppPrice(o){
+  try {
+    const q = (S.quotes && S.quotes[o.ticker]) || {};
+    if(q.last != null) return q.last;
+    const ir = (S.indices || []).find(x => x.code === o.ticker);
+    if(ir && ir.value != null) return ir.value;
+    const g = (S.global || []).find(x => x.symbol === o.ticker);
+    if(g && g.last != null) return g.last;
+  } catch(e){}
+  return o.close;
+}
 function oppRow(o){
   const ar = (LANG === 'ar');
   /* one language per screen: the job writes the reason and the name in both */
@@ -4191,7 +4204,7 @@ function oppRow(o){
       '</span>' +
     '</span>' +
     '<span class="opp-row2">' +
-      '<span class="scr-px num">' + L(oppNum(o.close)) + '</span>' +
+      '<span class="scr-px num">' + L(oppNum(oppPrice(o))) + '</span>' +
       '<span class="opp-tf">' + oppTfName(o.tf) + '</span>' +
       shBadge +
     '</span>' +
@@ -4210,6 +4223,7 @@ function oppRow(o){
     })() +
   '</button>';
 }
+let OPPS_SHOWALL = false;
 function oppBody(){
   const ar = (LANG === 'ar');
   const box = document.getElementById('oppsBody');
@@ -4219,12 +4233,21 @@ function oppBody(){
     return;
   }
   if(!SHAL_CACHE.data){ shalData().then(() => { if(document.getElementById('oppsBody')) oppBody(); }).catch(()=>{}); }
-  const all = (OPPS.rows || []);
+  /* the Egyptian market has no shorting: a setup whose stop sits above the entry zone is a short
+     and it does not belong in a list of opportunities */
+  const all = (OPPS.rows || []).filter(o => {
+    const e = o.entry || [];
+    const lo = Array.isArray(e) ? Math.min.apply(null, e) : Number(e);
+    return o.stop != null && isFinite(o.stop) && isFinite(lo) && Number(o.stop) < lo;
+  }).sort((a, b) => ((b.vol_ratio || 0) - (a.vol_ratio || 0)) || ((b.score || 0) - (a.score || 0)));
   const isCombo = (o) => {
     const r = (SHAL_CACHE && SHAL_CACHE.data) ? SHAL_CACHE.data[o.ticker] : null;
     return !!(r && Number(r.pct) >= 65);
   };
-  const rows = OPPS_TF === 'all' ? all : (OPPS_TF === 'combo' ? all.filter(isCombo) : all.filter(o => o.tf === OPPS_TF));
+  const rowsAll = OPPS_TF === 'all' ? all : (OPPS_TF === 'combo' ? all.filter(isCombo) : all.filter(o => o.tf === OPPS_TF));
+  /* seventy cards is not a list a person picks from: the strongest eight, and the rest one tap away */
+  const CAP = 8;
+  const rows = (OPPS_SHOWALL || rowsAll.length <= CAP) ? rowsAll : rowsAll.slice(0, CAP);
   const nD = all.filter(o => o.tf === 'D').length, nH = all.filter(o => o.tf === '60').length, nC = all.filter(isCombo).length;
   const chips = [
     ['all', ar ? 'الكل' : 'All'],
@@ -4238,7 +4261,11 @@ function oppBody(){
     '<div class="opp-chips">' + chips + '<button class="tf opp-bell" id="oppsBell"></button></div>' +
     '<div class="opp-sum"><b>' + sum + '</b><span class="dim">' + (ar ? 'الأقوى الأول' : 'strongest first') + '</span></div>' +
     (rows.length
-      ? rows.map(oppRow).join('')
+      ? rows.map(oppRow).join('') +
+        ((!OPPS_SHOWALL && rowsAll.length > CAP)
+          ? '<button class="btn" id="oppsMore" style="width:100%;margin-block-start:6px">' +
+            (ar ? ('اعرض الباقي · ' + num(rowsAll.length - CAP) + ' فرصة') : ('Show the rest · ' + (rowsAll.length - CAP))) + '</button>'
+          : '')
       : '<div class="empty">' + (ar ? 'مفيش فرصة فنية مطابقة النهاردة' : 'No matching setups today') + '</div>') +
     (function(){
       /* yesterday's cards do not vanish with their day: the settled ones keep their result here */
@@ -4252,7 +4279,9 @@ function oppBody(){
       (ar ? 'الشرط: كسر مستوى قريب من السعر بإغلاق + حجم أعلى من 0.8× متوسط 20 جلسة، أو ارتداد مع اتجاه EMA. فلتر ⭐ توافق V1+V2 يعرض الأسهم التي تحقق 65%+ في محرك Alpha V1 أيضاً.'
           : 'Rule: a close through a nearby level on >= 0.8x 20-bar volume, or pullback inside EMA trend. ⭐ V1+V2 Match filters setups also scoring >= 65% on Alpha V1.') +
     '</div>';
-  box.querySelectorAll('[data-opptf]').forEach(b => b.onclick = () => { OPPS_TF = b.getAttribute('data-opptf'); oppBody(); });
+  box.querySelectorAll('[data-opptf]').forEach(b => b.onclick = () => { OPPS_TF = b.getAttribute('data-opptf'); OPPS_SHOWALL = false; oppBody(); });
+  const moreBtn = document.getElementById('oppsMore');
+  if(moreBtn) moreBtn.onclick = () => { OPPS_SHOWALL = true; oppBody(); };
   (function(){
     const bell = document.getElementById('oppsBell');
     if(!bell) return;
