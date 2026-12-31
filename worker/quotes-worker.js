@@ -19,7 +19,7 @@
 const TV_SCAN = 'https://scanner.tradingview.com/egypt/scan';
 const SYMBOLS_URL = 'https://mragab-egx.github.io/egx-app/data/egx/symbols.json';
 const GLOBAL = [
-  ['^DJI', 'index'], ['^NDX', 'index'], ['^GSPC', 'index'], ['^TASI.SR', 'index'],
+  ['^DJI', 'index'], ['^NDX', 'index'], ['^GSPC', 'index'],
   ['^N225', 'index'], ['^HSI', 'index'], ['000001.SS', 'index'],
   ['^TNX', 'index'], ['^VIX', 'index'],
   ['GC=F', 'commodity'], ['SI=F', 'commodity'], ['BZ=F', 'commodity'], ['CL=F', 'commodity'],

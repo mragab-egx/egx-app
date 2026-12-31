@@ -248,6 +248,31 @@ json.dump({'session_date': sess.isoformat(),
            }},
           open('data/meta.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(overview, open(ov_path, 'w'), ensure_ascii=False, separators=(',', ':'))
+# A name the exchange publishes a close for but our market feed does not carry yet (FCMD trades
+# under FCMI now). It belongs in the list with a real close and change, marked official-only so
+# the app never draws a chart it cannot fill.
+try:
+    _oc = json.load(open('data/egx/official_close.json'))
+    _rows = _oc.get('rows') or {}
+    _src = _rows.get('FCMD') or _rows.get('FCMI')
+    if _src and _src.get('close') is not None and not any(x['ticker'] == 'FCMI' for x in symbols):
+        _close = float(_src['close']); _chg = float(_src.get('chg') or 0)
+        _prev = round(_close - _chg, 4)
+        symbols.append({'ticker': 'FCMI', 'name_ar': 'فيوتشر كير للصناعات الطبية',
+                        'name_en': 'Future Care for Medical Industries',
+                        'sector': 'الرعاية الصحية والأدوية', 'disclosures_count': 0,
+                        'status': 'active', 'note_ar': 'من ملف الإغلاق الرسمي — مفيش شارت',
+                        'note_en': 'Official close file only — no chart',
+                        'last_trade': _oc.get('date')})
+        quotes.append({'ticker': 'FCMI', 'last': _close, 'prev_close': _prev,
+                       'change_pct': (round(_chg / _prev * 100, 2) if _prev else None),
+                       'volume': _src.get('volume') or 0, 'value': _src.get('value') or 0,
+                       'bars': 0, 'last_trade': _oc.get('date'), 'stale': True,
+                       'src': 'official', 'spark': []})
+        print('official-only added: FCMI', _close, _chg)
+except Exception as _e:
+    print('official-only add skipped:', _e)
+
 json.dump(symbols, open('data/egx/symbols.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(quotes, open('data/egx/quotes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(indices, open('data/egx/indices.json', 'w'), ensure_ascii=False, separators=(',', ':'))

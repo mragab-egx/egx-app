@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '426 · تاسي: سعر محدّث بدون شارت فاضي';
+window.__PREVIEW_ROUND__ = '427 · تاسي اتشال · FCMI بسعر الإغلاق الرسمي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7677,8 +7677,16 @@ async function drawStock(tk, keepRange){
     raw = await jget(GOPEN ? ('../data/global/s/' + GOPEN.slug + '.json') : ('../data/s/' + tk + '.json'));
     if(!raw || !raw.t || !raw.t.length){
       /* a name with no price series at all: say so plainly, keep it in the lists */
-      const html = '<div class="suspcard"><div class="susp-t">' + t('suspended_no_trade') + '</div>' +
-                   '<div class="susp-s">' + t('suspended_no_trade_sub') + '</div></div>';
+      /* a name the exchange publishes a close for but no series (FCMI): say where the number comes
+         from instead of calling it suspended */
+      const _q0 = (S.quotes && S.quotes[tk]) || {};
+      const html = (_q0.src === 'official')
+        ? ('<div class="suspcard"><div class="susp-t">' + (LANG === 'ar' ? 'من ملف الإغلاق الرسمي' : 'From the official close file') + '</div>' +
+           '<div class="susp-s">' + (LANG === 'ar'
+             ? 'السعر والتغير من ملف إغلاق البورصة الرسمي — مفيش سلسلة أسعار منشورة للاسم ده، فالشارت مش هيتعرض.'
+             : 'Price and change come from the exchange close file — no price series is published for this name, so there is no chart.') + '</div></div>')
+        : ('<div class="suspcard"><div class="susp-t">' + t('suspended_no_trade') + '</div>' +
+           '<div class="susp-s">' + t('suspended_no_trade_sub') + '</div></div>');
       if(box) box.innerHTML = html;
       const sw = document.getElementById('simpleWrap'); if(sw) sw.innerHTML = html;
       return;
