@@ -60,7 +60,7 @@ def upload(ns_id):
 
 
 def schedule():
-    body = json.dumps([{'cron': '*/15 8-12 * * SUN-THU'}]).encode()
+    body = json.dumps([{'cron': '*/15 8-12 * * SUN-THU'}, {'cron': '*/5 * * * *'}]).encode()
     return call('PUT', '/accounts/%s/workers/scripts/%s/schedules' % (ACCT, NAME), data=body,
                 headers={'Content-Type': 'application/json'})
 
@@ -76,7 +76,7 @@ def main():
     upload(ns)
     print('uploaded', NAME)
     schedule()
-    print('cron set */15 8-12 * * SUN-THU')
+    print('crons set: */15 8-12 SUN-THU (EGX) + */5 * * * * (global)')
     sub = subdomain()
     print('worker_url', 'https://%s.%s.workers.dev' % (NAME, sub) if sub else '(no workers.dev subdomain)')
 
