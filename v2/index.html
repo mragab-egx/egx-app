@@ -978,6 +978,7 @@
 
   /* Draggable Floating Favorite Drawing Tools Pill Bar (hidden when #dtbar is open to avoid overlap) */
   body.chartfs #fsFavBar{display:flex;position:fixed;bottom:calc(96px + var(--sab));right:60px;top:auto;z-index:325;
+    width:fit-content;height:auto;max-width:46vw;max-height:40vh;
     align-items:center;gap:2px;padding:4px 6px;border-radius:10px;background:rgba(26,29,36,.94);color:#E5E7EB;
     border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr}
   body.chartfs.dt-open #fsFavBar{display:none}
@@ -1240,7 +1241,9 @@
     body.chartfs #fstop #indBtn{min-width:26px;padding-inline:4px}
     body.chartfs .chartcol{padding-top:calc(46px + var(--sat) + 40px)}
     body.chartfs #fsrail{top:calc(46px + var(--sat) + 40px)}
-    body.chartfs #fsFavBar{top:calc(46px + var(--sat) + 40px + 6px)}
+    /* the base rule pins the bar to the bottom and this one pinned it to the top as well: with both
+       edges set, the flex box stretched between them and became an empty panel over the candles */
+    body.chartfs #fsFavBar{top:calc(46px + var(--sat) + 40px + 6px);bottom:auto;height:auto;width:fit-content;max-width:46vw}
     body.chartfs #legend{top:calc(46px + var(--sat) + 44px);left:6px}
     .sessionline{flex-wrap:nowrap;min-width:0}
     .sessionline > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1301,7 +1304,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '449 · قايمة الأدوات بتتقفل بـ× أو لمسة برّه · كارت الأصل بعرض الشاشة';
+window.__PREVIEW_ROUND__ = '450 · شريط المفضلة بقى بحجم أيقوناته · سطر «مفيش ساعي» مرة واحدة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8422,11 +8425,16 @@ async function drawStock(tk, keepRange){
   const vn = document.getElementById('vwapNote');
   if(vn){
     if(intraFallback){
+      /* the same sentence was printed above the chart and again here: one line is enough */
+      const snEl = document.getElementById('simpleNote');
+      if(snEl && snEl.style.display !== 'none' && (snEl.textContent || '').indexOf('ساعية') >= 0){ vn.style.display = 'none'; }
+      else {
       const noHourly = (STK && (STK.isIdx || STK.isGlobal)) || (typeof GOPEN !== 'undefined' && GOPEN);
       vn.textContent = noHourly
         ? (LANG === 'ar' ? ((typeof GOPEN !== 'undefined' && GOPEN) ? ('مفيش بيانات ساعية لـ' + assetLabel() + ' — معروض يومي') : 'مفيش بيانات ساعية للمؤشر — معروض يومي') : 'No hourly data for this instrument — showing daily')
         : (LANG === 'ar' ? 'مفيش بيانات ساعية للسهم — معروض يومي' : 'No hourly data for this stock — showing daily');
       vn.style.display = 'block';
+      }
     }
     else if(intraday && srcKey === '15'){ vn.textContent = t('intra_delayed'); vn.style.display = 'block'; }
     else { vn.style.display = 'none'; }
