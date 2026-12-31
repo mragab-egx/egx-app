@@ -1254,7 +1254,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '402 · ELEC بمرجع معدّل وEITP خارج المقصورة';
+window.__PREVIEW_ROUND__ = '403 · ELEC بياخد المرجع المعدّل من الملف';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6424,7 +6424,11 @@ function screenStock(tk){
      Only the fifteen- and thirty-minute frames, which no index has, fall back to daily. */
   if((idxRec || STK.isGlobal) && (ANA.tf === '15' || ANA.tf === '30')){ ANA.tf = '1D'; anaSet(tk, ANA); }
   const nm = (idxRec && IDX_NAME[tk]) ? (LANG === 'ar' ? IDX_NAME[tk][0] : IDX_NAME[tk][1]) : (LANG === 'ar' ? sym.name_ar : sym.name_en);
-  const prevClose = (q.last != null && q.change_pct != null) ? q.last / (1 + q.change_pct / 100) : null;
+  /* a restated reference (a rights issue, a split) is a fact from the file, not something to
+     re-derive: dividing the last price by the percentage lands on a slightly different number
+     than the published reference, and then two screens show two references for one stock */
+  const prevClose = (q.ref_restated && q.prev_close != null) ? q.prev_close
+                  : ((q.last != null && q.change_pct != null) ? q.last / (1 + q.change_pct / 100) : null);
   const diff = prevClose != null ? (q.last - prevClose) : null;
   STK = { tk:tk, nm:nm, prevClose:prevClose, lastQuote:q.last, lastChgPct:q.change_pct, cache:{}, charts:[], syncing:false, isIdx:!!idxRec, noIntra:false, ct:simpleModeGet() };
   $('#screenTitle').textContent = idxRec ? t('index') : t('market');
