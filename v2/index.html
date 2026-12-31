@@ -10572,16 +10572,17 @@ function rplStop(){
   if(KC && KC_DATA){ try { KC.applyNewData(KC_DATA); } catch(e){} }
 }
 function rplCtlSync(){
-  const box = document.getElementById('rplCtl'); if(!box) return;
-  if(!RPL.on){ box.innerHTML = ''; return; }
-  const btn = (a, glyph, on) => '<button class="tf' + (on ? ' on' : '') + '" data-rp="' + a + '">' + glyph + '</button>';
-  box.innerHTML = btn('back', '\u23ee', false) + btn('play', RPL.t ? '\u23f8' : '\u25b6', !!RPL.t) + btn('fwd', '\u23ed', false) + btn('exit', '\u2715', false);
-  box.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => {
-    const a = b.getAttribute('data-rp');
-    if(a === 'play'){ rplPlay(); }
-    else if(a === 'exit'){ rplStop(); }
-    else { if(RPL.t){ clearInterval(RPL.t); RPL.t = null; } rplStep(a === 'fwd' ? 1 : -1); }
-    rplCtlSync();
+  document.querySelectorAll('[data-rplbox]').forEach(box => {
+    if(!RPL.on){ box.innerHTML = ''; return; }
+    const btn = (a, glyph, on) => '<button class="tf' + (on ? ' on' : '') + '" data-rp="' + a + '">' + glyph + '</button>';
+    box.innerHTML = btn('back', '\u23ee', false) + btn('play', RPL.t ? '\u23f8' : '\u25b6', !!RPL.t) + btn('fwd', '\u23ed', false) + btn('exit', '\u2715', false);
+    box.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => {
+      const a = b.getAttribute('data-rp');
+      if(a === 'play'){ rplPlay(); }
+      else if(a === 'exit'){ rplStop(); }
+      else { if(RPL.t){ clearInterval(RPL.t); RPL.t = null; } rplStep(a === 'fwd' ? 1 : -1); }
+      rplCtlSync();
+    });
   });
 }
 function rngBarHtml(){
@@ -10599,7 +10600,7 @@ function rngBarHtml(){
     : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>';
   return '<div class="rngrow">' +
     '<div class="rngchips">' + chips + '</div>' +
-    '<span id="rplCtl" style="display:flex;gap:3px;flex:0 0 auto"></span>' +
+    '<span id="rplCtl" data-rplbox="1" style="display:flex;gap:3px;flex:0 0 auto"></span>' +
     ((typeof stkFsOn === 'function' && stkFsOn()) ? '<button class="ctbtn" id="rplBtn" aria-label="' + (LANG === 'ar' ? 'إعادة الشريط' : 'Bar replay') + '" title="' + (LANG === 'ar' ? 'إعادة الشريط' : 'Bar replay') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16"/><path d="M20 4L9 12l11 8z"/></svg></button>' : '') +
     '<button class="ctbtn" id="proBtn" aria-label="' + t('ctm_title') + '" title="' + t('ctm_title') + '">' + modeIcon + '</button>' +
     '</div>';
@@ -14516,6 +14517,8 @@ function fsTopBuild(tk){
       mid += '<button class="fc ico" data-fsct="' + k + '" title="' + ctLabel(k) + '">' + ctGlyph(k, 13) + '</button>';
     });
   } catch(e){}
+  mid += '<button class="fc ico" data-fsrpl="1" aria-label="' + (ar ? 'إعادة الشريط' : 'Bar replay') + '" title="' + (ar ? 'إعادة الشريط' : 'Bar replay') + '">▶</button>';
+  mid += '<span data-rplbox="1" style="display:flex;gap:3px;align-items:center"></span>';
   mid += '<button class="fc ico" data-fsundo="1" aria-label="' + t('undo') + '" title="' + t('undo') + '">↺</button>';
   mid += '<button class="fc ico" data-fsredo="1" aria-label="' + t('redo') + '" title="' + t('redo') + '">↻</button>';
   bar.innerHTML = '<div class="mid">' + mid + '</div>';
@@ -14529,6 +14532,9 @@ function fsTopBuild(tk){
   });
   const ub = bar.querySelector('[data-fsundo]');
   if(ub) ub.onclick = () => fsDrawUndo(tk);
+  const rpb = bar.querySelector('[data-fsrpl]');
+  if(rpb) rpb.onclick = () => { if(RPL.on){ rplStop(); } else { rplStart(); } rplCtlSync(); };
+  rplCtlSync();
   const rb = bar.querySelector('[data-fsredo]');
   if(rb) rb.onclick = () => fsDrawRedo(tk);
   bar.querySelectorAll('[data-fsopen]').forEach(b => b.onclick = () => {
