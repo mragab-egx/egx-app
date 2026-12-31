@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '439 · رقمين لنفس الأصل بقى ليهم تفسير · آخر ليبل محور اتشال';
+window.__PREVIEW_ROUND__ = '440 · تفسير السعر الحالي بوقت الشمعة · ليبل المحور الأخير اتشال';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7096,9 +7096,13 @@ function kcMount(bars, tk, height){
           const M = (LANG === 'ar')
             ? ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
             : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-          /* the final tick sits on the plot edge and its label is clipped: leave it off */
+          /* the last tick sits on the plot edge and its label is clipped: drop anything inside the
+             final few per cent of the visible span instead of guessing which tick that is */
           try {
-            if(data && data.length && ts === data[data.length - 1].timestamp) return '';
+            if(data && data.length > 2){
+              const t0 = data[0].timestamp, t1 = data[data.length - 1].timestamp;
+              if(t1 > t0 && (ts - t0) > (t1 - t0) * 0.96) return '';
+            }
           } catch(e){}
           /* short enough that two labels never sit on top of each other at 390px */
           if(bucket === 'M') return M[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
@@ -7218,7 +7222,7 @@ function kcMount(bars, tk, height){
          screen, the line says so instead of leaving two numbers on the page unexplained */
       let nowBit = '';
       try {
-        const isLastBar = (i === data.length - 1);
+        const isLastBar = (d.timestamp === data[data.length - 1].timestamp);
         const curQ = (typeof GOPEN !== 'undefined' && GOPEN)
           ? ((S.global || []).find(x => x.symbol === GOPEN.sym) || null)
           : ((S.quotes || {})[tk] || null);
