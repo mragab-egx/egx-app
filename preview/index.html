@@ -1404,7 +1404,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
       const r = own.getBoundingClientRect();
       if(r.bottom < 6){ const b = ensure(); b.style.display = 'flex'; }
       else if(el){ el.style.display = 'none'; }
-    if(s.indexOf('assets/logos/') === 0){ im.setAttribute('src', '../v2/' + s); }
+    }catch(e){}
   }
   window.addEventListener('scroll', upd, { passive:true });
   document.addEventListener('scroll', upd, { passive:true, capture:true });
@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '519';
+window.__PREVIEW_ROUND__ = '520';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2821,6 +2821,62 @@ const PORT_KEY = 'ac-port-v1', LIST_KEY = 'ac-list-v1';
 const SEED_LIST = ["AALR", "ACGC", "ADCI", "AIFI", "AJWA", "ALUM", "AMES", "AMII", "AMOC", "APSW", "ARCC", "ATQA", "AXPH", "BIGP", "BIOC", "BONY", "CERA", "CIRA", "CLHO", "COSG", "CPCI", "CRST", "DGTZ", "EALR", "EEII", "EFIC", "EFID", "EGAL", "EGAS", "EPCO", "ETEL", "ETRS", "FCMD", "FNAR", "GGRN", "GOUR", "ICFC", "IEEC", "IFAP", "INEG", "INFI", "ISMA", "ISPH", "JUFO", "KABO", "KRDI", "LCSW", "LUTS", "MBEG", "MBSC", "MCQE", "MCRO", "MILS", "MOED", "MOSC", "MPCI", "MPCO", "MTIE", "NEDA", "NIPH", "OBRI", "OCPH", "OLFI", "ORAS", "ORWE", "PRCL", "RACC", "RMDA", "ROTO", "RUBX", "SCEM", "SIPC", "SKPC", "SMFR", "SPIN", "SPMD", "SVCE", "SWDY", "TALM", "UEFM", "VERT", "ZEOT", "SUGR", "MASR"];
 function getPort(){ try { return JSON.parse(localStorage.getItem(PORT_KEY)) || []; } catch(e){ return []; } }
 function setPort(v){ localStorage.setItem(PORT_KEY, JSON.stringify(v)); try { sbSyncSoon(); } catch(e){} }
+/* every position can carry its own stop and target; the row colours itself when price gets close */
+function posLevels(id){
+  const p = getPort().find(x => String(x.id) === String(id));
+  return p ? { sl: Number(p.sl) || 0, tp: Number(p.tp) || 0 } : { sl: 0, tp: 0 };
+}
+function posLevelsSet(id, sl, tp){
+  const all = getPort();
+  const i = all.findIndex(x => String(x.id) === String(id));
+  if(i < 0) return;
+  if(sl > 0) all[i].sl = sl; else delete all[i].sl;
+  if(tp > 0) all[i].tp = tp; else delete all[i].tp;
+  setPort(all);
+}
+function openLevelsSheet(id){
+  const ar = (LANG === 'ar');
+  const p = getPort().find(x => String(x.id) === String(id)); if(!p) return;
+  const lv = posLevels(id);
+  const last = (qOf(p.ticker) || {}).last;
+  const body = '<h3>' + (ar ? '🎯 وقف وهدف · ' : '🎯 Stop & target · ') + '<span class="ltr">' + esc(p.ticker) + '</span></h3>' +
+    '<div class="dim" style="font-size:11.5px;line-height:1.6;margin-block-end:10px">' +
+      (ar ? 'الوقف والهدف بيتحفظوا مع المركز وبيتزامنوا مع حسابك. الصف بيلوّن لما السعر يقرب من أي منهم.'
+          : 'Saved with the position and synced to your account. The row colours as price nears either one.') +
+      (last != null ? ' · ' + (ar ? 'آخر سعر ' : 'last ') + fmt(last) : '') + '</div>' +
+    '<div class="calc-grid">' +
+      '<div class="calc-fld"><label>' + (ar ? 'وقف الخسارة' : 'Stop loss') + '</label><input type="number" id="lvSl" value="' + (lv.sl ? lv.sl : '') + '" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'الهدف' : 'Target') + '</label><input type="number" id="lvTp" value="' + (lv.tp ? lv.tp : '') + '" min="0" step="any"></div>' +
+    '</div>' +
+    '<div class="row2" style="margin-top:12px">' +
+      '<button class="btn" id="lvDel">' + (ar ? 'امسح' : 'Clear') + '</button>' +
+      '<button class="btn primary" id="lvSave">' + (ar ? 'احفظ' : 'Save') + '</button>' +
+    '</div>';
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
+  const sv = sh.querySelector('#lvSave'), dl = sh.querySelector('#lvDel');
+  if(sv) sv.onclick = () => {
+    const sl = parseFloat((sh.querySelector('#lvSl') || {}).value) || 0;
+    const tp = parseFloat((sh.querySelector('#lvTp') || {}).value) || 0;
+    posLevelsSet(id, sl, tp); closeSheet(); screenPortfolio();
+  };
+  if(dl) dl.onclick = () => { posLevelsSet(id, 0, 0); closeSheet(); screenPortfolio(); };
+}
+/* Excel reads a BOM and the phone reads a blob: one writer for both exports */
+function csvDownload(name, rows){
+  try {
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const body = '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n');
+    const blob = new Blob([body], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); a.remove(); } catch(e){} }, 1500);
+    return true;
+  } catch(e){ return false; }
+}
 function getList(){
   try { const raw = localStorage.getItem(LIST_KEY); if(raw === null) return SEED_LIST.slice(); return JSON.parse(raw) || []; }
   catch(e){ return SEED_LIST.slice(); }
@@ -5022,11 +5078,14 @@ function screenPortfolio(){
     posHtml = '<div class="card" style="margin-block-end:10px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
         '<div style="font-size:12px;font-weight:700">' + (ar ? 'المراكز المفتوحة' : 'Open Positions') + ' (<span class="num">' + st.open.length + '</span>)</div>' +
-        '<button class="btn" id="pfClearAll" style="font-size:10.5px;padding:4px 9px;color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,var(--line))">' + (ar ? 'امسح محفظتي' : 'Clear my portfolio') + '</button>' +
-        '<select id="pfSort" class="cc-sel" style="font-size:11px;padding:4px 6px;max-width:150px" aria-label="' + (ar ? 'ترتيب المراكز' : 'Sort positions') + '">' +
+        '<button class="btn" id="pfCsv" style="margin-inline-start:auto;font-size:10.5px;padding:4px 9px">' + (ar ? '⬇ تصدير' : '⬇ Export') + '</button>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px;margin-block-end:6px">' +
+        '<select id="pfSort" class="cc-sel" style="font-size:11px;padding:4px 6px;flex:1 1 auto;min-width:0" aria-label="' + (ar ? 'ترتيب المراكز' : 'Sort positions') + '">' +
           ['pl','loss','weight','name'].map(k => '<option value="' + k + '"' + (pfSortGet() === k ? ' selected' : '') + '>' +
             ({pl: ar ? 'أكبر ربح' : 'Top gain', loss: ar ? 'أكبر خسارة' : 'Top loss', weight: ar ? 'أكبر وزن' : 'Top weight', name: ar ? 'أبجدي' : 'A-Z'})[k] + '</option>').join('') +
         '</select>' +
+        '<button class="btn" id="pfClearAll" style="flex:0 0 auto;font-size:10.5px;padding:4px 9px;color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,var(--line))">' + (ar ? 'امسح الكل' : 'Clear all') + '</button>' +
       '</div>' +
       sortPositions(st.open).map(p => {
         const q = qOf(p.ticker), last = (q.last != null ? q.last : p.avg);
@@ -5044,6 +5103,18 @@ function screenPortfolio(){
               '<div class="dim" style="font-size:10px;opacity:.75">' +
                 ((p.added || p.opened) ? ((ar ? 'أُضيف ' : 'Added ') + esc(String(p.added || p.opened).slice(0, 10))) : (ar ? 'غير مؤكد — مش مسجّل تاريخ إضافته' : 'Unconfirmed — no date recorded')) +
               '</div>' +
+              (function(){
+                const sl = Number(p.sl) || 0, tp = Number(p.tp) || 0;
+                if(!sl && !tp) return '';
+                const hit = (sl && last <= sl) ? 'sl' : ((tp && last >= tp) ? 'tp' : '');
+                const near = (sl && last <= sl * 1.02) ? 'sl' : ((tp && last >= tp * 0.98) ? 'tp' : '');
+                const col = near === 'sl' ? 'var(--down)' : (near === 'tp' ? 'var(--up)' : 'var(--dim)');
+                return '<div style="font-size:10px;color:' + col + ';font-weight:700">' +
+                  (sl ? (ar ? 'وقف ' : 'stop ') + fmt(sl) : '') + (sl && tp ? ' · ' : '') + (tp ? (ar ? 'هدف ' : 'target ') + fmt(tp) : '') +
+                  (hit === 'sl' ? (ar ? ' — ضرب الوقف' : ' — stop hit') : hit === 'tp' ? (ar ? ' — حقق الهدف' : ' — target hit') :
+                    near === 'sl' ? (ar ? ' — قرب الوقف' : ' — near stop') : near === 'tp' ? (ar ? ' — قرب الهدف' : ' — near target') : '') +
+                '</div>';
+              })() +
             '</div>' +
           '</a>' +
           '<div style="text-align:end;flex:0 0 auto">' +
@@ -5051,6 +5122,7 @@ function screenPortfolio(){
             '<div class="' + c + '" style="font-size:11.5px;font-weight:700"><span class="num">' + (pl >= 0 ? '+' : '') + money(pl) + ' (' + (pctPl >= 0 ? '+' : '') + pctPl.toFixed(1) + '%)</span></div>' +
             '<div class="dim" style="font-size:10.5px">' + (ar ? 'وزن ' : 'weight ') + '<span class="num">' + wt.toFixed(1) + '%</span></div>' +
             '<div style="display:flex;gap:5px;justify-content:flex-end;margin-top:5px">' +
+              '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfsltp="' + p.id + '">' + (ar ? 'وقف/هدف' : 'Stop/Target') + '</button>' +
               '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfavg="' + p.qty + ':' + p.avg + ':' + last + '">' + (ar ? 'تعديل متوسط' : 'Average') + '</button>' +
               '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfsell="' + p.id + '">' + t('sell') + '</button>' +
               '<button class="btn" style="padding:3px 8px;font-size:10.5px;color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,var(--line))" data-pfdel="' + p.id + '">' + (ar ? 'حذف' : 'Delete') + '</button>' +
@@ -5154,12 +5226,27 @@ function screenPortfolio(){
   ['avgQ1','avgP1','avgQ2','avgP2'].forEach(id => { const el = document.getElementById(id); if(el) el.oninput = updAvg; });
   updAvg();
   ['pfAddBtn','pfAddBtn2'].forEach(id => { const el = document.getElementById(id); if(el) el.onclick = () => openAddPos(); });
+  document.querySelectorAll('[data-pfsltp]').forEach(b => b.onclick = () => openLevelsSheet(b.getAttribute('data-pfsltp')));
   document.querySelectorAll('[data-pfsell]').forEach(b => b.onclick = () => openSell(b.getAttribute('data-pfsell')));
   document.querySelectorAll('[data-pfdel]').forEach(b => b.onclick = () => {
     if(pfDelPos(b.getAttribute('data-pfdel'))) route();
   });
   const sortSel = document.getElementById('pfSort');
   if(sortSel) sortSel.onchange = () => { pfSortSet(sortSel.value); route(); };
+  const csvBtn = document.getElementById('pfCsv');
+  if(csvBtn) csvBtn.onclick = () => {
+    const rows = [['Ticker','Name','Qty','Avg','Last','Stop','Target','P/L','P/L %','Added']];
+    sortPositions(getPort()).forEach(p => {
+      const q = qOf(p.ticker) || {}, last = q.last;
+      const pl = (last != null && p.avg) ? (last - p.avg) * p.qty : null;
+      const plp = (last != null && p.avg) ? (last / p.avg - 1) * 100 : null;
+      rows.push([p.ticker, symName(p.ticker), p.qty, p.avg, last != null ? last : '',
+        (Number(p.sl) || ''), (Number(p.tp) || ''),
+        pl != null ? pl.toFixed(2) : '', plp != null ? plp.toFixed(2) : '',
+        String(p.added || p.opened || '').slice(0, 10)]);
+    });
+    csvDownload('alfachart-portfolio-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
+  };
   /* clearing the portfolio is his call alone, and it takes a second tap to mean it */
   const clr = document.getElementById('pfClearAll');
   if(clr) clr.onclick = () => {
@@ -5231,7 +5318,8 @@ async function screenSignals(){
   const cfg = radarCfg();
   const head = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
     '<b>' + (ar ? 'سجل الإشارات' : 'Signal Log') + '</b>' +
-    '<button class="iconbtn" id="rsToggle" style="margin-inline-start:auto" aria-label="' + (ar ? 'إعدادات الرادار' : 'Radar settings') + '">⚙</button></div>';
+    '<button class="iconbtn" id="rsCsv" style="margin-inline-start:auto" aria-label="' + (ar ? 'تصدير CSV' : 'Export CSV') + '">⬇</button>' +
+    '<button class="iconbtn" id="rsToggle" aria-label="' + (ar ? 'إعدادات الرادار' : 'Radar settings') + '">⚙</button></div>';
 
   /* --- the settings card: scope, times, and what a signal carries --- */
   const chip = (on, label, attrs) => '<button class="pill ' + (on ? '' : 'flat') + '" ' + attrs +
@@ -5277,10 +5365,10 @@ async function screenSignals(){
       return chips +
         '<div style="display:flex;gap:6px;margin-block-start:8px">' +
           '<input id="rsPreName" placeholder="' + (ar ? 'اسم الفلتر (مثال: قائمتي — إغلاق)' : 'Filter name') + '" style="flex:1 1 auto;min-width:0;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:12px">' +
-          '<button class="btn" id="rsPreSave" style="flex:0 0 auto;padding:9px 12px">' + (ar ? 'احفظ الحالي' : 'Save current') + '</button>' +
+          '<button class="btn" id="rsPreSave" style="flex:0 0 auto;padding:9px 12px">' + (ar ? 'احفظ كفلتر' : 'Save as filter') + '</button>' +
         '</div>';
     })() +
-    '<button class="btn" id="rsSave" style="margin-block-start:12px;width:100%">' + (ar ? 'حفظ' : 'Save') + '</button>' +
+    '<button class="btn" id="rsSave" style="margin-block-start:12px;width:100%">' + (ar ? 'تم — طبّق الإعداد' : 'Done — apply settings') + '</button>' +
     liveTxt + '</div>';
 
   const note = '<div class="dim" style="font-size:11.5px;line-height:1.6;margin-block:4px 8px">' +
@@ -5314,6 +5402,14 @@ async function screenSignals(){
   $('#view').innerHTML = head + note + settings + (days.length ? rows :
     '<div class="empty">' + (ar ? 'لسه مفيش فحص متسجل — أول تشغيل هيتحفظ هنا' : 'No scan logged yet') + '</div>');
 
+  const csvS = document.getElementById('rsCsv');
+  if(csvS) csvS.onclick = () => {
+    const out = [['Date','Slot','Setups','Ticker','Reason']];
+    days.forEach(x => {
+      itemsOf(x).forEach(it => out.push([x.date || '', x.slot || '', x.count != null ? x.count : '', it.t || '', it.why || '']));
+    });
+    csvDownload('alfachart-signals-' + new Date().toISOString().slice(0, 10) + '.csv', out);
+  };
   const tg = document.getElementById('rsToggle');
   if(tg) tg.onclick = () => { RADAR_OPEN = !RADAR_OPEN; screenSignals(); };
   document.querySelectorAll('[data-sig-more]').forEach(b => b.onclick = () => {
