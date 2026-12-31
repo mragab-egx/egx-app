@@ -799,8 +799,10 @@
   @media (max-width:430px){
     .rngbar{gap:5px}
     .rngrow{gap:3px}
-    /* eight chips do not fit 390: the row wraps instead of scrolling «5 سنين» out of sight */
-    .rngbar .rngchips{gap:3px;flex-wrap:wrap;overflow:visible;row-gap:4px;padding-inline:0}
+    /* one row that slides sideways: wrapping put «سنة» and «5 سنين» on a second line */
+    .rngbar .rngchips{gap:3px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:0;
+      scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+    .rngbar .tf{scroll-snap-align:start}
     .rngbar .tf{font-size:11px;padding:6px 6px;min-height:32px;letter-spacing:0}
     .ctbtn{min-width:32px;height:32px;padding:0 4px}
     .ctbtn::after{inset:-6px -2px}
@@ -1406,7 +1408,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '492 · ليبلات أعلى/أدنى على الشارت بقت جوه البانة (padding) + كاش 492';
+window.__PREVIEW_ROUND__ = '493 · شيلنا ليبلات أعلى/أدنى من الشارت + شريط الفريمات دور واحد بيتزحلق';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7498,9 +7500,9 @@ function kcMount(bars, tk, height){
          character is clipped on a phone: a little padding inside the label keeps it whole */
       KC.setStyles({ candle: { type: (ctNow === 'line' ? 'area' : 'candle_solid'),
         priceMark: {
-          high: { text: { paddingLeft: 9, paddingRight: 5 } },
-          low: { text: { paddingLeft: 9, paddingRight: 5 } },
-          last: { text: { paddingLeft: 9, paddingRight: 5 } }
+          high: { show: false },
+          low: { show: false },
+          last: { show: true, text: { paddingLeft: 9, paddingRight: 5 } }
         } } });
     } catch(e){}
     KC.setSymbol({ ticker: tk });
