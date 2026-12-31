@@ -1,5 +1,5 @@
 {
- "updated": 1798722163,
+ "updated": 1798723008,
  "sources": [
   {
    "tab": "eg",
@@ -16,7 +16,7 @@
    "source": "hapijournal.com",
    "url": "https://hapijournal.com/category/%D8%B3%D9%88%D9%82-%D9%85%D8%A7%D9%84/feed/",
    "fetched": 10,
-   "kept": 9,
+   "kept": 10,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -45,8 +45,8 @@
    "tab": "eg",
    "source": "Google News",
    "url": "https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&hl=ar&gl=EG&ceid=EG:ar",
-   "fetched": 100,
-   "kept": 5,
+   "fetched": 101,
+   "kept": 4,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -136,7 +136,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_1.rss",
    "fetched": 10,
-   "kept": 0,
+   "kept": 1,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -146,7 +146,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_25.rss",
    "fetched": 10,
-   "kept": 10,
+   "kept": 9,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
