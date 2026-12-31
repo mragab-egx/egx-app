@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '392 · كرت الفرصة بيقول متوسط قيمة التداول ويعلم على السيولة الضعيفة';
+window.__PREVIEW_ROUND__ = '393 · نوافذ المؤشرات على نفس المحور ونفس عرض السعر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8213,6 +8213,19 @@ async function drawStock(tk, keepRange){
       charts.forEach(o => { if(o !== c){ try { o.timeScale().setVisibleLogicalRange(r); } catch(e){} } });
       STK.syncing = false;
     }));
+    /* subscribing only carries changes made after a pane exists: a pane is created after the
+       main chart already has its range, so it starts at its own fitContent and the two axes
+       end on different days until somebody scrolls. The main range is pushed once, here. */
+    try {
+      const r0 = main.timeScale().getVisibleLogicalRange();
+      if(r0) charts.forEach(c => { if(c !== main){ try { c.timeScale().setVisibleLogicalRange(r0); } catch(e){} } });
+    } catch(e){}
+    /* and the plot area has to start at the same x, or the candles sit over a different stretch
+       of time than the histogram under them: the price axis width is copied to every pane */
+    try {
+      const w0 = Math.ceil(main.priceScale('right').width() || 0);
+      if(w0 > 0) charts.forEach(c => { if(c !== main){ try { c.applyOptions({ rightPriceScale:{ minimumWidth:w0 } }); } catch(e){} } });
+    } catch(e){}
   }
   STK.charts = charts;
   /* the read card lives on the stock page itself, not inside #anaBox (which the fullscreen chart hides) */
