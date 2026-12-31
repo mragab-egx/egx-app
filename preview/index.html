@@ -116,7 +116,12 @@
     body.gdet .th-pb .th-lbl, body.on-detail .th-pb .th-lbl{grid-area:lbl}
     body.gdet .th-pb .th-price, body.on-detail .th-pb .th-price{grid-area:price}
     body.gdet .th-pb .th-chg, body.on-detail .th-pb .th-chg{grid-area:chg;margin-block-start:0}
-    body.gdet .th-price, body.on-detail .th-price{font-size:clamp(22px,6.6vw,28px)}
+    /* the standalone logo left a dead gap beside a small price: on a phone the card is the price,
+       so the logo goes and the number takes the width it needs */
+    body.gdet .th-prow .th-logo-wrap, body.on-detail .th-prow .th-logo-wrap{display:none}
+    body.gdet .th-pb, body.on-detail .th-pb{width:100%}
+    body.gdet .th-price, body.on-detail .th-price{font-size:clamp(30px,10vw,40px)}
+    body.gdet .th-price .num, body.on-detail .th-price .num{font-size:clamp(30px,10vw,40px)}
     body.gdet .th-logo-wrap, body.on-detail .th-logo-wrap{width:30px;height:30px}
     body.gdet .simplewrap, body.on-detail .simplewrap{height:220px;min-height:220px;max-height:220px;margin-block:6px 4px;overflow:hidden}
     body.gdet .chartwrap, body.on-detail .chartwrap{height:220px}
@@ -1289,7 +1294,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '446 · الذهب والفضة ٢٤/٥ لايف · سطر القراءة بترتيب ثابت';
+window.__PREVIEW_ROUND__ = '447 · بادج الشارت = السعر الحالي · كارت أوسع · من غير «مؤشر»';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2094,6 +2099,17 @@ function sessionStamp(){
   const base = d ? (LANG === 'ar' ? 'جلسة ' + d : 'Session ' + d) : '';
   const lv = liveChip();
   return [base, lv].filter(Boolean).join(' · ');
+}
+function assetLabel(){
+  /* gold is not an index and a crypto pair is not a stock: the screen names the thing it is
+     showing instead of calling everything a «مؤشر» */
+  try {
+    if(typeof GOPEN !== 'undefined' && GOPEN && S && S.global){
+      const r = S.global.find(x => x.symbol === GOPEN.sym);
+      if(r) return LANG === 'ar' ? (r.name_ar || GOPEN.short) : (r.name_en || GOPEN.short);
+    }
+  } catch(e){}
+  return (LANG === 'ar') ? 'الاسم ده' : 'this name';
 }
 function slText(st, mk){
   const d = sessionDateTxt();
@@ -7089,13 +7105,21 @@ function kcMount(bars, tk, height){
             const lb = dl && dl.length ? dl[dl.length - 1] : null;
             if(!lb){ bd.style.display = 'none'; return; }
             /* this engine takes the value as {value} and answers {y} inside the chart box */
-            const px = KC.convertToPixel ? KC.convertToPixel({ value: lb.close }, { paneId: 'candle_pane' }) : null;
+            /* the badge is the number he compares with the header: when the feed carries a live
+               price for this instrument the badge shows it, not the close of a finished candle */
+            let livePx = null;
+            try {
+              const gs2 = (typeof GOPEN !== 'undefined' && GOPEN) ? GOPEN.sym : null;
+              if(gs2){ const row2 = (S.global || []).find(x => x.symbol === gs2); if(row2 && row2.live && row2.last != null) livePx = Number(row2.last); }
+            } catch(e){}
+            const shownPx = (livePx != null && isFinite(livePx)) ? livePx : lb.close;
+            const px = KC.convertToPixel ? KC.convertToPixel({ value: shownPx }, { paneId: 'candle_pane' }) : null;
             const y = (px && typeof px === 'object') ? px.y : px;
             if(y == null || !isFinite(y)){ bd.style.display = 'none'; return; }
-            const up = (lb.close >= lb.open);
+            const up = (livePx != null) ? (shownPx >= lb.close) : (lb.close >= lb.open);
             const cEl = document.getElementById('kcChart');
             const off = cEl ? (cEl.offsetTop || 0) : 0;
-            bd.textContent = fmt(lb.close);
+            bd.textContent = fmt(shownPx);
             bd.style.top = Math.round(off + y) + 'px';
             bd.style.background = up ? '#16A34A' : '#DC2626';
             bd.style.display = 'block';
@@ -7176,7 +7200,9 @@ function kcMount(bars, tk, height){
     if(idxChart && strip){
       const n = document.createElement('div');
       n.style.cssText = 'font-size:9.5px;color:#94A3B8;padding:0 2px 2px;direction:' + (LANG === 'ar' ? 'rtl' : 'ltr');
-      n.textContent = (LANG === 'ar') ? 'فوليوم المؤشر مش متاح من المصدر على الفريم ده' : 'Index volume is not available from the source on this frame';
+      n.textContent = (typeof GOPEN !== 'undefined' && GOPEN)
+        ? (LANG === 'ar' ? ('فوليوم ' + assetLabel() + ' مش متاح من المصدر على الفريم ده') : 'Volume is not available from the source on this frame')
+        : ((LANG === 'ar') ? 'فوليوم المؤشر مش متاح من المصدر على الفريم ده' : 'Index volume is not available from the source on this frame');
       strip.parentNode.insertBefore(n, strip.nextSibling);
     }
     /* the engine hands back a timestamp that is the bar's own time in the chart's timezone,
@@ -7251,7 +7277,14 @@ function kcMount(bars, tk, height){
           : ((S.quotes || {})[tk] || null);
         if(isLastBar && curQ && curQ.last != null && d.close != null && Math.abs(curQ.last - d.close) > 0.005){
           const pc = (curQ.change_pct != null) ? curQ.change_pct : null;
-          nowBit = '<span style="opacity:.9">' + (LANG === 'ar' ? 'والسعر الحالي ' : 'now ') +
+          /* the newest price is not inside the last candle: say the bar is complete, then the
+             price, so the two numbers on the screen explain each other */
+          let todayDm = '';
+          try { const s2 = new Date().toLocaleDateString('en-GB', { timeZone:'Africa/Cairo' }); const p2 = s2.split('/'); todayDm = p2[0] + '/' + p2[1]; } catch(e){}
+          const barLbl = barLabel(d.timestamp);
+          const doneTxt = (barLbl && barLbl !== todayDm)
+            ? ((LANG === 'ar' ? 'آخر شمعة مكتملة ' : 'last complete bar ') + barLbl + ' · ') : '';
+          nowBit = '<span style="opacity:.9">' + doneTxt + (LANG === 'ar' ? 'والسعر الحالي ' : 'now ') +
             '<span class="num">' + f(curQ.last) + '</span>' + (pc != null ? ' <span class="num">(' + (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%)</span>' : '') + '</span>';
         }
       } catch(e){}
@@ -7885,7 +7918,7 @@ async function drawStock(tk, keepRange){
       if(sn){
         const isIdx = STK.isIdx || STK.isGlobal || (typeof GOPEN !== 'undefined' && GOPEN);
         sn.textContent = (LANG === 'ar')
-          ? (isIdx ? 'مفيش بيانات ساعية للمؤشر — معروض يومي' : 'مفيش بيانات ساعية للسهم — معروض يومي')
+          ? (isIdx ? (GOPEN ? ('مفيش بيانات ساعية لـ' + assetLabel() + ' — معروض يومي') : 'مفيش بيانات ساعية للمؤشر — معروض يومي') : 'مفيش بيانات ساعية للسهم — معروض يومي')
           : (isIdx ? 'No hourly data for this instrument — showing daily' : 'No hourly data for this stock — showing daily');
         sn.style.display = 'block';
       }
@@ -8384,7 +8417,7 @@ async function drawStock(tk, keepRange){
     if(intraFallback){
       const noHourly = (STK && (STK.isIdx || STK.isGlobal)) || (typeof GOPEN !== 'undefined' && GOPEN);
       vn.textContent = noHourly
-        ? (LANG === 'ar' ? 'مفيش بيانات ساعية للمؤشر — معروض يومي' : 'No hourly data for this instrument — showing daily')
+        ? (LANG === 'ar' ? ((typeof GOPEN !== 'undefined' && GOPEN) ? ('مفيش بيانات ساعية لـ' + assetLabel() + ' — معروض يومي') : 'مفيش بيانات ساعية للمؤشر — معروض يومي') : 'No hourly data for this instrument — showing daily')
         : (LANG === 'ar' ? 'مفيش بيانات ساعية للسهم — معروض يومي' : 'No hourly data for this stock — showing daily');
       vn.style.display = 'block';
     }
