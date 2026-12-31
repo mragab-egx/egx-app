@@ -1254,7 +1254,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '398 · السوق العالمي بياخد الأحدث من المصدرين';
+window.__PREVIEW_ROUND__ = '399 · تاسي رجع للتاب بوقته';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2192,6 +2192,8 @@ function rowHtmlMine(r){
    one keeps its own date and clock. Nothing here borrows the EGX session stamp */
 function gPad(n){ return String(n).padStart(2,'0'); }
 function gAsOf(g){
+  /* the worker stamps mt; a row that came from quotes.json carries t instead */
+  if(g && !g.mt && g.t) g.mt = g.t;
   if(!g || !g.mt) return '';
   const d = new Date(g.mt * 1000);
   if(isNaN(d.getTime())) return '';
