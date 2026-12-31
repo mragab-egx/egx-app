@@ -1341,7 +1341,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '467 · زر نوع الشموع برسمة النوع نفسه';
+window.__PREVIEW_ROUND__ = '468 · التوزيعات من مصدر واحد: كوبونات ١٢ شهر على السعر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1545,6 +1545,28 @@ const CT_P = {
   stepline:'<path d="M2 10.4h2.6V7.2h3V4.6H12"/>',
   area:'<path d="M2 10.4 5.4 6.6 8.2 8.6 12 3.4"/><path d="M2 10.4 5.4 6.6 8.2 8.6 12 3.4v3H2z" fill="currentColor" stroke="none" opacity=".35"/>'
 };
+/* one authority for a stock's dividend yield: the cash coupons actually paid in the last twelve
+   months over today's price. The source's own dividend_yield adds the last two coupons whatever
+   their dates — that is how AMOC read 10.7% while its page said 3.6% */
+function stockDivYield(tk){
+  try {
+    if(!tk) return null;
+    let px = null;
+    const q = (S && S.quotes) ? S.quotes[tk] : null;
+    if(q && q.last != null) px = q.last;
+    if(px == null){ const ir = (S.indices || []).find(x => x.code === tk); if(ir && ir.value != null) px = ir.value; }
+    if(px == null){ const g = (S.global || []).find(x => x.symbol === tk); if(g && g.last != null) px = g.last; }
+    const hist = ((S && S.divs && S.divs[tk]) || []).filter(h => h && h.coupon != null && (h.type || 'cash') === 'cash');
+    const now = Date.now(), yr = now - 365 * 86400000;
+    let sum = 0;
+    hist.forEach(h => {
+      const d = Date.parse(String(h.payout_start || h.last_cum_date || ''));
+      if(isFinite(d) && d <= now && d >= yr) sum += Number(h.coupon || 0);
+    });
+    if(px > 0 && sum > 0) return sum / px * 100;
+  } catch(e){}
+  return null;
+}
 function ctGlyph(k, sz){
   const w = sz || 14;
   return '<svg class="ctg" viewBox="0 0 14 14" width="' + w + '" height="' + w + '" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (CT_P[k] || CT_P.candles) + '</svg>';
@@ -2460,7 +2482,10 @@ function filtered(){
       if(r.status === 'suspended') return false;
       const q = S.quotes[r.ticker] || {};
       const fd = (S.fund && S.fund[r.ticker]) || {};
-      if(S.scrPreset === 'value') return fd.pe > 0 && fd.pe <= 9 && (fd.dividend_yield || 0) >= 6 && (fd.net_income_ttm || 0) > 0;
+      if(S.scrPreset === 'value'){
+        const dyv = (stockDivYield(r.ticker) != null) ? stockDivYield(r.ticker) : (fd.dividend_yield || 0);
+        return fd.pe > 0 && fd.pe <= 9 && dyv >= 6 && (fd.net_income_ttm || 0) > 0;
+      }
       if(S.scrPreset === 'surge') return ((q.value || 0) > 0 || (q.volume || 0) > 0) && (q.change_pct || 0) > 0;
       if(S.scrPreset === 'hi52') return q.last != null && fd.high_52w > 0 && q.last >= fd.high_52w * 0.90;
       if(S.scrPreset === 'lo52') return q.last != null && fd.low_52w > 0 && q.last <= fd.low_52w * 1.15;
@@ -2476,7 +2501,7 @@ function filtered(){
   const ch = (r) => { const q = S.quotes[r.ticker] || {}; return q.change_pct == null ? -1e9 : q.change_pct; };
   const bars = (r) => (S.quotes[r.ticker] || {}).bars || 0;
   const tv = (r) => tvOf(r.ticker);
-  const dy = (r) => ((S.fund && S.fund[r.ticker]) || {}).dividend_yield || 0;
+  const dy = (r) => { const v = stockDivYield(r.ticker); return (v != null) ? v : (((S.fund && S.fund[r.ticker]) || {}).dividend_yield || 0); };
   if(S.scrPreset === 'value' && S.sort === 'default') list.sort((a,b) => dy(b) - dy(a));
   else if(S.sort === 'change') list.sort((a,b) => ch(b) - ch(a));
   else if(S.sort === 'bars') list.sort((a,b) => bars(b) - bars(a));
@@ -3980,7 +4005,7 @@ function openScreener(){
       if(p === 'hi52' && fd.high_52w > 0 && q.last != null) w.push((ar ? 'قمة ٥٢ أسبوع · −' : '52W high · −') + L(Math.abs(Math.round((q.last / fd.high_52w - 1) * 100)) + '%'));
       /* the radar reads in words, not in pounds: no turnover figure, no share count */
       if(p === 'surge'){ const tv = tvOf(r.ticker); if(tv > 0) w.push((ar ? 'تداول نشط' : 'Actively traded')); }
-      if(p === 'value'){ if(fd.dividend_yield) w.push((ar ? 'توزيعات ' : 'Yield ') + L(fd.dividend_yield.toFixed(1) + '%')); if(fd.pe) w.push((ar ? 'مكرر ' : 'P/E ') + L(fd.pe.toFixed(1))); }
+      if(p === 'value'){ const _dyv = (stockDivYield(r.ticker) != null) ? stockDivYield(r.ticker) : fd.dividend_yield; if(_dyv) w.push((ar ? 'توزيعات ' : 'Yield ') + L(_dyv.toFixed(1) + '%')); if(fd.pe) w.push((ar ? 'مكرر ' : 'P/E ') + L(fd.pe.toFixed(1))); }
       if(p === 'cash') w.push(ar ? 'صافي نقد موجب' : 'Net cash positive');
       if(S.scrDir === 'up' && (q.change_pct || 0) > 0) w.push((ar ? 'رابح +' : 'Gainer +') + L(q.change_pct.toFixed(2) + '%'));
       if(S.scrDir === 'down' && (q.change_pct || 0) < 0) w.push((ar ? 'خاسر ' : 'Loser ') + L(q.change_pct.toFixed(2) + '%'));
@@ -8035,15 +8060,7 @@ async function drawStock(tk, keepRange){
       }
       /* the coupons actually paid in the last year over today's price: the source's own yield
          added the last two coupons whatever their dates (AMOC read 10.7% against 3.6%) */
-      const divHist = ((typeof S !== 'undefined' && S.divs && S.divs[tk]) || []).filter(h => h && h.coupon != null && (h.type || 'cash') === 'cash');
-      const _now = Date.now(), _yr = _now - 365 * 86400000;
-      const divRecent = divHist.filter(h => {
-        const d = Date.parse(String(h.payout_start || h.last_cum_date || ''));
-        return isFinite(d) && d <= _now && d >= _yr;
-      });
-      const _px = (S.quotes && S.quotes[tk] && S.quotes[tk].last) || pxLast || null;
-      const divYear = divRecent.reduce((a, h) => a + Number(h.coupon || 0), 0);
-      const divCalc = (_px && divYear > 0) ? (divYear / _px * 100) : null;
+      const divCalc = stockDivYield(tk);
       if(fd.pays_dividends === true){
         const _dy = divCalc != null ? divCalc : fd.dividend_yield;
         pills.push('<span class="fin-pill ok">✓ ' + (ar ? 'توزّع أرباح' : 'Pays Dividends') + (_dy > 0 ? ' · ' + num(_dy.toFixed(1) + '%') : '') + '</span>');
