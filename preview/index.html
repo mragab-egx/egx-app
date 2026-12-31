@@ -1289,7 +1289,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '444 · الذهب والفضة ٢٤/٥ لايف · كاش جديد · من غير سطر مصدر';
+window.__PREVIEW_ROUND__ = '445 · الذهب والفضة ٢٤/٥ لايف · الشريط بيلف · من غير سطر مصدر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1967,7 +1967,7 @@ async function loadLive(){
       x.value = row.c;
       if(row.chg != null) x.change_pct = row.chg;
     });
-    document.querySelectorAll('[data-sl]').forEach(el => { el.lastChild.nodeValue = slText(el.getAttribute('data-sl')); });
+    document.querySelectorAll('[data-sl]').forEach(el => { el.lastChild.nodeValue = slText(el.getAttribute('data-sl'), el.getAttribute('data-mk') || 'egx'); });
     try {
       const rb = await fetch('../data/egx/live_bars.json?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' });
       if(rb.ok){
@@ -2095,7 +2095,7 @@ function sessionStamp(){
   const lv = liveChip();
   return [base, lv].filter(Boolean).join(' · ');
 }
-function slText(st){
+function slText(st, mk){
   const d = sessionDateTxt();
   const lv = liveChip();
   const tail = lv ? ' · ' + lv : '';
@@ -2141,7 +2141,7 @@ function slText(st){
 }
 function sessionLight(mk){
   const st = sessionState(mk);
-  return '<span class="sl ' + st + '" data-sl="' + st + '" data-mk="' + (mk || 'egx') + '"><span class="dot"></span>' + slText(st) + '</span>';
+  return '<span class="sl ' + st + '" data-sl="' + st + '" data-mk="' + (mk || 'egx') + '"><span class="dot"></span>' + slText(st, mk) + '</span>';
 }
 function sessionTick(){
   document.querySelectorAll('[data-sl]').forEach(el => {
@@ -2150,7 +2150,7 @@ function sessionTick(){
     if(el.getAttribute('data-sl') === st) return;
     el.setAttribute('data-sl', st);
     el.className = 'sl ' + st;
-    el.lastChild.nodeValue = slText(st);
+    el.lastChild.nodeValue = slText(st, mk);
   });
 }
 try { setInterval(sessionTick, 30000); } catch(e){}
