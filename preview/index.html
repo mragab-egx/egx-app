@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '437 · مفيش أصفار في قراءة الشمعة';
+window.__PREVIEW_ROUND__ = '438 · V1/V2 بس · مفيش سطر مصدر · فوليوم مش منشور';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1820,10 +1820,8 @@ function gMktInfo(sym){
 function gSourceLine(sym){
   const ar = (LANG === 'ar');
   const row = (S && S.global) ? S.global.find(x => x.symbol === sym) : null;
-  /* a crypto price is read live from CoinGecko while the page is open: say so, not «Yahoo» */
-  if(row && row.live){
-    return '<div class="gsrc">' + (ar ? 'المصدر: CoinGecko (لحظي) · التغير على الإغلاق السابق' : 'Source: CoinGecko (live) · change vs previous close') + '</div>';
-  }
+  /* the source line is for us, not for him: nothing about Yahoo or the feed is printed on screen */
+  return '';
   const m = (S && S.gmeta) || {};
   const raw = m.source ? String(m.source) : '';
   const src = /yahoo/i.test(raw) ? 'Yahoo Finance' : (raw || (ar ? 'مصدر غير معروف' : 'unknown source'));
@@ -6253,7 +6251,7 @@ async function shalCardInto(hostId, tk){
     const host = document.getElementById(hostId); if(!host || !tk) return;
     const d = await shalData(); const r = d[tk];
     if(!r){
-      /* شلبوكة is computed for stocks only: on an index or a global instrument the card still
+      /* V1 is computed for stocks only: on an index or a global instrument the card still
          appears, and says why it carries no verdict instead of leaving one version on the page */
       if(document.getElementById('shalCard')) return;
       if(STK && (STK.isIdx || STK.isGlobal)){
@@ -6261,8 +6259,8 @@ async function shalCardInto(hostId, tk){
           '<div class="goba-card" id="shalCard"><div class="gr-hd"><span class="gr-name">Alpha Analyze V1</span>' +
           '<span class="gr-state flat">' + (LANG === 'ar' ? 'مش محسوبة' : 'not computed') + '</span></div>' +
           '<div class="gr-line dim">' + (LANG === 'ar'
-            ? 'نسخة شلبوكة بتتحسب على الأسهم بس — المؤشرات والأصول العالمية مش في جدولها، فمفيش حكم من غير رقم.'
-            : 'The V1 (Shalboka) read is computed for stocks only — indices and global instruments are not in its table, so there is no verdict rather than an invented one.') + '</div></div>');
+            ? 'V1 بتتحسب على الأسهم بس — المؤشرات والأصول العالمية مش في جدولها، فمفيش حكم من غير رقم.'
+            : 'V1 is computed for stocks only — indices and global instruments are not in its table, so there is no verdict rather than an invented one.') + '</div></div>');
       }
       return;
     }
@@ -7214,7 +7212,9 @@ function kcMount(bars, tk, height){
       const tail = chgHtml ? (' \u00b7 <span style="opacity:.7">' + frameWord + '</span> ' + chgHtml.replace(/^\s+/, '')) : '';
       strip.innerHTML = ds + ' <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' +
         pair('O', f(d.open)) + ' \u00b7 ' + pair('H', f(d.high)) + ' \u00b7 ' + pair('L', f(d.low)) + ' \u00b7 ' +
-        pair('C', f(d.close)) + ' \u00b7 ' + pair('V', fv(d.volume)) + tail + '</span>';
+        pair('C', f(d.close)) + ' \u00b7 ' +
+        /* a market that publishes no volume is not a zero: it says so */
+        pair('V', (d.volume > 0) ? fv(d.volume) : (LANG === 'ar' ? 'مش منشور' : 'n/a')) + tail + '</span>';
     };
     /* the engine's own crosshair action fires on touch too and overwrites the line with the last
        bar, so the line is driven by the finger itself (below) and by the mouse on a desktop */
@@ -13468,9 +13468,6 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
             ce.className = 'th-chg ' + cls(pc);
             ce.innerHTML = '<span class="num">' + (pc > 0 ? '↗' : (pc < 0 ? '↙' : '→')) + ' ' + pct(pc) + '</span>';
           }
-          /* the source line has to say where this number came from the moment it changes */
-          const se = document.querySelector('.gsrc');
-          if(se) se.innerHTML = (LANG === 'ar' ? 'المصدر: CoinGecko (لحظي) · التغير على الإغلاق السابق' : 'Source: CoinGecko (live) · change vs previous close');
         }
         if(/^#\/global/.test(location.hash)) { try { screenGlobal(); } catch(e){} }
       } catch(e){}
