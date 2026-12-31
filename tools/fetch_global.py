@@ -9,6 +9,8 @@ INSTR = [
     ("^N225",  "نيكاي",           "index"),
     ("^HSI",   "هانج سنج",        "index"),
     ("000001.SS","شنغهاي",        "index"),
+    # the Saudi index the global tape carries
+    ("^TASI.SR", "تاسي",          "index"),
     ("^TNX",   "عائد ١٠ سنين",    "index"),
     ("^VIX",   "VIX",             "index"),
     ("GC=F",   "الذهب",           "commodity"),
