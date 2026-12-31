@@ -355,6 +355,12 @@
   #chart{height:300px;direction:ltr}
   .pane{height:0;overflow:hidden;direction:ltr;border-block-start:1px solid transparent}
   .pane.on{margin-block-start:0;border-block-start:1px solid var(--line)}
+  /* one engine at a time: the switch picks which card is on the page */
+  #gobaRead[data-ver="1"] > .goba-card{display:none}
+  #gobaRead[data-ver="2"] #shalCard{display:none}
+  .anav{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
+  .anav button{background:transparent;border:0;color:var(--dim);font:inherit;font-size:11px;font-weight:700;padding:4px 9px;cursor:pointer}
+  .anav button.on{background:var(--accent);color:#fff}
   .ana-sum{font-size:var(--f12);line-height:1.65;padding:0;margin:0;list-style:none}
   .ana-sum li{padding:5px 0;border-block-end:1px solid var(--line)}
   .ana-sum li:last-child{border-block-end:0;color:var(--dim);font-size:var(--f11)}
@@ -1341,7 +1347,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '468 · التوزيعات من مصدر واحد: كوبونات ١٢ شهر على السعر';
+window.__PREVIEW_ROUND__ = '469 · سويتش V1/V2 في ملخص التحليل';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6402,6 +6408,8 @@ async function shalCardInto(hostId, tk){
     if(scb) scb.onclick = () => openRiskCalc(tk, r.close, r.new_sl, r.new_tp[0]);
   } catch(e){}
 }
+/* which engine the page shows: V2 by default, and his choice is kept */
+function anaVerGet(){ try { return localStorage.getItem('ac-ana-ver') === '1' ? '1' : '2'; } catch(e){ return '2'; } }
 function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   const ar = (LANG === 'ar');
   /* a running session has a handful of candles and no history of its own: read the daily series
@@ -8704,6 +8712,7 @@ async function drawStock(tk, keepRange){
   if(ANA.on && abox){
     const lines = anaSummary(bars, ANA);
     abox.innerHTML = '<div class="card" style="margin-block-start:10px"><div class="kv" style="border-block-end:0;padding-block-start:0"><b style="font-size:var(--f14)">' + t('ana_summary') + '</b>' +
+      '<span class="anav" id="anaVer"><button data-anav="1" class="' + (anaVerGet() === '1' ? 'on' : '') + '">V1</button><button data-anav="2" class="' + (anaVerGet() === '2' ? 'on' : '') + '">V2</button></span>' +
       '<button class="btn" id="anaCfg" style="flex:0 0 auto;padding:6px 10px;font-size:11px">' + t('ana_settings') + '</button></div>' +
       '<div class="dim" style="font-size:10px;margin:-2px 0 6px">' + anaProvenance() + '</div>' +
       (function(){
@@ -8713,6 +8722,14 @@ async function drawStock(tk, keepRange){
       })() + '</div>';
     const cb = document.getElementById('anaCfg');
     if(cb) cb.onclick = () => anaSheet(tk);
+    try { const g0 = document.getElementById('gobaRead'); if(g0) g0.setAttribute('data-ver', anaVerGet()); } catch(e){}
+    const av = document.getElementById('anaVer');
+    if(av) av.querySelectorAll('[data-anav]').forEach(b => b.onclick = () => {
+      const v = b.getAttribute('data-anav');
+      try { localStorage.setItem('ac-ana-ver', v); } catch(e){}
+      av.querySelectorAll('[data-anav]').forEach(x => x.classList.toggle('on', x === b));
+      const g2 = document.getElementById('gobaRead'); if(g2) g2.setAttribute('data-ver', v);
+    });
   }
 }
 /* ---- fullscreen chart ---- */
