@@ -1240,7 +1240,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '367 · الشموع المصغّرة رجعت بين الاسم والسعر';
+window.__PREVIEW_ROUND__ = '368 · ساعة = ساعات الأسبوع · يوم = ٤ ساعات الشهر · أسبوع = أيام ٣ شهور';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6869,7 +6869,7 @@ function kcMount(bars, tk, height){
       try {
         const box = document.getElementById('kcChart');
         const w = box ? box.clientWidth : 0;
-        const n = data.length;
+        const n = (typeof STK !== 'undefined' && STK && STK.defWin) ? Math.min(STK.defWin, data.length) : data.length;
         if(!w || !n) return;
         const space = Math.max(1, Math.min(26, Math.floor((w - 62) / n)));
         KC.setBarSpace(space);
@@ -7271,7 +7271,7 @@ async function drawStock(tk, keepRange){
   const wantHourlyChip = (ANA.tf === '1D' || ANA.tf === '1W');
   /* the advanced chart uses the same chips, so it has to honour the same interval: an hourly
      chip there used to draw daily candles because this whole path was skipped in pro mode */
-  const wantSimpleIntra = (!STK.isIdx && !GOPEN && (ANA.tf === '1D' || ANA.tf === '1W'));
+  const wantSimpleIntra = (!STK.isIdx && !GOPEN && ANA.tf === '1D');
   if((rng.intra || wantSimpleIntra) && !STK.isIdx && !GOPEN){
     const intraKey = wantSimpleIntra ? 'h1' : ((srcKey === '60' || srcKey === '240') ? 'h1' : 'm15');
     const fetchTf = (intraKey === 'h1') ? '60' : '15';
@@ -7282,19 +7282,15 @@ async function drawStock(tk, keepRange){
     }
     if(iraw && iraw.t && iraw.t.length >= 2){
       /* a chip is an interval and a span, not a slice of the same daily series:
-         يوم = 1-hour candles across a week, أسبوع = 4-hour candles across a month */
-      const oneDay = (ANA.tf === '1D');
-      const allIntra = aggBars(iraw, wantSimpleIntra ? (oneDay ? '60' : '240') : srcKey);
-      if(wantSimpleIntra){
-        const sliced = sliceLastSessions(allIntra, oneDay ? 5 : 22);
-        /* early in the session there are only a few candles: draw what exists rather than
-           falling back to days under an hourly chip */
-        bars = (oneDay && sliced.length < 2) ? allIntra.slice(-10) : sliced;
-      } else {
-        /* an intraday chip is an interval and a span as well: the hour chip was drawing every
-           hourly bar we hold (120 of them), which on a phone is as dense as 15-minute candles */
-        bars = (srcKey === '60' || srcKey === '30' || srcKey === '15') ? sliceLastSessions(allIntra, 10) : allIntra;
-      }
+         يوم = four-hour candles across a month, and the hour chip = hourly candles across a week.
+         The chart is handed every bar we hold and opens on that span, so a finger can drag back
+         through the rest instead of hitting the end of a sliced window */
+      const allIntra = aggBars(iraw, wantSimpleIntra ? '240' : srcKey);
+      const winBars = wantSimpleIntra ? sliceLastSessions(allIntra, 22)
+                    : ((srcKey === '60' || srcKey === '30' || srcKey === '15') ? sliceLastSessions(allIntra, 5) : allIntra);
+      STK.defWin = winBars.length || allIntra.length;
+      bars = allIntra.slice();
+      if(!bars.length) bars = winBars.slice();
       bars.forEach((b, i) => { b.lastI = i; });
       indBars = bars;
       intraday = true;
@@ -9479,8 +9475,8 @@ const RANGES = {
   /* a chip is a candle interval plus a span, not a slice of the same daily series: the interval
      is what makes the candles readable, the span is what fills the screen with them */
   '1D':{agg:'D',days:22},
-  '1W':{agg:'D',days:10},
-  '1M':{agg:'D',days:92},         /* شهر: daily candles over three months */
+  '1W':{agg:'D',days:92},          /* أسبوع: daily candles over three months */
+  '1M':{agg:'W',days:365},        /* شهر: weekly candles over a year */
   '6M':{agg:'W',days:730},        /* ٦ شهور: weekly candles over two years */
   'YTD':{agg:'D',ytd:true},
   '1Y':{agg:'W',days:730},        /* سنة: weekly candles over two years */
