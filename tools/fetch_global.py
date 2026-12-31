@@ -44,9 +44,11 @@ def grab(sym, rng="1mo"):
     last = closes[-1]
     prev = closes[-2] if len(closes) > 1 else (res[0].get("meta") or {}).get("chartPreviousClose")
     spark = [round(c, 4) for c in closes[-20:]]
+    # the quote's own market time, so the row can say when this price was taken
+    mt = (res[0].get("meta") or {}).get("regularMarketTime")
     return {"last": round(last, 4), "prev_close": round(prev, 4),
             "change_pct": round((last - prev) / prev * 100, 2) if prev else None,
-            "spark": spark}
+            "spark": spark, "t": int(mt) if mt else None}
 
 def slug(sym):
     return sym.replace("^", "").replace("=", "").replace(".", "_")
