@@ -259,6 +259,8 @@
   /* the company name gets two lines when it needs them — the row is tall enough for both, so
      a two-line name does not make its row taller than the rest */
   .minerow .mr-nm{font-size:11.5px;line-height:1.28;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;max-width:100%}
+  .minerow .mr-spk{flex:0 0 auto;width:56px;display:flex;align-items:center;justify-content:center}
+  .minerow .mr-spk svg{width:56px;height:20px}
   .minerow .mr-num{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:end}
   .minerow .mr-px{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
   .minerow .mr-px i{font-style:normal;font-size:9.5px;font-weight:600;opacity:.65}
@@ -1238,7 +1240,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '366 · الكود فوق واسم الشركة كامل تحتيه في سطرين جنب اللوجو';
+window.__PREVIEW_ROUND__ = '367 · الشموع المصغّرة رجعت بين الاسم والسعر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2107,6 +2109,7 @@ function rowHtmlMine(r){
       '<span class="mr-tk ltr">' + esc(r.ticker) + '</span>' +
       '<span class="mr-nm" dir="auto" title="' + esc(rawName) + '">' + esc(name) + '</span>' +
     '</span>' +
+    '<span class="mr-spk">' + sparkSVG(q.spark, q.change_pct == null ? null : (q.change_pct === 0 ? 'flat' : q.change_pct > 0)) + '</span>' +
     '<span class="mr-num">' +
       '<span class="mr-px">' + (dead ? '—' : num(fmt(q.last)) + stale) + '<i> ' + t('egp_unit') + '</i></span>' +
       '<span class="mr-chg ' + (chg == null ? 'dim' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : 'dim'))) + '">' + arrow + ' ' + pctTxt + conf + '</span>' +
@@ -2127,6 +2130,7 @@ function rowHtmlGlobal(g){
       '<span class="mr-tk ltr">' + esc(ds) + '</span>' +
       '<span class="mr-nm" dir="auto">' + esc(LANG === 'ar' ? shortArName(gName(g) || ds) : (gName(g) || ds)) + '</span>' +
     '</span>' +
+    '<span class="mr-spk">' + sparkSVG(g.spark, g.change_pct == null ? null : (g.change_pct === 0 ? 'flat' : g.change_pct > 0)) + '</span>' +
     '<span class="mr-num">' +
       '<span class="mr-px">' + (g.last == null ? '—' : num(fmt(g.last))) + (u ? '<i> ' + u + '</i>' : '') + '</span>' +
       '<span class="mr-chg ' + (chg == null ? 'dim' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : 'dim'))) + '">' + arrow + ' ' + pctTxt + '</span>' +
