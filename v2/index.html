@@ -508,6 +508,15 @@
   .hm-sec{margin-block-start:16px}
   .hm-sh{font-size:13px;font-weight:700;color:var(--dim);margin-block-end:8px;display:flex;align-items:center;justify-content:space-between}
   .hm-grid{display:flex;flex-wrap:wrap;gap:4px}
+  /* a sector block: one card per sector, the change big enough to read without tapping */
+  .hm-sum{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;margin-block:2px 8px;color:var(--dim)}
+  .hm-sum b{color:var(--text);font-weight:600}
+  .hm-secgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hm-secblock{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:start;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+  .hm-secblock:active{background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+  .hm-secname{font-size:12px;font-weight:600;line-height:1.25}
+  .hm-secpct{font-size:17px;font-weight:700}
+  .hm-secmeta{font-size:10px;color:var(--dim)}
   .hm-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px;border-radius:8px;color:#fff;text-decoration:none;min-height:58px;min-width:68px;flex-grow:1;text-align:center;transition:transform .12s,filter .12s;overflow:hidden}
   .hm-tile:hover{filter:brightness(1.1);transform:scale(1.01)}
   .hm-tk{font-size:12px;font-weight:800;letter-spacing:.02em;line-height:1.15;direction:ltr}
@@ -1254,7 +1263,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '403 · ELEC بياخد المرجع المعدّل من الملف';
+window.__PREVIEW_ROUND__ = '405 · القطاعات بتفتح أسهمها والملخص فوق الخريطة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -12528,7 +12537,7 @@ async function screenGlobalDetail(sym){
 }
 
 /* ============ EGX Market Heatmap (#/heatmap) ============ */
-let HM_FILTER = 'all', HM_SIZE = 'mcap';
+let HM_FILTER = 'all', HM_SIZE = 'mcap', HM_SEC = null;
 function hmColor(p){
   if(p == null || !isFinite(p)) return '#374151';
   if(p >= 4) return '#15803D';
@@ -12551,6 +12560,11 @@ function screenHeatmap(){
     if(!q || q.last == null) return false;
     if(HM_FILTER === 'egx30') return m30.has(s.ticker);
     if(HM_FILTER === 'egx70') return m70.has(s.ticker);
+    if(HM_SEC){
+      const fd = (S.fund && S.fund[s.ticker]) || {};
+      const nm = ar ? (fd.sector_ar || fd.sector || 'أخرى') : (fd.sector || 'Other');
+      return nm === HM_SEC;
+    }
     return true;
   });
   const hmMissing = S.symbols.length - stocks.length;
@@ -12565,6 +12579,65 @@ function screenHeatmap(){
     const sb = bySec[b].reduce((acc, x) => acc + (x.mcap || 1e8), 0);
     return sb - sa;
   });
+  /* a sector's change is the value-weighted mean of its stocks' changes: a 1% move on a name
+     that traded 200 million pounds is not the same fact as a 1% move on one that traded 20
+     thousand, and a plain average would say they are */
+  const secStats = secList.map(sec => {
+    const items = bySec[sec];
+    let vsum = 0, wsum = 0, vtot = 0, nUp = 0, nDown = 0;
+    items.forEach(x => {
+      const p = x.q.change_pct;
+      const v = Number(x.q.value || 0);
+      vtot += v;
+      if(p == null) return;
+      if(p > 0) nUp++; else if(p < 0) nDown++;
+      if(v > 0){ vsum += v; wsum += v * p; }
+    });
+    const w = (vsum > 0) ? (wsum / vsum) : null;
+    return { sec, items, n: items.length, value: vtot, chg: w, up: nUp, down: nDown };
+  });
+  const withChg = secStats.filter(x => x.chg != null && x.value > 0);
+  const topSec = withChg.slice().sort((a, b) => b.chg - a.chg)[0] || null;
+  const botSec = withChg.slice().sort((a, b) => a.chg - b.chg)[0] || null;
+  const fmtVal = (v) => (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : (v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v >= 1e3 ? Math.round(v / 1e3) + 'K' : String(Math.round(v)))));
+  const secSummary = (topSec && botSec && topSec.sec !== botSec.sec)
+    ? '<div class="hm-sum">' +
+        '<span>' + (ar ? 'متصدر: ' : 'Top: ') + '<b>' + esc(topSec.sec) + '</b> <span class="ltr ' + (topSec.chg >= 0 ? 'up' : 'down') + '">' + pct(topSec.chg) + '</span></span>' +
+        '<span>' + (ar ? 'أكبر خسارة: ' : 'Worst: ') + '<b>' + esc(botSec.sec) + '</b> <span class="ltr ' + (botSec.chg >= 0 ? 'up' : 'down') + '">' + pct(botSec.chg) + '</span></span>' +
+      '</div>'
+    : '';
+  if(HM_FILTER === 'sec'){
+    const secBlocks = secStats.slice().sort((a, b) => (b.chg == null ? -99 : b.chg) - (a.chg == null ? -99 : a.chg)).map(x => {
+      const col = (x.chg == null) ? '#94A3B8' : (x.chg >= 0 ? C().up : C().down);
+      return '<button class="hm-secblock" data-hmsec="' + esc(x.sec) + '" style="border-color:' + col + '">' +
+        '<span class="hm-secname">' + esc(x.sec) + '</span>' +
+        '<span class="hm-secpct ltr" style="color:' + col + '">' + (x.chg == null ? '—' : pct(x.chg)) + '</span>' +
+        '<span class="hm-secmeta">' + x.n + (ar ? ' سهم' : ' names') + ' · ' + fmtVal(x.value) + (ar ? ' ج.م' : ' EGP') + '</span>' +
+      '</button>';
+    }).join('');
+    $('#view').innerHTML = '<div class="hm-wrap">' +
+      '<div class="ov-top" style="display:flex;align-items:center;gap:8px">' +
+        '<a href="#/egx" class="ov-back backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+        '<h1 class="ov-title" style="margin:0">' + (ar ? 'الخريطة الحرارية للسوق' : 'EGX Market Heatmap') + '</h1>' +
+      '</div>' +
+      '<div class="chips" style="margin-block:8px 4px">' +
+        '<button class="chip" data-hmf="all">' + t('all') + ' (' + stocks.length + ')</button>' +
+        '<button class="chip" data-hmf="egx30">EGX30</button>' +
+        '<button class="chip" data-hmf="egx70">EGX70</button>' +
+        '<button class="chip on" data-hmf="sec">' + (ar ? 'القطاعات' : 'Sectors') + '</button>' +
+      '</div>' +
+      secSummary +
+      '<div class="hm-secgrid">' + secBlocks + '</div>' +
+    '</div>';
+    document.querySelectorAll('[data-hmf]').forEach(b => b.onclick = () => { HM_FILTER = b.getAttribute('data-hmf'); HM_SEC = null; screenHeatmap(); });
+    document.querySelectorAll('[data-hmsec]').forEach(b => b.onclick = () => {
+      const name = b.getAttribute('data-hmsec');
+      HM_SEC = name;
+      HM_FILTER = 'all';
+      screenHeatmap();
+    });
+    return;
+  }
   const secsHtml = secList.map(sec => {
     const items = bySec[sec].sort((a, b) => (b.mcap || 0) - (a.mcap || 0));
     const maxCap = Math.max(1, ...items.map(x => x.mcap || 0));
@@ -12590,9 +12663,12 @@ function screenHeatmap(){
       '<button class="chip' + (HM_FILTER === 'all' ? ' on' : '') + '" data-hmf="all">' + t('all') + ' (' + stocks.length + ')</button>' +
       '<button class="chip' + (HM_FILTER === 'egx30' ? ' on' : '') + '" data-hmf="egx30">EGX30</button>' +
       '<button class="chip' + (HM_FILTER === 'egx70' ? ' on' : '') + '" data-hmf="egx70">EGX70</button>' +
+      '<button class="chip' + (HM_FILTER === 'sec' ? ' on' : '') + '" data-hmf="sec">' + (ar ? 'القطاعات' : 'Sectors') + '</button>' +
+      (HM_SEC ? '<button class="chip on" data-hmclear="1">' + esc(HM_SEC) + ' ✕</button>' : '') +
       '<button class="chip' + (HM_SIZE === 'mcap' ? ' on' : '') + '" data-hms="mcap">' + (ar ? 'حسب القيمة السوقية' : 'By Market Cap') + '</button>' +
       '<button class="chip' + (HM_SIZE === 'eq' ? ' on' : '') + '" data-hms="eq">' + (ar ? 'أحجام متساوية' : 'Equal size') + '</button>' +
     '</div>' +
+    secSummary +
     '<div class="dim" style="font-size:11px;margin-block-end:6px">' +
       (ar ? 'الخريطة بترسم ' + stocks.length + ' سهم ليهم سعر · ' + hmMissing + ' من غير سعر (موقوف أو من غير بيانات)' : 'Drawing ' + stocks.length + ' stocks with a price · ' + hmMissing + ' without one (suspended or no data)') +
     '</div>' +
@@ -12600,6 +12676,7 @@ function screenHeatmap(){
   '</div>';
   document.querySelectorAll('[data-hmf]').forEach(b => b.onclick = () => { HM_FILTER = b.getAttribute('data-hmf'); screenHeatmap(); });
   document.querySelectorAll('[data-hms]').forEach(b => b.onclick = () => { HM_SIZE = b.getAttribute('data-hms'); screenHeatmap(); });
+  document.querySelectorAll('[data-hmclear]').forEach(b => b.onclick = () => { HM_SEC = null; screenHeatmap(); });
 }
 
 /* ============ Header Notifications Bell & Distinctive Watchlist News Alerts ============ */
