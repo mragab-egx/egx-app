@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '515';
+window.__PREVIEW_ROUND__ = '516';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -14694,6 +14694,26 @@ function fsRailBuild(tk){
   };
 }
 
+/* the comparison stays visible on the stock page, right under the plan row */
+function cmpRowPaint(){
+  try {
+    const host = document.getElementById('planRow');
+    if(!host) return;
+    let row = document.getElementById('cmpRow');
+    const c = (typeof STK !== 'undefined' && STK && STK.cmp) ? STK.cmp : null;
+    if(!c){ if(row) row.remove(); return; }
+    if(!row){
+      row = document.createElement('button');
+      row.id = 'cmpRow';
+      row.style.cssText = 'width:100%;text-align:start;display:flex;gap:7px;align-items:center;margin-block:2px;padding:8px 10px;border-radius:11px;border:1px solid color-mix(in srgb,#38BDF8 45%,var(--line));background:color-mix(in srgb,#38BDF8 10%,transparent);color:inherit;font:inherit;font-size:11.5px';
+      row.innerHTML = '<span style="flex:0 0 auto">⇄</span><span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>';
+      host.insertAdjacentElement('afterend', row);
+      row.onclick = () => openCompareSheet((typeof STK !== 'undefined' && STK && STK.tk) ? STK.tk : '');
+    }
+    row.lastElementChild.textContent = (LANG === 'ar' ? 'مقارنة مع ' : 'Comparing with ') + (c.label || c.tk) +
+      (LANG === 'ar' ? ' — اضغط للتغيير' : ' — tap to change');
+  } catch(e){}
+}
 function openCompareSheet(tk){
   const ar = (LANG === 'ar');
   const cur = (STK && STK.cmp) ? STK.cmp.tk : '';
@@ -14723,6 +14743,7 @@ function openCompareSheet(tk){
     closeSheet();
     drawStock(tk, false);
     fsTopBuild(tk);
+    cmpRowPaint();
   };
   sh.querySelectorAll('[data-cmpq]').forEach(b => b.onclick = () => {
     const k = b.getAttribute('data-cmpq');
