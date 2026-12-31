@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '522';
+window.__PREVIEW_ROUND__ = '523';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -10613,6 +10613,9 @@ function drawOneSvg(it, X, Y, W, H, isSel){
 function renderDraw(){
   const svg = document.getElementById('drawSvg'), box = document.getElementById('chart');
   if(!svg || !box || !STK.main || !STK.cs || !STK.tk) return;
+  /* a drawing is a price, and a comparison puts a percentage on that axis: hide the drawings
+     while comparing instead of printing a price where a % belongs */
+  if(STK.cmp){ svg.innerHTML = ''; return; }
   const r = box.getBoundingClientRect();
   svg.setAttribute('width', r.width); svg.setAttribute('height', r.height);
   svg.style.width = r.width + 'px'; svg.style.height = r.height + 'px';
