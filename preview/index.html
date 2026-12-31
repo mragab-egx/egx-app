@@ -903,10 +903,11 @@
   /* a bare chevron on the chart: no circle, no border, no background — just the mark */
   #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:0;background:transparent;color:rgba(255,255,255,.55);font:inherit;font-size:19px;font-weight:400;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
   #legend .legtog .lgdot{display:none}
-  html[data-theme="light"] #legend .legtog{color:rgba(0,0,0,.55)}
+  /* the light theme only changes the ink: the button has no fill in either theme */
+  html[data-theme="light"] #legend .legtog{color:rgba(0,0,0,.55);background:transparent;border:0;border-radius:0}
   #legend.collapsed{background:transparent;border:0;padding:0;top:8px;left:8px}
   #legend.collapsed .lgfoot{margin:0}
-  html[data-theme="light"] #legend .legtog{background:rgba(255,255,255,.9);color:#14161A;border-color:rgba(0,0,0,.18)}
+  html[data-theme="light"] #legend .legtog{background:transparent;border:0;color:rgba(0,0,0,.55)}
   #legend .legtog::after{content:'';position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px}
   #legend.collapsed #legRows{display:none}
   #legend.collapsed .lgtop{display:none}
@@ -1328,7 +1329,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '461 · سهم الليجند العايم شفاف من غير دايرة';
+window.__PREVIEW_ROUND__ = '462 · سهم الليجند شفاف في الوضعين';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
