@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '390 · إصلاح ترتيب سطر الفوليوم في شارت المؤشر';
+window.__PREVIEW_ROUND__ = '391 · كرت الفرصة بيقول شراء/بيع ونسب الوقف والأهداف وR:R';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3855,19 +3855,41 @@ function oppRow(o){
   const shBadge = (shPct != null)
     ? '<span class="pill" style="font-size:9.5px;padding:1px 6px;background:color-mix(in srgb,' + (shPct >= 70 ? '#22C55E' : (shPct >= 55 ? '#F59E0B' : '#94A3B8')) + ' 18%,transparent);color:' + (shPct >= 70 ? '#22C55E' : (shPct >= 55 ? '#F59E0B' : '#94A3B8')) + '">V1 ' + shPct.toFixed(0) + '%</span>'
     : '';
-  const plan = (ar ? 'دخول ' : 'Entry ') + L(oppNum(o.entry[0]) + '–' + oppNum(o.entry[1])) +
-    (ar ? ' · وقف ' : ' · Stop ') + L(oppNum(o.stop)) +
-    (ar ? ' · هدف ' : ' · Target ') + L(oppNum(o.target));
+  /* the card carries the whole plan a person decides on: which side, where the entry zone
+     starts, how far the stop is, the targets with their distance from the entry, and the
+     reward against that risk. A setup with one target shows one; nothing is padded with a dash. */
+  const emid = (o.entry[0] + o.entry[1]) / 2;
+  const pctFrom = (v, base) => {
+    if(v == null || !base) return '';
+    const p = (v - base) / base * 100;
+    return (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
+  };
+  const tgts = (o.targets && o.targets.length) ? o.targets : (o.target != null ? [o.target] : []);
+  const stopPct = pctFrom(o.stop, emid);
+  const rr = (tgts.length && o.stop != null && Math.abs(emid - o.stop) > 1e-9)
+    ? (Math.abs(tgts[0] - emid) / Math.abs(emid - o.stop)) : null;
+  const dirTxt = up ? (ar ? 'شراء' : 'Buy') : (ar ? 'بيع' : 'Sell');
+  const dirColor = up ? '#22C55E' : '#EF4444';
+  const dirBadge = '<span class="pill" style="font-size:9.5px;padding:1px 6px;background:color-mix(in srgb,' +
+    dirColor + ' 18%,transparent);color:' + dirColor + '">' + dirTxt + '</span>';
+  const plan =
+    '<span class="opp-plan">' + (ar ? 'دخول ' : 'Entry ') + L(oppNum(o.entry[0]) + '–' + oppNum(o.entry[1])) +
+      (ar ? ' · وقف ' : ' · Stop ') + L(oppNum(o.stop)) + (stopPct ? ' <span class="ltr">(' + stopPct + ')</span>' : '') +
+    '</span>' +
+    (tgts.length ? '<span class="opp-plan">' + (ar ? 'أهداف ' : 'Targets ') +
+      tgts.map(t => L(oppNum(t)) + ' <span class="ltr">' + pctFrom(t, emid) + '</span>').join(' · ') +
+      (rr != null ? (ar ? ' · R:R ' : ' · R:R ') + L('1:' + rr.toFixed(1)) : '') + '</span>' : '');
   return '<button class="opp-card" data-opp="' + o.ticker + '">' +
     '<span class="opp-hd">' +
       '<span class="scr-tk">' + o.ticker + '</span>' +
+      dirBadge +
       '<span class="scr-nm">' + ((nm && nm !== o.ticker) ? nm : '') + '</span>' +
       shBadge +
       '<span class="scr-px num">' + L(oppNum(o.close)) + '</span>' +
       '<span class="opp-tf">' + oppTfName(o.tf) + '</span>' +
     '</span>' +
     '<span class="opp-why ' + (up ? 'up' : 'down') + '">' + why + '</span>' +
-    '<span class="opp-plan">' + plan + '</span>' +
+    plan +
     (function(){
       const d0 = o.date ? String(o.date) : '';
       const dd = d0 ? (d0.slice(8, 10) + '/' + d0.slice(5, 7)) : '';
