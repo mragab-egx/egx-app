@@ -34,6 +34,9 @@ jobs:
       # manual pull left behind
       - run: python3 tools/fetch_index_intraday.py
         continue-on-error: true
+      # the dividend calendar: the EGX filings mirrored on 6ix, merged into dividends.json
+      - run: python3 tools/fetch_dividends.py
+        continue-on-error: true
       - run: python3 tools/fetch_news.py
         continue-on-error: true
       - run: |
