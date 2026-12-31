@@ -1263,7 +1263,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '405 · القطاعات بتفتح أسهمها والملخص فوق الخريطة';
+window.__PREVIEW_ROUND__ = '406 · ELEC محفوط من الإغلاق الرسمي القديم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1639,6 +1639,9 @@ async function loadData(){
     if(S.official){
       Object.keys(S.official.rows).forEach(tk => {
         const q = S.quotes[tk]; if(!q) return;
+        /* a name whose reference was restated by hand (a rights issue, a split) keeps that
+           reference: the relayed official close is the pre-adjustment one and would undo it */
+        if(q.ref_restated) return;
         const r = S.official.rows[tk];
         if(r && r.chg != null){
           q.change_official = r.chg;
