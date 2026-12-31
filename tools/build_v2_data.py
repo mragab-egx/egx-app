@@ -243,6 +243,20 @@ ov_date = mkt_date or sess.isoformat()
 same_ov = (prev_ov.get('date') == ov_date)
 trades_val = prev_ov.get('trades') if same_ov else None
 investors_val = prev_ov.get('investors') if same_ov else None
+# the last published breakdown, kept with its own session date: the exchange publishes it after
+# the close, so for most of the day the newest one is yesterday's and the page must say so
+INV_LAST = 'data/egx/investors_last.json'
+investors_last = None
+try:
+    investors_last = json.load(open(INV_LAST))
+except Exception:
+    investors_last = None
+if investors_val:
+    investors_last = {'date': ov_date, 'investors': investors_val}
+    try:
+        json.dump(investors_last, open(INV_LAST, 'w'), ensure_ascii=False, separators=(',', ':'))
+    except Exception as _e:
+        print('investors_last write skipped:', _e)
 
 overview = {
     'date': ov_date,
@@ -256,6 +270,7 @@ overview = {
     'buckets': mkt_buckets,
     'bucket_labels': ['> 15.0%', '10.0%', '5.0%', '0', '-5.0%', '-10.0%', '< -15.0%'],
     'investors': investors_val,
+    'investors_last': investors_last,
     'source': prev_ov.get('source') if (same_ov and prev_ov.get('investors')) else 'EGX daily bars',
 }
 

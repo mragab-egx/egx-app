@@ -1371,7 +1371,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '481 · أرقام الأخبار في جريان معزول (bdi) — مفيش «%22.7» مقلوبة';
+window.__PREVIEW_ROUND__ = '482 · جدول المستثمرين بيوري آخر تقرير منشور بتاريخه';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3831,7 +3831,12 @@ function screenOverview(){
     '</div>';
   }).join('');
 
-  const invData = ov.investors || null;
+  /* the exchange publishes the investor breakdown after the close. When today's is not out yet,
+     the block shows the last published session with its date instead of a table of empty cells */
+  const invLast = ov.investors_last || null;
+  const invIsLast = !ov.investors && !!(invLast && invLast.investors);
+  const invData = ov.investors || (invIsLast ? invLast.investors : null);
+  const invDay = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? (p[2] + '/' + p[1]) : ''; };
   const invGroupHtml = (title, sub, grp) => {
     const nats = [['egyptians', t('nat_eg')], ['arabs', t('nat_ar')], ['foreigners', t('nat_fg')]];
     let maxV = 0;
@@ -3910,11 +3915,17 @@ function screenOverview(){
   };
 
   const pendingBanner = invData
-    ? (ov.report_url
+    ? (invIsLast
+        ? '<div class="ov-note" style="border-style:solid;margin-block:12px 4px"><div>' +
+            (LANG === 'ar'
+              ? ('تقرير فئات المستثمرين بيتنشر بعد الإغلاق — اللي تحت ده آخر تقرير منشور لجلسة ' + invDay(invLast.date))
+              : ('The investor report is published after the close — below is the last published session, ' + invDay(invLast.date))) +
+          '</div><a href="https://www.egx.com.eg/en/InvestorsTypeCharts.aspx" target="_blank" rel="noopener">' + t('open_egx_official') + '</a></div>'
+        : (ov.report_url
         ? '<div class="ov-note" style="border-style:solid;margin-block:12px 4px"><div>' +
             (LANG === 'ar' ? 'بيانات صافي تعاملات المستثمرين والعمليات الرسمية من تقرير إغلاق جلسة البورصة المصرية.' : 'Official EGX session trades & investor net activity from daily EGX close report.') +
           '</div><a href="' + ov.report_url + '" target="_blank" rel="noopener">' + (LANG === 'ar' ? 'تقرير إغلاق الجلسة ↗' : 'Session Close Report ↗') + '</a></div>'
-        : '')
+        : ''))
     : '<div class="ov-note">' +
         '<div>' + t('inv_pending_note') + '</div>' +
         '<a href="https://www.egx.com.eg/en/InvestorsTypeCharts.aspx" target="_blank" rel="noopener">' + t('open_egx_official') + '</a>' +
