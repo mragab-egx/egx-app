@@ -26,6 +26,18 @@ const GLOBAL = [
   ['DX-Y.NYB', 'fx'], ['EGP=X', 'fx'], ['BTC-USD', 'crypto'], ['ETH-USD', 'crypto'],
 ];
 const EGX_INDICES = ['EGX30', 'EGX70EWI', 'EGX100EWI'];
+function cairoStamp(sec){
+  try {
+    const d = new Date(sec * 1000);
+    const f = new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo', year:'numeric', month:'2-digit', day:'2-digit',
+      hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false, timeZoneName:'longOffset' });
+    const p = {};
+    f.formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    /* the offset comes from the zone itself, so summer time reads +03:00 without a code change */
+    const off = String(p.timeZoneName || 'GMT+02:00').replace('GMT', '') || '+02:00';
+    return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute + ':' + p.second + off;
+  } catch(e){ return new Date(sec * 1000).toISOString(); }
+}
 const EGX_CRON = '*/15 8-12 * * SUN-THU';
 const GLOBAL_CRON = '*/5 * * * *';
 
@@ -122,7 +134,9 @@ async function refreshEgx(env) {
   const payload = {
     ok: Object.keys(egx).length > 0,
     as_of: started,
-    as_of_cairo: new Date(started * 1000 + 2 * 3600 * 1000).toISOString().replace('Z', '+02:00'),
+    /* Cairo is +02:00 in winter and +03:00 in summer: a fixed offset stamps the wrong hour
+       for half the year, so the zone is asked rather than assumed */
+    as_of_cairo: cairoStamp(started),
     delay_minutes: mode === 'delayed_streaming_900' ? 15 : null,
     source_mode: mode,
     counts: { asked: tickers.length, got: Object.keys(egx).length, indices: Object.keys(idx).length },
@@ -171,7 +185,14 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return json({}, 204);
-    if (url.pathname === '/refresh') return json({ egx: await refreshEgx(env), global: await refreshGlobal(env) });
+    if (url.pathname === '/refresh') {
+      /* an open refresh endpoint is a free button for anyone to burn KV writes: it needs the
+         shared secret, and a missing secret refuses instead of opening the door */
+      const want = env && env.REFRESH_TOKEN ? String(env.REFRESH_TOKEN) : '';
+      const got = request.headers.get('x-refresh-token') || url.searchParams.get('token') || '';
+      if (!want || got !== want) return json({ error: 'unauthorized' }, 401);
+      return json({ egx: await refreshEgx(env), global: await refreshGlobal(env) });
+    }
     if (url.pathname === '/health') {
       const last = env && env.QUOTES ? await env.QUOTES.get('last_ok') : null;
       return json({ ok: true, last_ok: last ? Number(last) : null });
