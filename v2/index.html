@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '512';
+window.__PREVIEW_ROUND__ = '513';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4561,6 +4561,8 @@ function localState(){
     watchlist: getList(),
     signals: (function(){ try { return JSON.parse(localStorage.getItem('ac-signals-v1') || '[]'); } catch(e){ return []; } })(),
     settings: { lang: LANG, theme: (function(){ try { return localStorage.getItem('ac-theme') || 'dark'; } catch(e){ return 'dark'; } })(),
+                drawings: (function(){ try { return JSON.parse(localStorage.getItem('ac-draw-v1') || '{}'); } catch(e){ return {}; } })(),
+                plans: (function(){ try { return JSON.parse(localStorage.getItem('ac-plan-v1') || '{}'); } catch(e){ return {}; } })(),
                 notify: (function(){ try { return localStorage.getItem('ac-notify') || 'on'; } catch(e){ return 'on'; } })(),
                 radar: radarCfg(), pfnotif: pfNotifCfg() }
   };
@@ -4576,6 +4578,8 @@ function applyState(st){
     if(s.notify) localStorage.setItem('ac-notify', s.notify);
     if(s.radar && typeof s.radar === 'object') localStorage.setItem('ac-radar-v1', JSON.stringify(s.radar));
     if(s.pfnotif && typeof s.pfnotif === 'object') localStorage.setItem('ac-pfnotif-v1', JSON.stringify(s.pfnotif));
+    if(s.drawings && typeof s.drawings === 'object') localStorage.setItem('ac-draw-v1', JSON.stringify(s.drawings));
+    if(s.plans && typeof s.plans === 'object') localStorage.setItem('ac-plan-v1', JSON.stringify(s.plans));
   } catch(e){}
 }
 
@@ -4597,6 +4601,26 @@ function mergeState(local, remote){
   [].concat(remote.signals || [], local.signals || []).forEach(s => sm.set(sigKey(s), s));
   out.signals = [...sm.values()];
   out.settings = Object.assign({}, local.settings || {}, remote.settings || {});
+  /* drawings: every shape from both sides, once. plans: the newer note wins per symbol */
+  const dr = Object.assign({}, (remote.settings || {}).drawings || {});
+  const ld = (local.settings || {}).drawings || {};
+  Object.keys(ld).forEach(tk => {
+    const seen = new Set(), all = [];
+    [].concat(dr[tk] || [], ld[tk] || []).forEach(it => {
+      const k = JSON.stringify([it && it.t, it && it.t1, it && it.p1, it && it.t2, it && it.p2, it && it.p, it && it.pts]);
+      if(seen.has(k)) return;
+      seen.add(k); all.push(it);
+    });
+    dr[tk] = all;
+  });
+  out.settings.drawings = dr;
+  const pl = Object.assign({}, (remote.settings || {}).plans || {});
+  const lp = (local.settings || {}).plans || {};
+  Object.keys(lp).forEach(tk => {
+    const a = pl[tk], b = lp[tk];
+    if(!a || (Number(b && b.at) || 0) >= (Number(a && a.at) || 0)) pl[tk] = b;
+  });
+  out.settings.plans = pl;
   return out;
 }
 
@@ -7066,6 +7090,15 @@ function screenStock(tk){
         '</div>' +
       '</div>' +
       '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml + '</div></div>' +
+      (function(){
+        const pl = (typeof planGet === 'function') ? planGet(tk) : null;
+        const one = pl ? String(pl.text).replace(/\s+/g, ' ').slice(0, 110) : '';
+        return '<button id="planRow" style="width:100%;text-align:start;display:flex;gap:7px;align-items:center;margin-block:6px 2px;padding:8px 10px;border-radius:11px;border:1px dashed ' + (pl ? 'color-mix(in srgb,var(--accent) 45%,var(--line))' : 'var(--line)') + ';background:' + (pl ? 'color-mix(in srgb,var(--accent) 8%,transparent)' : 'transparent') + ';color:inherit;font:inherit;font-size:11.5px">' +
+          '<span style="flex:0 0 auto;font-size:13px">📝</span>' +
+          '<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+            (pl ? esc(one) : (LANG === 'ar' ? 'اكتب خطتك على السهم — سبب الدخول والوقف والهدف' : 'Write your plan — entry reason, stop, target')) +
+          '</span></button>';
+      })() +
       '<div class="th-prow">' +
         '<div class="th-pb">' +
           '<div class="th-lbl">' + t('last_price') + '</div>' +
@@ -7117,6 +7150,8 @@ function screenStock(tk){
     document.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('on', x === b));
     drawStock(tk, true);
   });
+  const plr = $('#planRow');
+  if(plr) plr.onclick = () => openPlanSheet(tk);
   const fb = $('#followBtn');
   if(fb) fb.onclick = () => {
     const list = getList();
@@ -9922,7 +9957,41 @@ function drawHit(px, py){
 }
 function drawAll(){ try { return JSON.parse(localStorage.getItem(DRAW_KEY)) || {}; } catch(e){ return {}; } }
 function drawItems(tk){ const a = drawAll(); return a[tk] || []; }
-function drawSave(tk, items){ const a = drawAll(); if(items && items.length) a[tk] = items; else delete a[tk]; try { localStorage.setItem(DRAW_KEY, JSON.stringify(a)); } catch(e){} }
+function drawSave(tk, items){
+  const a = drawAll(); if(items && items.length) a[tk] = items; else delete a[tk];
+  try { localStorage.setItem(DRAW_KEY, JSON.stringify(a)); } catch(e){}
+  try { if(typeof sbSyncSoon === 'function') sbSyncSoon(); } catch(e){}
+}
+/* ---- the plan note: why he entered, where he is wrong, what he expects ---- */
+const PLAN_KEY = 'ac-plan-v1';
+function planAll(){ try { return JSON.parse(localStorage.getItem(PLAN_KEY) || '{}'); } catch(e){ return {}; } }
+function planGet(tk){ const a = planAll(); return (a && a[tk]) ? a[tk] : null; }
+function planSet(tk, text){
+  const a = planAll();
+  if(text && text.trim()) a[tk] = { text: text.trim().slice(0, 1200), at: Date.now() };
+  else delete a[tk];
+  try { localStorage.setItem(PLAN_KEY, JSON.stringify(a)); } catch(e){}
+  try { if(typeof sbSyncSoon === 'function') sbSyncSoon(); } catch(e){}
+}
+function openPlanSheet(tk){
+  const ar = (LANG === 'ar');
+  const cur = planGet(tk);
+  const body = '<h3>' + (ar ? '📝 خطتي على ' : '📝 My plan for ') + '<span class="ltr">' + esc(tk) + '</span></h3>' +
+    '<div class="dim" style="font-size:11.5px;line-height:1.6;margin-block-end:8px">' +
+      (ar ? 'سبب الدخول، الوقف، والهدف — بتتحفظ على حسابك وتفضل معاك على أي جهاز.'
+          : 'Why you entered, the stop, the target — kept on your account and with you on any device.') + '</div>' +
+    '<textarea id="planTx" rows="6" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px;line-height:1.6">' + esc(cur ? cur.text : '') + '</textarea>' +
+    '<div class="row2" style="margin-top:10px">' +
+      '<button class="btn" id="planDel">' + (ar ? 'امسح' : 'Clear') + '</button>' +
+      '<button class="btn primary" id="planSave">' + (ar ? 'احفظ' : 'Save') + '</button>' +
+    '</div>' +
+    (cur ? '<div class="dim" style="font-size:10.5px;margin-block-start:8px">' + (ar ? 'آخر تعديل ' : 'Last edit ') + esc(divDate(new Date(cur.at).toISOString().slice(0,10))) + '</div>' : '');
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
+  const sv = sh.querySelector('#planSave'), dl = sh.querySelector('#planDel');
+  if(sv) sv.onclick = () => { planSet(tk, sh.querySelector('#planTx').value); closeSheet(); drawStock(tk, true); };
+  if(dl) dl.onclick = () => { planSet(tk, ''); closeSheet(); drawStock(tk, true); };
+}
 function drawColor(){ return drawStyleGet().c || C().drawline || '#38BDF8'; }
 /* ---- object tree: every drawing on this chart in one list, each one selectable,
    hideable and deletable without hunting for it on the candles ---- */
@@ -10833,12 +10902,14 @@ function thMoreSheet(tk){
   const body = '<h3>' + tk + '</h3>' +
     '<button class="btn" id="thFav" style="width:100%;margin-block-end:8px">' + (onList ? '\u2605 ' + (LANG === 'ar' ? '\u0634\u064a\u0644 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629' : 'Remove from list') : '\u2606 ' + (LANG === 'ar' ? '\u0636\u064a\u0641 \u0644\u0644\u0645\u0641\u0636\u0644\u0629' : 'Add to list')) + '</button>' +
     '<button class="btn" id="thAlert" style="width:100%;margin-block-end:8px">' + (LANG === 'ar' ? '\u062a\u0646\u0628\u064a\u0647 \u0633\u0639\u0631\u064a' : 'Price alert') + '</button>' +
+    '<button class="btn" id="thPlan" style="width:100%;margin-block-end:8px">' + (LANG === 'ar' ? '📝 خطتي على السهم' : '📝 My plan for this stock') + '</button>' +
     '<button class="btn" id="thInd" style="width:100%">' + t('ind_title') + '</button>';
   document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
   const f = sh.querySelector('#thFav'); if(f) f.onclick = () => { closeSheet(); const fb = document.getElementById('followBtn'); if(fb) fb.click(); };
   const a = sh.querySelector('#thAlert'); if(a) a.onclick = () => { closeSheet(); alertSheet(tk); };
   const i2 = sh.querySelector('#thInd'); if(i2) i2.onclick = () => { closeSheet(); openIndSheet(tk); };
+  const p2 = sh.querySelector('#thPlan'); if(p2) p2.onclick = () => { closeSheet(); openPlanSheet(tk); };
 }
 function wireRng(tk){
   document.querySelectorAll('[data-rng]').forEach(b => b.onclick = () => {
@@ -13524,6 +13595,8 @@ async function screenGlobalDetail(sym){
   wireThAnaControls(sym);
   const tmb = document.getElementById('thMicBtn');
   if(tmb) tmb.onclick = openVoiceSheet;
+  const plr = $('#planRow');
+  if(plr) plr.onclick = () => openPlanSheet(tk);
   const fb = $('#followBtn');
   if(fb) fb.onclick = () => {
     const list = getList();
