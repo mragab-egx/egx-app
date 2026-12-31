@@ -106,7 +106,8 @@
   .tape .tapewrap{overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .tape .tapewrap::-webkit-scrollbar{display:none}
   .tape .track{display:flex;gap:22px;width:max-content;align-items:baseline}
-  .tape .track.rot{display:grid;gap:10px;width:100%;animation:none}
+  .tape .track.rot{display:flex;gap:10px;width:max-content;animation:tapeRun 40s linear infinite}
+  @media (prefers-reduced-motion: reduce){ .tape .track.rot{animation:none} }
   .tape .track.rot .it .tt{min-width:38px}
   .gsrc{font-size:10.5px;color:var(--dim);margin-block-start:3px}
   .gl-mk{font-weight:600}
@@ -1430,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '510';
+window.__PREVIEW_ROUND__ = '511';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2743,20 +2744,26 @@ function renderTapePage(){
     const page = tapeSlice();
     const t2 = document.getElementById('tapeTrack'); if(!t2) return;
     t2.className = 'track rot';
-    t2.style.gridTemplateColumns = 'repeat(' + Math.max(1, page.length) + ',minmax(0,1fr))';
-    t2.innerHTML = page.map(tapeSlotHtml).join('');
+    const html = page.map(tapeSlotHtml).join('');
+    /* the same page twice: the loop lands exactly where it started, so there is no jump */
+    t2.innerHTML = html + html;
+    const half = (t2.scrollWidth / 2) || 1;
+    t2.style.animationDuration = Math.max(16, Math.round(half / 24)) + 's';   /* about 24px a second */
+    tapePauseWire(t2);
   };
   if(TAPE_RAF){ try { cancelAnimationFrame(TAPE_RAF); } catch(e){} TAPE_RAF = 0; }
   if(TAPE_TIMER){ clearInterval(TAPE_TIMER); TAPE_TIMER = null; }
   TAPE_XOK = false; TAPE_PAUSE = false;
   draw();
-  TAPE_TIMER = setInterval(() => {
-    const tp = tapePool(); if(!tp.length) return;
-    const n = Math.max(1, Math.min(tp.length, tapeSlotCount()));
-    const pages = Math.max(1, Math.ceil(tp.length / n));
-    TAPE_ROT = (TAPE_ROT + 1) % pages;
-    draw();
-  }, 4200);
+}
+/* a finger on the strip stops it; two seconds after it lifts the drift carries on */
+function tapePauseWire(tr){
+  if(!tr || tr.__tpw) return;
+  tr.__tpw = true;
+  const hold = () => { tr.classList.add('hold'); clearTimeout(TAPE_RESUME2); };
+  const go = () => { clearTimeout(TAPE_RESUME2); TAPE_RESUME2 = setTimeout(() => tr.classList.remove('hold'), 2000); };
+  ['touchstart', 'pointerdown'].forEach(e => tr.addEventListener(e, hold, { passive: true }));
+  ['touchend', 'pointerup', 'pointercancel', 'touchcancel'].forEach(e => tr.addEventListener(e, go, { passive: true }));
 }
 let TAPE_RAF = 0, TAPE_PAUSE = false, TAPE_RESUME2 = 0, TAPE_X = 0, TAPE_XOK = false;
 function tapeMarqueeStart(){
