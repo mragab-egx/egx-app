@@ -86,7 +86,8 @@ for sym, name, group in INSTR:
         print("fail", sym, str(e)[:60]); d = None
     if d:
         out.append({"symbol": sym, "name_ar": name, "group": group,
-                    "last": d["last"], "change_pct": d["change_pct"], "spark": d["spark"]})
+                    "last": d["last"], "change_pct": d["change_pct"], "spark": d["spark"],
+                    "t": d.get("t")})
         try:
             bars = series(sym)
             if bars:
