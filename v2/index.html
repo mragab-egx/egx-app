@@ -118,6 +118,11 @@
     body.gdet .th-pb .th-chg, body.on-detail .th-pb .th-chg{grid-area:chg;margin-block-start:0}
     /* the standalone logo left a dead gap beside a small price: on a phone the card is the price,
        so the logo goes and the number takes the width it needs */
+    /* the card lost 90px of its 390 to three nested paddings: on the asset page they are tightened
+       so the price card runs nearly edge to edge */
+    body.on-detail, body.gdet{padding-inline:6px}
+    body.on-detail .app > div, body.gdet .app > div{padding-inline:6px}
+    body.on-detail .th, body.gdet .th{padding-inline:8px}
     body.gdet .th-prow .th-logo-wrap, body.on-detail .th-prow .th-logo-wrap{display:none}
     body.gdet .th-pb, body.on-detail .th-pb{width:100%}
     body.gdet .th-price, body.on-detail .th-price{font-size:clamp(30px,10vw,40px)}
@@ -1294,7 +1299,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '447 · بادج الشارت = السعر الحالي · كارت أوسع · من غير «مؤشر»';
+window.__PREVIEW_ROUND__ = '448 · كارت الأصل بعرض الشاشة · من غير «مؤشر»';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
