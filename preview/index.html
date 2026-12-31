@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '384 · الجلسات المحشوة بتتشال من الشارت، والمقفولة بتفضل';
+window.__PREVIEW_ROUND__ = '385 · عنوان الشمعة الأسبوعية والشهرية بيكتب المدى';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6711,6 +6711,9 @@ window.__simSelect = simSelect; window.__simClear = simClearSel;
    The SVG stays only where a thumbnail belongs. On the stock and index pages the chart is a
    real one: drag to pan, wheel/pinch to zoom, crosshair with a price axis. */
 let KC = null, KC_TK = null, KC_LOADING = false, KC_RO = null;
+/* the newest session we hold, so the last weekly or monthly bucket can end on a real
+   trading day instead of the calendar's last one */
+let KC_LAST_SESSION = null;
 function kcBars(bars){
   return (bars || []).map(b => {
     let ts = b.time;
@@ -6813,6 +6816,27 @@ function kcMount(bars, tk, height){
     /* the engine hands back a timestamp that is the bar's own time in the chart's timezone,
        which is hours away from the UTC midnight in the file, so the bar is matched by the
        closest one within a day and a half rather than by an exact number */
+    /* a weekly or monthly candle is a range, not a day: printing only its first day makes a
+       chart that ends today read as if it stopped last week. The read-out names the span. */
+    const gapDays = (function(){
+      const ds = [];
+      for(let i = 1; i < data.length && i < 12; i++) ds.push((data[i].timestamp - data[i - 1].timestamp) / 86400000);
+      ds.sort((a, b) => a - b);
+      return ds.length ? ds[Math.floor(ds.length / 2)] : 1;
+    })();
+    const bucket = (gapDays >= 20) ? 'M' : ((gapDays >= 6) ? 'W' : 'D');
+    const barLabel = (ts) => {
+      const d0 = new Date(ts);
+      if(bucket === 'D') return d0.getDate() + '/' + (d0.getMonth() + 1);
+      const start = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate());
+      let end = (bucket === 'W') ? new Date(start.getTime() + 6 * 86400000)
+                                 : new Date(d0.getFullYear(), d0.getMonth() + 1, 0);
+      const last = KC_LAST_SESSION ? new Date(KC_LAST_SESSION) : null;
+      if(last && last >= start && last < end) end = new Date(last.getFullYear(), last.getMonth(), last.getDate());
+      if(start.getTime() === end.getTime()) return start.getDate() + '/' + (start.getMonth() + 1);
+      if(start.getMonth() === end.getMonth()) return start.getDate() + '–' + end.getDate() + '/' + (end.getMonth() + 1);
+      return start.getDate() + '/' + (start.getMonth() + 1) + '–' + end.getDate() + '/' + (end.getMonth() + 1);
+    };
     const idxOf = (x) => {
       const ts = (typeof x === 'number') ? x : (x && x.timestamp);
       if(ts == null) return -1;
@@ -6830,7 +6854,7 @@ function kcMount(bars, tk, height){
          read-out carries the clock time whenever the series is intraday */
       const intraBars = (data.length > 1 && (data[1].timestamp - data[0].timestamp) < 20 * 3600 * 1000);
       const hh = String(dt.getHours()).padStart(2, '0'), mi = String(dt.getMinutes()).padStart(2, '0');
-      const ds = '<span class="num">' + dt.getDate() + '/' + (dt.getMonth() + 1) + (intraBars ? ' ' + hh + ':' + mi : '') + '</span>';
+      const ds = '<span class="num">' + barLabel(d.timestamp) + (intraBars ? ' ' + hh + ':' + mi : '') + '</span>';
       const f = (v) => (v == null ? '—' : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)));
       const fv = (v) => (v == null ? '—' : (Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : Math.round(v).toLocaleString('en-US'))));
       const i = idxOf(d);
@@ -7394,6 +7418,7 @@ async function drawStock(tk, keepRange){
   adjDaily && adjDaily.forEach((b, i) => { b.lastI = i; });
   const dailyBars = aggBars(raw, 'D');
   dailyBars.forEach((b, i) => { b.lastI = i; });
+  KC_LAST_SESSION = dailyBars.length ? dailyBars[dailyBars.length - 1].time : null;
   let bars, indBars = dailyBars, intraday = false, intraFallback = false;
   /* an index and a global instrument have no hourly series at all: the hourly chips fall back to
      daily, and the chart says so in one line instead of pretending it drew hours */
