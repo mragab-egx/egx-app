@@ -9471,7 +9471,8 @@ function signInArt(cv){
     const W = cv.clientWidth || 300, H = cv.clientHeight || 130;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.scale(dpr, dpr);
-    const padL = 36, padR = 10, padT = 12, padB = 18;
+    /* the price scale sits on the reading side: right in Arabic, left in English */
+    const padL = ar ? 10 : 36, padR = ar ? 36 : 10, padT = 12, padB = 18;
     const N = 44, vals = [];
     let v = 0.52;
     for(let i = 0; i < N; i++){
@@ -9499,8 +9500,8 @@ function signInArt(cv){
         ctx.strokeStyle = grid; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(padL, yy + .5); ctx.lineTo(W - padR, yy + .5); ctx.stroke();
         const pv = priceAt(mx - (mx - mn) * t);
-        ctx.fillStyle = dim; ctx.textAlign = 'left';
-        ctx.fillText(pv.toFixed(0), 4, yy);
+        ctx.fillStyle = dim; ctx.textAlign = ar ? 'right' : 'left';
+        ctx.fillText(pv.toFixed(0), ar ? (W - 4) : 4, yy);
       });
       const shown = Math.max(2, Math.round((N - 1) * frac) + 1);
       const px = [], py = [];
