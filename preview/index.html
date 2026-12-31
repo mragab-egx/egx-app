@@ -100,7 +100,7 @@
   .tape .slot{min-width:0;overflow:hidden;min-height:20px;transition:opacity .18s ease}
   .tape .slot.out{opacity:0}
   .tape .it{display:flex;align-items:baseline;gap:6px;font-size:var(--f12);min-width:0;white-space:nowrap}
-  .tape .tt{font-size:var(--f11);color:var(--dim);font-weight:600;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+  .tape .tt{font-size:var(--f11);color:var(--dim);font-weight:600;white-space:nowrap;flex:0 0 auto;min-width:0}
   .tape .num{flex:0 0 auto}
   .tape{overflow:hidden}
   .tape .tapewrap{overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -9303,7 +9303,7 @@ function poundCard(){
     '</div>' +
     '<div class="num" style="font-size:var(--f28);font-weight:700;line-height:1.1">' + fmt(now, 2) + ' ' + t('egp_unit') + '</div>' +
     '<div class="dim" style="font-size:var(--f12);margin-block-end:8px">' +
-      (ar ? ('قوة شرائية ١٠٠ جنيه من يناير ٢٠١٠ — المستوى العام للأسعار بقى ' + fmt(level, 2) + ' أضعاف، والتضخم التراكمي ' + fmt(cum, 1) + '%')
+      (ar ? ('قوة شرائية 100 جنيه من يناير 2010 — المستوى العام للأسعار بقى ' + fmt(level, 2) + ' أضعاف، والتضخم التراكمي ' + fmt(cum, 1) + '%')
           : ('Buying power of 100 EGP of January 2010 — the price level is ' + fmt(level, 2) + '× higher, ' + fmt(cum, 1) + '% cumulative inflation')) + '</div>' +
     '<div class="kv"><span>' + (ar ? 'الخسارة الحقيقية التراكمية على الكاش' : 'Real cumulative loss on cash') + '</span>' +
       '<span class="num down">-' + fmt(loss, 1) + '%</span></div>' +
@@ -9319,7 +9319,7 @@ function poundCard(){
       '<span class="dim">' + mLabel(tail[0].m) + '</span>' +
       '<span class="dim">' + mLabel(last.m) + '</span></div>' +
     '<div class="dim" style="font-size:10px">' +
-      (ar ? 'من يناير ٢٠١٠ لحد آخر شهر منشور · القوة الشرائية بنفس الأسعار · المصدر: البنك المركزي المصري'
+      (ar ? 'من يناير 2010 لحد آخر شهر منشور · القوة الشرائية بنفس الأسعار · المصدر: البنك المركزي المصري'
           : 'January 2010 to the latest published month, in purchasing power · source: Central Bank of Egypt') + '</div>' +
     '</div>';
 }
