@@ -1332,7 +1332,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '463 · سهم أوضح · مفيش رقم تاني على المحور';
+window.__PREVIEW_ROUND__ = '464 · زر نوع الشموع مكتوب عليه النوع الحالي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -14081,7 +14081,10 @@ function fsTopBuild(tk){
   let indN = 0;
   try { const ig = indGet(); Object.keys(ig).forEach(k => { if(ig[k]) indN++; }); } catch(e){}
   mid += '<button class="fc ico" data-fsopen="ind" aria-label="' + t('ind_title') + '">▤<span style="opacity:.65;font-size:9px">' + indN + '</span></button>';
-  mid += '<button class="fc ico" data-fsopen="ct" aria-label="' + t('ctm_title') + '">▥</button>';
+  /* the chart type button says which type is on screen: an unlabelled glyph was impossible to find */
+  let ctTxt = '';
+  try { ctTxt = String(ctLabel(ctype()) || '').slice(0, 6); } catch(e){}
+  mid += '<button class="fc ico" data-fsopen="ct" aria-label="' + t('ctm_title') + '">▥<span style="font-size:9px;opacity:.8;font-weight:600">' + ctTxt + '</span></button>';
   mid += '<button class="fc ico" data-fsundo="1" aria-label="' + t('undo') + '" title="' + t('undo') + '">↺</button>';
   mid += '<button class="fc ico" data-fsredo="1" aria-label="' + t('redo') + '" title="' + t('redo') + '">↻</button>';
   bar.innerHTML = '<div class="mid">' + mid + '</div>';
