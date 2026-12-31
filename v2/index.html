@@ -901,13 +901,13 @@
   /* put away, the block is one small round tool button: a dot per running indicator, then the
      chevron — no empty square, and the same spot whatever the frame or the tool */
   /* a bare chevron on the chart: no circle, no border, no background — just the mark */
-  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:0;background:transparent;color:rgba(255,255,255,.55);font:inherit;font-size:19px;font-weight:400;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:0;background:transparent;color:rgba(255,255,255,.9);font:inherit;font-size:22px;font-weight:600;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
   #legend .legtog .lgdot{display:none}
   /* the light theme only changes the ink: the button has no fill in either theme */
   html[data-theme="light"] #legend .legtog{color:rgba(0,0,0,.55);background:transparent;border:0;border-radius:0}
   #legend.collapsed{background:transparent;border:0;padding:0;top:8px;left:8px}
   #legend.collapsed .lgfoot{margin:0}
-  html[data-theme="light"] #legend .legtog{background:transparent;border:0;color:rgba(0,0,0,.55)}
+  html[data-theme="light"] #legend .legtog{background:transparent;border:0;color:#2A3240;filter:drop-shadow(0 1px 2px rgba(255,255,255,.55))}
   #legend .legtog::after{content:'';position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px}
   #legend.collapsed #legRows{display:none}
   #legend.collapsed .lgtop{display:none}
@@ -927,7 +927,10 @@
   .ptitle .pval{font-size:10px;font-weight:700}
   .ptitle .px{position:static;pointer-events:auto;font-size:10px;line-height:1;opacity:.7;cursor:pointer;color:var(--text);background:transparent;border:0;padding:1px 3px;border-radius:4px}
   .ptitle .px:hover{opacity:1;background:var(--line)}
-  .pbadge{position:absolute;top:1px;right:1px;z-index:2;font-size:9px;padding:1px 4px;border-radius:3px;color:#fff;pointer-events:none}
+  /* the badge owns the whole axis column at its own height: a tick behind it is covered instead of
+     printed through the number */
+  .pbadge{position:absolute;top:1px;right:1px;z-index:2;font-size:9px;padding:1px 4px;border-radius:3px;color:#fff;pointer-events:none;min-width:46px;text-align:center;box-shadow:0 0 0 2px var(--badge-mask,#000)}
+  html[data-theme="light"] .pbadge{--badge-mask:#fff}
   .tf.ico{padding:6px 9px;font-weight:700}
 
   /* ---- Pro Fullscreen Chart Workspace (TradingView Mobile OLED style) ---- */
@@ -1329,7 +1332,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '462 · سهم الليجند شفاف في الوضعين';
+window.__PREVIEW_ROUND__ = '463 · سهم أوضح · مفيش رقم تاني على المحور';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8490,11 +8493,13 @@ async function drawStock(tk, keepRange){
       if(AP.sr && SR){
         const lastClose = bars[bars.length - 1].close;
         const byNear = (arr) => arr.slice().sort((a, b) => Math.abs(a - lastClose) - Math.abs(b - lastClose));
-        byNear(SR.res).forEach((p, i) => cs.createPriceLine({ price:p, color:'#C0392B', axisLabelColor:'#C0392B', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) + ' · ' + tfTag }));
-        byNear(SR.sup).forEach((p, i) => cs.createPriceLine({ price:p, color:'#1E8449', axisLabelColor:'#1E8449', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) + ' · ' + tfTag }));
+        /* the levels stay as lines; their axis labels were extra numbers on the same axis as the
+           price badge, and two numbers for one instrument is exactly what he refuses */
+        byNear(SR.res).forEach((p, i) => cs.createPriceLine({ price:p, color:'#C0392B', lineWidth:1, lineStyle:2, axisLabelVisible:false, title:(LANG === 'ar' ? 'مقاومة ' : 'R') + (i + 1) + ' · ' + tfTag }));
+        byNear(SR.sup).forEach((p, i) => cs.createPriceLine({ price:p, color:'#1E8449', lineWidth:1, lineStyle:2, axisLabelVisible:false, title:(LANG === 'ar' ? 'دعم ' : 'S') + (i + 1) + ' · ' + tfTag }));
       }
       if(AP.fib && FIB){
-        FIB.forEach(f => cs.createPriceLine({ price:f.p, color:'#6D28D9', axisLabelColor:'#6D28D9', axisLabelTextColor:'#FFFFFF', lineWidth:1, lineStyle:3, axisLabelVisible:true, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
+        FIB.forEach(f => cs.createPriceLine({ price:f.p, color:'#6D28D9', lineWidth:1, lineStyle:3, axisLabelVisible:false, title:'fib ' + (Math.round(f.r * 1000) / 10) + '%' }));
       }
     }
   }
