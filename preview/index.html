@@ -1371,7 +1371,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '479 · 🟠 بادج الفريم في الشريط · بار اللغتين · شريط الفريمات بيلف · الرادار معزول';
+window.__PREVIEW_ROUND__ = '480 · الأخبار بتقص عند كلمة كاملة + أرقام التضخم لاتينية';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3287,6 +3287,22 @@ function itemBody(it){
 }
 /* feed descriptions often carry the outlet's own furniture; strip it before it reaches a card */
 const NEWS_JUNK = /(بويلربليت|boilerplate|subscribe|sign up|newsletter|read more|اقرأ المزيد|اشترك|النشرة البريدية|جميع الحقوق محفوظة|all rights reserved|copyright|تابعونا|follow us|جريدة البورصة|EnterpriseAM|enterprise|ظهرت المقالة|أولاً على|appeared first on)/i;
+/* a headline or a summary never ends mid-word: cut at the last whole word and mark the cut */
+function clipWords(s, n){
+  const t = String(s || '').trim();
+  if(t.length <= n) return t;
+  const cut = t.slice(0, n);
+  const sp = cut.lastIndexOf(' ');
+  const kept = (sp > n * 0.55) ? cut.slice(0, sp) : cut;
+  return kept.replace(/[\s،,.:;·\-]+$/, '') + '…';
+}
+/* some inflation rows arrive with Arabic-Indic digits: the page reads Latin everywhere else, so
+   they are normalised instead of sitting ٢٠١٠ next to 2026 */
+function latDigits(x){
+  return String(x == null ? '' : x)
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+}
 function cleanNewsText(x){
   let out = String(x || '');
   out = out.replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
@@ -3313,8 +3329,8 @@ function newsCard(it, tab, i){
     '<div class="ncard-rich">' +
       '<div class="ncard-txt">' +
         '<span class="nsrc">' + esc(srcName(it)) + (newsWhen(it) ? ' · ' + newsWhen(it) : '') + '</span>' +
-        '<span class="nt" dir="auto">' + esc(itemTitle(it)) + '</span>' +
-        (snip ? '<span class="ncard-snip" dir="auto">' + esc(snip) + '</span>' : '') +
+        '<span class="nt" dir="auto">' + esc(clipWords(itemTitle(it), 130)) + '</span>' +
+        (snip ? '<span class="ncard-snip" dir="auto">' + esc(clipWords(snip, 190)) + '</span>' : '') +
       '</div>' + img +
     '</div></a>';
 }
@@ -3390,8 +3406,8 @@ function newsRowHtml(it, tab, i, withDay){
   const img = it.image ? '<img class="ncard-thumb" src="' + esc(it.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
   return head + '<a class="newsrow-rich" href="' + storyHref(tab, i) + '">' +
     '<div class="ncard-txt">' +
-      '<span class="t" style="font-weight:700;font-size:13.5px;line-height:1.45" dir="auto">' + esc(itemTitle(it)) + '</span>' +
-      (snip ? '<span class="ncard-snip" dir="auto">' + esc(snip) + '</span>' : '') +
+      '<span class="t" style="font-weight:700;font-size:13.5px;line-height:1.45" dir="auto">' + esc(clipWords(itemTitle(it), 150)) + '</span>' +
+      (snip ? '<span class="ncard-snip" dir="auto">' + esc(clipWords(snip, 220)) + '</span>' : '') +
       '<span class="src" style="font-size:11px;color:var(--dim)">' + esc(srcName(it)) + (newsWhen(it) ? ' · ' + newsWhen(it) : '') + '</span>' +
     '</div>' + img + '</a>';
 }
@@ -9180,7 +9196,7 @@ function inflHistoryHtml(){
     '<td class="num ' + (r.mom == null ? 'dim' : r.mom > 0 ? 'up' : r.mom < 0 ? 'down' : 'dim') + '">' +
       (r.mom != null ? (r.mom > 0 ? '+' : '') + r.mom.toFixed(1) + '%' : '—') + '</td></tr>').join('');
   const years = (H.annual || []).slice().reverse().slice(0, 12).map(y =>
-    '<tr><td class="num">' + y.y + '</td><td class="num">' + fmt(y.avg, 1) + '%</td><td class="num dim">' + y.months + '</td></tr>').join('');
+    '<tr><td class="num">' + latDigits(y.y) + '</td><td class="num">' + fmt(y.avg, 1) + '%</td><td class="num dim">' + latDigits(y.months) + '</td></tr>').join('');
   return '<div class="card" style="margin-block-start:12px">' +
       '<div class="charthead" style="padding:0 0 6px"><b>' + t('infl_annual_hist') + '</b>' +
       '<span class="dim" style="font-size:var(--f11);margin-inline-start:auto">' + esc(first) + ' — ' + esc(last) + '</span></div>' +
