@@ -1241,7 +1241,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '374 · الأسواق العالمية من الوركر كل 5 دقايق، وكل صف بيقول وقته';
+window.__PREVIEW_ROUND__ = '375 · تغيير السوق العالمي بيتحسب من السلسلة نفسها، مش من إغلاق قديم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1780,7 +1780,15 @@ async function loadLive(){
       if(!row || row.last == null) return;
       g.last = row.last;
       if(row.change_pct != null) g.change_pct = row.change_pct;
-      if(row.spark && row.spark.length > 1) g.spark = row.spark;
+      if(row.spark && row.spark.length > 1){
+        g.spark = row.spark;
+        /* the change is recomputed from the series itself: the feed's own previous close has been
+           seen a month old for some symbols, and a month's move is not a day's */
+        const sp = row.spark;
+        const at = (Math.abs(sp[sp.length - 1] - row.last) <= Math.abs(row.last) * 1e-4) ? sp.length - 2 : sp.length - 1;
+        const pv = sp[at];
+        if(pv) g.change_pct = (row.last - pv) / pv * 100;
+      }
       if(row.market_time) g.mt = row.market_time;
       if(row.market_state) g.ms = row.market_state;
     });
