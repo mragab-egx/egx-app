@@ -1347,7 +1347,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '473 · فرص: حجم ١.٢× · مفيش سيولة ضعيفة · ١٥ اسم بحد أقصى';
+window.__PREVIEW_ROUND__ = '474 · فرص: حجم ١.٢× مطبّق على القايمة نفسها';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4240,6 +4240,7 @@ function oppBody(){
     const lo = Array.isArray(e) ? Math.min.apply(null, e) : Number(e);
     return o.stop != null && isFinite(o.stop) && isFinite(lo) && Number(o.stop) < lo;
   }).filter(o => o.avg_value == null || Number(o.avg_value) >= 1e6)   /* a thin name is not an opportunity */
+    .filter(o => o.vol_ratio == null || Number(o.vol_ratio) >= 1.2)   /* the volume has to be behind it */
     .sort((a, b) => ((b.vol_ratio || 0) - (a.vol_ratio || 0)) || ((b.score || 0) - (a.score || 0)))
     .slice(0, 15);                                                     /* ten to fifteen names, no more */
   const isCombo = (o) => {
