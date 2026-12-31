@@ -112,7 +112,7 @@
     body.gdet .th-prow, body.on-detail .th-prow{max-height:140px;overflow:hidden;margin-block-start:6px}
     body.gdet .th-price, body.on-detail .th-price{font-size:clamp(22px,6.6vw,28px)}
     body.gdet .th-logo-wrap, body.on-detail .th-logo-wrap{width:30px;height:30px}
-    body.gdet .simplewrap, body.on-detail .simplewrap{height:220px;min-height:220px;max-height:220px;margin-block:6px 4px}
+    body.gdet .simplewrap, body.on-detail .simplewrap{height:220px;min-height:220px;max-height:220px;margin-block:6px 4px;overflow:hidden}
     body.gdet .chartwrap, body.on-detail .chartwrap{height:220px}
     body.gdet .th-stats, body.on-detail .th-stats{gap:6px}
   }
@@ -1284,7 +1284,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '417 · كارت السعر 140px والشارت 220px على الموبايل';
+window.__PREVIEW_ROUND__ = '418 · الشارت جوّه صندوقه وتغير الفريم مكتوب';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6977,12 +6977,17 @@ function kcMount(bars, tk, height){
     }
     return false;
   }
+  /* the chart lives inside its box: on a phone the engine's default 320px bled past the 220px
+     frame and the timeframe chips and the read card landed on top of the candles */
+  const availH = (window.innerWidth < 520)
+    ? Math.max(150, (host.clientHeight || 220) - 20)
+    : (height || 320);
   host.innerHTML = '<div id="kcTip" style="font-size:11px;color:#94A3B8;padding:0 2px 4px;direction:rtl"></div>' +
-    '<div id="kcChart" style="width:100%;height:' + (height || 320) + 'px"></div>';
+    '<div id="kcChart" style="width:100%;height:' + availH + 'px"></div>';
   /* how tall each indicator pane may be. The engine's default is 100px a pane, which at a 300px
      phone chart is most of the box; the price pane keeps whatever is left, so a smaller pane
      height is the only thing that gives the candles their room back. */
-  const H = (height || 320);
+  const H = availH;
   const narrow = (window.innerWidth < 480);
   const paneH = narrow ? 52 : Math.max(48, Math.round(H * 0.16));
   try {
@@ -7101,7 +7106,12 @@ function kcMount(bars, tk, height){
       /* the five values are one left-to-right block: as separate runs the bidi engine put the
          number before its letter, which read as «221.43 C» */
       const pair = (k, v) => '<span style="opacity:.75;white-space:nowrap">' + k + '</span> <span style="white-space:nowrap">' + v + '</span>';
-      const tail = chgHtml ? (' \u00b7 ' + chgHtml.replace(/^\s+/, '')) : '';
+      /* the % on this line belongs to the bar on screen, so it says which frame it is: a weekly
+         candle's move must never read as the day's */
+      const frameWord = (LANG === 'ar')
+        ? (bucket === 'M' ? 'تغير الشهر' : (bucket === 'W' ? 'تغير الأسبوع' : (intraBars ? 'تغير الشمعة' : 'تغير اليوم')))
+        : (bucket === 'M' ? 'month change' : (bucket === 'W' ? 'week change' : (intraBars ? 'bar change' : 'day change')));
+      const tail = chgHtml ? (' \u00b7 <span style="opacity:.7">' + frameWord + '</span> ' + chgHtml.replace(/^\s+/, '')) : '';
       strip.innerHTML = ds + ' <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' +
         pair('O', f(d.open)) + ' \u00b7 ' + pair('H', f(d.high)) + ' \u00b7 ' + pair('L', f(d.low)) + ' \u00b7 ' +
         pair('C', f(d.close)) + ' \u00b7 ' + pair('V', fv(d.volume)) + tail + '</span>';
