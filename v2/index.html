@@ -1240,7 +1240,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '372 · اختيار اللغة بيفضل محفوظ والعربي هو الافتراضي';
+window.__PREVIEW_ROUND__ = '373 · الاسم الإنجليزي بيتقصّر بقاعدة العربي، والـSW بيتسجّل برقم البيلد';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2101,11 +2101,46 @@ function shortArName(name){
   }
   return (head + (abbr.length ? ' ' + abbr.join(' ') : '') + (brand ? ' ' + brand : '')).trim();
 }
+/* the English name follows the same rule: the first two words, then the initials of what is left,
+   so a long name stays on two lines instead of being cut with an ellipsis by the line clamp.
+   A bracketed brand such as «(Egytrans Nosco)» or a trailing «- BID» code is kept instead */
+function shortEnName(name){
+  const s = String(name || '').trim();
+  if(!s || s.length <= 36) return s;
+  const FN = /^(the|of|for|and|a|an|&)$/i;
+  const CORP = /^(co\.?|company|ltd\.?|inc\.?|plc|s\.?a\.?e\.?|sae)$/i;
+  const parM = s.match(/[\(\[]([^\)\]]{2,24})[\)\]]/);
+  const dashM = s.match(/\s[-\u2013]\s*([A-Za-z0-9][A-Za-z0-9&\.]{1,7})$/);
+  let brand = '';
+  if(parM && !CORP.test(parM[1].trim())) brand = '(' + parM[1].trim() + ')';
+  else if(dashM) brand = ' - ' + dashM[1];
+  let base = s;
+  if(parM && brand) base = s.replace(/[\(\[]([^\)\]]{2,24})[\)\]]/, ' ');
+  else if(dashM && brand) base = s.replace(/\s[-\u2013]\s*([A-Za-z0-9][A-Za-z0-9&\.]{1,7})$/, ' ');
+  const parts = base.replace(/[,;:]/g, ' ').split(/\s+/).filter(Boolean);
+  const head = [];
+  let i = 0;
+  for(; i < parts.length && head.length < 2; i++){
+    if(FN.test(parts[i])) continue;
+    head.push(parts[i]);
+  }
+  const abbr = [];
+  for(; i < parts.length && abbr.length < 3; i++){
+    const w = parts[i];
+    if(FN.test(w) || CORP.test(w) || /^[-\u2013\u2014]+$/.test(w)) continue;
+    const m = w.replace(/^[-\u2013\u2014]+/, '').match(/[A-Za-z0-9]/);
+    if(m) abbr.push(m[0].toUpperCase());
+  }
+  let out = head.join(' ');
+  if(brand) out += (brand.charAt(0) === ' ') ? brand : ' ' + brand;
+  else if(abbr.length > 1) out += ' ' + abbr.join('');
+  return (out.trim() || s);
+}
 function rowHtmlMine(r){
   const q = S.quotes[r.ticker] || {};
   const dead = r.status === 'suspended' || q.last === null || q.last === undefined;
   const rawName = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
-  const name = (LANG === 'ar') ? shortArName(rawName) : rawName;
+  const name = (LANG === 'ar') ? shortArName(rawName) : shortEnName(rawName);
   const chg = (q.change_pct == null) ? null : Number(q.change_pct);
   const arrow = chg == null ? '' : (chg > 0 ? '▲' : (chg < 0 ? '▼' : '•'));
   const pctTxt = chg == null ? '—' : ((chg > 0 ? '+' : '') + chg.toFixed(2) + '%');
@@ -2136,7 +2171,7 @@ function rowHtmlGlobal(g){
     '<span class="mr-logo">' + gmark(g.symbol) + '</span>' +
     '<span class="mr-txt">' +
       '<span class="mr-tk ltr">' + esc(ds) + '</span>' +
-      '<span class="mr-nm" dir="auto">' + esc(LANG === 'ar' ? shortArName(gName(g) || ds) : (gName(g) || ds)) + '</span>' +
+      '<span class="mr-nm" dir="auto" title="' + esc(gName(g) || ds) + '">' + esc(LANG === 'ar' ? shortArName(gName(g) || ds) : shortEnName(gName(g) || ds)) + '</span>' +
     '</span>' +
     '<span class="mr-spk">' + sparkSVG(g.spark, g.change_pct == null ? null : (g.change_pct === 0 ? 'flat' : g.change_pct > 0)) + '</span>' +
     '<span class="mr-num">' +
@@ -12646,7 +12681,7 @@ function showUpdateBar(ver){
 }
 try{
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).then(function(reg){
+    navigator.serviceWorker.register('../sw.js?v=' + ((String(window.__PREVIEW_ROUND__ || '').match(/^\d+/) || ['0'])[0]), { updateViaCache: 'none' }).then(function(reg){
       try{ reg.update(); }catch(e){}
       reg.addEventListener('updatefound', function(){
         const nw = reg.installing;
