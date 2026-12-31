@@ -243,6 +243,25 @@ ov_date = mkt_date or sess.isoformat()
 same_ov = (prev_ov.get('date') == ov_date)
 trades_val = prev_ov.get('trades') if same_ov else None
 investors_val = prev_ov.get('investors') if same_ov else None
+# A sanity check before the block reaches the page: on 31/12 the source handed back -448bn for
+# Egyptians' net on a 5.2bn session, which is a units slip, not a number. A group cannot net more
+# than three quarters of the whole session's turnover; anything past that is dropped, and the page
+# then shows the last published report with its own date instead of an absurd figure.
+def _inv_sane(inv, turnover):
+    try:
+        if not inv or not turnover:
+            return False
+        nets = []
+        for g in ('total', 'individuals', 'institutions'):
+            for v in (inv.get(g) or {}).values():
+                if isinstance(v, dict) and v.get('net') is not None:
+                    nets.append(abs(float(v.get('net'))))
+        return bool(nets) and max(nets) <= float(turnover) * 0.75
+    except Exception:
+        return False
+if investors_val and not _inv_sane(investors_val, mkt_val):
+    print('investors dropped: the source figures are out of scale against turnover', mkt_val)
+    investors_val = None
 # the last published breakdown, kept with its own session date: the exchange publishes it after
 # the close, so for most of the day the newest one is yesterday's and the page must say so
 INV_LAST = 'data/egx/investors_last.json'
