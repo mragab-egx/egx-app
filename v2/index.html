@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '393 · نوافذ المؤشرات على نفس المحور ونفس عرض السعر';
+window.__PREVIEW_ROUND__ = '394 · عرض محور السعر واحد في كل النوافذ';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8223,8 +8223,8 @@ async function drawStock(tk, keepRange){
     /* and the plot area has to start at the same x, or the candles sit over a different stretch
        of time than the histogram under them: the price axis width is copied to every pane */
     try {
-      const w0 = Math.ceil(main.priceScale('right').width() || 0);
-      if(w0 > 0) charts.forEach(c => { if(c !== main){ try { c.applyOptions({ rightPriceScale:{ minimumWidth:w0 } }); } catch(e){} } });
+      const w0 = Math.max.apply(null, charts.map(c => { try { return Math.ceil(c.priceScale('right').width() || 0); } catch(e){ return 0; } }));
+      if(w0 > 0) charts.forEach(c => { try { c.applyOptions({ rightPriceScale:{ minimumWidth:w0 } }); } catch(e){} });
     } catch(e){}
   }
   STK.charts = charts;
