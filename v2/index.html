@@ -755,7 +755,11 @@
   .opp-bell{margin-inline-start:auto}
   .opp-card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-block-end:8px;color:var(--text);font:inherit;cursor:pointer}
   .opp-card:active{background:color-mix(in srgb,var(--accent) 8%,var(--card))}
-  .opp-hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%}
+  .opp-hd{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%}
+  /* the ticker sits above the name and the side badge sits beside them, sized to its own text */
+  .opp-id{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;min-width:0;gap:1px}
+  .opp-row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+  .opp-card .pill{flex:0 0 auto;width:auto;align-self:center;white-space:nowrap}
   .opp-tf{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);white-space:nowrap}
   .opp-why{font-size:12.5px;font-weight:700;line-height:1.5}
   .opp-why.up{color:var(--up)} .opp-why.down{color:var(--down)}
@@ -1263,7 +1267,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '407 · كارت التضخم بيحسب القوة الشرائية مش طرح';
+window.__PREVIEW_ROUND__ = '408 · كرت الفرصة عمود واحد مرتّب';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3917,25 +3921,29 @@ function oppRow(o){
     : '';
   const planTurnover = (avgVal != null ? '<span class="opp-plan">' + (ar ? 'متوسط التداول ' : 'Avg turnover ') +
     L(fmtVal(avgVal)) + (ar ? ' ج.م/يوم' : ' EGP/day') + '</span>' : '');
-  const plan =
-    '<span class="opp-plan">' + (ar ? 'دخول ' : 'Entry ') + L(oppNum(o.entry[0]) + '–' + oppNum(o.entry[1])) +
-      (ar ? ' · وقف ' : ' · Stop ') + L(oppNum(o.stop)) + (stopPct ? ' <span class="ltr">(' + stopPct + ')</span>' : '') +
-    '</span>' +
-    (tgts.length ? '<span class="opp-plan">' + (ar ? 'أهداف ' : 'Targets ') +
-      tgts.map(t => L(oppNum(t)) + ' <span class="ltr">' + pctFrom(t, emid) + '</span>').join(' · ') +
-      (rr != null ? (ar ? ' · R:R ' : ' · R:R ') + L('1:' + rr.toFixed(1)) : '') + '</span>' : '') + planTurnover;
+  const entryStop = (ar ? 'دخول ' : 'Entry ') + L(oppNum(o.entry[0]) + '–' + oppNum(o.entry[1])) +
+    (ar ? ' · وقف ' : ' · Stop ') + L(oppNum(o.stop)) + (stopPct ? ' <span class="ltr">(' + stopPct + ')</span>' : '') +
+    (rr != null ? (ar ? ' · R:R ' : ' · R:R ') + L('1:' + rr.toFixed(1)) : '');
+  const targetsLine = tgts.length
+    ? ((ar ? 'أهداف ' : 'Targets ') + tgts.map(t => L(oppNum(t)) + ' <span class="ltr">' + pctFrom(t, emid) + '</span>').join(' · '))
+    : '';
   return '<button class="opp-card" data-opp="' + o.ticker + '">' +
     '<span class="opp-hd">' +
-      '<span class="scr-tk">' + o.ticker + '</span>' +
+      '<span class="opp-id">' +
+        '<span class="scr-tk">' + o.ticker + '</span>' +
+        ((nm && nm !== o.ticker) ? '<span class="scr-nm">' + nm + '</span>' : '') +
+      '</span>' +
       dirBadge +
-      thinBadge +
-      '<span class="scr-nm">' + ((nm && nm !== o.ticker) ? nm : '') + '</span>' +
-      shBadge +
+    '</span>' +
+    '<span class="opp-row2">' +
       '<span class="scr-px num">' + L(oppNum(o.close)) + '</span>' +
       '<span class="opp-tf">' + oppTfName(o.tf) + '</span>' +
+      shBadge +
     '</span>' +
     '<span class="opp-why ' + (up ? 'up' : 'down') + '">' + why + '</span>' +
-    plan +
+    '<span class="opp-plan">' + entryStop + '</span>' +
+    (targetsLine ? '<span class="opp-plan">' + targetsLine + '</span>' : '') +
+    ((avgVal != null || thinBadge) ? '<span class="opp-plan">' + (avgVal != null ? ((ar ? 'متوسط التداول ' : 'Avg turnover ') + L(fmtVal(avgVal)) + (ar ? ' ج.م/يوم' : ' EGP/day')) : '') + (thinBadge ? ' ' + thinBadge : '') + '</span>' : '') +
     (function(){
       const d0 = o.date ? String(o.date) : '';
       const dd = d0 ? (d0.slice(8, 10) + '/' + d0.slice(5, 7)) : '';
@@ -8523,7 +8531,7 @@ function poundCard(){
   const years = months / 12;
   const realYr = (Math.pow(now / 100, 1 / years) - 1) * 100;   /* the yearly rate that compounds to it */
   /* the chart runs the same span as the number: from January 2010, not the last two years */
-  const tail = rows;
+  const tail = rows.slice(Math.max(0, rows.indexOf(base)));
   const vals = tail.map(r => 100 * base.i / r.i);    /* what 100 EGP of Jan 2010 is worth that month */
   const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
   const W = 300, Hh = 46;
