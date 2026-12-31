@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '516';
+window.__PREVIEW_ROUND__ = '517';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8835,9 +8835,12 @@ async function drawStock(tk, keepRange){
         }
         if(cPts.length >= 2){
           try { main.priceScale('right').applyOptions({ mode: 2 }); } catch(e){}
+          try { cs.applyOptions({ priceLineVisible: false }); } catch(e){}
           const cSer = addSeriesCompat(main, 'LineSeries', { color:'#38BDF8', lineWidth:2, priceLineVisible:false, lastValueVisible:true });
           cSer.setData(cPts);
-          const pctDiff = ((cPts[cPts.length - 1].value - cPts[0].value) / (cPts[0].value || 1)) * 100;
+          const win = Math.min(cPts.length, (STK && STK.defWin) ? STK.defWin : 120);
+          const base = cPts[cPts.length - win] || cPts[0];
+          const pctDiff = ((cPts[cPts.length - 1].value - base.value) / (base.value || 1)) * 100;
           LEG.push({ label:'⇄ ' + STK.cmp.label + ' (' + (pctDiff >= 0 ? '+' : '') + pctDiff.toFixed(1) + '%)', color:'#38BDF8', val: cPts[cPts.length - 1].value });
         }
       }
