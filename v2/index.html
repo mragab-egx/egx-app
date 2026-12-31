@@ -758,6 +758,8 @@
   .opp-hd{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%}
   /* the ticker sits above the name and the side badge sits beside them, sized to its own text */
   .opp-id{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;min-width:0;gap:1px}
+  /* the side badge is glued to the ticker, on the ticker's own line, so a long Arabic name never pushes it away */
+  .opp-tkrow{display:flex;align-items:center;gap:6px;min-width:0}
   .opp-row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
   .opp-card .pill{flex:0 0 auto;width:auto;align-self:center;white-space:nowrap}
   .opp-tf{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);white-space:nowrap}
@@ -1267,7 +1269,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '411 · إشارة المسافة في R:R + ترتيب الفاحص';
+window.__PREVIEW_ROUND__ = '412 · شارة الشراء/البيع ملزوقة في اختصار السهم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3951,10 +3953,12 @@ function oppRow(o){
   return '<button class="opp-card" data-opp="' + o.ticker + '">' +
     '<span class="opp-hd">' +
       '<span class="opp-id">' +
-        '<span class="scr-tk">' + o.ticker + '</span>' +
+        '<span class="opp-tkrow">' +
+          '<span class="scr-tk">' + o.ticker + '</span>' +
+          dirBadge +
+        '</span>' +
         ((nm && nm !== o.ticker) ? '<span class="scr-nm">' + nm + '</span>' : '') +
       '</span>' +
-      dirBadge +
     '</span>' +
     '<span class="opp-row2">' +
       '<span class="scr-px num">' + L(oppNum(o.close)) + '</span>' +
