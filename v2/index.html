@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '419 · شريط السوق باسم كل أصل على الموبايل';
+window.__PREVIEW_ROUND__ = '420 · كل فريم بيعرض المدى اللي اسمه بيقوله';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -9900,11 +9900,11 @@ const RANGES = {
      is what makes the candles readable, the span is what fills the screen with them */
   '1D':{agg:'D',days:22},
   '1W':{agg:'D',days:92},          /* أسبوع: daily candles over three months */
-  '1M':{agg:'W',days:365},        /* شهر: weekly candles over a year */
-  '6M':{agg:'W',days:730},        /* ٦ شهور: weekly candles over two years */
+  '1M':{agg:'D',days:30},          /* شهر: one month of daily candles — the chip says month, the chart shows a month */
+  '6M':{agg:'W',days:180},         /* ٦ شهور: half a year of weekly candles */
   'YTD':{agg:'D',ytd:true},
-  '1Y':{agg:'W',days:730},        /* سنة: weekly candles over two years */
-  '5Y':{agg:'M',days:1826}        /* ٥ سنين: monthly candles over five years */
+  '1Y':{agg:'W',days:365},         /* سنة: a full year of weekly candles, a different window from شهر */
+  '5Y':{agg:'M',days:1826}         /* ٥ سنين: monthly candles over five years */
 };
 const RNG_AR = { '60':'ساعة', '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ شهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنة' };
 const RNG_EN = { '60':'1H', '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
