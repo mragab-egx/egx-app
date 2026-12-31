@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '438 · V1/V2 بس · مفيش سطر مصدر · فوليوم مش منشور';
+window.__PREVIEW_ROUND__ = '439 · رقمين لنفس الأصل بقى ليهم تفسير · آخر ليبل محور اتشال';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7096,6 +7096,10 @@ function kcMount(bars, tk, height){
           const M = (LANG === 'ar')
             ? ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
             : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          /* the final tick sits on the plot edge and its label is clipped: leave it off */
+          try {
+            if(data && data.length && ts === data[data.length - 1].timestamp) return '';
+          } catch(e){}
           /* short enough that two labels never sit on top of each other at 390px */
           if(bucket === 'M') return M[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
           if(bucket === 'W') return M[d.getMonth()] + ((d.getMonth() === 0) ? ' ' + String(d.getFullYear()).slice(2) : '');
@@ -7210,11 +7214,25 @@ function kcMount(bars, tk, height){
         ? (bucket === 'M' ? 'تغير الشهر' : (bucket === 'W' ? 'تغير الأسبوع' : (intraBars ? 'تغير الشمعة' : 'تغير اليوم')))
         : (bucket === 'M' ? 'month change' : (bucket === 'W' ? 'week change' : (intraBars ? 'bar change' : 'day change')));
       const tail = chgHtml ? (' \u00b7 <span style="opacity:.7">' + frameWord + '</span> ' + chgHtml.replace(/^\s+/, '')) : '';
+      /* the newest price is not always the last candle: when the quote has moved past the bar on
+         screen, the line says so instead of leaving two numbers on the page unexplained */
+      let nowBit = '';
+      try {
+        const isLastBar = (i === data.length - 1);
+        const curQ = (typeof GOPEN !== 'undefined' && GOPEN)
+          ? ((S.global || []).find(x => x.symbol === GOPEN.sym) || null)
+          : ((S.quotes || {})[tk] || null);
+        if(isLastBar && curQ && curQ.last != null && d.close != null && Math.abs(curQ.last - d.close) > 0.005){
+          const pc = (curQ.change_pct != null) ? curQ.change_pct : null;
+          nowBit = ' <span style="opacity:.9">\u00b7 ' + (LANG === 'ar' ? 'والسعر الحالي ' : 'now ') +
+            '<span class="num">' + f(curQ.last) + '</span>' + (pc != null ? ' <span class="num">(' + (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%)</span>' : '') + '</span>';
+        }
+      } catch(e){}
       strip.innerHTML = ds + ' <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' +
         pair('O', f(d.open)) + ' \u00b7 ' + pair('H', f(d.high)) + ' \u00b7 ' + pair('L', f(d.low)) + ' \u00b7 ' +
         pair('C', f(d.close)) + ' \u00b7 ' +
         /* a market that publishes no volume is not a zero: it says so */
-        pair('V', (d.volume > 0) ? fv(d.volume) : (LANG === 'ar' ? 'مش منشور' : 'n/a')) + tail + '</span>';
+        pair('V', (d.volume > 0) ? fv(d.volume) : (LANG === 'ar' ? 'مش منشور' : 'n/a')) + tail + '</span>' + nowBit;
     };
     /* the engine's own crosshair action fires on touch too and overwrites the line with the last
        bar, so the line is driven by the finger itself (below) and by the mouse on a desktop */
