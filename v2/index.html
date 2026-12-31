@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '429 · مين حرّك المؤشر بالأسماء · نسختا التحليل تحت بعض';
+window.__PREVIEW_ROUND__ = '430 · مين حرّك EGX100 من مكونات 30+70';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8854,7 +8854,9 @@ const IDX_RULE = {
    and the card says that rather than dressing an estimate up as fact. */
 function indexMoversHtml(code){
   const ar = (LANG === 'ar');
-  const m = (S.members && S.members[code]) || null;
+  /* the 100 is the 30 plus the 70, so its member list is theirs even though it has no file of its own */
+  const m = (S.members && S.members[code]) || ((code === 'EGX100' && S.members && S.members.EGX30 && S.members.EGX70)
+    ? { members: (S.members.EGX30.members || []).concat(S.members.EGX70.members || []), as_of: S.members.EGX70.as_of } : null);
   const iq = (S.indices || []).find(x => x.code === code) || {};
   const rows = [];
   let est = false, estKnown = 0, estTotal = 0;
