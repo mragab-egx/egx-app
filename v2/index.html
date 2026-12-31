@@ -1406,7 +1406,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '489 · مصفوفة الفريمات: ساعة/يومي/أسبوعي/شهري في نظرة';
+window.__PREVIEW_ROUND__ = '490 · مصفوفة الفريمات بتجيب الساعة بنفسها';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3288,12 +3288,17 @@ function thStatsHtml(isIdx){
 /* the daily series arrives with the chart, so the row fills itself as soon as it is there */
 /* the same name on four frames: one chip per frame, each from its own series, nothing guessed.
    A frame with no series of its own says so instead of borrowing the daily read. */
-function frameMatrixInto(tk){
+async function frameMatrixInto(tk){
   const host = document.getElementById('fmRow');
   if(!host || (typeof STK === 'undefined') || !STK) return;
   const ar = (LANG === 'ar');
   const daily = STK.cache && STK.cache['daily'];
-  const h1 = STK.cache && STK.cache['intra_h1'];
+  let h1 = STK.cache && STK.cache['intra_h1'];
+  /* the hourly series is not fetched until a frame needs it: ask for it here, so the 1H cell
+     answers with a real read instead of «not available» */
+  if(h1 === undefined && typeof fetchIntradaySeries === 'function' && !(STK.isGlobal)){
+    try { h1 = await fetchIntradaySeries(tk, '60'); STK.cache['intra_h1'] = h1 || null; } catch(e){ h1 = null; }
+  }
   const toBars = (r) => (r && r.t && r.t.length)
     ? r.t.map((d, i) => ({ time:d, open:r.o ? r.o[i] : r.c[i], high:r.h ? r.h[i] : r.c[i], low:r.l ? r.l[i] : r.c[i], close:r.c[i], volume:(r.v ? r.v[i] : 0) || 0 }))
     : null;
