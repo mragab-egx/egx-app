@@ -251,6 +251,19 @@
     .btn:active, .tf:active, .pill:active, .iconbtn:active, .opp-card:active, .hm-tile:active, .ncard:active{transform:none}
     #view > :first-child{animation:none}
   }
+  /* a number that changes rolls into place instead of swapping: 260ms, one element at a time */
+  @media (prefers-reduced-motion: no-preference){
+    @keyframes rollUp{from{transform:translateY(8px);opacity:.15}to{transform:none;opacity:1}}
+    @keyframes rollDn{from{transform:translateY(-8px);opacity:.15}to{transform:none;opacity:1}}
+    .num, #thPriceNum{display:inline-block;will-change:transform}
+    .roll-up{animation:rollUp 260ms cubic-bezier(.2,.8,.3,1)}
+    .roll-dn{animation:rollDn 260ms cubic-bezier(.2,.8,.3,1)}
+  }
+  /* light glass: the surfaces that float over the chart are translucent and blurred, so what is
+     behind them still reads as chart rather than as a black slab */
+  .sheet{background:color-mix(in srgb, var(--card) 88%, transparent);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+  body.chartfs #fstop{backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15)}
+  #fsrail{backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1)}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .secheads{display:flex;gap:8px;margin-block:18px 10px;overflow-x:auto;scrollbar-width:none}
   .secheads::-webkit-scrollbar{display:none}
@@ -14752,6 +14765,40 @@ function fsWorkspace(tk){
   try { lgWireDrag(); } catch(e){}
   if(!STK.availTf && !STK.isIdx && !STK.isGlobal){ fsTfAvail(tk).then(a => { STK.availTf = a; fsTopBuild(tk); }); }
 }
+</script>
+<script>
+/* ---- rolling numbers: one observer, no per-widget wiring. A .num whose text really changed
+   rolls in; a full re-render swaps nodes and keeps the page fade instead. ---- */
+(function(){
+  try{
+    if(!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    const seen = new WeakMap();
+    const pick = (el) => {
+      if(!el || !el.closest) return null;
+      if(el.classList && (el.classList.contains('num') || el.id === 'thPriceNum')) return el;
+      return el.closest('.num, #thPriceNum');
+    };
+    const roll = (t) => {
+      const now = t.textContent, prev = seen.get(t);
+      seen.set(t, now);
+      if(prev == null || prev === now) return;
+      const n = parseFloat(String(now).replace(/[^\d.-]/g, ''));
+      const p = parseFloat(String(prev).replace(/[^\d.-]/g, ''));
+      t.classList.remove('roll-up', 'roll-dn');
+      void t.offsetWidth;
+      t.classList.add((isFinite(n) && isFinite(p) && n < p) ? 'roll-dn' : 'roll-up');
+      clearTimeout(t.__rollT);
+      t.__rollT = setTimeout(() => t.classList.remove('roll-up', 'roll-dn'), 340);
+    };
+    const obs = new MutationObserver((muts) => {
+      for(const m of muts){
+        const t = pick(m.target.nodeType === 3 ? m.target.parentElement : m.target);
+        if(t) roll(t);
+      }
+    });
+    obs.observe(document.body, { subtree:true, childList:true, characterData:true });
+  }catch(e){}
+})();
 </script>
 <script src="../lwc.js"></script>
 <script>try{ if(localStorage.getItem('ac-fs-wide')==='1') document.body.classList.add('fsrail-wide'); if(localStorage.getItem('ac-fs-tools-off')==='1') document.body.classList.add('fs-tools-off'); }catch(e){}</script>
