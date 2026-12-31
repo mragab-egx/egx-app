@@ -765,7 +765,8 @@
   @media (max-width:430px){
     .rngbar{gap:5px}
     .rngrow{gap:3px}
-    .rngbar .rngchips{gap:3px;overflow-x:auto;padding-inline:0}
+    /* eight chips do not fit 390: the row wraps instead of scrolling «5 سنين» out of sight */
+    .rngbar .rngchips{gap:3px;flex-wrap:wrap;overflow:visible;row-gap:4px;padding-inline:0}
     .rngbar .tf{font-size:11px;padding:6px 6px;min-height:32px;letter-spacing:0}
     .ctbtn{min-width:32px;height:32px;padding:0 4px}
     .ctbtn::after{inset:-6px -2px}
@@ -1370,7 +1371,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '478 · 🟠 حاسبة المخاطرة على المؤشرات والعالمي + إشعار الفرص + حكم V1';
+window.__PREVIEW_ROUND__ = '479 · 🟠 بادج الفريم في الشريط · بار اللغتين · شريط الفريمات بيلف · الرادار معزول';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1433,17 +1434,17 @@ document.title = 'AlfaChart';
   </div>
 
   <nav class="bottom" id="bnav">
-    <a href="#/egx" data-sec="egx"><span data-i18n="nav_market"></span><span class="bnav-sub">EGX</span></a>
+    <a href="#/egx" data-sec="egx"><span data-i18n="nav_market"></span><span class="bnav-sub" data-i18n="nav_market_sub">EGX</span></a>
     <a href="#/opps" data-sec="opps"><span data-i18n="nav_opps"></span><span class="bnav-sub">⚡</span></a>
     <a href="#/global" data-sec="global"><span data-i18n="nav_global"></span><span class="bnav-sub">🌍</span></a>
-    <a href="#/inflation" data-sec="inflation"><span data-i18n="nav_inflation"></span><span class="bnav-sub">Egypt</span></a>
+    <a href="#/inflation" data-sec="inflation"><span data-i18n="nav_inflation"></span><span class="bnav-sub" data-i18n="nav_infl_sub">Egypt</span></a>
   </nav>
 </div>
 
 <script>
 /* ============ i18n + direction token ============ */
 const DICT = {
-  ar:{ brand:'ألفا شرت', nav_market:'السوق', nav_opps:'الفرص', nav_global:'عالمي', nav_inflation:'تضخم',
+  ar:{ brand:'ألفا شرت', nav_market:'السوق', nav_market_sub:'المصري', nav_opps:'الفرص', nav_global:'عالمي', nav_inflation:'تضخم', nav_infl_sub:'مصر',
        market:'السوق المصري', global:'الأسواق العالمية', inflation:'التضخم',
        chg_conflict:'التغير من المصدر يخالف المحسوب من الإغلاقات — راجع الإفصاح', eod:'بيانات نهاية يوم', live_now:'الجلسة شغالة', mkt_closed:'الجلسة مقفولة', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
        all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف', otc_tag:'خارج المقصورة',
@@ -1475,7 +1476,7 @@ const DICT = {
        members_missing:'قائمة المكونات مش منشورة في مصدرنا الحالي — القاعدة موضحة فوق.',
        no_news_ar:'الأخبار العالمية مش متاحة بالعربي دلوقتي', chart_credits:'الرسوم البيانية',
        chart_by:'TradingView Lightweight Charts — رخصة Apache 2.0' },
-  en:{ brand:'AlfaChart', nav_market:'Market', nav_opps:'Setups', nav_global:'Global', nav_inflation:'Inflation',
+  en:{ brand:'AlfaChart', nav_market:'Market', nav_market_sub:'EGX', nav_opps:'Setups', nav_global:'Global', nav_inflation:'Inflation', nav_infl_sub:'Egypt',
        market:'Egypt', global:'Global Markets', inflation:'Inflation',
        chg_conflict:'Feed change disagrees with the closes-implied change — check the disclosure', eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Session',
        all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended', otc_tag:'Off-market',
@@ -2489,7 +2490,7 @@ function rowHtmlGlobal(g){
   '</a>';
 }
 const RADAR_PRESETS = {
-  value: { ar:'💎 قيمة وتوزيعات', en:'💎 Value & Dividends', sub_ar:'مكرر أقل من 9 · عائد 6%+ · رابحة', sub_en:'P/E ≤ 9 · Yield ≥ 6% · Profitable' },
+  value: { ar:'💎 قيمة وتوزيعات', en:'💎 Value & Dividends', sub_ar:'مكرر أقل من 9 · عائد <bdi dir="ltr">6%+</bdi> · رابحة', sub_en:'P/E ≤ 9 · Yield ≥ 6% · Profitable' },
   surge: { ar:'🔥 سيولة وزخم صاعد', en:'🔥 High Liquidity Surge', sub_ar:'أعلى تداولات مع صعود', sub_en:'Top turnover & green' },
   hi52:  { ar:'🚀 قرب قمة 52 أسبوع', en:'🚀 Near 52W High', sub_ar:'في نطاق 10% من قمة السنة', sub_en:'Within 10% of 52W high' },
   lo52:  { ar:'🏷️ قرب قاع 52 أسبوع', en:'🏷️ Near 52W Low', sub_ar:'في نطاق 15% من قاع السنة', sub_en:'Within 15% of 52W low' },
@@ -8894,11 +8895,14 @@ function fsReadStripInto(){
   }
   const src = document.getElementById('gobaRead');
   const stNode = src ? src.querySelector('.gr-state') : null;
-  const lnNodes = src ? [].slice.call(src.querySelectorAll('.gr-line')).filter(n => !n.classList.contains('dim')) : [];
+  const frNode = src ? src.querySelector('.gr-frame') : null;
+  const subNode = src ? src.querySelector('.gr-sub') : null;
   const head = stNode ? stNode.textContent.replace(/\s+/g, ' ').trim() : '';
-  const why = lnNodes.slice(0, 2).map(n => n.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ');
+  /* the frame comes from its own badge, so the strip says «يومي» and not a bare «D» */
+  const frame = frNode ? frNode.textContent.replace(/\s+/g, ' ').trim() : '';
+  const why = subNode ? subNode.textContent.replace(/\s+/g, ' ').trim() : '';
   if(!head && !why){ el.innerHTML = '<span class="frs-txt">' + (LANG === 'ar' ? 'اضغط لعرض ملخص التحليل' : 'Tap for analysis summary') + '</span><span class="go">‹</span>'; return; }
-  el.innerHTML = '<span class="frs-txt"><b>' + esc(head) + '</b>' + (why ? ' · <span style="opacity:.88">' + esc(why) + '</span>' : '') + '</span><span class="go">' + (LANG === 'ar' ? '‹' : '›') + '</span>';
+  el.innerHTML = '<span class="frs-txt"><b>' + esc(head) + '</b>' + (frame ? ' · ' + esc(frame) : '') + (why ? ' · <span style="opacity:.88">' + esc(why) + '</span>' : '') + '</span><span class="go">' + (LANG === 'ar' ? '‹' : '›') + '</span>';
 }
 const FS_ICON_OPEN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>';
 const FS_ICON_CLOSE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>';
