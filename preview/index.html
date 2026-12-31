@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '511';
+window.__PREVIEW_ROUND__ = '512';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2760,8 +2760,9 @@ function renderTapePage(){
 function tapePauseWire(tr){
   if(!tr || tr.__tpw) return;
   tr.__tpw = true;
-  const hold = () => { tr.classList.add('hold'); clearTimeout(TAPE_RESUME2); };
-  const go = () => { clearTimeout(TAPE_RESUME2); TAPE_RESUME2 = setTimeout(() => tr.classList.remove('hold'), 2000); };
+  /* its own timer: the older pause helper owns TAPE_RESUME2 and clears it on the same gesture */
+  const hold = () => { tr.classList.add('hold'); clearTimeout(tr.__tpwT); };
+  const go = () => { clearTimeout(tr.__tpwT); tr.__tpwT = setTimeout(() => tr.classList.remove('hold'), 2000); };
   ['touchstart', 'pointerdown'].forEach(e => tr.addEventListener(e, hold, { passive: true }));
   ['touchend', 'pointerup', 'pointercancel', 'touchcancel'].forEach(e => tr.addEventListener(e, go, { passive: true }));
 }
