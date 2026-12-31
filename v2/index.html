@@ -744,7 +744,10 @@
   .simplewrap{position:relative;margin-block:10px 6px;margin-inline:-12px;min-height:228px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   #simpleChart{width:100%;height:228px;display:block;overflow:visible}
   /* the OHLC read-out sits inside the plot's own top padding, never in the gap above the chart */
-  #simpleTip{position:absolute;top:3px;left:10px;right:52px;transform:none;width:auto;max-width:none;justify-content:flex-end;
+  /* the read-out starts at the plot's left edge: flex-end pushed it to the right, so the line read
+     as «shifted right» even though its box already began at 10px */
+  #simpleTip{position:absolute;top:3px;left:8px;right:52px;transform:none;width:auto;max-width:none;justify-content:flex-start;
+             text-align:left;direction:ltr;
              display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:600;color:var(--dim);line-height:1;
              background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:7px;
              padding:2px 5px;box-sizing:border-box;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;overflow:hidden;
@@ -1388,7 +1391,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '485 · حركة خفيفة: ضغطة 140ms · انتقال صفحة 150ms · احترام تقليل الحركة';
+window.__PREVIEW_ROUND__ = '486 · قراءة الشمعة بتبدأ من شمال الشارت (justify-start)';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
