@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '435 · شارة آخر سعر جوّه الرسم مش على التواريخ';
+window.__PREVIEW_ROUND__ = '436 · شارة آخر سعر شغالة جوّه الرسم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7064,12 +7064,15 @@ function kcMount(bars, tk, height){
             const dl = KC.getDataList ? KC.getDataList() : null;
             const lb = dl && dl.length ? dl[dl.length - 1] : null;
             if(!lb){ bd.style.display = 'none'; return; }
-            const px = KC.convertToPixel ? KC.convertToPixel({ price: lb.close }, { paneId: 'candle_pane' }) : null;
+            /* this engine takes the value as {value} and answers {y} inside the chart box */
+            const px = KC.convertToPixel ? KC.convertToPixel({ value: lb.close }, { paneId: 'candle_pane' }) : null;
             const y = (px && typeof px === 'object') ? px.y : px;
             if(y == null || !isFinite(y)){ bd.style.display = 'none'; return; }
             const up = (lb.close >= lb.open);
+            const cEl = document.getElementById('kcChart');
+            const off = cEl ? (cEl.offsetTop || 0) : 0;
             bd.textContent = fmt(lb.close);
-            bd.style.top = Math.round(y) + 'px';
+            bd.style.top = Math.round(off + y) + 'px';
             bd.style.background = up ? '#16A34A' : '#DC2626';
             bd.style.display = 'block';
           } catch(e){ bd.style.display = 'none'; }
