@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '382 · صندوق القراءة بيرجع لآخر شمعة وبيتخطى الشمعات الناقصة';
+window.__PREVIEW_ROUND__ = '383 · زرار نوع الشارت بيقلب الرسم فعلاً بين شموع وخط';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6762,6 +6762,12 @@ function kcMount(bars, tk, height){
       }
     });
     if(!KC) return false;
+    /* the chart-type choice is a chart setting, not a stored preference: the engine is told
+       which candle style to draw, so «خط» really becomes a line instead of staying candles */
+    try {
+      const ctNow = (STK && STK.ct) ? STK.ct : simpleModeGet();
+      KC.setStyles({ candle: { type: (ctNow === 'line' ? 'area' : 'candle_solid') } });
+    } catch(e){}
     KC.setSymbol({ ticker: tk });
     KC.setPeriod({ span: 1, type: 'day' });
     KC.setDataLoader({ getBars: ({ callback }) => callback(data) });
