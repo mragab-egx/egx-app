@@ -28,6 +28,15 @@
   a{color:inherit;text-decoration:none}
   .num{color:var(--data);direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
   .ltr{direction:ltr;unicode-bidi:isolate}
+  /* the multi-frame matrix: the same name read on four frames in one glance */
+  .fmrow{display:flex;gap:5px;margin-block:2px 6px;flex-wrap:wrap}
+  .fmcell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:5px 4px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--card) 92%,transparent)}
+  .fmcell .fmk{font-size:9.5px;font-weight:700;color:var(--dim);white-space:nowrap}
+  .fmcell .fmv{font-size:11px;font-weight:800;white-space:nowrap}
+  .fmcell.up .fmv{color:var(--up)} .fmcell.dn .fmv{color:var(--down)} .fmcell.flat .fmv{color:#B45309}
+  html[data-theme="dark"] .fmcell.flat .fmv{color:#F59E0B}
+  .fmcell.na{opacity:.45}
   /* offline: the screen says so instead of showing a price that stopped moving */
   #offBar{position:fixed;top:0;inset-inline:0;z-index:400;display:flex;align-items:center;justify-content:center;gap:6px;
     padding:calc(5px + var(--sat)) 10px 5px;font-size:11.5px;font-weight:700;color:#111827;background:#F59E0B;
@@ -1397,7 +1406,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '488 · Wake Lock على الشارت الاحترافي + شريط أوفلاين';
+window.__PREVIEW_ROUND__ = '489 · مصفوفة الفريمات: ساعة/يومي/أسبوعي/شهري في نظرة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3277,6 +3286,31 @@ function thStatsHtml(isIdx){
   return '<div class="th-sess" id="thStatsLine"></div>';
 }
 /* the daily series arrives with the chart, so the row fills itself as soon as it is there */
+/* the same name on four frames: one chip per frame, each from its own series, nothing guessed.
+   A frame with no series of its own says so instead of borrowing the daily read. */
+function frameMatrixInto(tk){
+  const host = document.getElementById('fmRow');
+  if(!host || (typeof STK === 'undefined') || !STK) return;
+  const ar = (LANG === 'ar');
+  const daily = STK.cache && STK.cache['daily'];
+  const h1 = STK.cache && STK.cache['intra_h1'];
+  const toBars = (r) => (r && r.t && r.t.length)
+    ? r.t.map((d, i) => ({ time:d, open:r.o ? r.o[i] : r.c[i], high:r.h ? r.h[i] : r.c[i], low:r.l ? r.l[i] : r.c[i], close:r.c[i], volume:(r.v ? r.v[i] : 0) || 0 }))
+    : null;
+  const cells = [];
+  const push = (key, label, bars) => {
+    if(!bars || bars.length < 30){ cells.push({ k:label, v:ar ? 'مش متاح' : 'n/a', cls:'na' }); return; }
+    const st = gobaState(bars);
+    cells.push({ k:label, v: st.state === 'up' ? (ar ? 'صاعد' : 'up') : st.state === 'down' ? (ar ? 'هابط' : 'down') : (ar ? 'عرضي' : 'side'),
+                 cls: st.state === 'up' ? 'up' : (st.state === 'down' ? 'dn' : 'flat') });
+  };
+  const dBars = toBars(daily);
+  push('1H', ar ? 'ساعة' : '1H', toBars(h1));
+  push('D', ar ? 'يومي' : 'D', dBars);
+  push('W', ar ? 'أسبوعي' : 'W', dBars ? aggNumeric(dBars, 'W') : null);
+  push('M', ar ? 'شهري' : 'M', dBars ? aggNumeric(dBars, 'M') : null);
+  host.innerHTML = cells.map(c => '<div class="fmcell ' + c.cls + '"><span class="fmk">' + c.k + '</span><span class="fmv">' + c.v + '</span></div>').join('');
+}
 function thStatsFill(q, tries){
   const raw = (typeof STK !== 'undefined' && STK) ? STK.cache['daily'] : null;
   const ok = raw && raw.t && raw.t.length;
@@ -6994,6 +7028,7 @@ function screenStock(tk){
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
       '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10.5px;margin-block-start:4px;display:none"></div>' +
+      '<div class="fmrow" id="fmRow"></div>' +
       '<div class="rngbar" id="rngBar">' + rngBarHtml() + '</div>' +
       '<div id="gobaRead"></div>' +
       '<div id="anaBox"></div>' +
@@ -7009,6 +7044,7 @@ function screenStock(tk){
     (idxRec ? '<div id="thComp" style="display:none">' + membersHtml(tk) + '</div>' + indexMoversHtml(tk) : '');
   wireTfBar(tk);
   thStatsFill(q, 40);
+  try { frameMatrixInto(tk); setTimeout(() => { try { frameMatrixInto(tk); } catch(e){} }, 900); } catch(e){}
   wireRng(tk);
   wireThTabs(tk);
   try { wirePosCard(tk); } catch(e){}
