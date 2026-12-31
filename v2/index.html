@@ -1289,7 +1289,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '445 · الذهب والفضة ٢٤/٥ لايف · الشريط بيلف · من غير سطر مصدر';
+window.__PREVIEW_ROUND__ = '446 · الذهب والفضة ٢٤/٥ لايف · سطر القراءة بترتيب ثابت';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7264,9 +7264,11 @@ function kcMount(bars, tk, height){
       let line2 = '';
       if(chgHtml) line2 += '<span style="opacity:.7">' + frameWord + '</span> ' + chgHtml;
       if(nowBit){ const nb = nowBit.replace(/^\s*\u00b7\s*/, ''); line2 += (line2 ? ' \u00b7 ' : '') + nb; }
+      /* the five values run left to right in one isolated block with the bar's date at its end:
+         a date at the head of an RTL line reversed the whole run on a phone */
       strip.innerHTML =
-        '<div dir="rtl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + ds +
-          ' <span dir="ltr" style="unicode-bidi:isolate">' + vals + '</span></div>' +
+        '<div dir="ltr" style="unicode-bidi:isolate;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+          vals + ' <span style="opacity:.8">' + ds + '</span></div>' +
         (line2 ? '<div dir="rtl" style="margin-top:2px">' + line2 + '</div>' : '');
     };
     /* the engine's own crosshair action fires on touch too and overwrites the line with the last
