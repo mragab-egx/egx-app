@@ -356,8 +356,8 @@
   .pane{height:0;overflow:hidden;direction:ltr;border-block-start:1px solid transparent}
   .pane.on{margin-block-start:0;border-block-start:1px solid var(--line)}
   /* one engine at a time: the switch picks which card is on the page */
-  #gobaRead[data-ver="1"] > .goba-card{display:none}
-  #gobaRead[data-ver="2"] #shalCard{display:none}
+  #gobaRead[data-ver="1"] > .goba-card:not(#shalCard){display:none}
+  #gobaRead[data-ver="2"] > #shalCard{display:none}
   .anav{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
   .anav button{background:transparent;border:0;color:var(--dim);font:inherit;font-size:11px;font-weight:700;padding:4px 9px;cursor:pointer}
   .anav button.on{background:var(--accent);color:#fff}
@@ -467,6 +467,26 @@
      and the tag landed between the letters, which read as «RSI(يومي)62» */
   .goba-card .gr-facts > span{display:inline-block;white-space:nowrap}
   .goba-card .gr-facts > span .tf-tag{white-space:nowrap}
+  /* the read block, rebuilt: one row per item, name on the right, value on the left, and the
+     frame named once in the header instead of a tag glued to every number */
+  .goba-card{--gr-flat:#F59E0B}
+  html[data-theme="light"] .goba-card{--gr-flat:#B45309}
+  .goba-card .gr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-end:6px}
+  .goba-card .gr-verbox{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
+  .goba-card .gr-verbox button{background:transparent;border:0;color:var(--dim);font:inherit;font-size:10.5px;font-weight:800;padding:3px 9px;cursor:pointer;line-height:1.4}
+  .goba-card .gr-verbox button.on{background:var(--accent);color:#fff}
+  .goba-card .gr-head2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-block-end:6px}
+  .goba-card .gr-frame{font-size:10.5px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .goba-card .gr-sub{font-size:11px;line-height:1.6;color:var(--dim);margin-block:0 2px}
+  .goba-card .gr-group{border-block-start:1px solid var(--line);padding-block-start:8px;margin-block-start:8px}
+  .goba-card .gr-gh{font-size:10.5px;font-weight:800;color:var(--dim);margin-block-end:2px;letter-spacing:.2px}
+  .goba-card .gr-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:20px;padding-block:4px}
+  .goba-card .gr-k{font-size:13px;color:var(--text);white-space:nowrap}
+  .goba-card .gr-v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+  .goba-card .gr-v.up{color:var(--up)}
+  .goba-card .gr-v.dn{color:var(--down)}
+  .goba-card .gr-v.flat{color:var(--gr-flat)}
+  .goba-card .gr-v.txt{font-size:13px;font-weight:600;white-space:normal;text-align:end}
   /* a way back that never scrolls away: on every inner page the header arrow leaves the screen
      as soon as the page scrolls, so a floating one takes over only while it is out of view */
   #floatBack{position:fixed;inset-inline-start:10px;top:calc(8px + var(--sat,0px));z-index:295;display:none;
@@ -1347,7 +1367,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '474 · فرص: حجم ١.٢× مطبّق على القايمة نفسها';
+window.__PREVIEW_ROUND__ = '475 · ملخص التحليل: مجموعات وصفوف مستقلة + سويتش V1/V2';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6412,8 +6432,8 @@ async function shalCardInto(hostId, tk){
       if(document.getElementById('shalCard')) return;
       if(STK && (STK.isIdx || STK.isGlobal)){
         host.insertAdjacentHTML('beforeend',
-          '<div class="goba-card" id="shalCard"><div class="gr-hd"><span class="gr-name">Alpha Analyze V1</span>' +
-          '<span class="gr-state flat">' + (LANG === 'ar' ? 'مش محسوبة' : 'not computed') + '</span></div>' +
+          '<div class="goba-card" id="shalCard"><div class="gr-top"><span class="gr-name">Alpha Analyze V1</span>' + anaVerBox() + '</div>' +
+          '<div class="gr-head2"><span class="gr-state flat">' + (LANG === 'ar' ? 'مش محسوبة' : 'not computed') + '</span></div>' +
           '<div class="gr-line dim">' + (LANG === 'ar'
             ? 'V1 بتتحسب على الأسهم بس — المؤشرات والأصول العالمية مش في جدولها، فمفيش حكم من غير رقم.'
             : 'V1 is computed for stocks only — indices and global instruments are not in its table, so there is no verdict rather than an invented one.') + '</div></div>');
@@ -6438,8 +6458,10 @@ async function shalCardInto(hostId, tk){
     const hasPlan = (r.close != null && r.new_sl != null && r.new_tp && r.new_tp.length);
     host.insertAdjacentHTML('beforeend',
       '<div class="goba-card" id="shalCard">' +
-        '<div class="gr-hd"><span class="gr-name">Alpha Analyze V1</span><span class="gr-state ' + cls + '">' + pct.toFixed(1) + '%</span>' +
-        '<span class="gr-tf">' + anaFrameName() + ' · ' + (r.cnt != null ? r.cnt : 0) + '/9 · ' + (r.date || '') + '</span></div>' +
+        '<div class="gr-top"><span class="gr-name">Alpha Analyze V1</span>' + anaVerBox() + '</div>' +
+        '<div class="gr-head2"><span class="gr-state ' + cls + '">' + pct.toFixed(1) + '%</span>' +
+        '<span class="gr-frame">' + anaFrameName() + '</span>' +
+        '<span class="gr-tf">' + (r.cnt != null ? r.cnt : 0) + '/9 · ' + (r.date || '') + '</span></div>' +
         '<div class="shal-grid">' + conds + '</div>' +
         (r.verdict ? '<div class="gr-line"><b>' + (ar ? 'الحكم ' : 'Verdict ') + esc(r.verdict) + '</b></div>' : '') +
         (f.length ? '<div class="gr-facts">' + f.map(x => '<span>' + x + '</span>').join('') + '</div>' : '') +
@@ -6451,6 +6473,24 @@ async function shalCardInto(hostId, tk){
 }
 /* which engine the page shows: V2 by default, and his choice is kept */
 function anaVerGet(){ try { return localStorage.getItem('ac-ana-ver') === '1' ? '1' : '2'; } catch(e){ return '2'; } }
+/* the V1 | V2 switch sits in the block's own header, and one document-level handler serves every
+   copy of it: a per-element handler was what double-toggled the legend chevron before */
+function anaVerBox(){
+  const v = anaVerGet();
+  return '<span class="gr-verbox">' +
+    '<button type="button" data-anav="1" class="' + (v === '1' ? 'on' : '') + '">V1</button>' +
+    '<button type="button" data-anav="2" class="' + (v === '2' ? 'on' : '') + '">V2</button></span>';
+}
+document.addEventListener('click', function(ev){
+  const t = ev.target;
+  const b = (t && t.closest) ? t.closest('[data-anav]') : null;
+  if(!b) return;
+  const v = b.getAttribute('data-anav');
+  try { localStorage.setItem('ac-ana-ver', v); } catch(e){}
+  document.querySelectorAll('[data-anav]').forEach(x => x.classList.toggle('on', x.getAttribute('data-anav') === v));
+  const g = document.getElementById('gobaRead');
+  if(g) g.setAttribute('data-ver', v);
+});
 function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   const ar = (LANG === 'ar');
   /* a running session has a handful of candles and no history of its own: read the daily series
@@ -6528,23 +6568,30 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
                    : (v1 != null && v2 != null && last < v1 && v1 < v2) ? 'down' : 'side';
   const w = (x) => x === 'up' ? (ar ? 'صاعد' : 'up') : x === 'down' ? (ar ? 'هابط' : 'down') : (ar ? 'عرضي' : 'sideways');
   const stateCls = trendState === 'up' ? 'up' : trendState === 'down' ? 'dn' : 'flat';
+  /* the frame is a badge in the header now, so the status line says only what the states are */
   const stateTxt = (trendState === cur.state)
-    ? (ar ? ('الاتجاه ' + w(trendState) + ' والهيكل ' + w(cur.state) + ' · ' + tfc)
-          : (w(trendState) + ' trend and ' + w(cur.state) + ' structure · ' + tfc))
-    : (ar ? ('الاتجاه العام ' + w(trendState) + ' — الهيكل قصير المدى ' + w(cur.state) + ' · ' + tfc)
-          : ('Long trend ' + w(trendState) + ' — short-term structure ' + w(cur.state) + ' · ' + tfc));
+    ? (ar ? ('الاتجاه ' + w(trendState) + ' · الهيكل ' + w(cur.state))
+          : ('Trend ' + w(trendState) + ' · structure ' + w(cur.state)))
+    : (ar ? ('الاتجاه العام ' + w(trendState) + ' · الهيكل قصير المدى ' + w(cur.state))
+          : ('Long trend ' + w(trendState) + ' · short-term structure ' + w(cur.state)));
+
+  /* one row per item: the name on the right, the value on the left, every number its own
+     isolated run. A plan's numbers become rows here too — never a sentence with a number and a
+     bracket glued inside it */
+  const rowNum = (k, v, c) => '<div class="gr-row"><span class="gr-k">' + k + '</span>' +
+    '<bdi dir="ltr" class="gr-v ' + (c || '') + '">' + v + '</bdi></div>';
+  const rowTxt = (k, v, c) => '<div class="gr-row"><span class="gr-k">' + k + '</span>' +
+    '<span class="gr-v txt ' + (c || '') + '">' + v + '</span></div>';
+  const grp = (title, rows) => rows.length
+    ? '<div class="gr-group"><div class="gr-gh">' + title + '</div>' + rows.join('') + '</div>' : '';
 
   /* the plan: entry only with the structure, never against it */
-  let plan = '';
-  /* a plain space before the tag is swallowed between an LTR number and an RTL bracket, so the
-     gap comes from a margin and the tag is its own isolated run */
   const planFrameOk = (ANA.tf === '1D' || ANA.tf === '60');
-  const tfTag = '<span class="dim tf-tag" style="font-size:10px;margin-inline-start:4px;unicode-bidi:isolate">(' + (ar ? 'فريم ' : 'frame ') + tfc + ')</span>';
-  /* a trade plan belongs to a trading frame: daily or hourly. On a weekly, monthly or multi-year
-     view the card shows direction and structure only — no entry, no stop, no target */
+  const planRows = [];
+  let planNote = '';
   if(!planFrameOk){
-    plan = '<div class="gr-line dim">' + (ar ? ('الفريم ده (' + tfc + ') للاتجاه والهيكل بس — خطة الصفقة بتتحسب على اليومي أو الساعة')
-                                               : ('This ' + tfc + ' view is for direction and structure only — a trade plan is computed on the daily or hourly frame')) + '</div>';
+    planNote = ar ? 'خطة الصفقة بتتحسب على اليومي أو الساعة — الشارت ده للاتجاه والهيكل بس'
+                  : 'A trade plan is computed on the daily or hourly frame — this view is direction and structure only';
   } else if(cur.state === 'up' && cur.lastH != null){
     const lvl = cur.lastH;
     const lo = lvl * 0.99, hiP = lvl * 1.01;
@@ -6553,21 +6600,29 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
     const stop = (structStop != null ? Math.min(structStop, lo) : lo) * 0.995;
     let tgt = res.length ? res[0] : null;
     if(tgt != null && tgt < hiP * 1.004) tgt = res.length > 1 ? res[1] : null;
-    /* when price is still under the zone it is not an entry yet: it is the breakout level to wait for */
+    /* when price is still under the zone it is not an entry yet: it is the level to wait for */
     const above = (last < lo);
-    /* no resistance above the price means no breakout zone to publish: the levels would be invented */
-    plan = (tgt == null)
-      ? '<div class="gr-line dim">' + (ar ? 'مفيش مقاومة واضحة فوق السعر على الفريم ده — مفيش خطة لحد ما تتكوّن أول قمة جديدة' : 'No clear resistance above on this frame yet — no plan until a new swing high forms') + tfTag + '</div>'
-      : '<div class="gr-line"><b>' + (ar ? (above ? 'منطقة اختراق ' : 'منطقة الدخول ') : (above ? 'Breakout zone ' : 'Entry zone ')) + fmt(lo) + ' – ' + fmt(hiP) + '</b>' + tfTag + '</div>' +
-        (above ? '<div class="gr-line dim">' + (ar ? 'السعر دلوقتي ' : 'Price now ') + fmt(last) + (ar ? ' تحت المنطقة — الشرط إغلاق فوق ' : ' below the zone — needs a close above ') + fmt(lvl) + tfTag + '</div>' : '') +
-        '<div class="gr-line">' + (ar ? 'الوقف تحت الخط المكسور ' : 'Stop under the broken line ') + fmt(stop) + tfTag + '</div>' +
-        '<div class="gr-line">' + (ar ? 'أول هدف ' : 'First target ') + fmt(tgt) + ' — ' + (ar ? 'أقرب مقاومة' : 'nearest resistance') + tfTag + '</div>';
+    if(tgt == null){
+      planNote = ar ? 'مفيش مقاومة واضحة فوق السعر على الفريم ده — مفيش خطة لحد ما تتكوّن أول قمة جديدة'
+                    : 'No clear resistance above on this frame yet — no plan until a new swing high forms';
+    } else {
+      planNote = above
+        ? (ar ? 'السعر تحت منطقة الاختراق — الشرط إغلاق فوقها' : 'Price sits under the breakout zone — a close above it is the condition')
+        : (ar ? 'الدخول مع الهيكل الصاعد، والوقف تحت الخط المكسور' : 'Entry with the up structure, stop under the broken line');
+      planRows.push(rowTxt(ar ? (above ? 'منطقة اختراق' : 'منطقة الدخول') : (above ? 'Breakout zone' : 'Entry zone'),
+        '<bdi dir="ltr">' + fmt(lo) + '</bdi><span class="gr-dash"> – </span><bdi dir="ltr">' + fmt(hiP) + '</bdi>', 'flat'));
+      if(above) planRows.push(rowTxt(ar ? 'شرط الدخول' : 'Entry condition',
+        (ar ? 'إغلاق فوق ' : 'close above ') + '<bdi dir="ltr">' + fmt(lvl) + '</bdi>', 'flat'));
+      planRows.push(rowNum(ar ? 'الوقف' : 'Stop', fmt(stop), 'dn'));
+      planRows.push(rowNum(ar ? 'أول هدف' : 'First target', fmt(tgt), 'up'));
+    }
   } else if(cur.state === 'down'){
-    plan = '<div class="gr-line">' + (ar ? 'مفيش دخول شراء — الهيكل هابط على ' + tfc : 'No long setup — structure is down on ' + tfc) + '</div>' +
-      (cur.lastH != null ? '<div class="gr-line">' + (ar ? 'الإشارة بتتقلب بإغلاق فوق قمة الهيكل ' : 'Flips on a close above the swing high ') + fmt(cur.lastH) + tfTag + '</div>' : '');
+    planNote = ar ? 'مفيش دخول شراء — الهيكل هابط' : 'No long setup — the structure is down';
+    if(cur.lastH != null) planRows.push(rowNum(ar ? 'يتقلب بإغلاق فوق' : 'Flips above', fmt(cur.lastH), 'flat'));
   } else {
-    plan = '<div class="gr-line">' + (ar ? 'السعر بين آخر قمة وآخر قاع — استنى إغلاق واضح' : 'Price sits between the last swing high and low — wait for a close') + tfTag + '</div>' +
-      (cur.lastH != null && cur.lastL != null ? '<div class="gr-line dim">' + (ar ? 'قمة الهيكل ' : 'Swing high ') + fmt(cur.lastH) + ' / ' + (ar ? 'قاع الهيكل ' : 'swing low ') + fmt(cur.lastL) + tfTag + '</div>' : '');
+    planNote = ar ? 'السعر بين آخر قمة وآخر قاع — استنى إغلاق واضح' : 'Price sits between the last swing high and low — wait for a close';
+    if(cur.lastH != null) planRows.push(rowNum(ar ? 'قمة الهيكل' : 'Swing high', fmt(cur.lastH), 'flat'));
+    if(cur.lastL != null) planRows.push(rowNum(ar ? 'قاع الهيكل' : 'Swing low', fmt(cur.lastL), 'flat'));
   }
 
   const warn = (hi && hName && hi.state !== cur.state && hi.state !== 'side' && cur.state !== 'side')
@@ -6575,41 +6630,56 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
         : ('Higher frame (' + hName + ') is ' + (hi.state === 'up' ? 'up' : 'down') + ' — against the ' + tfc + ' read')) + '</div>'
     : '';
 
-  const facts = [];
-  /* a long average needs more bars than a long frame holds: say that instead of printing a dash */
-  const ema2Txt = (v2 == null)
-    ? (ar ? 'مش كفاية شموع على فريم ' + tfc : 'not enough bars on the ' + tfc + ' frame')
-    : fmt(v2);
-  facts.push((ar ? 'EMA ' + (cfg.ema1 || 50) + ' ' : 'EMA ' + (cfg.ema1 || 50) + ' ') + fmt(v1) + ' · EMA ' + (cfg.ema2 || 200) + ' ' + ema2Txt + (v2 == null ? '' : tfTag));
-  if(rsi != null) facts.push('RSI ' + rsi.toFixed(0) + tfTag);
-  if(hist != null) facts.push('MACD ' + (hist > 0 ? (ar ? 'فوق الإشارة' : 'above signal') : (ar ? 'تحت الإشارة' : 'below signal')) + tfTag);
-  if(volRatio != null){
-    const live1 = (tfN === 'D' && _frac < 0.98);
-    facts.push((ar ? 'الحجم ' : 'Volume ') + volRatio.toFixed(2) + '× ' +
-      (ar ? (live1 ? 'معدل 20 ' + volNoun + ' حتى الآن' : 'متوسط 20 ' + volNoun)
-          : (live1 ? 'of the 20-' + (tfN === 'D' ? 'session' : 'bar') + ' average so far' : 'vs the 20-' + (tfN === 'D' ? 'session' : 'bar') + ' average')) + tfTag);
-  }
-  if(sup.length) facts.push((ar ? 'دعم ' : 'Support ') + fmt(sup[0]) + tfTag);
-  if(res.length && !(cur.lastH != null && Math.abs(res[0] - cur.lastH) < cur.lastH * 0.001)){
-    facts.push((ar ? 'مقاومة ' : 'Resistance ') + fmt(res[0]) + tfTag);
-  }
-  if(sweep) facts.push((ar ? 'سحب سيولة ' + (sweep.dir === 'up' ? 'فوق ' : 'تحت ') : 'Sweep ') + fmt(sweep.p) + tfTag);
+  /* the three groups, in the order the reading is made: averages, then indicators, then levels */
+  const avgRows = [];
+  if(v1 != null) avgRows.push(rowNum('<bdi dir="ltr">EMA ' + (cfg.ema1 || 50) + '</bdi>', fmt(v1), last > v1 ? 'up' : 'dn'));
+  if(v2 != null) avgRows.push(rowNum('<bdi dir="ltr">EMA ' + (cfg.ema2 || 200) + '</bdi>', fmt(v2), last > v2 ? 'up' : 'dn'));
+  else avgRows.push(rowTxt('<bdi dir="ltr">EMA ' + (cfg.ema2 || 200) + '</bdi>',
+    ar ? 'مش كفاية شموع على الفريم' : 'not enough bars on this frame', 'flat'));
+
+  const indRows = [];
+  if(rsi != null) indRows.push(rowNum('RSI', rsi.toFixed(0), 'flat'));
+  if(hist != null) indRows.push(rowTxt('MACD',
+    hist > 0 ? (ar ? 'فوق الإشارة' : 'above signal') : (ar ? 'تحت الإشارة' : 'below signal'),
+    hist > 0 ? 'up' : 'dn'));
+  if(volRatio != null) indRows.push(rowTxt(ar ? 'الحجم' : 'Volume',
+    '<bdi dir="ltr">×' + volRatio.toFixed(2) + '</bdi> ' +
+      (ar ? ('من متوسط 20 ' + volNoun) : ('of the 20-' + (tfN === 'D' ? 'session' : 'bar') + ' average')),
+    volRatio >= 1.2 ? 'up' : (volRatio < 0.8 ? 'dn' : 'flat')));
+
+  const lvlRows = [];
+  if(sup.length) lvlRows.push(rowNum(ar ? 'دعم' : 'Support', fmt(sup[0]), 'up'));
+  if(res.length) lvlRows.push(rowNum(ar ? 'مقاومة' : 'Resistance', fmt(res[0]), 'dn'));
+  /* the price now: the live quote when the page has one, the last close otherwise */
+  const nowPx = (typeof STK !== 'undefined' && STK && STK.lastQuote != null) ? STK.lastQuote : last;
+  const nowChg = (typeof STK !== 'undefined' && STK && STK.lastChgPct != null) ? STK.lastChgPct : null;
+  lvlRows.push(rowNum(ar ? 'السعر الآن' : 'Price now', fmt(nowPx),
+    nowChg == null ? 'flat' : (nowChg > 0 ? 'up' : (nowChg < 0 ? 'dn' : 'flat'))));
+  planRows.forEach(r => lvlRows.push(r));
+  if(sweep) lvlRows.push(rowNum(ar ? ('سحب سيولة ' + (sweep.dir === 'up' ? 'فوق' : 'تحت')) : 'Sweep',
+    fmt(sweep.p), sweep.dir === 'up' ? 'dn' : 'up'));
 
   /* an index has no distributions, so a dividend-adjustment line is nonsense on it: the note
      only appears where a dividend series could exist at all */
   const _noDiv = (typeof STK !== 'undefined') && STK && (STK.isIdx || STK.isGlobal);
   const adjNote = (tfN === 'D' && !_noDiv)
-    ? '<div class="gr-line dim" style="font-size:10px;opacity:.75">' +
+    ? '<div class="gr-sub" style="font-size:10px;opacity:.75;margin-block-start:8px">' +
         (adj ? (ar ? 'معدّل التوزيعات — المستويات والمتوسطات محسوبة على سلسلة معدّلة'
                   : 'Dividend-adjusted — levels and averages computed on the adjusted series')
              : (ar ? 'غير معدّل — مفيش سلسلة معدّلة للتوزيعات لهذا السهم'
                   : 'Unadjusted — no dividend-adjusted series for this name')) + '</div>'
     : '';
+
   return '<div class="goba-card">' +
-    '<div class="gr-hd"><span class="gr-name">Alpha Analyze V2</span><span class="gr-state ' + stateCls + '">' + stateTxt + '</span></div>' +
+    '<div class="gr-top"><span class="gr-name">Alpha Analyze V2</span>' + anaVerBox() + '</div>' +
+    '<div class="gr-head2"><span class="gr-state ' + stateCls + '">' + stateTxt + '</span>' +
+      '<span class="gr-frame">' + tfc + '</span></div>' +
+    (planNote ? '<div class="gr-sub">' + planNote + '</div>' : '') +
+    warn +
+    grp(ar ? 'المتوسطات' : 'Averages', avgRows) +
+    grp(ar ? 'المؤشرات' : 'Indicators', indRows) +
+    grp(ar ? 'المستويات' : 'Levels', lvlRows) +
     adjNote +
-    warn + plan +
-    '<div class="gr-facts">' + facts.map(x => '<span>' + x + '</span>').join('') + '</div>' +
     '</div>';
 }
 
@@ -8763,14 +8833,8 @@ async function drawStock(tk, keepRange){
       })() + '</div>';
     const cb = document.getElementById('anaCfg');
     if(cb) cb.onclick = () => anaSheet(tk);
+    /* the switch is wired once, at document level (see anaVerBox), so a re-render never loses it */
     try { const g0 = document.getElementById('gobaRead'); if(g0) g0.setAttribute('data-ver', anaVerGet()); } catch(e){}
-    const av = document.getElementById('anaVer');
-    if(av) av.querySelectorAll('[data-anav]').forEach(b => b.onclick = () => {
-      const v = b.getAttribute('data-anav');
-      try { localStorage.setItem('ac-ana-ver', v); } catch(e){}
-      av.querySelectorAll('[data-anav]').forEach(x => x.classList.toggle('on', x === b));
-      const g2 = document.getElementById('gobaRead'); if(g2) g2.setAttribute('data-ver', v);
-    });
   }
 }
 /* ---- fullscreen chart ---- */
