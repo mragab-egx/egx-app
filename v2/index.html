@@ -900,6 +900,10 @@
   #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:22px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(20,22,28,.85);color:#fff;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
   #legend .legtog::after{content:'';position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px}
   #legend.collapsed #legRows{display:none}
+  #legend.collapsed .lgtop{display:none}
+  #legend.collapsed #legMini{display:none}
+  #legend:not(.collapsed) #legMini{display:none}
+  #legend .legtog{pointer-events:auto}
   #legend #legMini{display:none}
   #legend.collapsed #legMini{display:block;font-size:10px;line-height:1.5;direction:ltr;text-align:start}
   #legend #legMini b{font-weight:700}
@@ -981,8 +985,10 @@
   /* Draggable Floating Favorite Drawing Tools Pill Bar (hidden when #dtbar is open to avoid overlap) */
   /* the bar is the size of its tools: it wraps onto another row as tools are added and never
      clips one, and it never grows past the width of the screen */
-  body.chartfs #fsFavBar{display:flex;flex-wrap:wrap;position:fixed;bottom:calc(96px + var(--sab));right:60px;top:auto;z-index:325;
-    width:fit-content;height:auto;max-width:calc(100vw - 90px);max-height:40vh;overflow:visible;
+  /* one row, always: the tools scroll sideways instead of wrapping onto a second line */
+  body.chartfs #fsFavBar{display:flex;flex-wrap:nowrap;position:fixed;bottom:calc(96px + var(--sab));right:60px;top:auto;z-index:325;
+    width:fit-content;height:44px;max-width:calc(100vw - 100px);overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
     align-items:center;justify-content:flex-start;gap:2px;padding:4px 6px;border-radius:10px;background:rgba(26,29,36,.94);color:#E5E7EB;
     border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr}
   body.chartfs.dt-open #fsFavBar{display:none}
@@ -1311,7 +1317,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '453 · الشريط مش بيطلع على محور الأسعار · الليجند من غير بادج';
+window.__PREVIEW_ROUND__ = '454 · الشريط سطر واحد · سهم الليجند بيخفي فعلًا';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8573,6 +8579,7 @@ async function drawStock(tk, keepRange){
       try { localStorage.setItem('ac-leg-col', now ? '1' : '0'); } catch(e){}
       lt.textContent = (now ? '\u2304' : '\u2303');
     };
+    legApply(lgel);
   }
   if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
   else if(intraday && rng.showBars && bars.length > rng.showBars){
@@ -13602,6 +13609,21 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
 <script>
 /* ================= fullscreen chart workspace ================= */
 const LG_KEY = 'ac-lg-hide', PANE_KEY = 'ac-pane-hide';
+/* one place decides what a collapsed legend looks like: the rows and the price go, the chevron stays */
+function legApply(el){
+  try {
+    if(!el) return;
+    const col = el.classList.contains('collapsed');
+    const rows = el.querySelector('#legRows');
+    const mini = el.querySelector('#legMini');
+    const top = el.querySelector('.lgtop');
+    if(rows) rows.style.display = col ? 'none' : '';
+    if(mini) mini.style.display = 'none';
+    if(top) top.style.display = col ? 'none' : '';
+    const t = el.querySelector('#legTog');
+    if(t) t.textContent = col ? '\u2304' : '\u2303';
+  } catch(e){}
+}
 function lgHidden(){ try { return JSON.parse(localStorage.getItem(LG_KEY) || '[]') || []; } catch(e){ return []; } }
 function lgToggle(k){ const a = lgHidden(), i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); try { localStorage.setItem(LG_KEY, JSON.stringify(a)); } catch(e){} }
 /* volume strip on the stock chart: a plain switch, remembered */
