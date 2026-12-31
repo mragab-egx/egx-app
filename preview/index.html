@@ -9848,7 +9848,7 @@ function openDrawTree(tk){
     '</div>';
   }).join('') : '<p class="dtempty">' + (ar ? 'مفيش أي رسم على الشارت ده لسه' : 'No drawings on this chart yet') + '</p>';
   const body = '<h3 style="text-align:center;margin-block-end:2px">' + (ar ? 'الأشياء على الشارت' : 'Objects on chart') + '</h3>' +
-    '<p style="text-align:center;font-size:11px;color:#94A3B8;margin-block-end:8px">' + (ar ? items.length + ' عنصر' : items.length + ' objects') + '</p>' +
+    '<p style="text-align:center;font-size:11px;color:#94A3B8;margin-block-end:8px">' + (ar ? (items.length === 1 ? 'عنصر واحد' : (items.length === 2 ? 'عنصرين' : (items.length + ' عناصر'))) : items.length + (items.length === 1 ? ' object' : ' objects')) + '</p>' +
     '<div class="dtlist">' + rows + '</div>' +
     (items.length ? '<button class="btn" id="dtClear" style="width:100%;margin-block-start:10px;color:#F87171">' + (ar ? 'مسح كل الرسومات' : 'Clear all drawings') + '</button>' : '');
   document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
