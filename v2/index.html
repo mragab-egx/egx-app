@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '385 · عنوان الشمعة الأسبوعية والشهرية بيكتب المدى';
+window.__PREVIEW_ROUND__ = '386 · القراءة بترجع الساعة على الفريم اللحظي والترتيب O H L C V';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6852,7 +6852,9 @@ function kcMount(bars, tk, height){
       const dt = new Date(d.timestamp);
       /* an hourly bar that prints only its date is indistinguishable from a daily one: the
          read-out carries the clock time whenever the series is intraday */
-      const intraBars = (data.length > 1 && (data[1].timestamp - data[0].timestamp) < 20 * 3600 * 1000);
+      /* the first two bars of an hourly series can straddle a weekend or a holiday, which made
+         the whole chart read as daily and dropped the clock; the series' median gap decides */
+      const intraBars = gapDays < 0.9;
       const hh = String(dt.getHours()).padStart(2, '0'), mi = String(dt.getMinutes()).padStart(2, '0');
       const ds = '<span class="num">' + barLabel(d.timestamp) + (intraBars ? ' ' + hh + ':' + mi : '') + '</span>';
       const f = (v) => (v == null ? '—' : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)));
@@ -6864,12 +6866,13 @@ function kcMount(bars, tk, height){
       const chgHtml = (pct == null) ? '' :
         ' <b class="' + (chg >= 0 ? 'up' : 'down') + '" style="direction:ltr;unicode-bidi:isolate">' +
         (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%</b>';
-      strip.innerHTML = ds +
-        ' <b class="ltr" dir="ltr" style="opacity:.75">O</b> <b class="ltr" dir="ltr">' + f(d.open) + '</b>' +
-        ' <b class="ltr" dir="ltr" style="opacity:.75">H</b> <b class="ltr" dir="ltr">' + f(d.high) + '</b>' +
-        ' <b class="ltr" dir="ltr" style="opacity:.75">L</b> <b class="ltr" dir="ltr">' + f(d.low) + '</b>' +
-        ' <b class="ltr" dir="ltr" style="opacity:.75">C</b> <b class="ltr" dir="ltr">' + f(d.close) + '</b>' + chgHtml +
-        ' <b class="ltr" dir="ltr" style="opacity:.75">V</b> <b class="ltr" dir="ltr">' + fv(d.volume) + '</b>';
+      /* the five values are one left-to-right block: as separate runs the bidi engine put the
+         number before its letter, which read as «221.43 C» */
+      const pair = (k, v) => '<span style="opacity:.75;white-space:nowrap">' + k + '</span> <span style="white-space:nowrap">' + v + '</span>';
+      const tail = chgHtml ? (' \u00b7 ' + chgHtml.replace(/^\s+/, '')) : '';
+      strip.innerHTML = ds + ' <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' +
+        pair('O', f(d.open)) + ' \u00b7 ' + pair('H', f(d.high)) + ' \u00b7 ' + pair('L', f(d.low)) + ' \u00b7 ' +
+        pair('C', f(d.close)) + ' \u00b7 ' + pair('V', fv(d.volume)) + tail + '</span>';
     };
     /* the engine's own crosshair action fires on touch too and overwrites the line with the last
        bar, so the line is driven by the finger itself (below) and by the mouse on a desktop */
