@@ -1289,7 +1289,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '443 · الذهب والفضة ٢٤/٥ لايف · كاش جديد · الشريط بيلف';
+window.__PREVIEW_ROUND__ = '444 · الذهب والفضة ٢٤/٥ لايف · كاش جديد · من غير سطر مصدر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2349,10 +2349,10 @@ function gGlobalLine(){
   const p = S.gpayload;
   let when = '';
   if(p && p.as_of){ const d = new Date(p.as_of * 1000); when = gPad(d.getHours()) + ':' + gPad(d.getMinutes()); }
-  const src = (S.gmeta && S.gmeta.source) ? 'Yahoo Finance' : '';
+  /* no source line on this screen: the row says which markets are open and when it was read,
+     and nothing else — a vendor name is ours to know, not his to read */
   return '<div class="sessionline"><span class="gl-mk">' + parts.join(' · ') + '</span>' +
-    (when ? '<span class="dim"> · ' + (ar ? 'آخر قراءة ' : 'read ') + when + '</span>' : '') +
-    (src ? '<span class="dim"> · ' + (ar ? 'المصدر ' : 'source ') + src + '</span>' : '') + '</div>';
+    (when ? '<span class="dim"> · ' + (ar ? 'آخر قراءة ' : 'read ') + when + '</span>' : '') + '</div>';
 }
 function rowHtmlGlobal(g){
   const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
@@ -8175,7 +8175,7 @@ async function drawStock(tk, keepRange){
             '<div class="fin-v" style="font-size:13.5px;font-weight:700">' + indTxt + '</div>' +
           '</div>' +
           '<div class="dim" style="font-size:10.5px;margin-block-start:10px;line-height:1.5">' +
-            (ar ? 'المصدر: بيانات السوق المصرية عبر TradingView — الأرقام حقيقية والحقول غير المنشورة تظهر بشرطة دون تقدير.' : 'Source: EGX market fundamentals via TradingView — real figures only; unpublished fields show a dash.') +
+            (ar ? 'أرقام السوق المصرية — الأرقام حقيقية والحقول غير المنشورة تظهر بشرطة دون تقدير.' : 'EGX market figures — real figures only; unpublished fields show a dash.') +
           '</div>' +
         '</div>';
     }
