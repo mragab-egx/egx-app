@@ -110,6 +110,7 @@ for s in STOCKS:
         'ticker': sid,
         'last': it.get('last'),
         'prev_close': (_ov.get('ref') if _ov.get('ref') else it.get('prev')),
+        'ref_restated': bool(_ov.get('ref')),
         'change_pct': sane_change(sid, it.get('last'), (_ov.get('ref') if _ov.get('ref') else it.get('prev'))),
         'volume': _vol,
         'value': (round(_vol * it['last'], 2) if (_vol is not None and it.get('last') is not None) else None),
