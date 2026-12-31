@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '425 · التحليل بيكتب الفريم مرة واحدة';
+window.__PREVIEW_ROUND__ = '426 · تاسي: سعر محدّث بدون شارت فاضي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -12710,7 +12710,14 @@ async function screenGlobalDetail(sym){
       '<div class="th-mktrow">' + thAnaControlsHtml() + mktPill + '</div>' +
       gSourceLine(sym) +
     '</div>';
-  const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
+  /* an instrument the feed carries a price for but no history (تاسي): the header stays live and the
+     chart is left out with a plain reason, instead of drawing an empty box he cannot trust */
+  const noHist = (n < 2);
+  const noHistBlock = '<div class="suspcard"><div class="susp-t">' + (LANG === 'ar' ? 'مفيش سلسلة أسعار منشورة' : 'No published price history') + '</div>' +
+    '<div class="susp-s">' + (LANG === 'ar'
+      ? 'المصدر بيدّي سعر ' + esc(short) + ' الحالي بس ومش بينشر شموع ليه، فالشارت مش هيتعرض فاضي. السعر اللي فوق محدّث.'
+      : 'The feed carries the current ' + esc(short) + ' price only and publishes no candles, so the chart is left out instead of drawn empty. The price above is current.') + '</div></div>';
+  const detailsBlock = noHist ? noHistBlock : ('<div id="thDetails"><div class="chartcol">' +
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
       '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:10.5px;margin-block-start:4px;display:none"></div>' +
@@ -12718,7 +12725,7 @@ async function screenGlobalDetail(sym){
       '<div id="gobaRead"></div>' +
       '<div id="anaBox"></div>' +
       '<div id="quickRead" class="qrbox"></div>' +
-    '</div></div>';
+    '</div></div>');
   $('#view').innerHTML = head + detailsBlock +
     '<div id="thNews" style="display:none">' + thNewsHtml('global') + '</div>';
   wireTfBar(sym);
