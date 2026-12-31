@@ -246,7 +246,7 @@
   .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .rowlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
   /* «قائمتي»: roomy rows, a hairline between them, and a name that never wraps */
-  .minerow{display:flex;align-items:center;gap:11px;padding:11px 12px;border-block-end:1px solid var(--line);text-decoration:none;color:inherit}
+  .minerow{display:flex;align-items:center;gap:11px;padding:11px 12px;min-height:74px;border-block-end:1px solid var(--line);text-decoration:none;color:inherit}
   .minerow:last-child{border-block-end:0}
   .minerow.muted{opacity:.55}
   .minerow .mr-logo{flex:0 0 auto;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
@@ -256,7 +256,9 @@
   /* the code is Latin but it belongs to the Arabic line: right-align it in RTL so it sits directly
      above the name instead of drifting to the price side */
   html[dir="rtl"] .minerow .mr-tk{text-align:right}
-  .minerow .mr-nm{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  /* the company name gets two lines when it needs them — the row is tall enough for both, so
+     a two-line name does not make its row taller than the rest */
+  .minerow .mr-nm{font-size:11.5px;line-height:1.28;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;max-width:100%}
   .minerow .mr-num{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:end}
   .minerow .mr-px{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
   .minerow .mr-px i{font-style:normal;font-size:9.5px;font-weight:600;opacity:.65}
@@ -1236,7 +1238,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '365 · الكود فوق الاسم في كل القوايم — مفيش فراغ في نص الصف';
+window.__PREVIEW_ROUND__ = '366 · الكود فوق واسم الشركة كامل تحتيه في سطرين جنب اللوجو';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2064,10 +2066,36 @@ function rowHtml(r){
 }
 /* «قائمتي» has its own row: the logo, the code, the Arabic name on ONE line, the price in EGP and
    the change as a coloured arrow badge. The shared row keeps its sparkline for the whole market. */
+/* a long Arabic company name keeps its first two words and shortens the rest to two initials, so the
+   row stays readable without an ellipsis: «بايونيرز بروبرتيز ل. ع.» — a bracketed brand name such as
+   «(راميدا)» is kept as it is, and the full name stays in the tooltip */
+function shortArName(name){
+  const s = String(name || '').trim();
+  if(!s) return s;
+  const parts = s.split(/\s+/).filter(Boolean);
+  if(parts.length <= 4) return s;
+  const head = parts.slice(0, 2).join(' ');
+  const rest = parts.slice(2);
+  const brand = rest.find(w => /^[\(\[].*[\)\]]$/.test(w)) || '';
+  const abbr = [];
+  for(const w of rest){
+    if(/^[\(\[].*[\)\]]$/.test(w) || /^[-–—]+$/.test(w)) continue;
+    let t = w;
+    if(t.length > 2 && /^و/.test(t)) t = t.slice(1);
+    if(t.length > 3 && /^ال/.test(t)) t = t.slice(2);
+    else if(t.length > 3 && /^لل/.test(t)) t = t.slice(2);
+    if(t.length < 2) continue;
+    const m = t.match(/[A-Za-z\u0600-\u06FF0-9]/);
+    if(m) abbr.push(m[0] + '.');
+    if(abbr.length === 2) break;
+  }
+  return (head + (abbr.length ? ' ' + abbr.join(' ') : '') + (brand ? ' ' + brand : '')).trim();
+}
 function rowHtmlMine(r){
   const q = S.quotes[r.ticker] || {};
   const dead = r.status === 'suspended' || q.last === null || q.last === undefined;
-  const name = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
+  const rawName = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
+  const name = (LANG === 'ar') ? shortArName(rawName) : rawName;
   const chg = (q.change_pct == null) ? null : Number(q.change_pct);
   const arrow = chg == null ? '' : (chg > 0 ? '▲' : (chg < 0 ? '▼' : '•'));
   const pctTxt = chg == null ? '—' : ((chg > 0 ? '+' : '') + chg.toFixed(2) + '%');
@@ -2077,7 +2105,7 @@ function rowHtmlMine(r){
     '<span class="mr-logo">' + logoHtml(r.ticker, r.ticker) + '</span>' +
     '<span class="mr-txt">' +
       '<span class="mr-tk ltr">' + esc(r.ticker) + '</span>' +
-      '<span class="mr-nm" dir="auto">' + esc(name) + '</span>' +
+      '<span class="mr-nm" dir="auto" title="' + esc(rawName) + '">' + esc(name) + '</span>' +
     '</span>' +
     '<span class="mr-num">' +
       '<span class="mr-px">' + (dead ? '—' : num(fmt(q.last)) + stale) + '<i> ' + t('egp_unit') + '</i></span>' +
@@ -2097,7 +2125,7 @@ function rowHtmlGlobal(g){
     '<span class="mr-logo">' + gmark(g.symbol) + '</span>' +
     '<span class="mr-txt">' +
       '<span class="mr-tk ltr">' + esc(ds) + '</span>' +
-      '<span class="mr-nm" dir="auto">' + esc(gName(g) || ds) + '</span>' +
+      '<span class="mr-nm" dir="auto">' + esc(LANG === 'ar' ? shortArName(gName(g) || ds) : (gName(g) || ds)) + '</span>' +
     '</span>' +
     '<span class="mr-num">' +
       '<span class="mr-px">' + (g.last == null ? '—' : num(fmt(g.last))) + (u ? '<i> ' + u + '</i>' : '') + '</span>' +
