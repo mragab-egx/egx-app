@@ -1243,7 +1243,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '379 · التحليل بيسمّي الفريم اللي اختاره، وخطة الصفقة على اليومي أو الساعة بس';
+window.__PREVIEW_ROUND__ = '380 · حالة الجلسة واحدة في كل الشاشات: مقفولة مش لحظية';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1854,12 +1854,13 @@ function sessionLive(){
   return !!(S.liveFresh || (S.meta && S.meta.session_state === 'open'));
 }
 function sessionState(mk){
-  if(S.liveFresh) return 'on';            /* a snapshot from the running session beats the calendar */
+  /* the calendar decides first: a fresh fetch of yesterday's close is not a live session, and
+     nothing on screen may look live while the exchange is shut */
   const open = mktOpen(mk || 'egx');
   const age = dataAgeDays();
-  if(open && age === 0) return 'on';       /* live only when the newest bar is today's */
-  if(open) return 'stale';
-  return 'off';
+  if(!open) return 'off';
+  if(S.liveFresh && age === 0) return 'on';   /* live only when the session is running AND the newest bar is today's */
+  return 'stale';
 }
 /* which session the numbers on screen come from — the date the data is from, never "live" unless it is */
 function sessionDateTxt(){
@@ -1987,7 +1988,7 @@ function slText(st){
                             : (LANG === 'ar' ? 'بيانات قديمة' : 'Older data');
     return pre + ' · ' + d + t2;
   }
-  return (LANG === 'ar' ? 'إغلاق ' + wdTxt + d : 'Close ' + wdTxt + d) + t2;
+  return (LANG === 'ar' ? 'الجلسة مقفولة · ' + d : 'Session closed · ' + d) + t2;
 }
 function sessionLight(mk){
   const st = sessionState(mk);
