@@ -951,6 +951,8 @@
     #fstop .fc.ico{padding:3px 3px}
     #fstop .dv{margin-inline:1px}
   }
+  /* the strip under the chart carries the same three buttons: while the pro row is open it is hidden */
+  body.chartfs #anaBotBar{display:none}
   #fstop .fc{flex:0 0 auto;font-size:11.5px;font-weight:500;padding:4px 8px;border-radius:7px;border:0;background:transparent;color:inherit;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px}
   #fstop .fc.on{background:#2D313B;color:#fff;font-weight:700}
   html[data-theme="light"] #fstop .fc.on{background:var(--accent);color:#fff}
@@ -1317,7 +1319,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '455 · الشريط سطر واحد · سهم الليجند شغال بعد كل رسمة';
+window.__PREVIEW_ROUND__ = '456 · شريط واحد: فريمات + مؤشرات + نوع الشموع + تراجع/إعادة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -14055,6 +14057,14 @@ function fsTopBuild(tk){
   /* this row is the timeframe selector and nothing else: the icon commands live in the left
      rail and the settings sheet, so no second toolbar sits across the chart */
   mid += '<button class="fc ico" data-fsopen="tf" aria-label="' + t('tf_title') + '">▾</button>';
+  /* one row carries the whole strip: frames, then the indicators, the chart type and undo/redo,
+     in the order he asked for. The separate bar under the chart is gone while this one is open. */
+  let indN = 0;
+  try { const ig = indGet(); Object.keys(ig).forEach(k => { if(ig[k]) indN++; }); } catch(e){}
+  mid += '<button class="fc ico" data-fsopen="ind" aria-label="' + t('ind_title') + '">▤<span style="opacity:.65;font-size:9px">' + indN + '</span></button>';
+  mid += '<button class="fc ico" data-fsopen="ct" aria-label="' + t('ctm_title') + '">▥</button>';
+  mid += '<button class="fc ico" data-fsundo="1" aria-label="' + t('undo') + '" title="' + t('undo') + '">↺</button>';
+  mid += '<button class="fc ico" data-fsredo="1" aria-label="' + t('redo') + '" title="' + t('redo') + '">↻</button>';
   bar.innerHTML = '<div class="mid">' + mid + '</div>';
   bar.querySelectorAll('[data-fstf]').forEach(b => b.onclick = () => {
     ANA.tf = b.getAttribute('data-fstf'); STK.proTf = ANA.tf; anaSet(tk, ANA);
