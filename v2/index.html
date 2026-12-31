@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '521';
+window.__PREVIEW_ROUND__ = '522';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -9052,7 +9052,9 @@ async function drawStock(tk, keepRange){
     LEG.push({ label:'VWAP', color:stv.c, val:va[va.length - 1] });
     if(vn && !intraday && !intraFallback){ vn.textContent = t('ind_vwap_daily'); vn.style.display = 'block'; }
   }
-  if(ANA.on){
+  /* comparing two instruments puts a percentage on the axis, so a price level has no business
+     being drawn on it: the support, resistance, fib and AI lines wait until the comparison is off */
+  if(ANA.on && !(STK && STK.cmp)){
     const tfTag = anaSrTfLabel(srActualTf);
     if(useAiAna && AI_RES){
       (AI_RES.lines || []).forEach(ln => {
