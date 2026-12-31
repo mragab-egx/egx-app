@@ -91,11 +91,17 @@ def pack(rows, tf):
     # drags the baseline down and inflates every ratio, so a 2x day can read as 20x
     hist = [v for v in vols[-41:-1] if v > 0][-20:]
     avg20 = (sum(hist) / len(hist)) if hist else 0
+    # what the name actually turns over in money, not in shares: twenty sessions of close x
+    # volume is the number that says whether a setup can be entered at all
+    money = [(rows[i]["c"] or 0) * (rows[i].get("v") or 0) for i in range(max(0, len(rows) - 41), len(rows))
+             if (rows[i].get("v") or 0) > 0 and rows[i].get("c")]
+    money = money[-20:]
+    avg_value = (sum(money) / len(money)) if money else 0
     vr = (vols[-1] / avg20) if avg20 > 0 else 0
     hi, lo = levels(rows)
     sh, sl = swings(rows)
     return {
-        "close": last["c"], "vol": vols[-1], "avg20": avg20, "vr": vr,
+        "close": last["c"], "vol": vols[-1], "avg20": avg20, "vr": vr, "avg_value": avg_value,
         "ema50": e50[-1], "ema200": e200[-1], "rsi": rs[-1],
         "macd": ml[-1], "macd_sig": ms[-1],
         "res": hi, "sup": lo,
@@ -378,7 +384,7 @@ def main():
                 "vol_ratio": round(s["vr"], 2), "rsi": round(s["rsi"], 1) if s["rsi"] else None,
                 "entry": [round(elo, 4), round(ehi, 4)], "stop": round(stop, 4), "target": round(tgt, 4),
                 "targets": targets_for(typ, (elo + ehi) / 2.0, stop, tgt),
-                "value": int(value_today),
+                "value": int(value_today), "avg_value": int(s["avg_value"]),
                 "date": TODAY,
                 "score": round(min(s["vr"], 3.0) * 1.2 + (1.4 if tf == "D" else 0.7), 2),
             })
