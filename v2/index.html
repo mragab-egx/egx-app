@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '513';
+window.__PREVIEW_ROUND__ = '514';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -9989,8 +9989,18 @@ function openPlanSheet(tk){
   document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
   const sv = sh.querySelector('#planSave'), dl = sh.querySelector('#planDel');
-  if(sv) sv.onclick = () => { planSet(tk, sh.querySelector('#planTx').value); closeSheet(); drawStock(tk, true); };
-  if(dl) dl.onclick = () => { planSet(tk, ''); closeSheet(); drawStock(tk, true); };
+  const paintRow = () => {
+    const row = document.getElementById('planRow'); if(!row) return;
+    const pl = planGet(tk);
+    const one = pl ? String(pl.text).replace(/\s+/g, ' ').slice(0, 110) : '';
+    const sp = row.lastElementChild;
+    if(sp) sp.textContent = one || (LANG === 'ar' ? 'اكتب خطتك على السهم — سبب الدخول والوقف والهدف' : 'Write your plan — entry reason, stop, target');
+    row.style.borderStyle = pl ? 'solid' : 'dashed';
+    row.style.borderColor = pl ? 'color-mix(in srgb,var(--accent) 45%,var(--line))' : 'var(--line)';
+    row.style.background = pl ? 'color-mix(in srgb,var(--accent) 8%,transparent)' : 'transparent';
+  };
+  if(sv) sv.onclick = () => { planSet(tk, sh.querySelector('#planTx').value); closeSheet(); paintRow(); };
+  if(dl) dl.onclick = () => { planSet(tk, ''); closeSheet(); paintRow(); };
 }
 function drawColor(){ return drawStyleGet().c || C().drawline || '#38BDF8'; }
 /* ---- object tree: every drawing on this chart in one list, each one selectable,
