@@ -226,6 +226,12 @@
   .modal.on{display:flex}
   .sheet{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:0;max-height:min(88vh, 88dvh);
     display:flex;flex-direction:column;overflow:hidden}
+  .sigin{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 16px;margin:-6px -14px 12px;
+    background:radial-gradient(130% 95% at 50% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%)}
+  .sigin-logo{width:58px;height:58px;border-radius:15px;box-shadow:0 10px 26px rgba(0,0,0,.32)}
+  .sigin-brand{font-size:21px;font-weight:800;letter-spacing:.2px;margin-block-start:2px}
+  .sigin-sub{font-size:12px;color:var(--dim)}
+  .sigin-h{font-size:14px;font-weight:700;text-align:center;margin-block-end:10px}
   .sheetbody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding:calc(4px + var(--sat)) 14px calc(18px + var(--sab))}
   /* a drag inside a sheet moves the sheet. Without this the scroll chains to the page
@@ -1398,13 +1404,13 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
       if(r.bottom < 6){ const b = ensure(); b.style.display = 'flex'; }
       else if(el){ el.style.display = 'none'; }
     }catch(e){}
-  }
+    if(s.indexOf('assets/logos/') === 0){ im.setAttribute('src', '../v2/' + s); }
   window.addEventListener('scroll', upd, { passive:true });
   document.addEventListener('scroll', upd, { passive:true, capture:true });
   try { setInterval(upd, 800); } catch(e){}
 })();
 
-    if(s.indexOf('assets/logos/') === 0){ im.setAttribute('src', '../v2/' + s); }
+/* The installed Android app draws edge to edge and its WebView reports env(safe-area-inset-top)
    as 0, so a header lands under the status bar. Probe the real inset; when it is zero inside the
    app, fall back to a conservative top inset instead of letting content sit under the clock. */
 (function(){
@@ -1424,7 +1430,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '509';
+window.__PREVIEW_ROUND__ = '510';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -9586,14 +9592,19 @@ function openSignIn(){
        '<div class="dim" style="font-size:11px;line-height:1.6;margin-block-end:10px">' +
          (ar ? 'محفظتك وقائمتك وسجل إشاراتك وإعداداتك بتتزامن على حسابك.' : 'Your portfolio, watchlist, signal log and settings sync to your account.') + '</div>' +
        '<button class="btn" id="sbOut" style="width:100%">' + (ar ? 'تسجيل الخروج' : 'Sign out') + '</button>')
-    : ('<h3>' + (ar ? 'تسجيل الدخول' : 'Sign in') + '</h3>' +
-       '<canvas id="sbArt" style="width:100%;height:130px;display:block;margin-block-end:8px;border-radius:12px;background:rgba(255,255,255,.02)"></canvas>' +
-       '<div class="dim" style="font-size:11.5px;line-height:1.6;margin-block-end:10px">' +
+    : ('<div class="sigin">' +
+         '<img class="sigin-logo" src="../icon-192.png" alt="" />' +
+         '<div class="sigin-brand">AlfaChart</div>' +
+         '<div class="sigin-sub">' + (ar ? 'السوق المصري' : 'Egyptian market') + '</div>' +
+       '</div>' +
+       '<div class="sigin-h">' + (ar ? 'تسجيل الدخول' : 'Sign in') + '</div>' +
+       '<canvas id="sbArt" style="width:100%;height:132px;display:block;margin-block-end:12px;border-radius:14px;background:rgba(255,255,255,.02)"></canvas>' +
+       '<div class="dim" style="font-size:12.5px;line-height:1.65;margin-block-end:12px">' +
          (ar ? 'اكتب إيميلك ونبعتلك لينك دخول — مفيش باسورد. والتطبيق شغال عادي من غير حساب.'
              : 'Enter your email and we send you a sign-in link — no password. The app works fine without an account.') + '</div>' +
-       '<input id="sbEmail" type="email" inputmode="email" placeholder="you@example.com" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;margin-block-end:8px" />' +
-       '<button class="btn primary" id="sbSend" style="width:100%">' + (ar ? 'ابعتلي لينك الدخول' : 'Send me a sign-in link') + '</button>' +
-       '<div id="sbMsg" class="dim" style="font-size:11px;margin-block-start:8px;min-height:16px"></div>');
+       '<input id="sbEmail" type="email" inputmode="email" placeholder="you@example.com" style="width:100%;padding:14px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:15px;margin-block-end:10px" />' +
+       '<button class="btn primary" id="sbSend" style="width:100%;padding:15px;font-size:15px;font-weight:700;border-radius:12px">' + (ar ? 'ابعتلي لينك الدخول' : 'Send me a sign-in link') + '</button>' +
+       '<div id="sbMsg" class="dim" style="font-size:11.5px;margin-block-start:10px;min-height:16px"></div>');
   document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop();
   if(!sh) return;
