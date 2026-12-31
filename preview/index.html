@@ -1399,7 +1399,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '496 · شريط الأدوات العايم على حافة الشمال';
+window.__PREVIEW_ROUND__ = '497 · عدّاد أقرب كوبون في قائمتك + تنبيه ٤٨ ساعة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5268,6 +5268,37 @@ function screenDividends(){
     ['usd', ar ? 'بالدولار USD' : 'USD'],
     ['stock', ar ? 'أسهم مجانية' : 'Stock Div']
   ];
+  /* the coupon countdown: the nearest cum-dividend date among the names he follows, how many days
+     are left, and a plain warning when it is inside the 48-hour window */
+  const wlList = (typeof getList === 'function') ? (getList() || []) : [];
+  const cdRows = [];
+  Object.keys(S.divs || {}).forEach(tk => {
+    if(wlList.indexOf(tk) < 0) return;
+    (S.divs[tk] || []).forEach(h => {
+      const d = (h && h.last_cum_date) ? String(h.last_cum_date) : '';
+      if(!d || d < TODAY_ISO) return;
+      cdRows.push({ tk: tk, d: d, coupon: h.coupon, cur: h.currency || 'EGP' });
+    });
+  });
+  cdRows.sort((a, b) => a.d.localeCompare(b.d));
+  const nextCd = cdRows[0] || null;
+  const cdDays = nextCd ? Math.round((Date.parse(nextCd.d + 'T00:00:00') - Date.parse(TODAY_ISO + 'T00:00:00')) / 86400000) : null;
+  const cdHtml = nextCd
+    ? '<div class="card" style="margin-block:6px 8px">' +
+        '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">' +
+          '<b style="font-size:12.5px">' + (ar ? 'أقرب كوبون في قائمتك' : 'Next coupon in your list') + '</b>' +
+          '<span class="dim" style="font-size:11px">' + ltrTxt(nextCd.d.split('-').reverse().join('/')) + '</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-block-start:4px">' +
+          '<span style="font-weight:700">' + esc(nextCd.tk) + '</span>' +
+          '<span style="font-weight:800" class="' + (cdDays <= 2 ? 'up' : 'dim') + '">' +
+            (cdDays <= 0 ? (ar ? 'النهاردة آخر يوم' : 'today is the last day')
+                         : (ar ? ('بعد ' + cdDays + ' يوم') : ('in ' + cdDays + ' days'))) + '</span>' +
+        '</div>' +
+        (cdDays <= 2 ? '<div class="dim" style="font-size:11px;margin-block-start:4px">' +
+            (ar ? 'آخر يوم للشراء قبل الكوبون — ده تنبيه الـ٤٨ ساعة.' : 'Last day to buy before the coupon — the 48-hour warning.') + '</div>' : '') +
+      '</div>'
+    : '';
   const upCount = list.filter(isUp).length;
   const upcomingNote = '<div class="dim" style="font-size:11.5px;line-height:1.55;margin-block:2px 8px">' +
     (upCount
@@ -5320,6 +5351,7 @@ function screenDividends(){
     /* five chips on a 390 screen: wrapping beats a row that scrolls, because the last chip
        was the one cut off at the left edge in Arabic */
     '<div class="chips" style="flex-wrap:wrap">' + chips.map(c => '<span class="chip ' + (DIV_FILT === c[0] ? 'on' : '') + '" data-df="' + c[0] + '">' + c[1] + '</span>').join('') + '</div>' +
+    cdHtml +
     upcomingNote +
     (list.length ? '<div class="card">' + rowsHtml + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const dq = document.getElementById('divQ');
