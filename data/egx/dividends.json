@@ -170,19 +170,6 @@
  "EFID": [
   {
    "year": 2026,
-   "coupon": null,
-   "currency": "EGP",
-   "coupon_no": null,
-   "last_cum_date": null,
-   "payout_start": null,
-   "type": "stock",
-   "fiscal_year": null,
-   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=294649",
-   "disclosed_at": "2026-09-30",
-   "title": "Edita Food Industries S.A.E (EFID.CA) Declares a Stock Dividends"
-  },
-  {
-   "year": 2026,
    "coupon": 0.8639177376,
    "currency": "EGP",
    "coupon_no": "24",
@@ -219,6 +206,19 @@
    "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=261697",
    "disclosed_at": "2024-11-12",
    "title": "Edita Food Industries S.A.E (EFID.CA) Declares Cash Dividends"
+  },
+  {
+   "year": 2026,
+   "coupon": null,
+   "currency": "EGP",
+   "coupon_no": null,
+   "last_cum_date": null,
+   "payout_start": null,
+   "type": "stock",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=294649",
+   "disclosed_at": "2026-09-30",
+   "title": "Edita Food Industries S.A.E (EFID.CA) Declares a Stock Dividends"
   }
  ],
  "MFSC": [
@@ -726,19 +726,6 @@
   },
   {
    "year": 2025,
-   "coupon": null,
-   "currency": "EGP",
-   "coupon_no": null,
-   "last_cum_date": null,
-   "payout_start": null,
-   "type": "stock",
-   "fiscal_year": null,
-   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=271854",
-   "disclosed_at": "2025-06-17",
-   "title": "Release from Delta Insurance (DEIN.CA) Concerning Stock Dividends"
-  },
-  {
-   "year": 2025,
    "coupon": 1.0,
    "currency": "EGP",
    "coupon_no": "39",
@@ -762,6 +749,19 @@
    "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=260249",
    "disclosed_at": "2024-10-10",
    "title": "Delta Insurance (DEIN.CA) Declares Cash Dividends"
+  },
+  {
+   "year": 2025,
+   "coupon": null,
+   "currency": "EGP",
+   "coupon_no": null,
+   "last_cum_date": null,
+   "payout_start": null,
+   "type": "stock",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=271854",
+   "disclosed_at": "2025-06-17",
+   "title": "Release from Delta Insurance (DEIN.CA) Concerning Stock Dividends"
   }
  ],
  "HDBK": [
@@ -966,6 +966,19 @@
   }
  ],
  "SCTS": [
+  {
+   "year": 2026,
+   "coupon": 6.3,
+   "currency": "EGP",
+   "coupon_no": "28",
+   "last_cum_date": "2026-12-24",
+   "payout_start": "2026-12-29",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://6ix.com/news/suez-canal-company-for-technology-settling-sctsca-declares-cash-dividends",
+   "disclosed_at": "2026-12-15",
+   "title": "Sues Canal Co. for Technology Settling: Suez Canal Company For Technology Settling (SCTS.CA) Declares Cash Dividends"
+  },
   {
    "year": 2026,
    "coupon": 13.0,
@@ -1502,19 +1515,6 @@
  ],
  "TMGH": [
   {
-   "year": 2026,
-   "coupon": 0.3,
-   "currency": "EGP",
-   "coupon_no": "13",
-   "last_cum_date": null,
-   "payout_start": "2026-05-21",
-   "type": "cash",
-   "fiscal_year": null,
-   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=286889",
-   "disclosed_at": "2026-04-22",
-   "title": "TMG Holding (TMGH.CA) Declares Cash Dividend"
-  },
-  {
    "year": 2025,
    "coupon": 0.25,
    "currency": "EGP",
@@ -1526,6 +1526,19 @@
    "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=269713",
    "disclosed_at": "2025-05-11",
    "title": "TMG Holding (TMGH.CA) Declares Cash Dividends"
+  },
+  {
+   "year": 2026,
+   "coupon": 0.3,
+   "currency": "EGP",
+   "coupon_no": "13",
+   "last_cum_date": null,
+   "payout_start": "2026-05-21",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=286889",
+   "disclosed_at": "2026-04-22",
+   "title": "TMG Holding (TMGH.CA) Declares Cash Dividend"
   }
  ],
  "DTPP": [
@@ -2220,6 +2233,19 @@
  ],
  "CIRA": [
   {
+   "year": 2026,
+   "coupon": 0.5353554899,
+   "currency": "EGP",
+   "coupon_no": "30",
+   "last_cum_date": "2026-12-21",
+   "payout_start": "2026-12-24",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://6ix.com/news/cairo-for-investment-and-real-estate-development-cira-educat-ciraca-declares-cash-dividends",
+   "disclosed_at": "2026-12-09",
+   "title": "cairo for investment and real estate development CIRA Educat (CIRA.CA) Declares Cash Dividends"
+  },
+  {
    "year": 2025,
    "coupon": 0.3431765979,
    "currency": "EGP",
@@ -2262,6 +2288,19 @@
   }
  ],
  "ARCC": [
+  {
+   "year": 2026,
+   "coupon": 4.25,
+   "currency": "EGP",
+   "coupon_no": "19",
+   "last_cum_date": "2026-12-20",
+   "payout_start": "2026-12-23",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://6ix.com/news/arabian-cement-company-arccca-declares-cash-dividends",
+   "disclosed_at": "2026-12-06",
+   "title": "Arabian Cement Company (ARCC.CA) Declares Cash Dividends"
+  },
   {
    "year": 2025,
    "coupon": 2.94,
@@ -2641,19 +2680,6 @@
   },
   {
    "year": 2024,
-   "coupon": null,
-   "currency": "EGP",
-   "coupon_no": null,
-   "last_cum_date": null,
-   "payout_start": null,
-   "type": "cash",
-   "fiscal_year": null,
-   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=264057",
-   "disclosed_at": "2024-12-31",
-   "title": "Orascom Construction PLC (ORAS.CA) Declares Cash Dividends"
-  },
-  {
-   "year": 2024,
    "coupon": 9.6944,
    "currency": "EGP",
    "coupon_no": "11",
@@ -2663,6 +2689,19 @@
    "fiscal_year": null,
    "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=257012",
    "disclosed_at": "2024-07-31",
+   "title": "Orascom Construction PLC (ORAS.CA) Declares Cash Dividends"
+  },
+  {
+   "year": 2024,
+   "coupon": null,
+   "currency": "EGP",
+   "coupon_no": null,
+   "last_cum_date": null,
+   "payout_start": null,
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=264057",
+   "disclosed_at": "2024-12-31",
    "title": "Orascom Construction PLC (ORAS.CA) Declares Cash Dividends"
   }
  ],
@@ -2797,12 +2836,12 @@
    "coupon": 0.5,
    "currency": "EGP",
    "coupon_no": "5",
-   "last_cum_date": "2024-08-05",
-   "payout_start": "2024-08-08",
+   "last_cum_date": "2024-08-08",
+   "payout_start": "2024-08-05",
    "type": "cash",
    "fiscal_year": null,
-   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=256630",
-   "disclosed_at": "2024-07-22",
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=256567",
+   "disclosed_at": "2024-07-21",
    "title": "Egyptian Media Production City (MPRC.CA) Declares Cash Dividends"
   },
   {
@@ -2810,12 +2849,12 @@
    "coupon": 0.5,
    "currency": "EGP",
    "coupon_no": "5",
-   "last_cum_date": "2024-08-08",
-   "payout_start": "2024-08-05",
+   "last_cum_date": "2024-08-05",
+   "payout_start": "2024-08-08",
    "type": "cash",
    "fiscal_year": null,
-   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=256567",
-   "disclosed_at": "2024-07-21",
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=256630",
+   "disclosed_at": "2024-07-22",
    "title": "Egyptian Media Production City (MPRC.CA) Declares Cash Dividends"
   }
  ],
@@ -2894,19 +2933,6 @@
  ],
  "ADIB": [
   {
-   "year": 2025,
-   "coupon": 1.0,
-   "currency": "shares",
-   "coupon_no": null,
-   "last_cum_date": null,
-   "payout_start": null,
-   "type": "stock",
-   "fiscal_year": null,
-   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=270587",
-   "disclosed_at": "2025-05-22",
-   "title": "Abu Dhabi Islamic Bank - Egypt (ADIB.CA) Declares a Stock Dividends"
-  },
-  {
    "year": 2024,
    "coupon": 0.2,
    "currency": "shares",
@@ -2917,6 +2943,19 @@
    "fiscal_year": null,
    "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=255419",
    "disclosed_at": "2024-06-26",
+   "title": "Abu Dhabi Islamic Bank - Egypt (ADIB.CA) Declares a Stock Dividends"
+  },
+  {
+   "year": 2025,
+   "coupon": 1.0,
+   "currency": "shares",
+   "coupon_no": null,
+   "last_cum_date": null,
+   "payout_start": null,
+   "type": "stock",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=270587",
+   "disclosed_at": "2025-05-22",
    "title": "Abu Dhabi Islamic Bank - Egypt (ADIB.CA) Declares a Stock Dividends"
   }
  ],
