@@ -268,8 +268,10 @@
   .minerow .mr-chg.up{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
   .minerow .mr-chg.down{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
   .minerow .mr-chg.dim{color:var(--dim);background:color-mix(in srgb,var(--dim) 12%,transparent)}
-  .bottom a{position:relative}
-  .bnav-bolt{font-size:9px;line-height:1;margin-inline-start:2px;vertical-align:top;opacity:.85}
+  .bottom a{position:relative;line-height:1.15}
+  /* a small second line under each tab: it must not push the tab or clip it on a narrow screen */
+  .bnav-sub{display:block;font-size:9px;line-height:1;font-weight:600;opacity:.8;margin-block-start:1px;white-space:nowrap}
+  nav.bottom a.on .bnav-sub{opacity:1}
   .minerow .mr-as{font-size:9.5px;font-weight:600;color:var(--dim);opacity:.75;direction:ltr;unicode-bidi:isolate;line-height:1}
   .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:var(--row);
        padding:8px 12px;border-block-end:1px solid var(--line)}
@@ -1243,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '380 · حالة الجلسة واحدة في كل الشاشات: مقفولة مش لحظية';
+window.__PREVIEW_ROUND__ = '381 · سطر تاني تحت كل تبويب في الشريط السفلي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1306,10 +1308,10 @@ document.title = 'AlfaChart';
   </div>
 
   <nav class="bottom" id="bnav">
-    <a href="#/egx" data-sec="egx"><span data-i18n="nav_market"></span></a>
-    <a href="#/opps" data-sec="opps"><span data-i18n="nav_opps"></span><span class="bnav-bolt" aria-hidden="true">⚡</span></a>
-    <a href="#/global" data-sec="global"><span data-i18n="nav_global"></span></a>
-    <a href="#/inflation" data-sec="inflation"><span data-i18n="nav_inflation"></span></a>
+    <a href="#/egx" data-sec="egx"><span data-i18n="nav_market"></span><span class="bnav-sub">EGX</span></a>
+    <a href="#/opps" data-sec="opps"><span data-i18n="nav_opps"></span><span class="bnav-sub">⚡</span></a>
+    <a href="#/global" data-sec="global"><span data-i18n="nav_global"></span><span class="bnav-sub">🌍</span></a>
+    <a href="#/inflation" data-sec="inflation"><span data-i18n="nav_inflation"></span><span class="bnav-sub">Egypt</span></a>
   </nav>
 </div>
 
@@ -1988,7 +1990,8 @@ function slText(st){
                             : (LANG === 'ar' ? 'بيانات قديمة' : 'Older data');
     return pre + ' · ' + d + t2;
   }
-  return (LANG === 'ar' ? 'الجلسة مقفولة · ' + d : 'Session closed · ' + d) + t2;
+  /* a closed session says the date only: the fetch clock is not a price time and does not belong here */
+  return (LANG === 'ar' ? 'الجلسة مقفولة · ' + d : 'Session closed · ' + d);
 }
 function sessionLight(mk){
   const st = sessionState(mk);
