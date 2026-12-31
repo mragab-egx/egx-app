@@ -1001,6 +1001,9 @@
   /* the bar is the size of its tools: it wraps onto another row as tools are added and never
      clips one, and it never grows past the width of the screen */
   /* one row, always: the tools scroll sideways instead of wrapping onto a second line */
+  /* the bottom strip floats over the column, so the column keeps room for it: the last pane was
+     being cut in half behind it */
+  body.chartfs #chartcol{padding-block-end:64px}
   body.chartfs #fsFavBar{display:flex;flex-wrap:nowrap;position:fixed;bottom:calc(96px + var(--sab));right:60px;top:auto;z-index:325;
     width:fit-content;height:44px;max-width:calc(100vw - 100px);overflow-x:auto;overflow-y:hidden;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
@@ -1332,7 +1335,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '464 · زر نوع الشموع مكتوب عليه النوع الحالي';
+window.__PREVIEW_ROUND__ = '465 · أنواع الشموع المفضلة على الشريط · البانة الأخيرة كاملة · محور RSI نضيف';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8543,6 +8546,8 @@ async function drawStock(tk, keepRange){
         ls.createPriceLine({ price:70, color:'rgba(167,139,250,.55)', lineWidth:1, lineStyle:2, axisLabelVisible:false, title:'70' });
         ls.createPriceLine({ price:50, color:'rgba(167,139,250,.28)', lineWidth:1, lineStyle:2, axisLabelVisible:false, title:'' });
         ls.createPriceLine({ price:30, color:'rgba(167,139,250,.55)', lineWidth:1, lineStyle:2, axisLabelVisible:false, title:'30' });
+        /* the pane's own axis labels printed a 50.00 behind our badge: the badge is the number */
+        try { if(ls.priceScale) ls.priceScale().applyOptions({ visible:false }); } catch(e){}
         paneLabel('pRsi', 'RSI ' + IND.rsiP, r[r.length - 1], str.c);
         LEG.push({ label:'RSI ' + IND.rsiP, color:str.c, val:r[r.length - 1] });
       }
@@ -10714,6 +10719,8 @@ function openCtSheet(sym){
       const k = el.getAttribute('data-pickct');
       ctypeSet(k);
       if(STK){ STK.ct = k; STK.proCt = k; }
+      /* what he picks is what he wants on the bar */
+      try { const v = favGet(); if(!v.ct || !v.ct.length) v.ct = ['candles', 'line']; if(v.ct.indexOf(k) < 0) v.ct.push(k); favSet(v); } catch(e){}
       const b = document.getElementById('ctypeBtn'); if(b){ b.innerHTML = ctGlyph(ctype(), 15) + ' <span style="opacity:.55;font-size:10px">\u25be</span>'; b.setAttribute('aria-label', ctLabel(ctype())); }
       closeSheet(); drawStock(sym, true);
       if(stkFsOn()) try { fsTopBuild(sym); } catch(e){}
@@ -13867,8 +13874,10 @@ function fsFavBarBuild(tk){
            of the screen, and the bar's own width is taken into account */
         bar.style.right = 'auto';
         const axisW = 56, bw = bar.offsetWidth || 170;
-        bar.style.left = Math.min(Math.max(4, p.x), Math.max(4, window.innerWidth - axisW - bw)) + 'px';
-        bar.style.top = Math.min(Math.max(94, p.y), window.innerHeight - 60) + 'px';
+        const rTop = (function(){ const s = document.getElementById('fstop'); return s ? Math.round(s.getBoundingClientRect().bottom) + 2 : 92; })();
+        const rLeft = (function(){ const r = document.getElementById('fsrail'); return r ? Math.round(r.getBoundingClientRect().right) + 2 : 50; })();
+        bar.style.left = Math.min(Math.max(rLeft, p.x), Math.max(rLeft, window.innerWidth - axisW - bw)) + 'px';
+        bar.style.top = Math.min(Math.max(rTop, p.y), window.innerHeight - 60) + 'px';
       }
     } catch(e){}
     let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
@@ -13883,8 +13892,11 @@ function fsFavBarBuild(tk){
     });
     bar.addEventListener('pointermove', e => {
       if(!drag) return;
-      const nx = Math.min(Math.max(6, ox + (e.clientX - sx)), window.innerWidth - bar.offsetWidth - 6);
-      const ny = Math.min(Math.max(92, oy + (e.clientY - sy)), window.innerHeight - bar.offsetHeight - 8);
+      /* the whole chart is the range: from just under the top strip and the rail, to the axis */
+      const bTop = (function(){ const s = document.getElementById('fstop'); return s ? Math.round(s.getBoundingClientRect().bottom) + 2 : 92; })();
+      const bLeft = (function(){ const r = document.getElementById('fsrail'); return r ? Math.round(r.getBoundingClientRect().right) + 2 : 50; })();
+      const nx = Math.min(Math.max(bLeft, ox + (e.clientX - sx)), window.innerWidth - 52 - bar.offsetWidth);
+      const ny = Math.min(Math.max(bTop, oy + (e.clientY - sy)), window.innerHeight - bar.offsetHeight - 8);
       bar.style.left = nx + 'px'; bar.style.top = ny + 'px';
     });
     const end = () => {
@@ -14081,10 +14093,18 @@ function fsTopBuild(tk){
   let indN = 0;
   try { const ig = indGet(); Object.keys(ig).forEach(k => { if(ig[k]) indN++; }); } catch(e){}
   mid += '<button class="fc ico" data-fsopen="ind" aria-label="' + t('ind_title') + '">▤<span style="opacity:.65;font-size:9px">' + indN + '</span></button>';
-  /* the chart type button says which type is on screen: an unlabelled glyph was impossible to find */
+  /* the chart type button says which type is on screen, and the types he starred sit next to it:
+     picking a type is what puts it on the bar */
+  let ctCur = '';
+  try { ctCur = (STK && STK.proCt) ? STK.proCt : ctype(); } catch(e){ ctCur = 'candles'; }
   let ctTxt = '';
-  try { ctTxt = String(ctLabel(ctype()) || '').slice(0, 6); } catch(e){}
+  try { ctTxt = String(ctLabel(ctCur) || '').slice(0, 6); } catch(e){}
   mid += '<button class="fc ico" data-fsopen="ct" aria-label="' + t('ctm_title') + '">▥<span style="font-size:9px;opacity:.8;font-weight:600">' + ctTxt + '</span></button>';
+  try {
+    (favGet().ct || []).filter(k => k && k !== ctCur).slice(0, 3).forEach(k => {
+      mid += '<button class="fc ico" data-fsct="' + k + '" title="' + ctLabel(k) + '">' + ctGlyph(k, 13) + '</button>';
+    });
+  } catch(e){}
   mid += '<button class="fc ico" data-fsundo="1" aria-label="' + t('undo') + '" title="' + t('undo') + '">↺</button>';
   mid += '<button class="fc ico" data-fsredo="1" aria-label="' + t('redo') + '" title="' + t('redo') + '">↻</button>';
   bar.innerHTML = '<div class="mid">' + mid + '</div>';
