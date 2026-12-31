@@ -1254,7 +1254,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '399 · تاسي رجع للتاب بوقته';
+window.__PREVIEW_ROUND__ = '400 · صفحة الأصل العالمي بتجيب السعر من الملف لو القايمة مش محمّلة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -12423,7 +12423,12 @@ function gslug(sym){ return String(sym).replace(/[\^=]/g, '').replace(/\./g, '_'
 function gName(g){ return (GNAME[g.symbol] ? L(GNAME[g.symbol]) : g.name_ar); }
 async function screenGlobalDetail(sym){
   setActive('global');
-  const g = (S.global || []).find(x => x.symbol === sym);
+  /* the page must not depend on the list having been loaded first: a direct link, or a quote
+     that arrived after the last list render, still gets its own row from the file */
+  let g = (S.global || []).find(x => x.symbol === sym);
+  if(!g){
+    try { const q = await jget('../data/global/quotes.json'); g = (q || []).find(x => x.symbol === sym); } catch(e){}
+  }
   const short = g ? (g.short || SHORT[sym] || cleanSym(sym)) : cleanSym(sym);
   const nm = g ? gName(g) : short;
   const slug = gslug(sym);
