@@ -1341,7 +1341,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '466 · شريط تنسيق الرسم تحت الهيدر · زر التحليل مقروء في الفاتح';
+window.__PREVIEW_ROUND__ = '467 · زر نوع الشموع برسمة النوع نفسه';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -14105,7 +14105,8 @@ function fsTopBuild(tk){
   try { ctCur = (STK && STK.proCt) ? STK.proCt : ctype(); } catch(e){ ctCur = 'candles'; }
   let ctTxt = '';
   try { ctTxt = String(ctLabel(ctCur) || '').slice(0, 6); } catch(e){}
-  mid += '<button class="fc ico" data-fsopen="ct" aria-label="' + t('ctm_title') + '">▥<span style="font-size:9px;opacity:.8;font-weight:600">' + ctTxt + '</span></button>';
+  /* the button carries a small drawing of the type itself, not a table glyph */
+  mid += '<button class="fc ico" data-fsopen="ct" aria-label="' + t('ctm_title') + '">' + ctGlyph(ctCur, 14) + '<span style="font-size:9px;opacity:.8;font-weight:600">' + ctTxt + '</span></button>';
   try {
     (favGet().ct || []).filter(k => k && k !== ctCur).slice(0, 3).forEach(k => {
       mid += '<button class="fc ico" data-fsct="' + k + '" title="' + ctLabel(k) + '">' + ctGlyph(k, 13) + '</button>';
