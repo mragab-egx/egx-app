@@ -1321,7 +1321,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '458 · سهم الليجند بيفتح ويقفل من مكان واحد';
+window.__PREVIEW_ROUND__ = '459 · سهم الليجند بيفتح ويقفل وبيعرض نقط المؤشرات';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8575,6 +8575,12 @@ async function drawStock(tk, keepRange){
     [].slice.call(lgel.querySelectorAll('.lgi')).forEach(row => {
       row.onclick = (ev) => { if(ev.target && ev.target.closest && ev.target.closest('.lgt')) return; openIndSheet(tk); };
     });
+    /* the dots that stand in for the block when it is put away are built here, where the running
+       indicators are in scope, and handed to the toggle with the element */
+    try {
+      lgel.__dots = LEG.filter(x => x.val != null && isFinite(x.val)).slice(0, 4)
+        .map(x => '<span class="lgdot" style="background:' + (x.color || '#38BDF8') + '"></span>').join('');
+    } catch(e){ lgel.__dots = ''; }
     /* one handler only, on the document: an inline handler here stopped propagation and then
        toggled the class a second time, so the block never came back */
     legApply(lgel);
@@ -13623,9 +13629,7 @@ function legApply(el){
       /* collapsed the button still says which indicators are running: a coloured dot each, then
          the chevron — never an empty square with no way back */
       if(col){
-        const dots = (typeof LEG !== 'undefined' ? LEG : []).filter(x => x.val != null && isFinite(x.val))
-          .slice(0, 4).map(x => '<span class="lgdot" style="background:' + (x.color || '#38BDF8') + '"></span>').join('');
-        t.innerHTML = dots + '<span style="opacity:.8">\u2304</span>';
+        t.innerHTML = (el.__dots || '') + '<span style="opacity:.8">\u2304</span>';
       } else {
         t.innerHTML = '<span>\u2303</span>';
       }
