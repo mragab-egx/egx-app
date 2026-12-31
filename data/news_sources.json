@@ -1,5 +1,5 @@
 {
- "updated": 1798727025,
+ "updated": 1798728062,
  "sources": [
   {
    "tab": "eg",
@@ -126,7 +126,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_11.rss",
    "fetched": 10,
-   "kept": 0,
+   "kept": 1,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -136,7 +136,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_1.rss",
    "fetched": 10,
-   "kept": 0,
+   "kept": 1,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
@@ -146,7 +146,7 @@
    "source": "Investing.com",
    "url": "https://www.investing.com/rss/news_25.rss",
    "fetched": 10,
-   "kept": 10,
+   "kept": 8,
    "error": "",
    "zero_hours": 0.0,
    "status": "ok"
