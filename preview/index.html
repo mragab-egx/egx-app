@@ -897,7 +897,9 @@
   #legend .lgtop{display:flex;align-items:center;gap:4px}
   #legend .lgi{pointer-events:auto;cursor:pointer}
   #legend .lgfoot{margin-block-start:4px;display:flex;direction:ltr;justify-content:flex-start}
-  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:22px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(20,22,28,.85);color:#fff;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
+  /* a 34x32 target: the button that puts the block away has to be easy to hit with a thumb */
+  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:3px;width:34px;height:32px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(20,22,28,.85);color:#fff;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
+  #legend .legtog .lgdot{width:5px;height:5px;border-radius:50%;display:block}
   #legend .legtog::after{content:'';position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px}
   #legend.collapsed #legRows{display:none}
   #legend.collapsed .lgtop{display:none}
@@ -1319,7 +1321,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '456 · شريط واحد: فريمات + مؤشرات + نوع الشموع + تراجع/إعادة';
+window.__PREVIEW_ROUND__ = '457 · سهم الليجند بيفتح ويقفل وبيعرض نقط المؤشرات';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -13623,7 +13625,17 @@ function legApply(el){
     if(mini) mini.style.display = 'none';
     if(top) top.style.display = col ? 'none' : '';
     const t = el.querySelector('#legTog');
-    if(t) t.textContent = col ? '\u2304' : '\u2303';
+    if(t){
+      /* collapsed the button still says which indicators are running: a coloured dot each, then
+         the chevron — never an empty square with no way back */
+      if(col){
+        const dots = (typeof LEG !== 'undefined' ? LEG : []).filter(x => x.val != null && isFinite(x.val))
+          .slice(0, 4).map(x => '<span class="lgdot" style="background:' + (x.color || '#38BDF8') + '"></span>').join('');
+        t.innerHTML = dots + '<span style="opacity:.8">\u2304</span>';
+      } else {
+        t.innerHTML = '<span>\u2303</span>';
+      }
+    }
   } catch(e){}
 }
 /* the block is re-rendered on every chart draw, which threw away the chevron's own handler: the
