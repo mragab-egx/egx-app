@@ -1,6 +1,6 @@
 // AlfaChart service worker — the shell is precached and served from cache first so the app paints
 // before any network call; data files are stale-while-revalidate so last-known values show instantly.
-const CACHE_VERSION = 'ac-2026-12-31-r370';
+const CACHE_VERSION = 'ac-2026-12-31-r371';
 const CACHE = 'alfachart-' + CACHE_VERSION;
 const SHELL = ['./', './index.html', '../manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../lwc.js', '../data/meta.json', '../data/egx/symbols.json'];
 
@@ -55,7 +55,9 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
       try {
-        const r = await fetch(e.request);
+        /* GitHub Pages serves the shell with max-age=600: a plain fetch can hand back a copy
+           from ten minutes ago, which is how a deploy that is live looks stale on a phone */
+        const r = await fetch(new Request(e.request.url, { cache: 'no-store', credentials: 'same-origin' }));
         if (r && r.ok) { c.put('./index.html', r.clone()).catch(() => {}); return r; }
       } catch (err) {}
       const shell = await c.match('./index.html', { ignoreSearch: true });
