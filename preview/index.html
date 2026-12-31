@@ -892,6 +892,8 @@
          background:var(--card);color:var(--text);cursor:pointer;white-space:nowrap}
   .qchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .qchip .st{opacity:.55;margin-inline-start:4px}
+  /* the price is already on the axis badge: inside the block it only makes the block wider */
+  body.chartfs #legend .lgtop{display:none}
   #legend .lgtop{display:flex;align-items:center;gap:4px}
   #legend .lgi{pointer-events:auto;cursor:pointer}
   #legend .lgfoot{margin-block-start:4px;display:flex;direction:ltr;justify-content:flex-start}
@@ -901,7 +903,7 @@
   #legend #legMini{display:none}
   #legend.collapsed #legMini{display:block;font-size:10px;line-height:1.5;direction:ltr;text-align:start}
   #legend #legMini b{font-weight:700}
-  #legend{position:absolute;top:8px;left:8px;z-index:9;font-size:10.5px;line-height:1.4;pointer-events:none;max-width:min(58vw,240px);
+  #legend{position:absolute;top:8px;left:8px;z-index:9;font-size:10px;line-height:1.35;pointer-events:none;max-width:min(52vw,200px);
           background:color-mix(in srgb, var(--bg) 94%, transparent);border-radius:7px;padding:3px 6px;border:1px solid color-mix(in srgb, var(--line) 70%, transparent);box-shadow:0 2px 10px rgba(0,0,0,.18);
           color:var(--text);text-shadow:0 0 4px var(--bg)}
   #legend .lgp{font-size:12px;font-weight:700;direction:ltr;display:inline-flex;align-items:center;gap:5px}
@@ -1309,7 +1311,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '452 · شريط المفضلة بيكبر مع أدواته ويلف · بلوك المؤشرات أضيق';
+window.__PREVIEW_ROUND__ = '453 · الشريط مش بيطلع على محور الأسعار · الليجند من غير بادج';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -13805,8 +13807,11 @@ function fsFavBarBuild(tk){
     try {
       const p = JSON.parse(localStorage.getItem('ac-favbar-pos') || 'null');
       if(p && isFinite(p.x) && isFinite(p.y)){
+        /* a saved spot must not put the bar over the price axis: the right edge stops 56px short
+           of the screen, and the bar's own width is taken into account */
         bar.style.right = 'auto';
-        bar.style.left = Math.min(Math.max(48, p.x), window.innerWidth - 130) + 'px';
+        const axisW = 56, bw = bar.offsetWidth || 170;
+        bar.style.left = Math.min(Math.max(4, p.x), Math.max(4, window.innerWidth - axisW - bw)) + 'px';
         bar.style.top = Math.min(Math.max(94, p.y), window.innerHeight - 60) + 'px';
       }
     } catch(e){}
