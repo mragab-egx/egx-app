@@ -96,7 +96,6 @@
   .tape .it{display:flex;align-items:baseline;gap:6px;font-size:var(--f12);min-width:0;white-space:nowrap}
   .tape .tt{font-size:var(--f11);color:var(--dim);font-weight:600;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
   .tape .num{flex:0 0 auto}
-  @media (prefers-reduced-motion:reduce){.tape .slot{transition:none}}
   .tape{overflow:hidden}
   .tape .tapewrap{overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .tape .tapewrap::-webkit-scrollbar{display:none}
@@ -110,7 +109,13 @@
      chart of exactly 220px, so the price, the chart and the read-out share the first screen */
   @media (max-width:520px){
     body.gdet .th, body.on-detail .th{padding-block-start:4px}
-    body.gdet .th-prow, body.on-detail .th-prow{max-height:140px;overflow:hidden;margin-block-start:6px}
+    /* the price card is not a fixed 140px box any more: it takes the full width and grows with its
+       content (~150-170px), with the price and the change on one row instead of stacked in the middle */
+    body.gdet .th-prow, body.on-detail .th-prow{max-height:none;overflow:visible;margin-block-start:4px}
+    body.gdet .th-pb, body.on-detail .th-pb{display:grid;grid-template-columns:auto auto;grid-template-areas:'lbl lbl' 'price chg';justify-content:start;column-gap:12px;align-items:baseline;min-width:0}
+    body.gdet .th-pb .th-lbl, body.on-detail .th-pb .th-lbl{grid-area:lbl}
+    body.gdet .th-pb .th-price, body.on-detail .th-pb .th-price{grid-area:price}
+    body.gdet .th-pb .th-chg, body.on-detail .th-pb .th-chg{grid-area:chg;margin-block-start:0}
     body.gdet .th-price, body.on-detail .th-price{font-size:clamp(22px,6.6vw,28px)}
     body.gdet .th-logo-wrap, body.on-detail .th-logo-wrap{width:30px;height:30px}
     body.gdet .simplewrap, body.on-detail .simplewrap{height:220px;min-height:220px;max-height:220px;margin-block:6px 4px;overflow:hidden}
@@ -121,7 +126,6 @@
   .tape .track.hold{animation-play-state:paused}
   .tape .track .it{flex:0 0 auto}
   @keyframes tapeRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-  @media (prefers-reduced-motion:reduce){.tape .track{animation:none}}
   .homewrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
   .homewrap .htop{padding-inline:0}
   .homewrap .chartcard{margin-inline:-9px}   /* the big card alone runs 7px from each edge */
@@ -1285,7 +1289,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '440 · تفسير السعر الحالي بوقت الشمعة · ليبل المحور الأخير اتشال';
+window.__PREVIEW_ROUND__ = '441 · الذهب والفضة ٢٤/٥ لايف · كاش جديد · الشريط بيلف';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1753,7 +1757,10 @@ function mktKeyFor(sym){
   }
   if(sym === '000001.SS') return 'cn';
   if(/BTC|ETH|SOL|XRP|DOGE/.test(sym)) return 'crypto';
-  if(/^(GC|SI|PL|HG|CL|BZ|NG)=F$/.test(sym)) return 'cmdty';
+  /* gold and silver are not a floor session: they trade nearly round the clock, Sunday evening to
+     Friday evening in New York, so they get their own clock instead of the COMEX pit hours */
+  if(sym === 'GC=F' || sym === 'SI=F') return 'metal';
+  if(/^(PL|HG|CL|BZ|NG)=F$/.test(sym)) return 'cmdty';
   if(sym === 'DX-Y.NYB') return 'us';
   return 'fx';
 }
@@ -1765,6 +1772,14 @@ function oneOpen(k){
   return mins >= m.o && mins < m.c;
 }
 /* crypto never closes; futures run Sunday 18:00 to Friday 17:00 New York with a one-hour daily break */
+function metalsOpen(){
+  /* 24/5: Sunday 18:00 to Friday 17:00 New York, with the one-hour daily break at 17:00 */
+  const n = tzNow('America/New_York'), mins = n.h * 60 + n.m;
+  if(n.d === 6) return false;
+  if(n.d === 5) return mins < 17 * 60;
+  if(n.d === 0) return mins >= 18 * 60;
+  return !(mins >= 17 * 60 && mins < 18 * 60);
+}
 function cmdtyOpen(){
   /* the session this screen reports is the one the price belongs to: COMEX/NYMEX regular hours,
      08:20–13:30 New York, Monday to Friday. An overnight Globex print is not a session here, so the
@@ -1775,6 +1790,7 @@ function cmdtyOpen(){
 }
 function mktOpen(k){
   if(k === 'crypto') return true;
+  if(k === 'metal') return metalsOpen();
   if(k === 'cmdty') return cmdtyOpen();
   if(k === 'global') return ['us','eu','jp','hk','cn'].some(oneOpen);
   if(k === 'fx'){
@@ -1801,7 +1817,7 @@ function gLastSession(sym){
   const tz = (MKT[k] && MKT[k].tz) || 'America/New_York';
   const days = (MKT[k] && MKT[k].days) || [1,2,3,4,5];
   const n = tzNow(tz), today = tzYmd(tz);
-  const mins = n.h * 60 + n.m, close = (k === 'cmdty') ? (13 * 60 + 30) : ((MKT[k] && MKT[k].c) || 960);
+  const mins = n.h * 60 + n.m, close = (k === 'metal') ? (17 * 60) : ((k === 'cmdty') ? (13 * 60 + 30) : ((MKT[k] && MKT[k].c) || 960));
   let dt = new Date(Date.UTC(today.y, today.m - 1, today.d));
   if(days.indexOf(today.wd) < 0 || mins < close) dt = new Date(dt.getTime() - 86400000);
   let guard = 0;
@@ -1813,6 +1829,7 @@ function gMktInfo(sym){
   const k = mktKeyFor(sym);
   if(k === 'crypto') return { open:true, txt:(ar ? '٢٤ ساعة' : '24h') };
   const open = mktOpen(k);
+  if(k === 'metal') return { open:open, txt: open ? (ar ? '٢٤/٥ · مفتوح' : '24/5 · open') : ((ar ? 'مقفول · آخر جلسة ' : 'Closed · last session ') + gLastSession(sym)) };
   const last = gLastSession(sym);
   return { open:open, txt: open ? (ar ? 'مفتوح' : 'Open') : ((ar ? 'مقفول · آخر جلسة ' : 'Closed · last session ') + last) };
 }
@@ -2039,8 +2056,10 @@ function pillLabel(){
     const ar = (LANG === 'ar');
     const g = (S && S.gmeta) || null;
     let when = '';
-    if(g && g.updated){
-      const dt = new Date(g.updated);
+    const grow0 = (S && S.global) ? S.global.find(x => x.symbol === (STK.gsym || STK.tk)) : null;
+    const gwhen = (grow0 && grow0.live && grow0.t) ? new Date(grow0.t * 1000) : ((g && g.updated) ? new Date(g.updated) : null);
+    if(gwhen){
+      const dt = gwhen;
       if(!isNaN(dt.getTime())){
         const hh = String(dt.getHours()).padStart(2, '0'), mm = String(dt.getMinutes()).padStart(2, '0');
         when = String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + ' · ' + hh + ':' + mm;
@@ -2112,7 +2131,10 @@ function slText(st){
     const age = dataAgeDays();
     const pre = (age === 1) ? (LANG === 'ar' ? 'بيانات إمبارح' : "Yesterday's data")
                             : (LANG === 'ar' ? 'بيانات قديمة' : 'Older data');
-    return pre + ' · ' + d + t2;
+    /* the strip sits above a tape that carries live global assets too, so it says which market
+       it is describing: yesterday's EGX close is not a statement about gold */
+    const mkName = (LANG === 'ar') ? ((!mk || mk === 'egx') ? 'البورصة المصرية' : ((mk === 'metal' || mk === 'cmdty') ? 'السلع' : 'السوق')) : ((!mk || mk === 'egx') ? 'EGX' : 'market');
+    return mkName + ' · ' + pre + ' · ' + d + t2;
   }
   /* a closed session says the date only: the fetch clock is not a price time and does not belong here */
   return (LANG === 'ar' ? 'الجلسة مقفولة · ' + d : 'Session closed · ' + d);
@@ -2562,7 +2584,6 @@ function renderTapePage(){
 let TAPE_RAF = 0, TAPE_PAUSE = false, TAPE_RESUME2 = 0, TAPE_X = 0, TAPE_XOK = false;
 function tapeMarqueeStart(){
   if(TAPE_RAF) return;
-  try { if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; } catch(e){}
   const wrap = document.querySelector('#tape .tapewrap'); if(!wrap) return;
   const step = () => {
     TAPE_RAF = requestAnimationFrame(step);
@@ -6965,12 +6986,14 @@ function kcBars(bars){
     if(typeof ts === 'string') ts = Date.parse(ts.length <= 10 ? ts + 'T00:00:00Z' : ts);
     else if(typeof ts === 'number' && ts < 1e12) ts = ts * 1000;
     const close = b.close;
-    /* a zero is not a price: a bar that carries 0 for open/high/low next to a real close is a
-       hole in the source, and printing 0.00 would read as a real level */
-    const okv = (v) => (v != null && isFinite(v) && !(v === 0 && close > 0)) ? v : close;
-    return { timestamp: ts, open: okv(b.open), high: okv(b.high),
-             low: okv(b.low), close: close, volume: b.volume || 0 };
-  }).filter(x => isFinite(x.timestamp) && isFinite(x.close));
+    /* a bar with a missing or zero leg has no range at all. Filling it from the close drew a
+       candle that never happened — open = high = low = close, on a price that is only the current
+       one — so such a row is dropped: the chart shows the real bars or says it has none. */
+    const ok = (v) => (v != null && isFinite(v) && v !== 0);
+    if(!(ok(b.open) && ok(b.high) && ok(b.low) && ok(close))) return null;
+    return { timestamp: ts, open: b.open, high: b.high,
+             low: b.low, close: close, volume: b.volume || 0 };
+  }).filter(x => x && isFinite(x.timestamp) && isFinite(x.close));
 }
 /* a filled session is not a trading day: open = high = low = close, no volume, and the same
    price as the bar before it. A limit-locked session has the same flat range but real volume,
@@ -7232,11 +7255,19 @@ function kcMount(bars, tk, height){
             '<span class="num">' + f(curQ.last) + '</span>' + (pc != null ? ' <span class="num">(' + (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%)</span>' : '') + '</span>';
         }
       } catch(e){}
-      strip.innerHTML = ds + ' <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' +
-        pair('O', f(d.open)) + ' \u00b7 ' + pair('H', f(d.high)) + ' \u00b7 ' + pair('L', f(d.low)) + ' \u00b7 ' +
+      /* two fixed lines instead of one wrapped run: the values never share a line with the change,
+         which is what put the percentage at the head of the line in an RTL paragraph */
+      const vals = pair('O', f(d.open)) + ' \u00b7 ' + pair('H', f(d.high)) + ' \u00b7 ' + pair('L', f(d.low)) + ' \u00b7 ' +
         pair('C', f(d.close)) + ' \u00b7 ' +
         /* a market that publishes no volume is not a zero: it says so */
-        pair('V', (d.volume > 0) ? fv(d.volume) : (LANG === 'ar' ? 'مش منشور' : 'n/a')) + tail + '</span>' + nowBit;
+        pair('V', (d.volume > 0) ? fv(d.volume) : (LANG === 'ar' ? 'مش منشور' : 'n/a'));
+      let line2 = '';
+      if(chgHtml) line2 += '<span style="opacity:.7">' + frameWord + '</span> ' + chgHtml;
+      if(nowBit) line2 += (line2 ? ' \u00b7 ' : '') + nowBit;
+      strip.innerHTML =
+        '<div dir="rtl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + ds +
+          ' <span dir="ltr" style="unicode-bidi:isolate">' + vals + '</span></div>' +
+        (line2 ? '<div dir="rtl" style="margin-top:2px">' + line2 + '</div>' : '');
     };
     /* the engine's own crosshair action fires on touch too and overwrites the line with the last
        bar, so the line is driven by the finger itself (below) and by the mouse on a desktop */
@@ -7270,6 +7301,9 @@ function kcMount(bars, tk, height){
     };
     /* before he touches anything the line shows the last real candle, so it is never an empty hint */
     try { const lb = lastRealBar(); if(lb) showBar(lb); } catch(e){}
+    /* the read-out is drawn before the quotes land, so it has to be redrawn when they do: the
+       candle's close and the current price are two numbers and the line must carry both */
+    window.__refreshTip = () => { try { const lb = lastRealBar(); if(lb) showBar(lb); } catch(e){} };
     /* Two fingers measure a range: the same gesture the SVG chart had, now on the engine.
        A two-finger tap that does not move picks two candles and prints the range between them;
        moving the fingers apart or together stays a pinch zoom, which the engine owns. */
@@ -13461,8 +13495,17 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
         })();
         const map = { 'BTC-USD': (live && live.bitcoin) ? Number(live.bitcoin.usd) : null,
                       'ETH-USD': (live && live.ethereum) ? Number(live.ethereum.usd) : null };
+        /* gold and silver are 24/5 too: they are read from a live spot feed instead of waiting for
+           the file, and the moment they were read is the moment the screen prints */
+        try {
+          const gm = await Promise.all(['XAU', 'XAG'].map(sy =>
+            fetch('https://api.gold-api.com/price/' + sy, { cache:'no-store' })
+              .then(r => r.ok ? r.json() : null).catch(() => null)));
+          if(gm[0] && Number(gm[0].price) > 0) map['GC=F'] = Number(gm[0].price);
+          if(gm[1] && Number(gm[1].price) > 0) map['SI=F'] = Number(gm[1].price);
+        } catch(e){}
         let hit = false;
-        ['BTC-USD','ETH-USD'].forEach(sym => {
+        ['BTC-USD','ETH-USD','GC=F','SI=F'].forEach(sym => {
           const cur = (S.global || []).find(x => x.symbol === sym);
           if(!cur) return;
           const px = map[sym];
@@ -13479,9 +13522,10 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
         });
         if(!hit) return;
         try { renderTapePage(); } catch(e){}
+        try { if(window.__refreshTip) window.__refreshTip(); } catch(e){}
         /* the detail page keeps its chart and its frame: only the header number is rewritten */
         const gsym = (typeof GOPEN !== 'undefined' && GOPEN) ? GOPEN.sym : null;
-        if(gsym && (gsym === 'BTC-USD' || gsym === 'ETH-USD')){
+        if(gsym && map[gsym] != null){
           const c = (S.global || []).find(x => x.symbol === gsym);
           const pe = document.getElementById('thPriceNum'), ce = document.getElementById('thChgLine');
           if(c && pe && c.last != null) pe.textContent = fmt(c.last);
