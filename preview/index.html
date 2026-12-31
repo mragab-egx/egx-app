@@ -101,6 +101,17 @@
   .tape .tapewrap{overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .tape .tapewrap::-webkit-scrollbar{display:none}
   .tape .track{display:flex;gap:22px;width:max-content;align-items:baseline}
+  .tape .track.rot{display:grid;gap:10px;width:100%;animation:none}
+  .gsrc{font-size:10.5px;color:var(--dim);margin-block-start:3px}
+  .gl-mk{font-weight:600}
+  /* a global asset page on a phone: a smaller header and a chart that leaves room to scroll */
+  @media (max-width:520px){
+    body.gdet .th{padding-block-start:4px}
+    body.gdet .th-price{font-size:clamp(23px,7vw,30px)}
+    body.gdet .th-logo-wrap{width:32px;height:32px}
+    body.gdet .simplewrap{min-height:168px;height:168px}
+    body.gdet .th-stats{gap:6px}
+  }
   .tape .it{flex:0 0 auto;padding-inline-end:6px;text-decoration:none}
   .tape .track.hold{animation-play-state:paused}
   .tape .track .it{flex:0 0 auto}
@@ -1269,7 +1280,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '412 · شارة الشراء/البيع ملزوقة في اختصار السهم';
+window.__PREVIEW_ROUND__ = '413 · حالة كل سوق لنفسه · رقم واحد للذهب · شريط بشرائح كاملة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1736,6 +1747,9 @@ function mktKeyFor(sym){
     return 'us';
   }
   if(sym === '000001.SS') return 'cn';
+  if(/BTC|ETH|SOL|XRP|DOGE/.test(sym)) return 'crypto';
+  if(/^(GC|SI|PL|HG|CL|BZ|NG)=F$/.test(sym)) return 'cmdty';
+  if(sym === 'DX-Y.NYB') return 'us';
   return 'fx';
 }
 function oneOpen(k){
@@ -1745,7 +1759,17 @@ function oneOpen(k){
   const mins = n.h * 60 + n.m;
   return mins >= m.o && mins < m.c;
 }
+/* crypto never closes; futures run Sunday 18:00 to Friday 17:00 New York with a one-hour daily break */
+function cmdtyOpen(){
+  const n = tzNow('America/New_York'), mins = n.h * 60 + n.m;
+  if(n.d === 6) return false;
+  if(n.d === 5) return mins < 17 * 60;
+  if(n.d === 0) return mins >= 18 * 60;
+  return !(mins >= 17 * 60 && mins < 18 * 60);
+}
 function mktOpen(k){
+  if(k === 'crypto') return true;
+  if(k === 'cmdty') return cmdtyOpen();
   if(k === 'global') return ['us','eu','jp','hk','cn'].some(oneOpen);
   if(k === 'fx'){
     const n = tzNow('Africa/Cairo'), mins = n.h * 60 + n.m;
@@ -1755,6 +1779,49 @@ function mktOpen(k){
     return true;
   }
   return oneOpen(k);
+}
+/* which session a global instrument's numbers come from: its own market's, never the EGX calendar */
+function tzYmd(tz){
+  try {
+    const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit', weekday:'short' });
+    const parts = f.formatToParts(new Date());
+    const g = k => (parts.find(x => x.type === k) || {}).value;
+    const WD = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+    return { y:+g('year'), m:+g('month'), d:+g('day'), wd:WD[g('weekday')] };
+  } catch(e){ const d = new Date(); return { y:d.getFullYear(), m:d.getMonth()+1, d:d.getDate(), wd:d.getDay() }; }
+}
+function gLastSession(sym){
+  const k = mktKeyFor(sym);
+  const tz = (MKT[k] && MKT[k].tz) || 'America/New_York';
+  const days = (MKT[k] && MKT[k].days) || [1,2,3,4,5];
+  const n = tzNow(tz), today = tzYmd(tz);
+  const mins = n.h * 60 + n.m, close = (k === 'cmdty') ? (17 * 60) : ((MKT[k] && MKT[k].c) || 960);
+  let dt = new Date(Date.UTC(today.y, today.m - 1, today.d));
+  if(days.indexOf(today.wd) < 0 || mins < close) dt = new Date(dt.getTime() - 86400000);
+  let guard = 0;
+  while(days.indexOf(dt.getUTCDay()) < 0 && guard++ < 8) dt = new Date(dt.getTime() - 86400000);
+  return String(dt.getUTCDate()).padStart(2, '0') + '/' + String(dt.getUTCMonth() + 1).padStart(2, '0');
+}
+function gMktInfo(sym){
+  const ar = (LANG === 'ar');
+  const k = mktKeyFor(sym);
+  if(k === 'crypto') return { open:true, txt:(ar ? '٢٤ ساعة' : '24h') };
+  const open = mktOpen(k);
+  const last = gLastSession(sym);
+  return { open:open, txt: open ? (ar ? 'مفتوح' : 'Open') : ((ar ? 'مقفول · آخر جلسة ' : 'Closed · last session ') + last) };
+}
+/* where this number came from, said plainly: a lagging or partial feed must never look like a live one */
+function gSourceLine(sym){
+  const ar = (LANG === 'ar');
+  const m = (S && S.gmeta) || {};
+  const raw = m.source ? String(m.source) : '';
+  const src = /yahoo/i.test(raw) ? 'Yahoo Finance' : (raw || (ar ? 'مصدر غير معروف' : 'unknown source'));
+  let when = '';
+  if(m.updated){
+    const d = new Date(m.updated);
+    if(!isNaN(d.getTime())) when = gPad(d.getHours()) + ':' + gPad(d.getMinutes());
+  }
+  return '<div class="gsrc">' + (ar ? 'المصدر: ' : 'Source: ') + esc(src) + (when ? ' · ' + (ar ? 'آخر قراءة ' : 'read ') + when : '') + '</div>';
 }
 function sessionOpen(){ return mktOpen('egx'); }
 function dataAgeDays(){
@@ -1971,10 +2038,10 @@ function pillLabel(){
       }
     }
     const gsym = STK.gsym || STK.tk || null;
-    const open = (typeof mktOpen === 'function' && gsym) ? mktOpen(mktKeyFor(gsym)) : null;
-    const top = (open === null) ? (ar ? 'سعر السوق' : 'Market price')
-              : (open ? (ar ? 'السوق شغال' : 'Market open') : (ar ? 'السوق مقفول' : 'Market closed'));
-    return '<span>' + top + '</span>' + (when ? '<span style="opacity:.85">' + (ar ? 'آخر قراءة ' : 'read ') + when + '</span>' : '');
+    /* the state is this instrument's own market: crypto never closes, futures keep futures hours,
+       and the EGX calendar has nothing to say about any of them */
+    const info = gMktInfo(gsym);
+    return '<span>' + info.txt + '</span>' + (when ? '<span style="opacity:.85">' + (ar ? 'آخر قراءة ' : 'read ') + when + '</span>' : '');
   }
   const d = sessionDateTxt();
   const L2 = S.live;
@@ -2239,11 +2306,22 @@ function gAsOf(g){
   return dd + ' ' + hh;
 }
 function gGlobalLine(){
+  /* this screen carries no EGX session at all: each market says its own state, crypto never closes */
+  const ar = (LANG === 'ar');
+  const st = (k) => mktOpen(k) ? (ar ? 'مفتوح' : 'open') : (ar ? 'مقفول' : 'closed');
+  const parts = [
+    (ar ? 'أمريكا ' : 'US ') + st('us'),
+    (ar ? 'آسيا ' : 'Asia ') + st('jp'),
+    (ar ? 'سلع ' : 'Commodities ') + st('cmdty'),
+    (ar ? 'كريبتو ٢٤ ساعة' : 'Crypto 24h')
+  ];
   const p = S.gpayload;
-  if(!p || !p.as_of) return sessionLine('global');
-  const d = new Date(p.as_of * 1000);
-  const hh = gPad(d.getHours()) + ':' + gPad(d.getMinutes());
-  return (LANG === 'ar' ? 'آخر قراءة ' + hh + ' · كل صف بيقول وقته' : 'read ' + hh + ' · each row carries its own time');
+  let when = '';
+  if(p && p.as_of){ const d = new Date(p.as_of * 1000); when = gPad(d.getHours()) + ':' + gPad(d.getMinutes()); }
+  const src = (S.gmeta && S.gmeta.source) ? 'Yahoo Finance' : '';
+  return '<div class="sessionline"><span class="gl-mk">' + parts.join(' · ') + '</span>' +
+    (when ? '<span class="dim"> · ' + (ar ? 'آخر قراءة ' : 'read ') + when + '</span>' : '') +
+    (src ? '<span class="dim"> · ' + (ar ? 'المصدر ' : 'source ') + src + '</span>' : '') + '</div>';
 }
 function rowHtmlGlobal(g){
   const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
@@ -2447,15 +2525,28 @@ function tapeSlice(){
 function renderTapePage(){
   const tr = document.getElementById('tapeTrack'); if(!tr) return;
   const pool = tapePool(); if(!pool.length) return;
-  /* the strip drifts by itself: the whole row is written twice so the loop never shows a gap,
-     and a hand on it stops the drift while the row is dragged */
-  tr.className = 'track';
-  const row = pool.map(tapeSlotHtml).join('');
-  tr.innerHTML = row + row;
-  /* the screen rebuilds this row on every visit, so the old drift has to stop with the old row */
+  /* whole slots only. A drifting strip cuts a slot at the edge, and then the neighbour's
+     percentage lands right beside this symbol's price — that is how the Dow appeared to carry
+     silver's +5.54%. The row turns over in pages of complete slots instead. */
+  const draw = () => {
+    const tp = tapePool(); if(!tp.length) return;
+    const page = tapeSlice();
+    const t2 = document.getElementById('tapeTrack'); if(!t2) return;
+    t2.className = 'track rot';
+    t2.style.gridTemplateColumns = 'repeat(' + Math.max(1, page.length) + ',minmax(0,1fr))';
+    t2.innerHTML = page.map(tapeSlotHtml).join('');
+  };
   if(TAPE_RAF){ try { cancelAnimationFrame(TAPE_RAF); } catch(e){} TAPE_RAF = 0; }
+  if(TAPE_TIMER){ clearInterval(TAPE_TIMER); TAPE_TIMER = null; }
   TAPE_XOK = false; TAPE_PAUSE = false;
-  tapeMarqueeStart();
+  draw();
+  TAPE_TIMER = setInterval(() => {
+    const tp = tapePool(); if(!tp.length) return;
+    const n = Math.max(1, Math.min(tp.length, tapeSlotCount()));
+    const pages = Math.max(1, Math.ceil(tp.length / n));
+    TAPE_ROT = (TAPE_ROT + 1) % pages;
+    draw();
+  }, 4200);
 }
 let TAPE_RAF = 0, TAPE_PAUSE = false, TAPE_RESUME2 = 0, TAPE_X = 0, TAPE_XOK = false;
 function tapeMarqueeStart(){
@@ -3415,7 +3506,14 @@ function areaChartInto(id, path, labelId, chg){
       const g2 = String(path).match(/global\/s\/([A-Za-z0-9]+)\.json$/);
       let lv = null;
       if(m2) lv = liveQuoteFor(m2[1], true);
-      else if(g2){ const sym = (typeof GLOBAL_SYM_FOR_FILE === 'object' && GLOBAL_SYM_FOR_FILE[g2[1]]) || (g2[1] === 'GCF' ? 'GC=F' : null); if(sym && S.live && S.live.global && S.live.global[sym]) lv = S.live.global[sym].last; }
+      else if(g2){
+        const sym = (typeof GLOBAL_SYM_FOR_FILE === 'object' && GLOBAL_SYM_FOR_FILE[g2[1]]) || (g2[1] === 'GCF' ? 'GC=F' : null);
+        /* the quote file is the one number for a global asset: the series' own last point lags it,
+           and two prices for gold on one screen is exactly what this line exists to stop */
+        const gq = sym ? (S.global || []).find(x => x.symbol === sym) : null;
+        if(gq && gq.last != null) lv = gq.last;
+        else if(sym && S.live && S.live.global && S.live.global[sym]) lv = S.live.global[sym].last;
+      }
       if(lv != null && d.c && d.c.length){ d.c[d.c.length - 1] = lv; window.__hlOverride = lv; }
       else window.__hlOverride = null;
     } catch(e){}
@@ -7425,19 +7523,9 @@ function renderSimpleChart(bars, refPrice, isIntraday){
       tip.classList.add('on');
       fitTipBox(tip);
     }
-    /* the header price follows the finger, and goes back to the session close when it lifts */
-    if(priceEl) priceEl.textContent = fmt(b.close);
-    if(chgEl){
-      /* the read-out compares the bar to the one before it, not to a close from another month */
-      const prevB = idx > 0 ? bars[idx - 1] : null;
-      const base2 = (prevB && prevB.close) ? prevB.close : base;
-      const d2 = b.close - base2, p2 = (d2 / base2) * 100;
-      const arw = p2 > 0 ? '↗' : (p2 < 0 ? '↙' : '→');
-      if(base2){
-        chgEl.className = 'th-chg ' + cls(p2);
-        chgEl.innerHTML = '<span class="num">' + arw + ' ' + (d2 >= 0 ? '+' : '-') + fmt(Math.abs(d2)) + ' (' + pct(p2) + ')</span>' + curTail;
-      }
-    }
+    /* the header never follows the finger. Last price and today's change stay put, and the
+       scrubbed bar reads in the tooltip only: a weekly bar's change must never pass for today's,
+       which is how the Dow header once showed last week's move as the day's. */
   };
   const reset = () => {
     scrubbing = false;
@@ -12496,6 +12584,7 @@ function gslug(sym){ return String(sym).replace(/[\^=]/g, '').replace(/\./g, '_'
 function gName(g){ return (GNAME[g.symbol] ? L(GNAME[g.symbol]) : g.name_ar); }
 async function screenGlobalDetail(sym){
   setActive('global');
+  try { document.body.classList.add('gdet'); } catch(e){}
   /* a link can arrive without the caret or the exchange suffix («TASI» for «^TASI.SR»), so the
      symbol is matched loosely and then replaced by the file's own spelling: the slug and the
      series file both depend on the exact symbol, and a loose one silently lost the price change */
@@ -12554,6 +12643,7 @@ async function screenGlobalDetail(sym){
       '</div>' +
       thStatsHtml(false) +
       '<div class="th-mktrow">' + thAnaControlsHtml() + mktPill + '</div>' +
+      gSourceLine(sym) +
     '</div>';
   const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
@@ -12946,6 +13036,7 @@ function openNotifSheet(){
 const SAVE_SCROLL = {};
 let CUR_HASH = null;
 function route(){
+  try { document.body.classList.remove('gdet'); } catch(e){}
   const hh = location.hash || '#/egx';
   if(CUR_HASH && CUR_HASH !== hh) SAVE_SCROLL[CUR_HASH] = window.scrollY || 0;
   CUR_HASH = hh;
