@@ -127,23 +127,14 @@ def reason_and_plan(s):
                 "Broke %s high · %s× avg volume" % (fmt(lvl_res), fmt(s["vr"])),
                 lvl_res, max(lvl_res * 1.005, c * 1.01), min(lvl_res * 0.985, c * 0.97),
                 c + (c - lvl_res) * 1.6 + (lvl_res * 0.02))
-    elif lvl_sup and c < lvl_sup and vol_ok:
-        best = ("breakdown",
-                "كسر دعم %s بحجم %s× المتوسط" % (fmt(lvl_sup), fmt(s["vr"])),
-                "Lost %s support · %s× avg volume" % (fmt(lvl_sup), fmt(s["vr"])),
-                min(c * 0.99, lvl_sup * 0.995), lvl_sup, max(lvl_sup * 1.015, c * 1.03),
-                c - (lvl_sup - c) * 1.6 - (lvl_sup * 0.02))
+    # a breakdown is a short and the EGX has no shorting: the level is only a warning, not a setup
     if best is None and vol_ok and s["ema50"] and s["ema200"]:
         if c > s["ema50"] > s["ema200"] and c <= s["ema50"] * 1.03 and s["rsi"] and 40 <= s["rsi"] <= 62:
             best = ("pullback",
                     "ارتداد فوق EMA 50 %s والاتجاه صاعد" % fmt(s["ema50"]),
                     "Holding EMA 50 %s in an uptrend" % fmt(s["ema50"]),
                     c * 0.99, c * 1.01, min(s["ema50"] * 0.98, c * 0.97), c * 1.05)
-        elif c < s["ema50"] < s["ema200"] and c >= s["ema50"] * 0.97 and s["rsi"] and 38 <= s["rsi"] <= 60:
-            best = ("weakness",
-                    "ضعف تحت EMA 50 %s والاتجاه هابط" % fmt(s["ema50"]),
-                    "Below EMA 50 %s in a downtrend" % fmt(s["ema50"]),
-                    c * 0.99, c * 1.01, max(s["ema50"] * 1.02, c * 1.03), c * 0.95)
+        # weakness under EMA 50 is a short setup too: dropped for the same reason
     return best
 
 
@@ -379,7 +370,7 @@ def main():
             rows_out.append({
                 "ticker": tk, "name_ar": names_ar.get(tk, tk), "name_en": names_en.get(tk, tk),
                 "tf": tf, "type": typ,
-                "why_ar": why_ar, "why_en": why_en, "why": "", "close": round(s["close"], 4),
+                "why_ar": why_ar, "why_en": why_en, "why": "", "close": round(daily[-1]["c"], 4),
                 "level": round(s["swingH"] if typ == "breakout" else (s["swingL"] if typ == "breakdown" else s["ema50"]), 4),
                 "vol_ratio": round(s["vr"], 2), "rsi": round(s["rsi"], 1) if s["rsi"] else None,
                 "entry": [round(elo, 4), round(ehi, 4)], "stop": round(stop, 4), "target": round(tgt, 4),
