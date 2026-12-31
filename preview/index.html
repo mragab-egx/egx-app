@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '387 · فريم الساعة بيشتغل على المؤشرات';
+window.__PREVIEW_ROUND__ = '388 · مفيش بانل فوليوم على شارت المؤشر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6801,14 +6801,18 @@ function kcMount(bars, tk, height){
     /* On a phone the price pane is what matters. Three indicator panes at the engine's own
        100px each filled the whole 300px box and left the candles 0px tall, so a narrow screen
        gets the volume pane only; the wider chart keeps all three. */
+    /* an index carries no volume at all: the source sends zero for every bar, so a volume pane
+       on an index chart is an empty strip that only takes height away from the price */
+    const idxChart = !!(typeof STK !== 'undefined' && STK && STK.isIdx);
     if(narrow){
-      try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: paneH }); } catch(e){}
+      if(!idxChart) try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: paneH }); } catch(e){}
     } else {
-      try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: volH }); } catch(e){}
+      if(!idxChart) try { KC.createIndicator('VOL', false, { id: 'pane_vol', height: volH }); } catch(e){}
       try { KC.createIndicator('MACD', false, { id: 'pane_macd', height: macdH }); } catch(e){}
       try { KC.createIndicator('RSI', false, { id: 'pane_rsi', height: rsiH }); } catch(e){}
     }
-    const candleH = Math.max(80, H - (narrow ? 64 : volH + macdH + rsiH) - 24);
+    const panesH = idxChart ? (narrow ? 0 : macdH + rsiH) : (narrow ? paneH : volH + macdH + rsiH);
+    const candleH = Math.max(80, H - panesH - 24);
     try { KC.setPaneOptions({ id: 'candle_pane', height: candleH }); } catch(e){}
     /* tapping a candle still shows its own open/high/low/close: the read-out the SVG had */
     /* one thin line above the chart carries the candle he is on: open, high, low, close, the
