@@ -1240,7 +1240,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '371 · الصفحة بتجيب نفسها من الشبكة مش من كاش المتصفح';
+window.__PREVIEW_ROUND__ = '372 · اختيار اللغة بيفضل محفوظ والعربي هو الافتراضي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1379,10 +1379,18 @@ const DICT = {
        chart_by:'TradingView Lightweight Charts — Apache 2.0' },
 };
 /* the app is Arabic-first: with no stored choice it opens in Arabic, whatever the phone's locale */
-let LANG = localStorage.getItem('ac-lang') || 'ar';
+/* the language choice survives a cache clear: a cookie copy next to the stored one, and Arabic
+   is the default when nothing is stored — never the device language */
+let LANG = (function(){
+  try { const m = document.cookie.match(/(?:^|;\s*)ac-lang=(ar|en)/); if(m) return m[1]; } catch(e){}
+  try { const s = localStorage.getItem('ac-lang'); if(s === 'ar' || s === 'en') return s; } catch(e){}
+  return 'ar';
+})();
 const t = (k) => (DICT[LANG] && DICT[LANG][k]) || k;
 function setLang(l){
-  LANG = l; localStorage.setItem('ac-lang', l);
+  LANG = l;
+  try { localStorage.setItem('ac-lang', l); } catch(e){}
+  try { document.cookie = 'ac-lang=' + l + ';path=/;max-age=31536000;SameSite=Lax'; } catch(e){}
   document.documentElement.lang = l;
   document.documentElement.dir = (l === 'ar') ? 'rtl' : 'ltr';   /* the one direction token */
   document.getElementById('langBtn').textContent = (l === 'ar') ? 'EN' : 'ع';
