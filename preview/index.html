@@ -2068,6 +2068,8 @@ function rowHtmlMine(r){
   const chg = (q.change_pct == null) ? null : Number(q.change_pct);
   const arrow = chg == null ? '' : (chg > 0 ? '▲' : (chg < 0 ? '▼' : '•'));
   const pctTxt = chg == null ? '—' : ((chg > 0 ? '+' : '') + chg.toFixed(2) + '%');
+  const stale = (q.stale && !dead) ? '<span class="susp" title="' + t('eod') + '">·</span>' : '';
+  const conf = q.chg_conflict ? '<sup style="opacity:.7;font-size:9px">*</sup>' : '';
   return '<a class="minerow' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
     '<span class="mr-logo">' + logoHtml(r.ticker, r.ticker) + '</span>' +
     '<span class="mr-txt">' +
@@ -2075,7 +2077,27 @@ function rowHtmlMine(r){
       '<span class="mr-nm" dir="auto">' + esc(name) + '</span>' +
     '</span>' +
     '<span class="mr-num">' +
-      '<span class="mr-px">' + (dead ? '—' : num(fmt(q.last))) + '<i> ' + t('egp_unit') + '</i></span>' +
+      '<span class="mr-px">' + (dead ? '—' : num(fmt(q.last)) + stale) + '<i> ' + t('egp_unit') + '</i></span>' +
+      '<span class="mr-chg ' + (chg == null ? 'dim' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : 'dim'))) + '">' + arrow + ' ' + pctTxt + conf + '</span>' +
+    '</span>' +
+  '</a>';
+}
+/* the global tape borrows «قائمتي»'s row: the flag takes the logo slot, the price keeps its own
+   unit (points, $/oz, %) and the change sits in the coloured arrow badge */
+function rowHtmlGlobal(g){
+  const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
+  const chg = (g.change_pct == null) ? null : Number(g.change_pct);
+  const arrow = chg == null ? '' : (chg > 0 ? '▲' : (chg < 0 ? '▼' : '•'));
+  const pctTxt = chg == null ? '—' : ((chg > 0 ? '+' : '') + chg.toFixed(2) + '%');
+  const u = gUnit(g.symbol);
+  return '<a class="minerow" href="#/g/' + encodeURIComponent(g.symbol) + '">' +
+    '<span class="mr-logo">' + gmark(g.symbol) + '</span>' +
+    '<span class="mr-txt">' +
+      '<span class="mr-tk ltr">' + esc(ds) + '</span>' +
+      '<span class="mr-nm" dir="auto">' + esc(gName(g) || ds) + '</span>' +
+    '</span>' +
+    '<span class="mr-num">' +
+      '<span class="mr-px">' + (g.last == null ? '—' : num(fmt(g.last))) + (u ? '<i> ' + u + '</i>' : '') + '</span>' +
       '<span class="mr-chg ' + (chg == null ? 'dim' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : 'dim'))) + '">' + arrow + ' ' + pctTxt + '</span>' +
     '</span>' +
   '</a>';
@@ -4200,7 +4222,7 @@ function screenList(){
       '<span class="chip ' + (S.sort==='bars'?'on':'') + '" data-sort="bars">' + t('sort_bars') + '</span>' +
       '<span class="chip ' + (S.sort==='traded'?'on':'') + '" data-sort="traded">' + t('most_traded') + '</span>' +
     '</div>' +
-    (rows.length ? '<div class="rowlist' + (mineMode ? ' mine' : '') + '">' + rows.map(mineMode ? rowHtmlMine : rowHtml).join('') + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
+    (rows.length ? '<div class="rowlist' + (mineMode ? ' mine' : '') + '">' + rows.map(rowHtmlMine).join('') + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const qi = $('#q');
   qi.oninput = (e) => { S.q = e.target.value; const p = e.target.selectionStart; screenList(); const n = $('#q'); n.focus(); n.setSelectionRange(p,p); };
   document.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { S.chip = c.dataset.chip; screenList(); });
@@ -8152,12 +8174,7 @@ function screenGlobal(){
   const backGlobal = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a><b>' + t('global') + '</b></div>';
   setActive('global');
   if(!S.global.length){ $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="empty">' + t('no_news') + '</div>'; return; }
-  $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="rowlist">' + S.global.map(g => {
-    const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
-    return '<a class="row grow growltr" href="#/g/' + encodeURIComponent(g.symbol) + '">' + gmark(g.symbol) + '<span><span class="tk">' + ds + '</span>' +
-    '<span class="nm" dir="auto">' + gName(g) + '</span></span><span class="spk">' + sparkSVG(g.spark, g.change_pct == null ? null : (g.change_pct === 0 ? 'flat' : g.change_pct > 0)) + '</span>' +
-    '<span class="px num"><span class="pv">' + fmt(g.last) + '</span>' + gUnitHtml(g.symbol) + '<span class="pill ' + cls(g.change_pct) + '">' + num(pct(g.change_pct)) + '</span></span></a>';
-  }).join('') + '</div>';
+  $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="rowlist">' + S.global.map(rowHtmlGlobal).join('') + '</div>';
 }
 /* every global quote carries its own currency or unit — a bare number is not a price */
 function gUnit(sym){
