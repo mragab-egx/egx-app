@@ -1280,7 +1280,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '414 · جلسة السلع = ساعات COMEX الرسمية';
+window.__PREVIEW_ROUND__ = '415 · رقم الكارت منسّق زي البلوك';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3515,7 +3515,7 @@ function areaChartInto(id, path, labelId, chg){
         if(gq && gq.last != null) lv = gq.last;
         else if(sym && S.live && S.live.global && S.live.global[sym]) lv = S.live.global[sym].last;
       }
-      if(lv != null && d.c && d.c.length){ d.c[d.c.length - 1] = lv; window.__hlOverride = lv; }
+      if(lv != null && d.c && d.c.length){ d.c[d.c.length - 1] = lv; window.__hlOverride = fmt(lv); }
       else window.__hlOverride = null;
     } catch(e){}
     /* the card and the inner chart must show the same window and the same scale:
