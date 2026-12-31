@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '424 · الفريم بأرقام لاتينية في التحليل، ومفيش شرطة من غير تفسير';
+window.__PREVIEW_ROUND__ = '425 · التحليل بيكتب الفريم مرة واحدة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6405,7 +6405,7 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   const ema2Txt = (v2 == null)
     ? (ar ? 'مش كفاية شموع على فريم ' + tfc : 'not enough bars on the ' + tfc + ' frame')
     : fmt(v2);
-  facts.push((ar ? 'EMA ' + (cfg.ema1 || 50) + ' ' : 'EMA ' + (cfg.ema1 || 50) + ' ') + fmt(v1) + ' · EMA ' + (cfg.ema2 || 200) + ' ' + ema2Txt + tfTag);
+  facts.push((ar ? 'EMA ' + (cfg.ema1 || 50) + ' ' : 'EMA ' + (cfg.ema1 || 50) + ' ') + fmt(v1) + ' · EMA ' + (cfg.ema2 || 200) + ' ' + ema2Txt + (v2 == null ? '' : tfTag));
   if(rsi != null) facts.push('RSI ' + rsi.toFixed(0) + tfTag);
   if(hist != null) facts.push('MACD ' + (hist > 0 ? (ar ? 'فوق الإشارة' : 'above signal') : (ar ? 'تحت الإشارة' : 'below signal')) + tfTag);
   if(volRatio != null){
