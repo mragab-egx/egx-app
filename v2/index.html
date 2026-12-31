@@ -1280,7 +1280,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '413 · حالة كل سوق لنفسه · رقم واحد للذهب · شريط بشرائح كاملة';
+window.__PREVIEW_ROUND__ = '414 · جلسة السلع = ساعات COMEX الرسمية';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1761,11 +1761,12 @@ function oneOpen(k){
 }
 /* crypto never closes; futures run Sunday 18:00 to Friday 17:00 New York with a one-hour daily break */
 function cmdtyOpen(){
+  /* the session this screen reports is the one the price belongs to: COMEX/NYMEX regular hours,
+     08:20–13:30 New York, Monday to Friday. An overnight Globex print is not a session here, so the
+     label says closed and the price stays at its last close instead of drifting. */
   const n = tzNow('America/New_York'), mins = n.h * 60 + n.m;
-  if(n.d === 6) return false;
-  if(n.d === 5) return mins < 17 * 60;
-  if(n.d === 0) return mins >= 18 * 60;
-  return !(mins >= 17 * 60 && mins < 18 * 60);
+  if(n.d === 0 || n.d === 6) return false;
+  return mins >= 500 && mins < 810;
 }
 function mktOpen(k){
   if(k === 'crypto') return true;
@@ -1795,7 +1796,7 @@ function gLastSession(sym){
   const tz = (MKT[k] && MKT[k].tz) || 'America/New_York';
   const days = (MKT[k] && MKT[k].days) || [1,2,3,4,5];
   const n = tzNow(tz), today = tzYmd(tz);
-  const mins = n.h * 60 + n.m, close = (k === 'cmdty') ? (17 * 60) : ((MKT[k] && MKT[k].c) || 960);
+  const mins = n.h * 60 + n.m, close = (k === 'cmdty') ? (13 * 60 + 30) : ((MKT[k] && MKT[k].c) || 960);
   let dt = new Date(Date.UTC(today.y, today.m - 1, today.d));
   if(days.indexOf(today.wd) < 0 || mins < close) dt = new Date(dt.getTime() - 86400000);
   let guard = 0;
