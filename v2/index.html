@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '434 · مصدر الكريبتو بيتغيّر مع الرقم اللحظي';
+window.__PREVIEW_ROUND__ = '435 · شارة آخر سعر جوّه الرسم مش على التواريخ';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6987,6 +6987,7 @@ function kcDropFilled(bars){
   }
   return out;
 }
+let KC_LAST_BADGE_T = null;
 function kcMount(bars, tk, height){
   const host = document.getElementById('simpleWrap');
   if(!host) return false;
@@ -7038,7 +7039,10 @@ function kcMount(bars, tk, height){
           } catch(e){ return ''; }
         }, color: '#94A3B8' } },
         grid: { horizontal: { color: 'rgba(148,163,184,.14)' }, vertical: { color: 'rgba(148,163,184,.10)' } },
-        candle: { bar: { upColor: '#16A34A', downColor: '#DC2626', noChangeColor: '#94A3B8' }, tooltip: { showRule: 'none' } },
+        candle: { bar: { upColor: '#16A34A', downColor: '#DC2626', noChangeColor: '#94A3B8' }, tooltip: { showRule: 'none' },
+                  /* the engine draws its last-price badge on the axis, where it lands on the date
+                     strip: the line stays, the badge is ours and sits inside the plot */
+                  priceMark: { last: { text: { show: false } } } },
         /* the built-in indicator legend prints every MA on one line and overlaps itself at 390 */
         indicator: { tooltip: { showRule: 'none' } },
         /* the price column takes too much of a 390 screen: 54px still holds «22,653.33» at 10px
@@ -7047,6 +7051,34 @@ function kcMount(bars, tk, height){
       }
     });
     if(!KC) return false;
+    /* our own last-price badge: inside the plot, just left of the axis, never over the dates */
+    try {
+      const host2 = document.getElementById('simpleWrap');
+      if(host2){
+        let bd = document.getElementById('kcLastBadge');
+        if(!bd){ bd = document.createElement('div'); bd.id = 'kcLastBadge';
+          bd.style.cssText = 'position:absolute;right:58px;transform:translateY(-50%);z-index:6;pointer-events:none;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:4px;color:#fff;white-space:nowrap';
+          host2.appendChild(bd); }
+        const paint = () => {
+          try {
+            const dl = KC.getDataList ? KC.getDataList() : null;
+            const lb = dl && dl.length ? dl[dl.length - 1] : null;
+            if(!lb){ bd.style.display = 'none'; return; }
+            const px = KC.convertToPixel ? KC.convertToPixel({ price: lb.close }, { paneId: 'candle_pane' }) : null;
+            const y = (px && typeof px === 'object') ? px.y : px;
+            if(y == null || !isFinite(y)){ bd.style.display = 'none'; return; }
+            const up = (lb.close >= lb.open);
+            bd.textContent = fmt(lb.close);
+            bd.style.top = Math.round(y) + 'px';
+            bd.style.background = up ? '#16A34A' : '#DC2626';
+            bd.style.display = 'block';
+          } catch(e){ bd.style.display = 'none'; }
+        };
+        paint();
+        if(KC_LAST_BADGE_T) clearInterval(KC_LAST_BADGE_T);
+        KC_LAST_BADGE_T = setInterval(paint, 700);
+      }
+    } catch(e){}
     /* the engine's own formatter is the hook that works: a style key for the axis date is
        ignored, which is why the axis kept printing a bare year. The axis names the period it
        shows; the tooltip and the crosshair keep a full date. */
