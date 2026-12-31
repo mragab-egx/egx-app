@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '520';
+window.__PREVIEW_ROUND__ = '521';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5093,7 +5093,12 @@ function screenPortfolio(){
         const pctPl = p.avg ? ((last - p.avg) / p.avg * 100) : 0;
         const wt = st.value > 0 ? (val / st.value * 100) : 0;
         const c = cls(pl);
-        return '<div class="pf-row">' +
+        /* a row that is close to its own stop or target says so with a mark on its edge,
+           not with colour alone */
+        const _sl = Number(p.sl) || 0, _tp = Number(p.tp) || 0;
+        const _edge = (_sl && last <= _sl) ? 'var(--down)' : (_tp && last >= _tp) ? 'var(--up)' :
+                      (_sl && last <= _sl * 1.02) ? 'var(--down)' : (_tp && last >= _tp * 0.98) ? 'var(--up)' : '';
+        return '<div class="pf-row"' + (_edge ? ' style="border-inline-start:3px solid ' + _edge + ';padding-inline-start:7px"' : '') + '>' +
           /* no logo on a portfolio row: the text needs the width more than the mark does */
           '<a href="#/stock/' + encodeURIComponent(p.ticker) + '" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">' +
             '<div style="min-width:0">' +
@@ -5121,11 +5126,11 @@ function screenPortfolio(){
             '<div class="num" style="font-weight:800;font-size:13.5px">' + money(val) + '</div>' +
             '<div class="' + c + '" style="font-size:11.5px;font-weight:700"><span class="num">' + (pl >= 0 ? '+' : '') + money(pl) + ' (' + (pctPl >= 0 ? '+' : '') + pctPl.toFixed(1) + '%)</span></div>' +
             '<div class="dim" style="font-size:10.5px">' + (ar ? 'وزن ' : 'weight ') + '<span class="num">' + wt.toFixed(1) + '%</span></div>' +
-            '<div style="display:flex;gap:5px;justify-content:flex-end;margin-top:5px">' +
-              '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfsltp="' + p.id + '">' + (ar ? 'وقف/هدف' : 'Stop/Target') + '</button>' +
-              '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfavg="' + p.qty + ':' + p.avg + ':' + last + '">' + (ar ? 'تعديل متوسط' : 'Average') + '</button>' +
-              '<button class="btn" style="padding:3px 8px;font-size:10.5px" data-pfsell="' + p.id + '">' + t('sell') + '</button>' +
-              '<button class="btn" style="padding:3px 8px;font-size:10.5px;color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,var(--line))" data-pfdel="' + p.id + '">' + (ar ? 'حذف' : 'Delete') + '</button>' +
+            '<div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;margin-top:5px">' +
+              '<button class="btn" style="padding:3px 7px;font-size:10.5px;white-space:nowrap" data-pfsltp="' + p.id + '">' + (ar ? 'وقف/هدف' : 'Stop/Target') + '</button>' +
+              '<button class="btn" style="padding:3px 7px;font-size:10.5px;white-space:nowrap" data-pfavg="' + p.qty + ':' + p.avg + ':' + last + '">' + (ar ? 'متوسط' : 'Average') + '</button>' +
+              '<button class="btn" style="padding:3px 7px;font-size:10.5px;white-space:nowrap" data-pfsell="' + p.id + '">' + t('sell') + '</button>' +
+              '<button class="btn" style="padding:3px 7px;font-size:10.5px;white-space:nowrap;color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,var(--line))" data-pfdel="' + p.id + '">' + (ar ? 'حذف' : 'Delete') + '</button>' +
             '</div>' +
           '</div>' +
         '</div>';
