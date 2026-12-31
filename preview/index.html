@@ -1289,7 +1289,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '442 · الذهب والفضة ٢٤/٥ لايف · كاش جديد · الشريط بيلف';
+window.__PREVIEW_ROUND__ = '443 · الذهب والفضة ٢٤/٥ لايف · كاش جديد · الشريط بيلف';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7251,7 +7251,7 @@ function kcMount(bars, tk, height){
           : ((S.quotes || {})[tk] || null);
         if(isLastBar && curQ && curQ.last != null && d.close != null && Math.abs(curQ.last - d.close) > 0.005){
           const pc = (curQ.change_pct != null) ? curQ.change_pct : null;
-          nowBit = ' <span style="opacity:.9">\u00b7 ' + (LANG === 'ar' ? 'والسعر الحالي ' : 'now ') +
+          nowBit = '<span style="opacity:.9">' + (LANG === 'ar' ? 'والسعر الحالي ' : 'now ') +
             '<span class="num">' + f(curQ.last) + '</span>' + (pc != null ? ' <span class="num">(' + (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%)</span>' : '') + '</span>';
         }
       } catch(e){}
