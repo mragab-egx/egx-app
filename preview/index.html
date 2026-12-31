@@ -1424,7 +1424,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '508';
+window.__PREVIEW_ROUND__ = '509';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5271,7 +5271,7 @@ function screenDividends(){
       const curCode = String(h.currency || (isCash ? 'EGP' : 'SHARES')).toUpperCase();
       const isEgp = isCash && curCode === 'EGP';
       const yld = (isEgp && px && h.coupon) ? (h.coupon / px * 100) : null;
-      const sortDt = String(h.payout_start || h.last_cum_date || (h.year ? (h.year + '-01-01') : ''));
+      const sortDt = String([h.last_cum_date, h.payout_start].filter(Boolean).sort().pop() || (h.year ? (h.year + '-01-01') : ''));
       flat.push({ tk, nm: symName(tk), h, isCash, curCode, isEgp, yld, sortDt });
     });
   });
@@ -5333,7 +5333,13 @@ function screenDividends(){
       '</div>'
     : '';
   const upCount = list.filter(isUp).length;
-  const upcomingNote = '<div class="dim" style="font-size:11.5px;line-height:1.55;margin-block:2px 8px">' +
+  const newest = list.length ? list.slice().sort((a, b) => b.sortDt.localeCompare(a.sortDt))[0] : null;
+  const basisNote = '<div class="dim" style="font-size:11px;line-height:1.5;margin-block:0 6px">' +
+    (ar ? 'مرتّب بالأحدث: نهاية الحق أو الصرف (الأبعد فيهم)، والأحدث فوق.'
+        : 'Newest first by the later of the cum date and the payout date.') +
+    (newest ? ' · ' + (ar ? 'أحدث توزيع عندنا ' : 'Newest we hold: ') + esc(divDate(newest.sortDt)) : '') +
+    '</div>';
+  const upcomingNote = basisNote + '<div class="dim" style="font-size:11.5px;line-height:1.55;margin-block:2px 8px">' +
     (upCount
       ? (ar ? 'قادم: ' + upCount + ' توزيع لسه ما صرفش — مرتب من الأقرب. واللي بعده أرشيف اللي فات.'
             : 'Upcoming: ' + upCount + ' not paid yet, nearest first. Below it is the archive.')
