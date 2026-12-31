@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '518';
+window.__PREVIEW_ROUND__ = '519';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4563,6 +4563,7 @@ function localState(){
     settings: { lang: LANG, theme: (function(){ try { return localStorage.getItem('ac-theme') || 'dark'; } catch(e){ return 'dark'; } })(),
                 drawings: (function(){ try { return JSON.parse(localStorage.getItem('ac-draw-v1') || '{}'); } catch(e){ return {}; } })(),
                 plans: (function(){ try { return JSON.parse(localStorage.getItem('ac-plan-v1') || '{}'); } catch(e){ return {}; } })(),
+                radarPresets: (function(){ try { return JSON.parse(localStorage.getItem('ac-radar-presets-v1') || '[]'); } catch(e){ return []; } })(),
                 notify: (function(){ try { return localStorage.getItem('ac-notify') || 'on'; } catch(e){ return 'on'; } })(),
                 radar: radarCfg(), pfnotif: pfNotifCfg() }
   };
@@ -4580,6 +4581,7 @@ function applyState(st){
     if(s.pfnotif && typeof s.pfnotif === 'object') localStorage.setItem('ac-pfnotif-v1', JSON.stringify(s.pfnotif));
     if(s.drawings && typeof s.drawings === 'object') localStorage.setItem('ac-draw-v1', JSON.stringify(s.drawings));
     if(s.plans && typeof s.plans === 'object') localStorage.setItem('ac-plan-v1', JSON.stringify(s.plans));
+    if(Array.isArray(s.radarPresets)) localStorage.setItem('ac-radar-presets-v1', JSON.stringify(s.radarPresets));
   } catch(e){}
 }
 
@@ -4621,6 +4623,14 @@ function mergeState(local, remote){
     if(!a || (Number(b && b.at) || 0) >= (Number(a && a.at) || 0)) pl[tk] = b;
   });
   out.settings.plans = pl;
+  /* saved filters travel by name: the newer definition of the same name wins */
+  const byName = new Map();
+  [].concat((remote.settings || {}).radarPresets || [], (local.settings || {}).radarPresets || []).forEach(p => {
+    if(!p || !p.name) return;
+    const cur = byName.get(p.name);
+    if(!cur || (Number(p.at) || 0) >= (Number(cur.at) || 0)) byName.set(p.name, p);
+  });
+  out.settings.radarPresets = [...byName.values()].slice(0, 24);
   return out;
 }
 
@@ -5187,6 +5197,28 @@ function radarCfg(){
   return { scope:'market', tickers:[], slots:['open','h1','close'], message:'names' };
 }
 function radarSet(c){ try { localStorage.setItem('ac-radar-v1', JSON.stringify(c)); } catch(e){} try { sbSyncSoon(); } catch(e){} }
+/* named filters: a saved copy of the whole radar setup, one tap away */
+const RADAR_PRE_KEY = 'ac-radar-presets-v1';
+function radarPresets(){ try { const a = JSON.parse(localStorage.getItem(RADAR_PRE_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function radarPresetsSet(a){ try { localStorage.setItem(RADAR_PRE_KEY, JSON.stringify((a || []).slice(0, 24))); } catch(e){} try { sbSyncSoon(); } catch(e){} }
+function radarPresetSave(name){
+  const nm = String(name || '').trim().slice(0, 24);
+  if(!nm) return false;
+  const a = radarPresets();
+  const cfg = Object.assign({}, radarCfg(), { tickers: (radarCfg().tickers || []).slice(), slots: (radarCfg().slots || []).slice() });
+  const i = a.findIndex(x => x.name === nm);
+  const row = { id: 'rp' + Date.now().toString(36), name: nm, cfg: cfg, at: Date.now() };
+  if(i >= 0) a[i] = row; else a.unshift(row);
+  radarPresetsSet(a);
+  return true;
+}
+function radarPresetApply(id){
+  const p = radarPresets().find(x => x.id === id);
+  if(!p) return false;
+  radarSet(Object.assign({}, p.cfg));
+  return true;
+}
+function radarPresetDel(id){ radarPresetsSet(radarPresets().filter(x => x.id !== id)); }
 
 async function screenSignals(){
   setActive('egx');
@@ -5232,6 +5264,22 @@ async function screenSignals(){
     '<div class="dim" style="font-size:11px;margin-block:10px 2px">' + (ar ? '٣ · محتوى الرسالة' : '3 · Message content') + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:6px">' + msgChip('names', ar ? 'الأسماء بس' : 'Names only') +
       msgChip('full', ar ? 'الاسم + السبب + الدخول والوقف' : 'Name + reason + entry/stop') + '</div>' +
+    '<div class="dim" style="font-size:11px;margin-block:12px 4px">' + (ar ? '٤ · فلاتر محفوظة' : '4 · Saved filters') + '</div>' +
+    (function(){
+      const ps = radarPresets();
+      const chips = ps.length
+        ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + ps.map(p =>
+            '<span class="pill flat" style="display:inline-flex;gap:6px;align-items:center;padding:6px 10px">' +
+              '<button data-rs-pre="' + p.id + '" style="background:none;border:0;color:inherit;font:inherit;font-weight:700">' + esc(p.name) + '</button>' +
+              '<button data-rs-predel="' + p.id + '" aria-label="' + (ar ? 'امسح الفلتر' : 'Delete filter') + '" style="background:none;border:0;color:var(--dim);font:inherit;padding:0 2px">✕</button>' +
+            '</span>').join('') + '</div>'
+        : '<div class="dim" style="font-size:11px">' + (ar ? 'مفيش فلاتر محفوظة لسه — ظبط الإعدادات فوق واحفظها باسم.' : 'No saved filters yet — set the options above and save them under a name.') + '</div>';
+      return chips +
+        '<div style="display:flex;gap:6px;margin-block-start:8px">' +
+          '<input id="rsPreName" placeholder="' + (ar ? 'اسم الفلتر (مثال: قائمتي — إغلاق)' : 'Filter name') + '" style="flex:1 1 auto;min-width:0;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:12px">' +
+          '<button class="btn" id="rsPreSave" style="flex:0 0 auto;padding:9px 12px">' + (ar ? 'احفظ الحالي' : 'Save current') + '</button>' +
+        '</div>';
+    })() +
     '<button class="btn" id="rsSave" style="margin-block-start:12px;width:100%">' + (ar ? 'حفظ' : 'Save') + '</button>' +
     liveTxt + '</div>';
 
@@ -5278,6 +5326,28 @@ async function screenSignals(){
   });
   pick('[data-rs-scope]', 'scope', 'data-rs-scope');
   pick('[data-rs-msg]', 'message', 'data-rs-msg');
+  document.querySelectorAll('[data-rs-pre]').forEach(b => b.onclick = () => {
+    if(radarPresetApply(b.getAttribute('data-rs-pre'))){ RADAR_OPEN = true; screenSignals(); }
+  });
+  document.querySelectorAll('[data-rs-predel]').forEach(b => b.onclick = (ev) => {
+    ev.stopPropagation();
+    radarPresetDel(b.getAttribute('data-rs-predel'));
+    RADAR_OPEN = true; screenSignals();
+  });
+  const psBtn = document.getElementById('rsPreSave');
+  if(psBtn) psBtn.onclick = () => {
+    const inp = document.getElementById('rsPreName');
+    const nm = inp ? inp.value : '';
+    if(!String(nm || '').trim()){ if(inp){ inp.focus(); inp.style.borderColor = 'var(--down)'; } return; }
+    /* save what is on screen now, not what was last written to the config */
+    const c = radarCfg();
+    c.slots = [...document.querySelectorAll('[data-rs-slot]')].filter(i => i.checked).map(i => i.getAttribute('data-rs-slot'));
+    if(c.scope === 'list'){ const box = document.getElementById('rsTix'); c.tickers = (box ? box.value : '').split(/[,\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean); }
+    if(c.scope === 'watch') c.tickers = (getList() || []).slice();
+    radarSet(c);
+    radarPresetSave(nm);
+    RADAR_OPEN = true; screenSignals();
+  };
   const sv = document.getElementById('rsSave');
   if(sv) sv.onclick = () => {
     const c = radarCfg();
