@@ -1347,7 +1347,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '470 · فرص: شراء بس · سعر واحد للاسم · أقوى ٨';
+window.__PREVIEW_ROUND__ = '471 · فرص: شراء بس في القايمة وفي المتفقّلة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4270,7 +4270,14 @@ function oppBody(){
     (function(){
       /* yesterday's cards do not vanish with their day: the settled ones keep their result here */
       const h = OPPS_HIST; if(!h || !h.closed || !h.closed.length) return '';
-      const recent = h.closed.slice(-6).reverse();
+      /* the settled cards obey the same rule as today's: no shorts in this market */
+      const longs = (h.closed || []).filter(x => {
+        const e = x.entry || [];
+        const lo = Array.isArray(e) ? Math.min.apply(null, e) : Number(e);
+        return x.stop != null && isFinite(x.stop) && isFinite(lo) && Number(x.stop) < lo;
+      });
+      if(!longs.length) return '';
+      const recent = longs.slice(-6).reverse();
       return '<div class="opp-sum" style="margin-block-start:12px"><b>' + (ar ? 'آخر الفرص المتفقّلة' : 'Recently settled') + '</b>' +
         '<span class="dim">' + (ar ? 'بالنتيجة والتاريخ' : 'result and date') + '</span></div>' +
         recent.map(oppRow).join('');
