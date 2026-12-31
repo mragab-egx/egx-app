@@ -53,9 +53,10 @@ def slug(sym):
     return sym.replace("^", "").replace("=", "").replace(".", "_")
 
 def series(sym):
-    """One year of daily OHLC for the detail screen."""
+    """Five years of daily OHLC: the range chips are cut from this, so a one-year file left
+    «سنة» and «٥ سنين» with nothing to show beyond the same twelve months."""
     u = ("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) +
-         "?range=1y&interval=1d")
+         "?range=5y&interval=1d")
     req = urllib.request.Request(u, headers=UA)
     with urllib.request.urlopen(req, timeout=25) as r:
         j = json.loads(r.read().decode("utf-8"))
@@ -103,7 +104,7 @@ json.dump(out, open("data/global/quotes.json", "w"), ensure_ascii=False, separat
 try:
     import datetime as _dt
     json.dump({"updated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-               "source": "Yahoo chart endpoint (1d, 1mo range)", "instruments": len(out)},
+               "source": "Yahoo chart endpoint (1d bars, 5y range)", "instruments": len(out)},
               open("data/global/meta.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print("global meta written:", len(out), "instruments")
 except Exception as _e:
