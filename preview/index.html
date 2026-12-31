@@ -593,7 +593,7 @@
   .th-anacfg{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--dim);display:grid;place-items:center;cursor:pointer;padding:0;font-size:14px}
   /* the analysis screen's own bottom bar: indicators, candle type, settings — the three things
      the chart needs while it is open, one tap each, nothing that opens an empty sheet */
-  .ana-bot{display:flex;gap:6px;padding:6px 8px;border-block-start:1px solid var(--line);background:var(--card);position:sticky;bottom:0;z-index:6;flex:0 0 auto}
+  .ana-bot{display:flex;gap:6px;padding:6px 8px calc(6px + var(--sab));border-block-start:1px solid var(--line);background:var(--card);position:sticky;bottom:0;z-index:330;flex:0 0 auto}
   .ana-bot button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:11.5px;cursor:pointer;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ana-bot button:active{background:color-mix(in srgb,var(--accent) 12%,transparent)}
   .ana-bot button .ctn{color:var(--dim);font-size:10px}
@@ -932,7 +932,7 @@
   html[data-theme="light"] body.chartfs #fsRailTab{background:#fff;color:#14161A;border-color:var(--line)}
 
   /* Draggable Floating Favorite Drawing Tools Pill Bar (hidden when #dtbar is open to avoid overlap) */
-  body.chartfs #fsFavBar{display:flex;position:fixed;bottom:calc(44px + var(--sab));right:60px;top:auto;z-index:325;
+  body.chartfs #fsFavBar{display:flex;position:fixed;bottom:calc(96px + var(--sab));right:60px;top:auto;z-index:325;
     align-items:center;gap:2px;padding:4px 6px;border-radius:10px;background:rgba(26,29,36,.94);color:#E5E7EB;
     border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr}
   body.chartfs.dt-open #fsFavBar{display:none}
@@ -1254,7 +1254,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '396 · شريط سفلي في شاشة التحليل: مؤشرات وشموع وضبط';
+window.__PREVIEW_ROUND__ = '397 · شريط التحليٌ السفلي بقى مكانه فاضي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
