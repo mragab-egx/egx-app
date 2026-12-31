@@ -9459,50 +9459,94 @@ function indexMoversHtml(code){
    the card. It stops when the tab is hidden, respects prefers-reduced-motion, and the form works
    with the animation switched off entirely. */
 function signInArt(cv){
+  /* The sign-in card carries a price line, not a market: one calm month drawn once, axis ticks
+     and two dates inside the plot, and nothing that could be read as a live quote. The line takes
+     the colour of the month it draws — green when it ends above where it started, red when below. */
   try {
     const ctx = cv.getContext('2d');
     if(!ctx) return null;
+    const ar = (typeof LANG !== 'undefined' && LANG === 'ar');
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = cv.clientWidth || 300, H = cv.clientHeight || 150;
+    const W = cv.clientWidth || 300, H = cv.clientHeight || 130;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.scale(dpr, dpr);
-    const N = 26, bw = W / (N + 2);
-    const bars = [];
-    let v = H * 0.55;
+    const padL = 36, padR = 10, padT = 12, padB = 18;
+    const N = 44, vals = [];
+    let v = 0.52;
     for(let i = 0; i < N; i++){
-      v += (Math.sin(i * 0.9) * 0.5 + Math.cos(i * 1.7) * 0.5) * (H * 0.045);
-      v = Math.max(H * 0.2, Math.min(H * 0.8, v));
-      bars.push({ x: bw * (i + 1), y: v, h: Math.max(4, Math.abs(Math.sin(i)) * H * 0.12) });
+      v += Math.sin(i * 0.52) * 0.016 + Math.cos(i * 0.21) * 0.011 + (i < N * 0.6 ? 0.0045 : -0.003);
+      v = Math.max(0.16, Math.min(0.86, v));
+      vals.push(v);
     }
-    let t0 = 0, raf = 0, stopped = false;
-    const draw = (ts) => {
-      if(!t0) t0 = ts;
-      const el = (ts - t0) / 1000;
+    const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    const X = i => padL + (W - padL - padR) * (i / (N - 1));
+    const Y = q => padT + (H - padT - padB) * (1 - (q - mn) / ((mx - mn) || 1));
+    const up = vals[N - 1] >= vals[0];
+    const line = up ? '#22C55E' : '#EF4444';
+    /* the tick values are round numbers on a plain scale, so nothing here reads as a quote */
+    const lo = 118, hi = 134, span = hi - lo;
+    const priceAt = q => lo + span * ((q - mn) / ((mx - mn) || 1));
+    const dim = (document.documentElement.getAttribute('data-theme') === 'light') ? 'rgba(20,22,26,.42)' : 'rgba(226,232,240,.42)';
+    const grid = (document.documentElement.getAttribute('data-theme') === 'light') ? 'rgba(20,22,26,.07)' : 'rgba(226,232,240,.07)';
+    const drawAll = (frac) => {
       ctx.clearRect(0, 0, W, H);
-      const shown = reduce ? N : Math.min(N, Math.floor(el * 9));
-      ctx.lineWidth = Math.max(2, bw * 0.5);
-      for(let i = 0; i < shown; i++){
-        const b = bars[i], up = i % 3 !== 0;
-        ctx.strokeStyle = up ? 'rgba(34,197,94,.35)' : 'rgba(239,68,68,.30)';
-        ctx.beginPath(); ctx.moveTo(b.x, b.y - b.h); ctx.lineTo(b.x, b.y + b.h); ctx.stroke();
+      ctx.font = '9px system-ui, -apple-system, sans-serif';
+      ctx.textBaseline = 'middle';
+      /* two faint levels, the way a chart's grid sits behind the price */
+      [0, 0.5, 1].forEach(t => {
+        const yy = padT + (H - padT - padB) * t;
+        ctx.strokeStyle = grid; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, yy + .5); ctx.lineTo(W - padR, yy + .5); ctx.stroke();
+        const pv = priceAt(mx - (mx - mn) * t);
+        ctx.fillStyle = dim; ctx.textAlign = 'left';
+        ctx.fillText(pv.toFixed(0), 4, yy);
+      });
+      const shown = Math.max(2, Math.round((N - 1) * frac) + 1);
+      const px = [], py = [];
+      for(let i = 0; i < shown; i++){ px.push(X(i)); py.push(Y(vals[i])); }
+      /* the area under the line, fading to nothing at the bottom */
+      const g = ctx.createLinearGradient(0, padT, 0, H - padB);
+      g.addColorStop(0, up ? 'rgba(34,197,94,.26)' : 'rgba(239,68,68,.26)');
+      g.addColorStop(1, up ? 'rgba(34,197,94,0)' : 'rgba(239,68,68,0)');
+      ctx.beginPath();
+      ctx.moveTo(px[0], H - padB);
+      for(let i = 0; i < shown; i++) ctx.lineTo(px[i], py[i]);
+      ctx.lineTo(px[shown - 1], H - padB);
+      ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+      /* the line itself, smoothed so it reads as a price and not as a zigzag */
+      ctx.beginPath();
+      ctx.moveTo(px[0], py[0]);
+      for(let i = 1; i < shown; i++){
+        const x0 = px[i - 1], y0 = py[i - 1], x1 = px[i], y1 = py[i];
+        const cx = (x0 + x1) / 2;
+        ctx.bezierCurveTo(cx, y0, cx, y1, x1, y1);
       }
-      if(shown > 1){
-        ctx.strokeStyle = 'rgba(250,204,21,.55)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        for(let i = 0; i < shown; i++){ const b = bars[i]; i ? ctx.lineTo(b.x, b.y) : ctx.moveTo(b.x, b.y); }
-        ctx.stroke();
-        const last = bars[shown - 1];
-        ctx.fillStyle = 'rgba(250,204,21,.9)';
-        ctx.beginPath(); ctx.arc(last.x, last.y, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = line; ctx.lineWidth = 1.9; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.stroke();
+      if(frac >= 1){
+        ctx.fillStyle = line;
+        ctx.beginPath(); ctx.arc(px[shown - 1], py[shown - 1], 2.4, 0, Math.PI * 2); ctx.fill();
       }
-      if(!reduce && !stopped && (shown < N || el < 6)) raf = requestAnimationFrame(draw);
+      /* two dates inside the plot, no axis of their own */
+      ctx.fillStyle = dim; ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      ctx.fillText(ar ? '1 ديسمبر' : 'Dec 1', padL, H - 5);
+      ctx.textAlign = 'right';
+      ctx.fillText(ar ? '31 ديسمبر' : 'Dec 31', W - padR, H - 5);
     };
-    raf = requestAnimationFrame(draw);
+    if(reduce){ drawAll(1); return () => {}; }
+    let t0 = 0, raf = 0, stopped = false;
+    const step = (ts) => {
+      if(!t0) t0 = ts;
+      const p = Math.min(1, (ts - t0) / 900);
+      drawAll(1 - Math.pow(1 - p, 3));
+      if(p < 1 && !stopped) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
     document.addEventListener('visibilitychange', () => {
       if(document.hidden){ stopped = true; cancelAnimationFrame(raf); }
-      else if(!reduce){ stopped = false; t0 = 0; raf = requestAnimationFrame(draw); }
+      else if(!stopped){ stopped = false; t0 = 0; raf = requestAnimationFrame(step); }
     });
     return () => { stopped = true; cancelAnimationFrame(raf); };
   } catch(e){ return null; }
