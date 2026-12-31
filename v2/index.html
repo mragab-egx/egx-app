@@ -1289,7 +1289,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '441 · الذهب والفضة ٢٤/٥ لايف · كاش جديد · الشريط بيلف';
+window.__PREVIEW_ROUND__ = '442 · الذهب والفضة ٢٤/٥ لايف · كاش جديد · الشريط بيلف';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7263,7 +7263,7 @@ function kcMount(bars, tk, height){
         pair('V', (d.volume > 0) ? fv(d.volume) : (LANG === 'ar' ? 'مش منشور' : 'n/a'));
       let line2 = '';
       if(chgHtml) line2 += '<span style="opacity:.7">' + frameWord + '</span> ' + chgHtml;
-      if(nowBit) line2 += (line2 ? ' \u00b7 ' : '') + nowBit;
+      if(nowBit){ const nb = nowBit.replace(/^\s*\u00b7\s*/, ''); line2 += (line2 ? ' \u00b7 ' : '') + nb; }
       strip.innerHTML =
         '<div dir="rtl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + ds +
           ' <span dir="ltr" style="unicode-bidi:isolate">' + vals + '</span></div>' +
