@@ -245,6 +245,22 @@
         background:var(--card);color:var(--dim);cursor:pointer}
   .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .rowlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  /* «قائمتي»: roomy rows, a hairline between them, and a name that never wraps */
+  .minerow{display:flex;align-items:center;gap:11px;padding:11px 12px;border-block-end:1px solid var(--line);text-decoration:none;color:inherit}
+  .minerow:last-child{border-block-end:0}
+  .minerow.muted{opacity:.55}
+  .minerow .mr-logo{flex:0 0 auto;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+  .minerow .mr-logo>*{width:38px;height:38px}
+  .minerow .mr-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .minerow .mr-tk{font-weight:800;font-size:13.5px;letter-spacing:.2px}
+  .minerow .mr-nm{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .minerow .mr-num{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:end}
+  .minerow .mr-px{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+  .minerow .mr-px i{font-style:normal;font-size:9.5px;font-weight:600;opacity:.65}
+  .minerow .mr-chg{font-size:11px;font-weight:700;direction:ltr;unicode-bidi:isolate;padding:1px 6px;border-radius:7px;line-height:1.5}
+  .minerow .mr-chg.up{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
+  .minerow .mr-chg.down{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+  .minerow .mr-chg.dim{color:var(--dim);background:color-mix(in srgb,var(--dim) 12%,transparent)}
   .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:var(--row);
        padding:8px 12px;border-block-end:1px solid var(--line)}
   .row:last-child{border-block-end:0}
@@ -1217,7 +1233,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '361 · صندوق أدوات الرسم الاحترافي (24 أداة + شريط ألوان) + إصلاحات الشارت والـ RTL + توافق شلبوكا وحاسبة الصفقة';
+window.__PREVIEW_ROUND__ = '362 · قائمة «قائمتي» بشكل ثاندر: لوجو · رمز · اسم في سطر · سعر · نسبة بسهم';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2042,6 +2058,27 @@ function rowHtml(r){
     '<span class="spk">' + sparkSVG(q.spark, q.change_pct == null ? null : (q.change_pct === 0 ? 'flat' : q.change_pct > 0)) + '</span>' +
     '<span class="px">' + price + pill + '</span>' +
     '</a>';
+}
+/* «قائمتي» has its own row: the logo, the code, the Arabic name on ONE line, the price in EGP and
+   the change as a coloured arrow badge. The shared row keeps its sparkline for the whole market. */
+function rowHtmlMine(r){
+  const q = S.quotes[r.ticker] || {};
+  const dead = r.status === 'suspended' || q.last === null || q.last === undefined;
+  const name = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
+  const chg = (q.change_pct == null) ? null : Number(q.change_pct);
+  const arrow = chg == null ? '' : (chg > 0 ? '▲' : (chg < 0 ? '▼' : '•'));
+  const pctTxt = chg == null ? '—' : ((chg > 0 ? '+' : '') + chg.toFixed(2) + '%');
+  return '<a class="minerow' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
+    '<span class="mr-logo">' + logoHtml(r.ticker, r.ticker) + '</span>' +
+    '<span class="mr-txt">' +
+      '<span class="mr-tk ltr">' + esc(r.ticker) + '</span>' +
+      '<span class="mr-nm" dir="auto">' + esc(name) + '</span>' +
+    '</span>' +
+    '<span class="mr-num">' +
+      '<span class="mr-px">' + (dead ? '—' : num(fmt(q.last))) + '<i> ' + t('egp_unit') + '</i></span>' +
+      '<span class="mr-chg ' + (chg == null ? 'dim' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : 'dim'))) + '">' + arrow + ' ' + pctTxt + '</span>' +
+    '</span>' +
+  '</a>';
 }
 const RADAR_PRESETS = {
   value: { ar:'💎 قيمة وتوزيعات', en:'💎 Value & Dividends', sub_ar:'مكرر أقل من 9 · عائد 6%+ · رابحة', sub_en:'P/E ≤ 9 · Yield ≥ 6% · Profitable' },
@@ -4163,7 +4200,7 @@ function screenList(){
       '<span class="chip ' + (S.sort==='bars'?'on':'') + '" data-sort="bars">' + t('sort_bars') + '</span>' +
       '<span class="chip ' + (S.sort==='traded'?'on':'') + '" data-sort="traded">' + t('most_traded') + '</span>' +
     '</div>' +
-    (rows.length ? '<div class="rowlist">' + rows.map(rowHtml).join('') + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
+    (rows.length ? '<div class="rowlist' + (mineMode ? ' mine' : '') + '">' + rows.map(mineMode ? rowHtmlMine : rowHtml).join('') + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const qi = $('#q');
   qi.oninput = (e) => { S.q = e.target.value; const p = e.target.selectionStart; screenList(); const n = $('#q'); n.focus(); n.setSelectionRange(p,p); };
   document.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { S.chip = c.dataset.chip; screenList(); });
