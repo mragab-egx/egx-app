@@ -102,6 +102,7 @@
   .tape .tapewrap::-webkit-scrollbar{display:none}
   .tape .track{display:flex;gap:22px;width:max-content;align-items:baseline}
   .tape .track.rot{display:grid;gap:10px;width:100%;animation:none}
+  .tape .track.rot .it .tt{min-width:38px}
   .gsrc{font-size:10.5px;color:var(--dim);margin-block-start:3px}
   .gl-mk{font-weight:600}
   /* a global asset page on a phone: a smaller header and a chart that leaves room to scroll */
@@ -1284,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '418 · الشارت جوّه صندوقه وتغير الفريم مكتوب';
+window.__PREVIEW_ROUND__ = '419 · شريط السوق باسم كل أصل على الموبايل';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2517,7 +2518,9 @@ function tapeHtml(){
 function tapeSlotCount(){
   const tp = document.getElementById('tape');
   const w = (tp ? tp.clientWidth : 360) - 20;
-  return Math.max(2, Math.min(6, Math.floor(w / 112)));
+  /* a slot needs room for a name, a price and a %: below that the name is squeezed to nothing
+     and the strip reads as bare numbers, so fewer slots fit on a phone */
+  return Math.max(2, Math.min(6, Math.floor(w / 150)));
 }
 let TAPE_ROT = 0;
 function tapeSlice(){
