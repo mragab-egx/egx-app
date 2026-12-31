@@ -900,8 +900,10 @@
   /* a 34x32 target: the button that puts the block away has to be easy to hit with a thumb */
   /* put away, the block is one small round tool button: a dot per running indicator, then the
      chevron — no empty square, and the same spot whatever the frame or the tool */
-  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:1px;width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(20,22,28,.72);color:#fff;font:inherit;font-size:9px;font-weight:700;line-height:1;cursor:pointer}
-  #legend .legtog .lgdot{width:4px;height:4px;border-radius:50%;display:block;flex:0 0 auto}
+  /* a bare chevron on the chart: no circle, no border, no background — just the mark */
+  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:0;background:transparent;color:rgba(255,255,255,.55);font:inherit;font-size:19px;font-weight:400;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #legend .legtog .lgdot{display:none}
+  html[data-theme="light"] #legend .legtog{color:rgba(0,0,0,.55)}
   #legend.collapsed{background:transparent;border:0;padding:0;top:8px;left:8px}
   #legend.collapsed .lgfoot{margin:0}
   html[data-theme="light"] #legend .legtog{background:rgba(255,255,255,.9);color:#14161A;border-color:rgba(0,0,0,.18)}
@@ -1326,7 +1328,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '460 · زر الليجند المقفول بقى زر دائري صغير في ركن الشارت';
+window.__PREVIEW_ROUND__ = '461 · سهم الليجند العايم شفاف من غير دايرة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -13633,11 +13635,7 @@ function legApply(el){
     if(t){
       /* collapsed the button still says which indicators are running: a coloured dot each, then
          the chevron — never an empty square with no way back */
-      if(col){
-        t.innerHTML = (el.__dots || '') + '<span style="opacity:.8">\u2304</span>';
-      } else {
-        t.innerHTML = '<span>\u2303</span>';
-      }
+      t.innerHTML = col ? '\u2304' : '\u2303';
     }
   } catch(e){}
 }
