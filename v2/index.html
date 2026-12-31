@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '389 · بانل الفوليوم بيتبع البيانات مش نوع الأداة';
+window.__PREVIEW_ROUND__ = '390 · إصلاح ترتيب سطر الفوليوم في شارت المؤشر';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6813,12 +6813,6 @@ function kcMount(bars, tk, height){
       try { KC.createIndicator('RSI', false, { id: 'pane_rsi', height: rsiH }); } catch(e){}
     }
     const panesH = idxChart ? (narrow ? 0 : macdH + rsiH) : (narrow ? paneH : volH + macdH + rsiH);
-    if(idxChart && strip){
-      const n = document.createElement('div');
-      n.style.cssText = 'font-size:9.5px;color:#94A3B8;padding:0 2px 2px;direction:' + (LANG === 'ar' ? 'rtl' : 'ltr');
-      n.textContent = (LANG === 'ar') ? 'فوليوم المؤشر مش متاح من المصدر على الفريم ده' : 'Index volume is not available from the source on this frame';
-      strip.parentNode.insertBefore(n, strip.nextSibling);
-    }
     const candleH = Math.max(80, H - panesH - 24);
     try { KC.setPaneOptions({ id: 'candle_pane', height: candleH }); } catch(e){}
     /* tapping a candle still shows its own open/high/low/close: the read-out the SVG had */
@@ -6826,6 +6820,12 @@ function kcMount(bars, tk, height){
        change against the bar before it, and the volume. It sits in the flow, not over the candles. */
     const strip = document.getElementById('kcTip');
     if(strip) strip.style.cssText = 'font-size:9.5px;line-height:1.15;color:#94A3B8;padding:0 2px 1px;margin:0;direction:' + (LANG === 'ar' ? 'rtl' : 'ltr') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    if(idxChart && strip){
+      const n = document.createElement('div');
+      n.style.cssText = 'font-size:9.5px;color:#94A3B8;padding:0 2px 2px;direction:' + (LANG === 'ar' ? 'rtl' : 'ltr');
+      n.textContent = (LANG === 'ar') ? 'فوليوم المؤشر مش متاح من المصدر على الفريم ده' : 'Index volume is not available from the source on this frame';
+      strip.parentNode.insertBefore(n, strip.nextSibling);
+    }
     /* the engine hands back a timestamp that is the bar's own time in the chart's timezone,
        which is hours away from the UTC midnight in the file, so the bar is matched by the
        closest one within a day and a half rather than by an exact number */
