@@ -1254,7 +1254,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '400 · صفحة الأصل العالمي بتجيب السعر من الملف لو القايمة مش محمّلة';
+window.__PREVIEW_ROUND__ = '401 · رمز الأصل العالمي بيتطابق مع الملف حتى لو الرابط ناقص رمز';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -12423,12 +12423,18 @@ function gslug(sym){ return String(sym).replace(/[\^=]/g, '').replace(/\./g, '_'
 function gName(g){ return (GNAME[g.symbol] ? L(GNAME[g.symbol]) : g.name_ar); }
 async function screenGlobalDetail(sym){
   setActive('global');
-  /* the page must not depend on the list having been loaded first: a direct link, or a quote
-     that arrived after the last list render, still gets its own row from the file */
-  let g = (S.global || []).find(x => x.symbol === sym);
+  /* a link can arrive without the caret or the exchange suffix («TASI» for «^TASI.SR»), so the
+     symbol is matched loosely and then replaced by the file's own spelling: the slug and the
+     series file both depend on the exact symbol, and a loose one silently lost the price change */
+  const gNorm = (s) => String(s || '').toUpperCase().replace(/^\^/, '').replace(/[^A-Z0-9]/g, '');
+  let g = (S.global || []).find(x => x.symbol === sym || gNorm(x.symbol) === gNorm(sym));
   if(!g){
-    try { const q = await jget('../data/global/quotes.json'); g = (q || []).find(x => x.symbol === sym); } catch(e){}
+    try {
+      const q = await jget('../data/global/quotes.json');
+      g = (q || []).find(x => x.symbol === sym || gNorm(x.symbol) === gNorm(sym));
+    } catch(e){}
   }
+  if(g && g.symbol) sym = g.symbol;
   const short = g ? (g.short || SHORT[sym] || cleanSym(sym)) : cleanSym(sym);
   const nm = g ? gName(g) : short;
   const slug = gslug(sym);
