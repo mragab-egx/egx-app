@@ -1094,6 +1094,16 @@
   #drawStyleBar .ds-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
   #drawStyleBar .ds-del{color:#F87171;border-color:rgba(248,113,113,.35)}
   #drawStyleBar .ds-hint{font-size:10px;color:#93C5FD;font-weight:700;white-space:nowrap;padding-inline:3px}
+  .dtlist{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto}
+  .dtrow{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);cursor:pointer}
+  .dtrow.on{border-color:#38BDF8;background:rgba(56,189,248,.10)}
+  .dtrow .dtgl{font-size:16px;font-weight:800;width:20px;text-align:center;flex:0 0 auto}
+  .dtrow .dttx{display:flex;flex-direction:column;min-width:0;flex:1}
+  .dtrow .dttx b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dtrow .dttx i{font-size:10.5px;font-style:normal;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dtrow .dtb{flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:#E2E8F0;font-size:13px;font-weight:800}
+  .dtrow .dtb.del{color:#F87171}
+  .dtempty{text-align:center;color:#94A3B8;font-size:12px;padding:18px 8px}
 
   /* the flyout covered half the chart: it is a compact list with its own way out, not a panel */
   /* the tool list is a compact menu the size of its rows, never a panel over the candles */
@@ -1394,7 +1404,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
     if(real === 0 && (window.AlfaAndroid || standalone)){
       /* the installed app and an installed PWA both draw under the status bar and report 0:
          the same inset is then used by the page header and by the drawer header */
-      document.documentElement.style.setProperty('--sat', '24px');
+    if(s.indexOf('assets/logos/') === 0){ im.setAttribute('src', '../v2/' + s); }
     }
   }catch(e){}
 })();
@@ -1404,7 +1414,7 @@ document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
     var s = im.getAttribute('src') || '';
-    if(s.indexOf('assets/logos/') === 0){ im.setAttribute('src', '../v2/' + s); }
+    
   }
   function scan(root){ (root.querySelectorAll ? root.querySelectorAll('img') : []).forEach(rewrite); }
   function boot(){
@@ -9772,6 +9782,7 @@ function drawHit(px, py){
   const items = drawItems(STK.tk);
   for(let i = items.length - 1; i >= 0; i--){
     const it = items[i];
+    if(it.hid) continue;
     if(it.t === 'h'){ const yy = Y(it.p); if(yy != null && Math.abs(py - yy) <= 10) return i; }
     else if(it.t === 'hray'){ const x1 = X(it.t1), yy = Y(it.p1); if(x1 != null && yy != null && px >= x1 - 6 && Math.abs(py - yy) <= 10) return i; }
     else if(it.t === 'v'){ const xx = X(it.t1); if(xx != null && Math.abs(px - xx) <= 8) return i; }
@@ -9812,6 +9823,61 @@ function drawAll(){ try { return JSON.parse(localStorage.getItem(DRAW_KEY)) || {
 function drawItems(tk){ const a = drawAll(); return a[tk] || []; }
 function drawSave(tk, items){ const a = drawAll(); if(items && items.length) a[tk] = items; else delete a[tk]; try { localStorage.setItem(DRAW_KEY, JSON.stringify(a)); } catch(e){} }
 function drawColor(){ return drawStyleGet().c || C().drawline || '#38BDF8'; }
+/* ---- object tree: every drawing on this chart in one list, each one selectable,
+   hideable and deletable without hunting for it on the candles ---- */
+function drawTreeSub(it){
+  const f = v => (v == null || !isFinite(v)) ? '' : fmt(v);
+  if(it.t === 'h' || it.t === 'hray') return f(it.p) || f(it.p1);
+  if(it.t === 'v') return '';
+  if(Array.isArray(it.pts) && it.pts.length) return String(it.pts.length) + (LANG === 'ar' ? ' نقاط' : ' pts');
+  if(it.p1 != null && it.p2 != null) return f(it.p1) + ' → ' + f(it.p2);
+  if(it.p1 != null) return f(it.p1);
+  if(it.txt) return String(it.txt).slice(0, 28);
+  return '';
+}
+function openDrawTree(tk){
+  const ar = (LANG === 'ar');
+  const items = drawItems(tk);
+  const rows = items.length ? items.map((it, i) => {
+    const sub = drawTreeSub(it);
+    return '<div class="dtrow' + (i === DSEL ? ' on' : '') + '" data-dtrow="' + i + '">' +
+      '<span class="dtgl" style="color:' + (it.c || drawColor()) + '">' + drawGlyph(it.t) + '</span>' +
+      '<span class="dttx"><b>' + esc(drawLabel(it.t)) + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</span>' +
+      '<button class="dtb" data-dtvis="' + i + '" title="' + (ar ? (it.hid ? 'إظهار' : 'إخفاء') : (it.hid ? 'Show' : 'Hide')) + '">' + (it.hid ? '◌' : '◉') + '</button>' +
+      '<button class="dtb del" data-dtdel="' + i + '" title="' + (ar ? 'حذف' : 'Delete') + '">✕</button>' +
+    '</div>';
+  }).join('') : '<p class="dtempty">' + (ar ? 'مفيش أي رسم على الشارت ده لسه' : 'No drawings on this chart yet') + '</p>';
+  const body = '<h3 style="text-align:center;margin-block-end:2px">' + (ar ? 'الأشياء على الشارت' : 'Objects on chart') + '</h3>' +
+    '<p style="text-align:center;font-size:11px;color:#94A3B8;margin-block-end:8px">' + (ar ? items.length + ' عنصر' : items.length + ' objects') + '</p>' +
+    '<div class="dtlist">' + rows + '</div>' +
+    (items.length ? '<button class="btn" id="dtClear" style="width:100%;margin-block-start:10px;color:#F87171">' + (ar ? 'مسح كل الرسومات' : 'Clear all drawings') + '</button>' : '');
+  document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
+  const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
+  const again = () => { closeSheet(); openDrawTree(tk); };
+  sh.querySelectorAll('[data-dtrow]').forEach(r => r.onclick = (ev) => {
+    if(ev.target.closest('[data-dtvis],[data-dtdel]')) return;
+    DSEL = parseInt(r.getAttribute('data-dtrow'), 10);
+    DRAW_TOOL = ''; DRAW_PEND = null;
+    closeSheet(); renderDraw(); drawStyleBarSync(); syncDrawLock();
+  });
+  sh.querySelectorAll('[data-dtvis]').forEach(b => b.onclick = (ev) => {
+    ev.stopPropagation();
+    const i = parseInt(b.getAttribute('data-dtvis'), 10);
+    const it = drawItems(tk); if(!it[i]) return;
+    it[i].hid = !it[i].hid;
+    drawSave(tk, it); renderDraw(); again();
+  });
+  sh.querySelectorAll('[data-dtdel]').forEach(b => b.onclick = (ev) => {
+    ev.stopPropagation();
+    const i = parseInt(b.getAttribute('data-dtdel'), 10);
+    const it = drawItems(tk); if(!it[i]) return;
+    it.splice(i, 1);
+    if(DSEL >= it.length) DSEL = -1;
+    drawSave(tk, it); renderDraw(); drawStyleBarSync(); again();
+  });
+  const cl = sh.querySelector('#dtClear');
+  if(cl) cl.onclick = () => { drawSave(tk, []); DSEL = -1; renderDraw(); drawStyleBarSync(); again(); };
+}
 
 function drawStyleBarSync(){
   let bar = document.getElementById('drawStyleBar');
@@ -9896,6 +9962,7 @@ function drawBar(tk){
   const favs = drawFavs();
   favs.forEach(k => { h += '<button data-dtool="' + k + '"' + (DRAW_TOOL === k ? ' class="on"' : '') + ' title="' + drawLabel(k) + '" aria-label="' + drawLabel(k) + '">' + drawGlyph(k) + '</button>'; });
   h += '<button data-dlib="1" title="' + (LANG === 'ar' ? 'مكتبة الأدوات (24 أداة)' : 'Tools library (24 tools)') + '" aria-label="library" style="font-weight:800;color:#38BDF8">▦</button>';
+  h += '<button data-dtree="1" title="' + (LANG === 'ar' ? 'الأشياء على الشارت' : 'Objects on chart') + '" aria-label="objects" style="font-weight:800">☰</button>';
   const st = (typeof fstGet === 'function') ? fstGet() : {};
   h += '<span style="width:1px;background:rgba(255,255,255,.18);margin:0 2px;flex:0 0 auto"></span>';
   h += '<button data-dtog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="' + (LANG === 'ar' ? 'مغناطيس' : 'Magnet') + '">🧲</button>';
@@ -9908,6 +9975,8 @@ function drawBar(tk){
   box.innerHTML = h;
   const libBtn = box.querySelector('[data-dlib]');
   if(libBtn) libBtn.onclick = (ev) => { ev.stopPropagation(); openDrawLibrary(tk); };
+  const treeBtn = box.querySelector('[data-dtree]');
+  if(treeBtn) treeBtn.onclick = (ev) => { ev.stopPropagation(); openDrawTree(tk); };
   box.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => {
     const k = b.getAttribute('data-dtool');
     DRAW_TOOL = (DRAW_TOOL === k) ? '' : k; DRAW_PEND = null; DSEL = -1;
@@ -10183,7 +10252,7 @@ function renderDraw(){
   let out = '';
   const items = drawItems(STK.tk);
   if(fstGet().hide){ svg.innerHTML = ''; return; }
-  items.forEach((it, idx) => { out += drawOneSvg(it, X, Y, r.width, r.height, idx === DSEL); });
+  items.forEach((it, idx) => { if(it.hid) return; out += drawOneSvg(it, X, Y, r.width, r.height, idx === DSEL); });
   if(BRUSH && BRUSH.xy.length > 1){
     const isHl = BRUSH.kind === 'hl', st = drawStyleGet();
     out += '<path d="' + BRUSH.xy.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') +
@@ -14328,6 +14397,7 @@ function fsRailBuild(tk){
   let h = '';
   h += pick('sel', 'sel', (ar ? 'تحديد' : 'Select'));
   h += '<button data-fslib="1" title="' + (ar ? 'كل أدوات الرسم (29 أداة)' : 'All Drawing Tools (29)') + '" style="color:#38BDF8;font-size:15px;font-weight:800">▦</button>';
+  h += '<button data-fstree="1" title="' + (ar ? 'الأشياء على الشارت' : 'Objects on chart') + '" style="font-size:14px;font-weight:800">☰</button>';
   h += fly('lines', 'tl', (ar ? 'خطوط الاتجاه' : 'Trend Lines'));
   h += fly('chan', 'lines', (ar ? 'قنوات وموجات' : 'Channels & Waves'));
   h += fly('fib', 'fib', (ar ? 'فيبوناتشي وجان' : 'Fib & Gann'));
@@ -14370,6 +14440,8 @@ function fsRailBuild(tk){
   });
   const railUndo = rail.querySelector('[data-fsundo]');
   if(railUndo) railUndo.onclick = ev => { ev.stopPropagation(); fsDrawUndo(tk); };
+  const railTree = rail.querySelector('[data-fstree]');
+  if(railTree) railTree.onclick = ev => { ev.stopPropagation(); openDrawTree(tk); };
   const railRedo = rail.querySelector('[data-fsredo]');
   if(railRedo) railRedo.onclick = ev => { ev.stopPropagation(); fsDrawRedo(tk); };
   const barBtn = rail.querySelector('[data-fsbar]');
