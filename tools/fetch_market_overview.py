@@ -265,7 +265,25 @@ def main():
     if parsed.get('turnover_egp'):
         ov['turnover_egp'] = parsed['turnover_egp']
     if parsed.get('investors'):
-        ov['investors'] = parsed['investors']
+        # This writer runs after build_v2_data and would otherwise put an out-of-scale block
+        # straight into the page: on 31/12 the report handed back -448bn for Egyptians' net on a
+        # 5.2bn session. A nationality group cannot net more than three quarters of the session's
+        # turnover; past that the block is dropped and the page shows the last published report.
+        _inv = parsed['investors']
+        _turn = ov.get('turnover_egp') or parsed.get('turnover_egp') or 0
+        _nets = []
+        for _g in ('total', 'individuals', 'institutions'):
+            for _v in (_inv.get(_g) or {}).values():
+                if isinstance(_v, dict) and _v.get('net') is not None:
+                    try:
+                        _nets.append(abs(float(_v.get('net'))))
+                    except Exception:
+                        pass
+        if _nets and _turn and max(_nets) > float(_turn) * 0.75:
+            print('investors dropped here too: figures out of scale against turnover', _turn)
+            ov.pop('investors', None)
+        else:
+            ov['investors'] = _inv
     if parsed.get('report_url'):
         ov['report_url'] = parsed['report_url']
     if parsed.get('report_title'):
