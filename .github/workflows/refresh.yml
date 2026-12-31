@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: pip install websockets
+      - run: pip install websockets pywebpush
       - run: python3 fetch_data.py
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
@@ -30,6 +30,10 @@ jobs:
         continue-on-error: true
       - run: python3 tools/fetch_global.py
         continue-on-error: true
+      # the hourly candles of the indices: without this step EGX30/70/100 keep whatever the last
+      # manual pull left behind
+      - run: python3 tools/fetch_index_intraday.py
+        continue-on-error: true
       - run: python3 tools/fetch_news.py
         continue-on-error: true
       - run: |
@@ -37,4 +41,10 @@ jobs:
           git config user.email "egx-bot@users.noreply.github.com"
           git add -A data
           git diff --cached --quiet || git commit -m "data refresh $(date -u +%F)"
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push && break || sleep 8; done
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs origin main && git push; then ok=1; break; fi
+            sleep 8
+          done
+          # five failed pushes used to leave the step green and the data stale
+          if [ "$ok" != "1" ]; then echo "::error::the data push failed after 5 attempts"; exit 1; fi
