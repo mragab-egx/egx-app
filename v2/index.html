@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '431 · أوزان EGX100 تقديرية من القيمة السوقية';
+window.__PREVIEW_ROUND__ = '432 · الكريبتو بيتحدّث كل دقيقة والصفحة مفتوحة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -13380,6 +13380,42 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     };
     document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') window.__dataRefresh(); });
     try { setInterval(() => window.__dataRefresh(), 600000); } catch(e){}
+    /* crypto never closes, so its numbers go stale while the page sits open: they are pulled every
+       minute and written into the row in place. Stocks, commodities and indices keep the ten-minute
+       cycle above — a closed market's close does not need re-reading every minute. */
+    window.__cryptoRefresh = async function(){
+      if(document.hidden) return;
+      try {
+        const q = await jget('../data/global/quotes.json?t=' + Date.now());
+        if(!Array.isArray(q)) return;
+        let hit = false;
+        ['BTC-USD','ETH-USD'].forEach(sym => {
+          const fresh = q.find(x => x.symbol === sym);
+          const cur = (S.global || []).find(x => x.symbol === sym);
+          if(!fresh || !cur) return;
+          if(cur.t !== fresh.t || cur.last !== fresh.last){
+            cur.last = fresh.last; cur.change_pct = fresh.change_pct; cur.spark = fresh.spark; cur.t = fresh.t;
+            hit = true;
+          }
+        });
+        if(!hit) return;
+        try { renderTapePage(); } catch(e){}
+        /* the detail page keeps its chart and its frame: only the header number is rewritten */
+        const gsym = (typeof GOPEN !== 'undefined' && GOPEN) ? GOPEN.sym : null;
+        if(gsym && (gsym === 'BTC-USD' || gsym === 'ETH-USD')){
+          const c = (S.global || []).find(x => x.symbol === gsym);
+          const pe = document.getElementById('thPriceNum'), ce = document.getElementById('thChgLine');
+          if(c && pe && c.last != null) pe.textContent = fmt(c.last);
+          if(c && ce && c.change_pct != null){
+            const pc = c.change_pct;
+            ce.className = 'th-chg ' + cls(pc);
+            ce.innerHTML = '<span class="num">' + (pc > 0 ? '↗' : (pc < 0 ? '↙' : '→')) + ' ' + pct(pc) + '</span>';
+          }
+        }
+        if(/^#\/global/.test(location.hash)) { try { screenGlobal(); } catch(e){} }
+      } catch(e){}
+    };
+    try { setInterval(() => window.__cryptoRefresh(), 60000); } catch(e){}
   }, wait);
 });
 </script>
