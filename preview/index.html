@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '432 · الكريبتو بيتحدّث كل دقيقة والصفحة مفتوحة';
+window.__PREVIEW_ROUND__ = '433 · الكريبتو لحظي من CoinGecko كل دقيقة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1819,6 +1819,11 @@ function gMktInfo(sym){
 /* where this number came from, said plainly: a lagging or partial feed must never look like a live one */
 function gSourceLine(sym){
   const ar = (LANG === 'ar');
+  const row = (S && S.global) ? S.global.find(x => x.symbol === sym) : null;
+  /* a crypto price is read live from CoinGecko while the page is open: say so, not «Yahoo» */
+  if(row && row.live){
+    return '<div class="gsrc">' + (ar ? 'المصدر: CoinGecko (لحظي) · التغير على الإغلاق السابق' : 'Source: CoinGecko (live) · change vs previous close') + '</div>';
+  }
   const m = (S && S.gmeta) || {};
   const raw = m.source ? String(m.source) : '';
   const src = /yahoo/i.test(raw) ? 'Yahoo Finance' : (raw || (ar ? 'مصدر غير معروف' : 'unknown source'));
@@ -13386,15 +13391,29 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
     window.__cryptoRefresh = async function(){
       if(document.hidden) return;
       try {
-        const q = await jget('../data/global/quotes.json?t=' + Date.now());
-        if(!Array.isArray(q)) return;
+        /* the file only moves when the job runs, so crypto is read from a live public source:
+           CoinGecko in USD. The change stays on the same definition as the rest of the app —
+           against the previous close we already hold — instead of a rolling 24h figure. */
+        const live = await (async () => {
+          const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd', { cache:'no-store' });
+          if(!r.ok) return null;
+          return await r.json();
+        })();
+        const map = { 'BTC-USD': (live && live.bitcoin) ? Number(live.bitcoin.usd) : null,
+                      'ETH-USD': (live && live.ethereum) ? Number(live.ethereum.usd) : null };
         let hit = false;
         ['BTC-USD','ETH-USD'].forEach(sym => {
-          const fresh = q.find(x => x.symbol === sym);
           const cur = (S.global || []).find(x => x.symbol === sym);
-          if(!fresh || !cur) return;
-          if(cur.t !== fresh.t || cur.last !== fresh.last){
-            cur.last = fresh.last; cur.change_pct = fresh.change_pct; cur.spark = fresh.spark; cur.t = fresh.t;
+          if(!cur) return;
+          const px = map[sym];
+          if(!(px > 0)) return;
+          if(cur.prevBase == null && cur.last != null && cur.change_pct != null){
+            cur.prevBase = cur.last / (1 + cur.change_pct / 100);
+          }
+          if(cur.last !== px){
+            cur.last = px;
+            if(cur.prevBase) cur.change_pct = (px / cur.prevBase - 1) * 100;
+            cur.live = true; cur.t = Math.floor(Date.now() / 1000);
             hit = true;
           }
         });
