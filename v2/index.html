@@ -1254,7 +1254,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '401 · رمز الأصل العالمي بيتطابق مع الملف حتى لو الرابط ناقص رمز';
+window.__PREVIEW_ROUND__ = '402 · ELEC بمرجع معدّل وEITP خارج المقصورة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1330,7 +1330,7 @@ const DICT = {
   ar:{ brand:'ألفا شرت', nav_market:'السوق', nav_opps:'الفرص', nav_global:'عالمي', nav_inflation:'تضخم',
        market:'السوق المصري', global:'الأسواق العالمية', inflation:'التضخم',
        chg_conflict:'التغير من المصدر يخالف المحسوب من الإغلاقات — راجع الإفصاح', eod:'بيانات نهاية يوم', live_now:'الجلسة شغالة', mkt_closed:'الجلسة مقفولة', close:'إغلاق', updated:'آخر تحديث', session:'آخر جلسة',
-       all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف',
+       all:'الكل', active:'نشط', suspended:'موقوف', no_data:'مفيش بيانات', suspended_tag:'موقوف', otc_tag:'خارج المقصورة',
        search:'ابحث بالرمز أو الاسم', stocks:'سهم', sort_default:'الترتيب الافتراضي', sort_change:'التغير', sort_bars:'عدد الشموع',
        indices:'المؤشرات', holdings:'استثماراتي', disclosures:'أهم الإفصاحات', most_traded:'الأكثر تداولاً', all_stocks:'كل الأسهم',
        egx_stocks:'أسهم البورصة', my_list:'قائمتي',
@@ -1362,7 +1362,7 @@ const DICT = {
   en:{ brand:'AlfaChart', nav_market:'Market', nav_opps:'Setups', nav_global:'Global', nav_inflation:'Inflation',
        market:'Egypt', global:'Global Markets', inflation:'Inflation',
        chg_conflict:'Feed change disagrees with the closes-implied change — check the disclosure', eod:'End-of-day data', live_now:'Session live', mkt_closed:'Market closed', close:'Close', updated:'Updated', session:'Session',
-       all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended',
+       all:'All', active:'Active', suspended:'Suspended', no_data:'No data', suspended_tag:'Suspended', otc_tag:'Off-market',
        search:'Search ticker or name', stocks:'Stocks', sort_default:'Default order', sort_change:'Change', sort_bars:'Bars',
        indices:'Indices', holdings:'My investments', disclosures:'Top disclosures', most_traded:'Most traded', all_stocks:'All stocks',
        egx_stocks:'EGX Stocks', my_list:'My list',
@@ -2166,6 +2166,9 @@ function shortEnName(name){
 function rowHtmlMine(r){
   const q = S.quotes[r.ticker] || {};
   const dead = r.status === 'suspended' || q.last === null || q.last === undefined;
+  /* a name that trades off the main board still has a price, but its change against the last
+     board close says nothing about today, so the row carries the label instead of a percentage */
+  const otc = (r.status === 'otc');
   const rawName = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
   const name = (LANG === 'ar') ? shortArName(rawName) : shortEnName(rawName);
   const chg = (q.change_pct == null) ? null : Number(q.change_pct);
@@ -2182,7 +2185,8 @@ function rowHtmlMine(r){
     '<span class="mr-spk">' + sparkSVG(q.spark, q.change_pct == null ? null : (q.change_pct === 0 ? 'flat' : q.change_pct > 0)) + '</span>' +
     '<span class="mr-num">' +
       '<span class="mr-px">' + (dead ? '—' : num(fmt(q.last)) + stale) + '<i> ' + t('egp_unit') + '</i></span>' +
-      '<span class="mr-chg ' + (chg == null ? 'dim' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : 'dim'))) + '">' + arrow + ' ' + pctTxt + conf + '</span>' +
+      (otc ? '<span class="mr-chg dim" style="font-size:10px">' + t('otc_tag') + '</span>'
+           : '<span class="mr-chg ' + (chg == null ? 'dim' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : 'dim'))) + '">' + arrow + ' ' + pctTxt + conf + '</span>') +
     '</span>' +
   '</a>';
 }
@@ -6425,6 +6429,7 @@ function screenStock(tk){
   STK = { tk:tk, nm:nm, prevClose:prevClose, lastQuote:q.last, lastChgPct:q.change_pct, cache:{}, charts:[], syncing:false, isIdx:!!idxRec, noIntra:false, ct:simpleModeGet() };
   $('#screenTitle').textContent = idxRec ? t('index') : t('market');
   const dead = sym.status === 'suspended';
+  const otc = sym.status === 'otc';
   const onList = getList().indexOf(tk) !== -1;
   const chgCls = cls(q.change_pct);
   const chgArrow = (q.change_pct > 0 ? '↗' : (q.change_pct < 0 ? '↙' : '→'));
@@ -6459,10 +6464,11 @@ function screenStock(tk){
           '<div class="th-lbl">' + t('last_price') + '</div>' +
           (dead ? '<div class="th-price"><span class="num" style="font-size:var(--f16)">' + t('suspended_tag') + '</span></div>'
                 : '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(q.last) + '</span>' + curTxt + '</div>' +
-                  '<div class="th-chg ' + chgCls + '" id="thChgLine">' +
+                  (otc ? '<div class="th-chg"><span class="pill" style="background:rgba(148,163,184,.18);color:#94A3B8">' + t('otc_tag') + '</span></div>'
+                       : '<div class="th-chg ' + chgCls + '" id="thChgLine">' +
                     '<span class="pill ' + chgCls + '"><span class="num">' + pct(q.change_pct) + '</span></span>' +
                     '<span class="num" dir="ltr" style="opacity:.72;unicode-bidi:isolate">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + curTail + '</span>' +
-                  '</div>' +
+                  '</div>') +
                   '') +
         '</div>' +
         stkLogoHtml(tk, 'th-logo-wrap') +
