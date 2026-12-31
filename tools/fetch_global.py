@@ -23,9 +23,9 @@ INSTR = [
 ]
 UA = {"User-Agent": "Mozilla/5.0"}
 
-def grab(sym):
+def grab(sym, rng="1mo"):
     u = ("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) +
-         "?range=1mo&interval=1d")
+         "?range=" + rng + "&interval=1d")
     req = urllib.request.Request(u, headers=UA)
     with urllib.request.urlopen(req, timeout=25) as r:
         j = json.loads(r.read().decode("utf-8"))
@@ -34,9 +34,15 @@ def grab(sym):
         return None
     q = res[0]["indicators"]["quote"][0]
     closes = [c for c in q["close"] if c is not None]
-    if len(closes) < 2:
+    # a thin month leaves the sparkline with one point: ask for a longer window before giving up
+    if len(closes) < 5 and rng == "1mo":
+        return grab(sym, "3mo")
+    # a market that traded only once in the window still has a price: the row shows it with the
+    # change left out rather than dropping the whole instrument off the screen
+    if not closes:
         return None
-    last, prev = closes[-1], closes[-2]
+    last = closes[-1]
+    prev = closes[-2] if len(closes) > 1 else (res[0].get("meta") or {}).get("chartPreviousClose")
     spark = [round(c, 4) for c in closes[-20:]]
     return {"last": round(last, 4), "prev_close": round(prev, 4),
             "change_pct": round((last - prev) / prev * 100, 2) if prev else None,
