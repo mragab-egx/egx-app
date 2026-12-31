@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '422 · محور الزمن بيسمّي الفترة (الأخير كان بيغطي الإعداد)';
+window.__PREVIEW_ROUND__ = '423 · محور الزمن من فورmatter المكتبة نفسه';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7024,6 +7024,28 @@ function kcMount(bars, tk, height){
       }
     });
     if(!KC) return false;
+    /* the engine's own formatter is the hook that works: a style key for the axis date is
+       ignored, which is why the axis kept printing a bare year. The axis names the period it
+       shows; the tooltip and the crosshair keep a full date. */
+    try {
+      if(KC.setFormatter) KC.setFormatter({ formatDate: function(o){
+        try {
+          const ts = (o && typeof o === 'object') ? o.timestamp : arguments[1];
+          const tpl = (o && typeof o === 'object') ? o.template : arguments[2];
+          const d = new Date(ts);
+          if(isNaN(d.getTime())) return '';
+          const M = (LANG === 'ar')
+            ? ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+            : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          if(tpl === 'xAxis'){
+            if(bucket === 'M') return M[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
+            if(bucket === 'W') return M[d.getMonth()] + ((d.getMonth() === 0) ? ' ' + d.getFullYear() : '');
+            return d.getDate() + '/' + (d.getMonth() + 1);
+          }
+          return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+        } catch(e){ return ''; }
+      } });
+    } catch(e){}
     /* the chart-type choice is a chart setting, not a stored preference: the engine is told
        which candle style to draw, so «خط» really becomes a line instead of staying candles */
     try {
