@@ -1317,7 +1317,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '454 · الشريط سطر واحد · سهم الليجند بيخفي فعلًا';
+window.__PREVIEW_ROUND__ = '455 · الشريط سطر واحد · سهم الليجند شغال بعد كل رسمة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -13624,6 +13624,19 @@ function legApply(el){
     if(t) t.textContent = col ? '\u2304' : '\u2303';
   } catch(e){}
 }
+/* the block is re-rendered on every chart draw, which threw away the chevron's own handler: the
+   click is caught on the document instead, so it works on whatever legend is on screen */
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest && e.target.closest('#legTog');
+  if(!t) return;
+  e.stopPropagation();
+  const lg = t.closest('#legend');
+  if(!lg) return;
+  const now = !lg.classList.contains('collapsed');
+  lg.classList.toggle('collapsed', now);
+  try { localStorage.setItem('ac-leg-col', now ? '1' : '0'); } catch(err){}
+  legApply(lg);
+});
 function lgHidden(){ try { return JSON.parse(localStorage.getItem(LG_KEY) || '[]') || []; } catch(e){ return []; } }
 function lgToggle(k){ const a = lgHidden(), i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); try { localStorage.setItem(LG_KEY, JSON.stringify(a)); } catch(e){} }
 /* volume strip on the stock chart: a plain switch, remembered */
