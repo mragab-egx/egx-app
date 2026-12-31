@@ -268,6 +268,7 @@
   .minerow .mr-chg.up{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
   .minerow .mr-chg.down{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
   .minerow .mr-chg.dim{color:var(--dim);background:color-mix(in srgb,var(--dim) 12%,transparent)}
+  .minerow .mr-as{font-size:9.5px;font-weight:600;color:var(--dim);opacity:.75;direction:ltr;unicode-bidi:isolate;line-height:1}
   .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:var(--row);
        padding:8px 12px;border-block-end:1px solid var(--line)}
   .row:last-child{border-block-end:0}
@@ -1240,7 +1241,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '373 · الاسم الإنجليزي بيتقصّر بقاعدة العربي، والـSW بيتسجّل برقم البيلد';
+window.__PREVIEW_ROUND__ = '374 · الأسواق العالمية من الوركر كل 5 دقايق، وكل صف بيقول وقته';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1766,6 +1767,23 @@ async function loadLive(){
     const stamp = new Date(d.as_of * 1000).getTime();
     /* fresh enough to call the screen a session screen: under 40 minutes old */
     S.liveFresh = (Date.now() - stamp) < 40 * 60 * 1000;
+    /* the global tape is on its own clock: it merges even when the EGX payload is a day old,
+       because gold and bitcoin do not stop when the Egyptian exchange closes */
+    const gRaw = d.global || {};
+    const gBySym = gRaw.items || gRaw;
+    if(gRaw.items && gRaw.as_of){
+      S.gpayload = gRaw;
+      try { S.gmeta = { updated: new Date(gRaw.as_of * 1000).toISOString(), source: gRaw.source || 'yahoo' }; } catch(e){}
+    }
+    (S.global || []).forEach(g => {
+      const row = gBySym[g.symbol];
+      if(!row || row.last == null) return;
+      g.last = row.last;
+      if(row.change_pct != null) g.change_pct = row.change_pct;
+      if(row.spark && row.spark.length > 1) g.spark = row.spark;
+      if(row.market_time) g.mt = row.market_time;
+      if(row.market_state) g.ms = row.market_state;
+    });
     if(Date.now() - stamp > 3 * 3600 * 1000) return d;   /* too old to paint over anything */
     Object.keys(d.egx || {}).forEach(tk => {
       const row = d.egx[tk], q = S.quotes[tk];
@@ -1785,14 +1803,6 @@ async function loadLive(){
       if(row.vol != null) q.volume = row.vol;
       if(row.val != null) q.value = row.val;
       else if(q.volume != null && q.last != null) q.value = q.volume * q.last;
-    });
-    /* the global tape (gold, oil, world indices) and the EGX index cards read the same source */
-    const gBySym = d.global || {};
-    (S.global || []).forEach(g => {
-      const row = gBySym[g.symbol];
-      if(!row || row.last == null) return;
-      g.last = row.last;
-      if(row.change_pct != null) g.change_pct = row.change_pct;
     });
     const iByCode = d.idx || {};
     (S.indices || []).forEach(x => {
@@ -2161,6 +2171,25 @@ function rowHtmlMine(r){
 }
 /* the global tape borrows «قائمتي»'s row: the flag takes the logo slot, the price keeps its own
    unit (points, $/oz, %) and the change sits in the coloured arrow badge */
+/* every global row says when its own price was read: a market that is open is "live", a closed
+   one keeps its own date and clock. Nothing here borrows the EGX session stamp */
+function gPad(n){ return String(n).padStart(2,'0'); }
+function gAsOf(g){
+  if(!g || !g.mt) return '';
+  const d = new Date(g.mt * 1000);
+  if(isNaN(d.getTime())) return '';
+  const hh = gPad(d.getHours()) + ':' + gPad(d.getMinutes());
+  const dd = gPad(d.getDate()) + '/' + gPad(d.getMonth() + 1);
+  if(g.ms === 'REGULAR') return (LANG === 'ar' ? 'لحظي ' : 'live ') + hh;
+  return dd + ' ' + hh;
+}
+function gGlobalLine(){
+  const p = S.gpayload;
+  if(!p || !p.as_of) return sessionLine('global');
+  const d = new Date(p.as_of * 1000);
+  const hh = gPad(d.getHours()) + ':' + gPad(d.getMinutes());
+  return (LANG === 'ar' ? 'آخر قراءة ' + hh + ' · كل صف بيقول وقته' : 'read ' + hh + ' · each row carries its own time');
+}
 function rowHtmlGlobal(g){
   const ds = g.short || SHORT[g.symbol] || cleanSym(g.symbol);
   const chg = (g.change_pct == null) ? null : Number(g.change_pct);
@@ -2177,6 +2206,7 @@ function rowHtmlGlobal(g){
     '<span class="mr-num">' +
       '<span class="mr-px">' + (g.last == null ? '—' : num(fmt(g.last))) + (u ? '<i> ' + u + '</i>' : '') + '</span>' +
       '<span class="mr-chg ' + (chg == null ? 'dim' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : 'dim'))) + '">' + arrow + ' ' + pctTxt + '</span>' +
+      '<span class="mr-as">' + gAsOf(g) + '</span>' +
     '</span>' +
   '</a>';
 }
@@ -8251,8 +8281,8 @@ function sparkSVG(arr, upOverride){
 function screenGlobal(){
   const backGlobal = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a><b>' + t('global') + '</b></div>';
   setActive('global');
-  if(!S.global.length){ $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="empty">' + t('no_news') + '</div>'; return; }
-  $('#view').innerHTML = backGlobal + sessionLine('global') + '<div class="rowlist">' + S.global.map(rowHtmlGlobal).join('') + '</div>';
+  if(!S.global.length){ $('#view').innerHTML = backGlobal + gGlobalLine() + '<div class="empty">' + t('no_news') + '</div>'; return; }
+  $('#view').innerHTML = backGlobal + gGlobalLine() + '<div class="rowlist">' + S.global.map(rowHtmlGlobal).join('') + '</div>';
 }
 /* every global quote carries its own currency or unit — a bare number is not a price */
 function gUnit(sym){
