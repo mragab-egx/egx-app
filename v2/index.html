@@ -1406,7 +1406,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '490 · مصفوفة الفريمات بتجيب الساعة بنفسها';
+window.__PREVIEW_ROUND__ = '491 · قراءة الشمعة على شارت الشموع شمال + كاش 490';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7634,7 +7634,7 @@ function kcMount(bars, tk, height){
       /* the five values run left to right in one isolated block with the bar's date at its end:
          a date at the head of an RTL line reversed the whole run on a phone */
       strip.innerHTML =
-        '<div dir="ltr" style="unicode-bidi:isolate;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+        '<div dir="ltr" style="unicode-bidi:isolate;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
           vals + ' <span style="opacity:.8">' + ds + '</span></div>' +
         (line2 ? '<div dir="rtl" style="margin-top:2px">' + line2 + '</div>' : '');
     };
