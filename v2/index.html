@@ -1371,7 +1371,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '480 · الأخبار بتقص عند كلمة كاملة + أرقام التضخم لاتينية';
+window.__PREVIEW_ROUND__ = '481 · أرقام الأخبار في جريان معزول (bdi) — مفيش «%22.7» مقلوبة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3296,6 +3296,14 @@ function clipWords(s, n){
   const kept = (sp > n * 0.55) ? cut.slice(0, sp) : cut;
   return kept.replace(/[\s،,.:;·\-]+$/, '') + '…';
 }
+/* a number inside an Arabic sentence is its own run: «22.7% - 2026» otherwise renders with the
+   percent on the wrong side. Applied to escaped text only, never to markup. */
+function bdiNums(html){
+  return String(html == null ? '' : html).replace(/([+\-−]?\d[\d.,]*\s?%?)/g, m => {
+    const t = m.trim();
+    return t ? '<bdi dir="ltr">' + t + '</bdi>' : m;
+  });
+}
 /* some inflation rows arrive with Arabic-Indic digits: the page reads Latin everywhere else, so
    they are normalised instead of sitting ٢٠١٠ next to 2026 */
 function latDigits(x){
@@ -3329,8 +3337,8 @@ function newsCard(it, tab, i){
     '<div class="ncard-rich">' +
       '<div class="ncard-txt">' +
         '<span class="nsrc">' + esc(srcName(it)) + (newsWhen(it) ? ' · ' + newsWhen(it) : '') + '</span>' +
-        '<span class="nt" dir="auto">' + esc(clipWords(itemTitle(it), 130)) + '</span>' +
-        (snip ? '<span class="ncard-snip" dir="auto">' + esc(clipWords(snip, 190)) + '</span>' : '') +
+        '<span class="nt" dir="auto">' + bdiNums(esc(clipWords(itemTitle(it), 130))) + '</span>' +
+        (snip ? '<span class="ncard-snip" dir="auto">' + bdiNums(esc(clipWords(snip, 190))) + '</span>' : '') +
       '</div>' + img +
     '</div></a>';
 }
@@ -3406,8 +3414,8 @@ function newsRowHtml(it, tab, i, withDay){
   const img = it.image ? '<img class="ncard-thumb" src="' + esc(it.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
   return head + '<a class="newsrow-rich" href="' + storyHref(tab, i) + '">' +
     '<div class="ncard-txt">' +
-      '<span class="t" style="font-weight:700;font-size:13.5px;line-height:1.45" dir="auto">' + esc(clipWords(itemTitle(it), 150)) + '</span>' +
-      (snip ? '<span class="ncard-snip" dir="auto">' + esc(clipWords(snip, 220)) + '</span>' : '') +
+      '<span class="t" style="font-weight:700;font-size:13.5px;line-height:1.45" dir="auto">' + bdiNums(esc(clipWords(itemTitle(it), 150))) + '</span>' +
+      (snip ? '<span class="ncard-snip" dir="auto">' + bdiNums(esc(clipWords(snip, 220))) + '</span>' : '') +
       '<span class="src" style="font-size:11px;color:var(--dim)">' + esc(srcName(it)) + (newsWhen(it) ? ' · ' + newsWhen(it) : '') + '</span>' +
     '</div>' + img + '</a>';
 }
