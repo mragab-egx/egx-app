@@ -77,7 +77,9 @@ async function yahooQuote(sym) {
   if (m.regularMarketPrice == null) throw new Error('yahoo_no_price');
   const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
   const closes = (q.close || []).filter(x => x != null);
-  const prev = m.chartPreviousClose != null ? m.chartPreviousClose : (m.previousClose != null ? m.previousClose : (closes.length > 1 ? closes[closes.length - 2] : null));
+  /* the daily change comes from the last two closes of the series: chartPreviousClose belongs
+     to the day before the whole range, which would print a month's move as if it were a day's */
+  const prev = closes.length > 1 ? closes[closes.length - 2] : (m.previousClose != null ? m.previousClose : null);
   return {
     last: m.regularMarketPrice,
     prev_close: prev,
