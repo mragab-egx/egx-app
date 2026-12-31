@@ -233,6 +233,18 @@
         border-block-end:1px solid var(--line);cursor:pointer}
   .sheet .row2{display:flex;gap:8px;margin-block-start:12px}
   .btn{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+  /* Motion, kept small and cheap: a press answers in 140ms, a page fades in over 150ms, and
+     nothing moves at all when the system asks for reduced motion. No library, no load cost. */
+  @media (prefers-reduced-motion: no-preference){
+    .btn, .tf, .pill, .iconbtn, .opp-card, .hm-tile, .ncard, .pill2{transition:transform 140ms ease, background-color 140ms ease, border-color 140ms ease}
+    .btn:active, .tf:active, .pill:active, .iconbtn:active, .opp-card:active, .hm-tile:active, .ncard:active{transform:scale(.97)}
+    #view > :first-child{animation:pgIn 150ms ease-out}
+    @keyframes pgIn{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .btn:active, .tf:active, .pill:active, .iconbtn:active, .opp-card:active, .hm-tile:active, .ncard:active{transform:none}
+    #view > :first-child{animation:none}
+  }
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .secheads{display:flex;gap:8px;margin-block:18px 10px;overflow-x:auto;scrollbar-width:none}
   .secheads::-webkit-scrollbar{display:none}
@@ -1376,7 +1388,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '484 · سطر OHLCV شمال بعرض كامل · هامش 6px للشارت';
+window.__PREVIEW_ROUND__ = '485 · حركة خفيفة: ضغطة 140ms · انتقال صفحة 150ms · احترام تقليل الحركة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
