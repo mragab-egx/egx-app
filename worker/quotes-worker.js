@@ -77,9 +77,18 @@ async function yahooQuote(sym) {
   if (m.regularMarketPrice == null) throw new Error('yahoo_no_price');
   const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
   const closes = (q.close || []).filter(x => x != null);
-  /* the daily change comes from the last two closes of the series: chartPreviousClose belongs
-     to the day before the whole range, which would print a month's move as if it were a day's */
-  const prev = closes.length > 1 ? closes[closes.length - 2] : (m.previousClose != null ? m.previousClose : null);
+  /* the daily change comes from the series itself, never from chartPreviousClose (that one belongs
+     to the day before the whole range, which prints a month's move as if it were a day's).
+     If the last bar IS the live price, the previous close is the one before it; if the last bar is
+     yesterday's close, that close is the previous close and the live price is today's move. */
+  let prev = null;
+  if(closes.length){
+    const lastClose = closes[closes.length - 1];
+    const sameAsLive = Math.abs(lastClose - m.regularMarketPrice) <= Math.abs(m.regularMarketPrice) * 1e-4;
+    if(sameAsLive) prev = closes.length > 1 ? closes[closes.length - 2] : null;
+    else prev = lastClose;
+  }
+  if(prev == null && m.previousClose != null) prev = m.previousClose;
   return {
     last: m.regularMarketPrice,
     prev_close: prev,
