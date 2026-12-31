@@ -1233,7 +1233,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '362 · قائمة «قائمتي» بشكل ثاندر: لوجو · رمز · اسم في سطر · سعر · نسبة بسهم';
+window.__PREVIEW_ROUND__ = '363 · الشارت بيملا العرض على كل الفريمات · ترتيب O H L C V · وملاحظة الفريم الصح';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6643,7 +6643,7 @@ function kcMount(bars, tk, height){
     /* one thin line above the chart carries the candle he is on: open, high, low, close, the
        change against the bar before it, and the volume. It sits in the flow, not over the candles. */
     const strip = document.getElementById('kcTip');
-    if(strip) strip.style.cssText = 'font-size:9.5px;line-height:1.15;color:#94A3B8;padding:0 2px 1px;margin:0;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    if(strip) strip.style.cssText = 'font-size:9.5px;line-height:1.15;color:#94A3B8;padding:0 2px 1px;margin:0;direction:' + (LANG === 'ar' ? 'rtl' : 'ltr') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     /* the engine hands back a timestamp that is the bar's own time in the chart's timezone,
        which is hours away from the UTC midnight in the file, so the bar is matched by the
        closest one within a day and a half rather than by an exact number */
@@ -6808,7 +6808,18 @@ function kcMount(bars, tk, height){
         try { KC.setPaneOptions({ id: 'pane_rsi', height: rsiH }); } catch(e){}
       }
     };
-    const kick = () => { try { KC.resize(); } catch(e){} setPanes(); try { KC.resize(); } catch(e){} };
+    const fitBars = () => {
+      try {
+        const box = document.getElementById('kcChart');
+        const w = box ? box.clientWidth : 0;
+        const n = data.length;
+        if(!w || !n) return;
+        const space = Math.max(1, Math.min(26, Math.floor((w - 62) / n)));
+        KC.setBarSpace(space);
+        KC.setOffsetRightDistance(0);
+      } catch(e){}
+    };
+    const kick = () => { try { KC.resize(); } catch(e){} setPanes(); fitBars(); try { KC.resize(); } catch(e){} };
     requestAnimationFrame(kick); setTimeout(kick, 120); setTimeout(kick, 420); setTimeout(kick, 900);
     /* last resort: if the price pane is still empty, drop the indicator panes and rebuild them
        at their own sizes — a chart with three indicator panes and no candles is worse than none */
@@ -7615,7 +7626,7 @@ async function drawStock(tk, keepRange){
     }
     const vn0 = document.getElementById('vwapNote');
     if(vn0){
-      if(intraday && ANA.tf === '1D'){ vn0.textContent = t('intra_delayed'); vn0.style.display = 'block'; }
+      if(srcKey === '15'){ vn0.textContent = t('intra_delayed'); vn0.style.display = 'block'; }
       else vn0.style.display = 'none';
     }
     return;
