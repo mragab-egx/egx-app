@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '423 · محور الزمن من فورmatter المكتبة نفسه';
+window.__PREVIEW_ROUND__ = '424 · الفريم بأرقام لاتينية في التحليل، ومفيش شرطة من غير تفسير';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6364,7 +6364,7 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   /* a plain space before the tag is swallowed between an LTR number and an RTL bracket, so the
      gap comes from a margin and the tag is its own isolated run */
   const planFrameOk = (ANA.tf === '1D' || ANA.tf === '60');
-  const tfTag = '<span class="dim tf-tag" style="font-size:10px;margin-inline-start:4px;unicode-bidi:isolate">(' + tfc + ')</span>';
+  const tfTag = '<span class="dim tf-tag" style="font-size:10px;margin-inline-start:4px;unicode-bidi:isolate">(' + (ar ? 'فريم ' : 'frame ') + tfc + ')</span>';
   /* a trade plan belongs to a trading frame: daily or hourly. On a weekly, monthly or multi-year
      view the card shows direction and structure only — no entry, no stop, no target */
   if(!planFrameOk){
@@ -6401,7 +6401,11 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
     : '';
 
   const facts = [];
-  facts.push((ar ? 'EMA ' + (cfg.ema1 || 50) + ' ' : 'EMA ' + (cfg.ema1 || 50) + ' ') + fmt(v1) + ' · EMA ' + (cfg.ema2 || 200) + ' ' + fmt(v2) + tfTag);
+  /* a long average needs more bars than a long frame holds: say that instead of printing a dash */
+  const ema2Txt = (v2 == null)
+    ? (ar ? 'مش كفاية شموع على فريم ' + tfc : 'not enough bars on the ' + tfc + ' frame')
+    : fmt(v2);
+  facts.push((ar ? 'EMA ' + (cfg.ema1 || 50) + ' ' : 'EMA ' + (cfg.ema1 || 50) + ' ') + fmt(v1) + ' · EMA ' + (cfg.ema2 || 200) + ' ' + ema2Txt + tfTag);
   if(rsi != null) facts.push('RSI ' + rsi.toFixed(0) + tfTag);
   if(hist != null) facts.push('MACD ' + (hist > 0 ? (ar ? 'فوق الإشارة' : 'above signal') : (ar ? 'تحت الإشارة' : 'below signal')) + tfTag);
   if(volRatio != null){
@@ -9942,7 +9946,8 @@ const RANGES = {
   '1Y':{agg:'W',days:365},         /* سنة: a full year of weekly candles, a different window from شهر */
   '5Y':{agg:'M',days:1826}         /* ٥ سنين: monthly candles over five years */
 };
-const RNG_AR = { '60':'ساعة', '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'٦ شهر', 'YTD':'العام', '1Y':'سنة', '5Y':'٥ سنة' };
+/* numbers stay Latin in this app: «٥ سنة» was read as «سنة 0» on a phone */
+const RNG_AR = { '60':'ساعة', '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'6 شهور', 'YTD':'العام', '1Y':'سنة', '5Y':'5 سنين' };
 const RNG_EN = { '60':'1H', '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
 const RNG_ORDER = ['60','1D','1W','1M','6M','1Y','5Y'];
 const INTRA_TFS = ['15','30','60','240'];   /* frames whose last bar is a session bar, not the day's close */
