@@ -356,8 +356,9 @@
   .pane{height:0;overflow:hidden;direction:ltr;border-block-start:1px solid transparent}
   .pane.on{margin-block-start:0;border-block-start:1px solid var(--line)}
   /* one engine at a time: the switch picks which card is on the page */
+  /* V2 is the default engine: with no attribute on the block, V1 stays hidden */
+  #gobaRead:not([data-ver="1"]) > #shalCard{display:none}
   #gobaRead[data-ver="1"] > .goba-card:not(#shalCard){display:none}
-  #gobaRead[data-ver="2"] > #shalCard{display:none}
   .anav{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
   .anav button{background:transparent;border:0;color:var(--dim);font:inherit;font-size:11px;font-weight:700;padding:4px 9px;cursor:pointer}
   .anav button.on{background:var(--accent);color:#fff}
@@ -1367,7 +1368,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '476 · ملخص التحليل: مجموعات وصفوف + سويتش V1/V2 شغال';
+window.__PREVIEW_ROUND__ = '477 · ملخص التحليل: محرّك واحد ظاهر + سويتش V1/V2';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8444,6 +8445,7 @@ async function drawStock(tk, keepRange){
         const cb = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily : bars;
         gs.innerHTML = gobaReadCard(cb, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
         try { shalCardInto('gobaRead', STK && STK.tk); } catch(e){}
+        try { gs.setAttribute('data-ver', anaVerGet()); } catch(e){}
       }
       catch(e){ gs.innerHTML = '<div class="dim" style="font-size:10px">read card: ' + (e && e.message ? e.message : e) + '</div>'; }
       /* one card answers: drop the older quick-read box as soon as the card is on the page */
