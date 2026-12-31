@@ -1263,7 +1263,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '406 · ELEC محفوط من الإغلاق الرسمي القديم';
+window.__PREVIEW_ROUND__ = '407 · كارت التضخم بيحسب القوة الشرائية مش طرح';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8508,11 +8508,23 @@ function poundCard(){
   const last = rows[rows.length - 1];
   const base = rows.find(r => r.m === '2010-01');
   if(!base) return '';
-  const now = 100 * last.i / base.i;                 /* 100 EGP of Jan 2010 in today's money */
-  const cum = (now / 100 - 1) * 100;                 /* cumulative inflation since Jan 2010 */
-  const real = 0 - cum;                              /* cash earns 0% nominally: real = 0 − inflation */
-  const tail = rows.slice(-24);
-  const vals = tail.map(r => 100 * last.i / r.i);    /* what 100 EGP of that month buys today */
+  /* what 100 pounds of January 2010 can buy today: the price level rose 8.90 times, so the same
+     note buys 1/8.90 of what it did. The loss is that fraction, not the inflation rate subtracted
+     from zero — subtracting gives a number below -100%, which no asset can lose. */
+  const level = last.i / base.i;                     /* 8.90 today for 1.00 in Jan 2010 */
+  const now = 100 / level;                           /* purchasing power of 100 EGP of Jan 2010 */
+  const cum = (level - 1) * 100;                     /* cumulative inflation since Jan 2010 */
+  const loss = (1 - now / 100) * 100;                /* the real, cumulative loss on cash */
+  const months = (function(){
+    const y0 = parseInt(base.m.slice(0, 4), 10), m0 = parseInt(base.m.slice(5, 7), 10);
+    const y1 = parseInt(last.m.slice(0, 4), 10), m1 = parseInt(last.m.slice(5, 7), 10);
+    return Math.max(1, (y1 - y0) * 12 + (m1 - m0));
+  })();
+  const years = months / 12;
+  const realYr = (Math.pow(now / 100, 1 / years) - 1) * 100;   /* the yearly rate that compounds to it */
+  /* the chart runs the same span as the number: from January 2010, not the last two years */
+  const tail = rows;
+  const vals = tail.map(r => 100 * base.i / r.i);    /* what 100 EGP of Jan 2010 is worth that month */
   const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
   const W = 300, Hh = 46;
   const px = i => (vals.length > 1 ? (i / (vals.length - 1)) * W : 0);
@@ -8529,14 +8541,17 @@ function poundCard(){
       '<b style="font-size:var(--f14)">' + (ar ? 'قيمة الجنيه' : 'The pound’s value') + '</b>' +
       '<span class="dim" style="font-size:11px">' + (ar ? 'آخر تحديث ' : 'updated ') + mLabel(last.m) + '</span>' +
     '</div>' +
-    '<div class="num" style="font-size:var(--f28);font-weight:700;line-height:1.1">' + fmt(now, 0) + ' ' + t('egp_unit') + '</div>' +
+    '<div class="num" style="font-size:var(--f28);font-weight:700;line-height:1.1">' + fmt(now, 2) + ' ' + t('egp_unit') + '</div>' +
     '<div class="dim" style="font-size:var(--f12);margin-block-end:8px">' +
-      (ar ? ('١٠٠ جنيه من يناير ٢٠١٠ بقوا يساووا ' + fmt(now, 0) + ' جنيه النهاردة — تضخم تراكمي ' + fmt(cum, 1) + '%')
-          : ('100 EGP of January 2010 is worth ' + fmt(now, 0) + ' today — ' + fmt(cum, 1) + '% cumulative inflation')) + '</div>' +
-    '<div class="kv"><span>' + (ar ? 'العائد الحقيقي للكاش' : 'Real return on cash') + '</span>' +
-      '<span class="num down">' + (real > 0 ? '+' : '') + fmt(real, 1) + '%</span></div>' +
+      (ar ? ('قوة شرائية ١٠٠ جنيه من يناير ٢٠١٠ — المستوى العام للأسعار بقى ' + fmt(level, 2) + ' أضعاف، والتضخم التراكمي ' + fmt(cum, 1) + '%')
+          : ('Buying power of 100 EGP of January 2010 — the price level is ' + fmt(level, 2) + '× higher, ' + fmt(cum, 1) + '% cumulative inflation')) + '</div>' +
+    '<div class="kv"><span>' + (ar ? 'الخسارة الحقيقية التراكمية على الكاش' : 'Real cumulative loss on cash') + '</span>' +
+      '<span class="num down">-' + fmt(loss, 1) + '%</span></div>' +
+    '<div class="kv"><span>' + (ar ? 'المعدل السنوي الحقيقي' : 'Real annual rate') + '</span>' +
+      '<span class="num down">' + (realYr > 0 ? '+' : '') + fmt(realYr, 1) + '%</span></div>' +
     '<div class="dim" style="font-size:10.5px;margin-block-start:-2px">' +
-      (ar ? ('= ٠٪ عائد − ' + fmt(cum, 1) + '% تضخم') : ('= 0% return − ' + fmt(cum, 1) + '% inflation')) + '</div>' +
+      (ar ? ('على ' + fmt(years, 1) + ' سنة · الفرق مش عائد مدفوع، ده اللي الأسعار خدته')
+          : ('over ' + fmt(years, 1) + ' years · this is what prices took, not a return paid')) + '</div>' +
     '<svg viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" style="width:100%;height:46px;margin-block-start:8px;display:block">' +
       '<path d="' + d + '" fill="none" stroke="#EF4444" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
     '</svg>' +
@@ -8544,8 +8559,8 @@ function poundCard(){
       '<span class="dim">' + mLabel(tail[0].m) + '</span>' +
       '<span class="dim">' + mLabel(last.m) + '</span></div>' +
     '<div class="dim" style="font-size:10px">' +
-      (ar ? 'آخر ٢٤ شهر · القيمة بالقوة الشرائية النهاردة · المصدر: البنك المركزي المصري'
-          : 'Last 24 months, in today’s purchasing power · source: Central Bank of Egypt') + '</div>' +
+      (ar ? 'من يناير ٢٠١٠ لحد آخر شهر منشور · القوة الشرائية بنفس الأسعار · المصدر: البنك المركزي المصري'
+          : 'January 2010 to the latest published month, in purchasing power · source: Central Bank of Egypt') + '</div>' +
     '</div>';
 }
 
