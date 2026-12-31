@@ -1321,7 +1321,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '457 · سهم الليجند بيفتح ويقفل وبيعرض نقط المؤشرات';
+window.__PREVIEW_ROUND__ = '458 · سهم الليجند بيفتح ويقفل من مكان واحد';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8575,14 +8575,8 @@ async function drawStock(tk, keepRange){
     [].slice.call(lgel.querySelectorAll('.lgi')).forEach(row => {
       row.onclick = (ev) => { if(ev.target && ev.target.closest && ev.target.closest('.lgt')) return; openIndSheet(tk); };
     });
-    const lt = document.getElementById('legTog');
-    if(lt) lt.onclick = function(ev){
-      ev.stopPropagation();
-      const now = !lgel.classList.contains('collapsed');
-      lgel.classList.toggle('collapsed', now);
-      try { localStorage.setItem('ac-leg-col', now ? '1' : '0'); } catch(e){}
-      lt.textContent = (now ? '\u2304' : '\u2303');
-    };
+    /* one handler only, on the document: an inline handler here stopped propagation and then
+       toggled the class a second time, so the block never came back */
     legApply(lgel);
   }
   if(oldRange){ try { main.timeScale().setVisibleLogicalRange(oldRange); } catch(e){} }
