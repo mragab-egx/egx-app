@@ -549,7 +549,7 @@
   .th-stats:not(.cols4) .liq-col:nth-child(3n+2),.th-stats:not(.cols4) .liq-col:nth-child(3n+3){border-inline-start:1px dashed var(--line)}
   .th-stats:not(.cols4) .liq-col:nth-child(n+4){margin-block-start:8px;padding-block-start:8px;border-block-start:1px dashed var(--line)}
   .th-stats.cols4 .liq-col + .liq-col{border-inline-start:1px dashed var(--line)}
-  .th-chg .pill{font-size:12.5px;padding:2px 8px}
+  .th-chg .pill{white-space:nowrap;font-size:12.5px;padding:2px 8px}
   .th-top{display:flex;align-items:center;gap:4px;min-width:0}
   :root{--cardgap:14px}   /* every page keeps its own air; only the big home card runs edge to edge */
   /* one back control everywhere: 40px touch area, 20px glyph, optically flush to the page edge,
@@ -804,6 +804,7 @@
     .rngbar{gap:5px}
     .rngrow{gap:3px}
     /* one row that slides sideways: wrapping put «سنة» and «5 سنين» on a second line */
+    .rngbar .rngchips .tf{padding:4px 7px;font-size:11px}
     .rngbar .rngchips{gap:3px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:0;
       scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
     .rngbar .tf{scroll-snap-align:start}
@@ -1083,6 +1084,7 @@
     align-items:center;justify-content:flex-start;gap:2px;padding:4px 6px;border-radius:10px;background:rgba(26,29,36,.94);color:#E5E7EB;
     border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr}
   body.chartfs.dt-open #fsFavBar{display:none}
+  body.chartfs.dsb-on #fsFavBar{display:none}
   html[data-theme="light"] body.chartfs #fsFavBar{background:rgba(255,255,255,.95);color:#14161A;border-color:var(--line);box-shadow:0 6px 20px rgba(0,0,0,.12)}
   #fsFavBar.dragging{opacity:.9;box-shadow:0 12px 32px rgba(0,0,0,.7)}
   #fsFavBar .fav-tool{width:34px;height:32px;border-radius:7px;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -1402,9 +1404,9 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   try { setInterval(upd, 800); } catch(e){}
 })();
 
-/* The installed Android app draws edge to edge and its WebView reports env(safe-area-inset-top)
-   as 0, so a header lands under the status bar. Probe the real inset; when it is zero inside the
     if(s.indexOf('assets/logos/') === 0){ im.setAttribute('src', '../v2/' + s); }
+   as 0, so a header lands under the status bar. Probe the real inset; when it is zero inside the
+   app, fall back to a conservative top inset instead of letting content sit under the clock. */
 (function(){
   try{
     const probe = document.createElement('div');
@@ -1510,7 +1512,7 @@ const DICT = {
        search_hint:'اكتب اسم السهم أو الرمز — أو ذهب، فضة، بيتكوين، داو، ناسداك',
        search_all:'دوّر في كل حاجة — أسهم، ذهب، عملات، مؤشرات عالمية',
        no_verified:'مفيش رقم', inflation:'التضخم', month1:'يناير', month2:'فبراير', month3:'مارس', month4:'أبريل', month5:'مايو', month6:'يونيو', month7:'يوليو', month8:'أغسطس', month9:'سبتمبر', month10:'أكتوبر', month11:'نوفمبر', month12:'ديسمبر', settings:'الإعدادات', data_move:'نقل بياناتي', ind_title:'المؤشرات', ind_hint:'اللي تختاره هنا بيتطبق على كل الشارتات', ind_color:'لون الخط', ind_width:'سُمك الخط', back:'رجوع', last_price:'سعر آخر تداول', more:'المزيد', my_price_alerts:'تنبيهاتي السعرية', session_alerts:'تنبيهات الجلسة', session_alerts_note:'من ملف الجلسة — للقراءة فقط', no_alerts_tk:'مفيش تنبيهات على السهم ده', suspended_no_trade:'موقوف — مفيش تداول', suspended_no_trade_sub:'مفيش سلسلة أسعار منشورة للاسم ده. مش معناه إنه اتشال — لسه في القايمة وهيرجع يظهر لو رجع يتداول.', ind_vwap:'VWAP', ind_atr:'ATR', ind_vwap_note:'VWAP هنا تقريبي على اليومي والأسبوعي والشهري، ودقيق على اللحظي', ind_vwap_daily:'VWAP تقريبي على الفريم ده', ind_moved:'المؤشرات بتتظبط من الإعدادات › المؤشرات', ind_group_chart:'مؤشرات الشارت', ind_group_ours:'مؤشراتنا', ind_none_ours:'لسه مفيش مؤشرات من عندنا — هتتضاف هنا', ind_none_on:'مفيش حاجة شغالة', copy_data:'انسخ بياناتي', import_data:'استيراد', import_go:'استورد', copied:'اتنسخت للحافظة', copied_manual:'انسخ النص من الصندوق', import_ok:'تم الاستيراد', imp_bad:'النص ده مش من التطبيق', names:'أسماء', total:'الإجمالي', language:'اللغة', theme:'الثيم', light:'فاتح', dark:'غامق', theme_sys:'حسب الجهاز', colors:'الألوان', colors_open:'غيّر', tf_title:'الفريم', draw_text:'النص', draw_title:'أدوات الرسم', draw_hint:'دوس على الأداة تستخدمها، والنجمة تحطها في الشريط السريع', ctype_candles:'شموع', ctype_line:'خط', ct_title:'شكل الشارت', g_minutes:'دقائق', g_hours:'ساعات', g_days:'أيام', g_candles:'شموع', g_lines:'خطوط', g_area:'مساحة', ct_candles:'شموع', ct_line:'خط', ct_bars:'أعمدة', ct_hollow:'شموع مفرغة', ct_volcandles:'شموع الحجم', ct_linemark:'خط بعلامات', ct_stepline:'خط متدرج', ct_area:'مساحة', news_eg:'أخبار البورصة المصرية', news_global:'الأخبار العالمية', more_global:'كل الأخبار العالمية ›',
-       daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', rng_15m:'١٥د', intra_delayed:'شموع ١٥ دقيقة — متأخرة ~١٥ دقيقة عن الجلسة', egx_today:'البورصة المصرية النهاردة', view_all:'اعرض الكل', turnover:'قيمة التداول', mkt_vol:'حجم التداول', shares_unit:'الأسهم', mkt_breadth:'حركة السوق', egp_unit:'ج.م', pro_chart:'الشارت الاحترافي', tf15:'15 دقيقة', tf30:'30 دقيقة', tf60:'1 ساعة', tf240:'4 ساعات', tfD:'1 يوم', tfW:'1 أسبوع', tfM:'1 شهر', rotate_chart:'تدوير عرضي', undo:'تراجع', redo:'إعادة', reset_view:'إعادة ضبط العرض', mkt_overview:'نظرة عامة على السوق', gainers_losers:'الرابحين و الخاسرين', gl_sub:'توزيع الأسهم اللي كسبت و خسرت في آخر جلسة تداول', gainer_lbl:'رابح', unchanged_lbl:'ثابت', loser_lbl:'خاسر', trades_lbl:'التداولات', trades_unit:'معاملات', active_lbl:'الأسهم النشطة', active_unit:'سهم', inv_total:'إجمالى نشاط المستثمرين', inv_total_sub:'حركة البيع والشراء من الأفراد والمؤسسات', inv_indiv:'الأفراد', inv_inst:'المؤسسات', inv_nat_sub:'حركة البيع والشراء حسب الجنسية', nat_eg:'مصريين', nat_ar:'عرب', nat_fg:'أجانب', buy_lbl:'شراء', sell_lbl:'بيع', net_lbl:'الصافي', inv_pending_note:'بيانات البيع والشراء حسب الجنسية (مصريين / عرب / أجانب) بتنشرها البورصة المصرية رسمياً فقط بدون API مجاني مفتوح — ومش بنكتب أرقام تقديرية. أول ما يتوفر مصدر رسمي هتظهر تلقائياً هنا.', open_egx_official:'شوف التقرير الرسمي على موقع البورصة ↗', ctm_title:'نوع التخطيط', ctm_line:'رسم بياني خطي', ctm_line_d:'الرسم البياني الخطي هو وسيلة سريعة لتصور اتجاه السهم على المدى الطويل.', ctm_candles:'شموع يابانية', ctm_candles_d:'الشموع اليابانية تسمح لك بتحليل أدق النقاط في تسعير السهم.', ctm_pro:'الرسم البياني المتقدم', ctm_pro_d:'الرسوم البيانية المتقدمة تتيح لك المؤشرات وأدوات الرسم وأنواع رسوم بيانية أكثر.', notif_title:'الإشعارات وأخبار أسهمك', notif_alerts:'التنبيهات السعرية', notif_news:'أخبار الأسهم المتابَعة', notif_empty_alerts:'مفيش تنبيهات سعرية مضافة حالياً — تقدر تضيف تنبيه من صفحة أي سهم.', notif_empty_news:'مفيش أخبار خاصة بأسهم قائمتك دلوقتي — ضيف أسهم لقائمتك بالقلب عشان تتابع أخبارها هنا.', co_news_title:'أخبار الشركة', co_news_none:'لا توجد أخبار خاصة بهذا السهم في التحديث الحالي — أحدث أخبار السوق:', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
+       daily:'يومي', weekly:'أسبوعي', monthly:'شهري', hourly:'ساعة', quarter:'ربع ساعة', rng_15m:'15د', intra_delayed:'شموع ١٥ دقيقة — متأخرة ~١٥ دقيقة عن الجلسة', egx_today:'البورصة المصرية النهاردة', view_all:'اعرض الكل', turnover:'قيمة التداول', mkt_vol:'حجم التداول', shares_unit:'الأسهم', mkt_breadth:'حركة السوق', egp_unit:'ج.م', pro_chart:'الشارت الاحترافي', tf15:'15 دقيقة', tf30:'30 دقيقة', tf60:'1 ساعة', tf240:'4 ساعات', tfD:'1 يوم', tfW:'1 أسبوع', tfM:'1 شهر', rotate_chart:'تدوير عرضي', undo:'تراجع', redo:'إعادة', reset_view:'إعادة ضبط العرض', mkt_overview:'نظرة عامة على السوق', gainers_losers:'الرابحين و الخاسرين', gl_sub:'توزيع الأسهم اللي كسبت و خسرت في آخر جلسة تداول', gainer_lbl:'رابح', unchanged_lbl:'ثابت', loser_lbl:'خاسر', trades_lbl:'التداولات', trades_unit:'معاملات', active_lbl:'الأسهم النشطة', active_unit:'سهم', inv_total:'إجمالى نشاط المستثمرين', inv_total_sub:'حركة البيع والشراء من الأفراد والمؤسسات', inv_indiv:'الأفراد', inv_inst:'المؤسسات', inv_nat_sub:'حركة البيع والشراء حسب الجنسية', nat_eg:'مصريين', nat_ar:'عرب', nat_fg:'أجانب', buy_lbl:'شراء', sell_lbl:'بيع', net_lbl:'الصافي', inv_pending_note:'بيانات البيع والشراء حسب الجنسية (مصريين / عرب / أجانب) بتنشرها البورصة المصرية رسمياً فقط بدون API مجاني مفتوح — ومش بنكتب أرقام تقديرية. أول ما يتوفر مصدر رسمي هتظهر تلقائياً هنا.', open_egx_official:'شوف التقرير الرسمي على موقع البورصة ↗', ctm_title:'نوع التخطيط', ctm_line:'رسم بياني خطي', ctm_line_d:'الرسم البياني الخطي هو وسيلة سريعة لتصور اتجاه السهم على المدى الطويل.', ctm_candles:'شموع يابانية', ctm_candles_d:'الشموع اليابانية تسمح لك بتحليل أدق النقاط في تسعير السهم.', ctm_pro:'الرسم البياني المتقدم', ctm_pro_d:'الرسوم البيانية المتقدمة تتيح لك المؤشرات وأدوات الرسم وأنواع رسوم بيانية أكثر.', notif_title:'الإشعارات وأخبار أسهمك', notif_alerts:'التنبيهات السعرية', notif_news:'أخبار الأسهم المتابَعة', notif_empty_alerts:'مفيش تنبيهات سعرية مضافة حالياً — تقدر تضيف تنبيه من صفحة أي سهم.', notif_empty_news:'مفيش أخبار خاصة بأسهم قائمتك دلوقتي — ضيف أسهم لقائمتك بالقلب عشان تتابع أخبارها هنا.', co_news_title:'أخبار الشركة', co_news_none:'لا توجد أخبار خاصة بهذا السهم في التحديث الحالي — أحدث أخبار السوق:', pro:'تحليل', analysis:'تحليل', simple:'بسيط', ana_settings:'إعدادات التحليل', ana_summary:'ملخص التحليل', ana_sr:'دعم ومقاومة', ana_ema:'متوسطات EMA', ana_macd:'MACD', ana_rsi:'RSI', ana_vol:'السيولة', ana_fib:'فيبوناتشي', ana_ema1:'EMA قصير', ana_ema2:'EMA طويل', ana_fast:'MACD سريع', ana_slow:'MACD بطيء', ana_sig:'خط الإشارة', ana_rsiP:'فترة RSI', ana_look:'نطاق الدعم والمقاومة', ana_save:'حفظ', ana_reset:'افتراضي', no_intraday:'البيانات اللحظية مش متاحة للرمز ده لسه', ana_on:'ظاهر', ana_off:'مخفي',
        summary:'الخلاصة', levels:'المستويات', discs:'الإفصاحات', fundamentals:'الأساسيات',
        last_candle:'آخر شمعة', bars:'عدد الشموع', open_lbl:'فتح', high_lbl:'أعلى', low_lbl:'أدنى', prev_close:'الإغلاق السابق', status:'الحالة', not_found:'الرمز مش موجود',
        levels_soon:'مفيش إفصاحات لسه — القسم جاهز للبيانات', chart_lib:'مكتبة الشارت مش متحمّلة', chart_loading:'بنجهّز الشارت…', chart_pending:'سلسلة الشارت لسه ما نزلتش — هتظهر بعد تحديث البيانات الجاي',
@@ -1522,8 +1524,8 @@ const DICT = {
        day_today:'النهارده', day_yesterday:'امبارح', news_more:'هات اللي بعده', news_end:'دي كل الأخبار المتاحة',
        inflation_note:'التضخم السنوي في المدن', inflation_source:'البنك المركزي المصري / الإحصاء',
        infl_annual_hist:'التضخم السنوي — التاريخ كامل', infl_monthly_hist:'التغير الشهري', infl_years:'المتوسط السنوي',
-       infl_last12:'آخر ١٢ شهر', infl_from:'من', infl_to:'إلى', year:'السنة', avg:'المتوسط', months:'شهور',
-       infl_hist_note:'سلسلة شهرية من البنك المركزي، من يناير ٢٠٠٣ لآخر شهر منشور.',
+       infl_last12:'آخر 12 شهر', infl_from:'من', infl_to:'إلى', year:'السنة', avg:'المتوسط', months:'شهور',
+       infl_hist_note:'سلسلة شهرية من البنك المركزي، من يناير 2003 لآخر شهر منشور.',
        members_missing:'قائمة المكونات مش منشورة في مصدرنا الحالي — القاعدة موضحة فوق.',
        no_news_ar:'الأخبار العالمية مش متاحة بالعربي دلوقتي', chart_credits:'الرسوم البيانية',
        chart_by:'TradingView Lightweight Charts — رخصة Apache 2.0' },
@@ -2701,7 +2703,7 @@ function tapePool(){
 }
 function tapeSlotHtml(it){
   if(!it) return '';
-  return '<a class="it" href="#/g/' + encodeURIComponent(it.sym) + '"><span class="tt">' + it.label + '</span>' +
+  return '<a class="it" href="#/g/' + encodeURIComponent(it.sym) + '"><span class="tt" dir="auto">' + it.label + '</span>' +
     '<span class="num">' + it.price + '</span>' +
     '<span class="pill ' + it.cls + '">' + it.pct + '</span></a>';
 }
@@ -3382,7 +3384,8 @@ function newsCard(it, tab, i){
   const rawSnip = itemSummary(it);
   const ttl = String(itemTitle(it) || '');
   /* a summary that just repeats the headline is noise */
-  const snip = (rawSnip && ttl && rawSnip.slice(0, 40) === ttl.slice(0, 40)) ? '' : rawSnip;
+  const norm = (x) => String(x || '').replace(/[\s\u200f\u200e.,،:;\-—–"'«»]+/g, '').toLowerCase();
+  const snip = (rawSnip && ttl && (norm(rawSnip).slice(0, 60) === norm(ttl).slice(0, 60) || norm(rawSnip).slice(0, 60).indexOf(norm(ttl).slice(0, 40)) === 0)) ? '' : rawSnip;
   const img = it.image ? '<img class="ncard-thumb" src="' + esc(it.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
   return '<a class="ncard" href="' + storyHref(tab, i) + '">' +
     '<div class="ncard-rich">' +
@@ -4373,7 +4376,7 @@ function oppBody(){
       : num(rows.length)) + ' ' + (ar ? 'فرصة' : 'setups') +
     /* each count is its own run: «23 يومي · 47 ساعة» used to render as «يومي · 47 ساعة 23» */
     (OPPS_TF === 'all'
-      ? (ar ? ' — ' + '<bdi dir="ltr">' + nD + '</bdi>' + ' يومي · ' + '<bdi dir="ltr">' + nH + '</bdi>' + ' ساعة'
+      ? (ar ? ' — <span dir="rtl">' + nD + ' يومي · ' + nH + ' ساعة</span>'
             : ' — ' + nD + ' daily · ' + nH + ' hourly')
       : '');
   box.innerHTML =
@@ -4402,8 +4405,8 @@ function oppBody(){
         recent.map(oppRow).join('');
     })() +
     '<div class="dim" style="font-size:10.5px;line-height:1.6;margin:6px 2px 14px">' +
-      (ar ? 'الشرط: كسر مستوى قريب من السعر بإغلاق + حجم أعلى من 0.8× متوسط 20 جلسة، أو ارتداد مع اتجاه EMA. فلتر ⭐ توافق V1+V2 يعرض الأسهم التي تحقق 65%+ في محرك Alpha V1 أيضاً.'
-          : 'Rule: a close through a nearby level on >= 0.8x 20-bar volume, or pullback inside EMA trend. ⭐ V1+V2 Match filters setups also scoring >= 65% on Alpha V1.') +
+      (ar ? 'الشرط: كسر مستوى قريب من السعر بإغلاق + حجم أعلى من 1.2× متوسط 20 جلسة، أو ارتداد مع اتجاه EMA. فلتر ⭐ توافق V1+V2 يعرض الأسهم التي تحقق 65%+ في محرك Alpha V1 أيضاً.'
+          : 'Rule: a close through a nearby level on >= 1.2x 20-bar volume, or pullback inside EMA trend. ⭐ V1+V2 Match filters setups also scoring >= 65% on Alpha V1.') +
     '</div>';
   box.querySelectorAll('[data-opptf]').forEach(b => b.onclick = () => { OPPS_TF = b.getAttribute('data-opptf'); OPPS_SHOWALL = false; oppBody(); });
   const moreBtn = document.getElementById('oppsMore');
@@ -4434,14 +4437,21 @@ function versionCheck(){
   fetch('../version.json', { cache:'no-store' }).then(r => r.json()).then(v => {
     const theirs = Number(v && v.v) || 0;
     if(!(theirs > mine)) return;
+    try { if(sessionStorage.getItem('ac-ver-x') === String(theirs)) return; } catch(e){}
     if(document.getElementById('verBar')) return;
     const ar = (LANG === 'ar');
     const el = document.createElement('div');
     el.id = 'verBar';
-    el.style.cssText = 'position:fixed;inset-inline:10px;inset-block-start:calc(8px + var(--sat));z-index:9999;background:#F59E0B;color:#111;border-radius:12px;padding:9px 12px;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    /* it used to sit at the top and cover the whole header, so nothing up there could be tapped
+       until you updated: it is a toast above the nav now, with a way to put it off */
+    el.style.cssText = 'position:fixed;inset-inline:10px;inset-block-end:calc(74px + var(--sab));inset-block-start:auto;z-index:9999;background:#F59E0B;color:#111;border-radius:12px;padding:9px 12px;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)';
     el.innerHTML = '<span>' + (ar ? 'نسخة جديدة جاهزة' : 'A new version is ready') + '</span>' +
-      '<button style="background:#111;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-weight:700;font-size:12px">' + (ar ? 'حدّث الآن' : 'Update now') + '</button>';
-    el.querySelector('button').onclick = async () => {
+      '<span style="display:flex;gap:6px;flex:0 0 auto">' +
+      '<button id="verGo" style="background:#111;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-weight:700;font-size:12px">' + (ar ? 'حدّث الآن' : 'Update now') + '</button>' +
+      '<button id="verX" aria-label="' + (ar ? 'تأجيل' : 'Later') + '" style="background:rgba(0,0,0,.12);color:#111;border:0;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12px">✕</button></span>';
+    const vx = el.querySelector('#verX');
+    if(vx) vx.onclick = () => { try { sessionStorage.setItem('ac-ver-x', String(theirs)); } catch(e){} el.remove(); };
+    el.querySelector('#verGo').onclick = async () => {
       try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch(e){}
       try { const r = await navigator.serviceWorker.getRegistration(); if(r) await r.unregister(); } catch(e){}
       location.reload();
@@ -5052,7 +5062,7 @@ function screenPortfolio(){
     '<div class="dim" style="font-size:10.5px;margin:-2px 0 8px;display:flex;gap:6px;align-items:center">' +
       '<span>' + (ar ? 'آخر تحديث ' : 'Updated ') + '<span class="num">' + qs.hh + ':' + qs.mm + '</span></span>' +
       '<span style="opacity:.5">·</span><span>' + (ar ? 'الأسعار متأخرة ~١٥ دقيقة' : 'Quotes delayed ~15 min') + '</span></div>' +
-    '<div class="pf-hero">' +
+    (st.open.length ? '<div class="pf-hero">' +
       '<div class="pf-kpi full">' +
         '<span class="k">' + (ar ? 'إجمالي قيمة المحفظة' : 'Total Portfolio Value') + '</span>' +
         '<span class="v"><span class="num">' + money(st.value) + '</span> <span style="font-size:13px;font-weight:600;opacity:.75">' + egp + '</span></span>' +
@@ -5062,7 +5072,7 @@ function screenPortfolio(){
       '<div class="pf-kpi"><span class="k">' + (ar ? 'ربح اليوم' : "Today's P/L") + '</span><span class="v num ' + cls(st.day) + '">' + (st.day >= 0 ? '+' : '') + money(st.day) + '</span></div>' +
       '<div class="pf-kpi"><span class="k">' + (ar ? 'أرباح محققة' : 'Realised P/L') + '</span><span class="v num ' + cls(st.realised) + '">' + (st.realised >= 0 ? '+' : '') + money(st.realised) + '</span></div>' +
       '<div class="pf-kpi"><span class="k">' + (ar ? 'المراكز المفتوحة' : 'Open Positions') + '</span><span class="v num">' + st.open.length + '</span></div>' +
-    '</div>' +
+    '</div>' : '') +
     secHtml + pfnCard + posHtml + avgCalcHtml + closedHtml;
 
   const pfnOnBtn = document.getElementById('pfnOn');
@@ -5353,7 +5363,7 @@ function screenDividends(){
             '<span class="pill" style="font-size:9.5px;font-weight:700;padding:1px 6px;background:color-mix(in srgb,' + badgeCol + ' 18%,transparent);color:' + badgeCol + '">' + esc(badgeLbl) + '</span>' +
             (h.year ? '<span class="dim num" style="font-size:10.5px">' + h.year + '</span>' : '') +
           '</div>' +
-          '<div class="dim" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.nm) + '</div>' +
+          '<div class="dim" style="font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(x.nm) + '</div>' +
           (meta ? '<div class="dim" style="font-size:10.5px;margin-top:2px">' + esc(meta) + '</div>' : '') +
         '</div>' +
       '</a>' +
@@ -5385,6 +5395,14 @@ function screenDividends(){
 /* ============ Feature 5: Risk & Position Size Calculator ============ */
 function openRiskCalc(tk, preEntry, preSl, preTp){
   const ar = (LANG === 'ar');
+  /* opened from the menu there is no symbol yet: it takes the first name in his list, and failing
+     that the index, so the sheet never opens with four empty boxes */
+  if(!tk){
+    try {
+      const l = (typeof getList === 'function') ? getList() : [];
+      tk = (l && l.length) ? l[0] : ((S.indices && S.indices[0] && (S.indices[0].code || S.indices[0].ticker)) || 'EGX30');
+    } catch(e){ tk = 'EGX30'; }
+  }
   /* the price is not always a stock quote: an index carries `value`, a global instrument
      carries `last` under `symbol`, and the page's own live price is a real number too. 10 was
      never a price, it was a placeholder that looked like one */
@@ -9344,7 +9362,7 @@ function inflHistoryHtml(){
     '<tr><td class="num">' + latDigits(y.y) + '</td><td class="num">' + fmt(y.avg, 1) + '%</td><td class="num dim">' + latDigits(y.months) + '</td></tr>').join('');
   return '<div class="card" style="margin-block-start:12px">' +
       '<div class="charthead" style="padding:0 0 6px"><b>' + t('infl_annual_hist') + '</b>' +
-      '<span class="dim" style="font-size:var(--f11);margin-inline-start:auto">' + esc(first) + ' — ' + esc(last) + '</span></div>' +
+      '<span class="dim" style="font-size:var(--f11);margin-inline-start:auto;white-space:nowrap" dir="ltr">' + esc(latDigits(first)) + ' — ' + esc(latDigits(last)) + '</span></div>' +
       '<div id="ihYoy" style="height:200px"></div></div>' +
     '<div class="card" style="margin-block-start:12px">' +
       '<div class="charthead" style="padding:0 0 6px"><b>' + t('infl_monthly_hist') + '</b></div>' +
@@ -9901,7 +9919,7 @@ function openDrawTree(tk){
     return '<div class="dtrow' + (i === DSEL ? ' on' : '') + '" data-dtrow="' + i + '">' +
       '<span class="dtgl" style="color:' + (it.c || drawColor()) + '">' + drawGlyph(it.t) + '</span>' +
       '<span class="dttx"><b>' + esc(drawLabel(it.t)) + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</span>' +
-      '<button class="dtb" data-dtvis="' + i + '" title="' + (ar ? (it.hid ? 'إظهار' : 'إخفاء') : (it.hid ? 'Show' : 'Hide')) + '">' + (it.hid ? '◌' : '◉') + '</button>' +
+      '<button class="dtb" data-dtvis="' + i + '" aria-label="' + (ar ? (it.hid ? 'إظهار' : 'إخفاء') : (it.hid ? 'Show' : 'Hide')) + '">' + (it.hid ? '◌' : '👁') + '</button>' +
       '<button class="dtb del" data-dtdel="' + i + '" title="' + (ar ? 'حذف' : 'Delete') + '">✕</button>' +
     '</div>';
   }).join('') : '<p class="dtempty">' + (ar ? 'مفيش أي رسم على الشارت ده لسه' : 'No drawings on this chart yet') + '</p>';
@@ -9940,6 +9958,7 @@ function openDrawTree(tk){
 function drawStyleBarSync(){
   let bar = document.getElementById('drawStyleBar');
   const active = stkFsOn() && (!!DRAW_TOOL || DSEL >= 0);
+  try { document.body.classList.toggle('dsb-on', active); } catch(e){}
   if(!active){ if(bar) bar.classList.remove('on'); return; }
   if(!bar){ bar = document.createElement('div'); bar.id = 'drawStyleBar'; document.body.appendChild(bar); }
   const ar = (LANG === 'ar');
