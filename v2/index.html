@@ -449,7 +449,11 @@
   .th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 11px;
     margin-block-end:8px;margin-inline:calc(var(--cardgap,7px) - var(--pad,16px))}
   /* two thin rows of session numbers, right aligned: nothing is cut and the chart keeps the space */
-  .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:1px 0 2px;font-size:10px;color:var(--dim)}
+  /* the OHLCV line starts at the left edge and takes the whole width on one line: it used to hug
+     the right side and wrap into a second row */
+  .th-sess{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:1px 0 2px 8px;font-size:10px;color:var(--dim)}
+  .th-sess .srow{justify-content:flex-start;flex-wrap:nowrap;width:100%;overflow:hidden}
+  .th-sess .sv .num,.th-sess .sv b{unicode-bidi:isolate;direction:ltr}
   .th-sess 
 .goba-card{margin-block-start:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#101826)}
 .goba-card .gr-hd{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-block-end:8px;flex-wrap:wrap}
@@ -1158,7 +1162,8 @@
   .dtbar button{min-width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:#fff;
                 font-size:11.5px;line-height:1;cursor:pointer;padding:0 3px;flex:0 0 auto}
   .dtbar button.on{background:var(--accent)}
-  #chart{height:372px;background:transparent;border:0;border-radius:0;direction:ltr}
+  /* a 6px inset so a level label drawn at the pane's left edge is never cut at x=0 */
+  #chart{height:372px;background:transparent;border:0;border-radius:0;direction:ltr;padding-inline-start:6px;box-sizing:border-box}
   .chartwrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
   .chartwrap .mktchip{display:none}
   .fsbtn{display:none}
@@ -1371,7 +1376,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '483 · عدّاد الفرص: كل رقم في جريان معزول';
+window.__PREVIEW_ROUND__ = '484 · سطر OHLCV شمال بعرض كامل · هامش 6px للشارت';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
