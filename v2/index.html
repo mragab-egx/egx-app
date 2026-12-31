@@ -1240,7 +1240,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '368 · ساعة = ساعات الأسبوع · يوم = ٤ ساعات الشهر · أسبوع = أيام ٣ شهور';
+window.__PREVIEW_ROUND__ = '369 · قراءة الشمعة بتقول الساعة والدقيقة على الفريمات اللحظية';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6717,7 +6717,11 @@ function kcMount(bars, tk, height){
     const showBar = (d) => {
       if(!strip || !d) return;
       const dt = new Date(d.timestamp);
-      const ds = '<span class="num">' + dt.getDate() + '/' + (dt.getMonth() + 1) + '</span>';
+      /* an hourly bar that prints only its date is indistinguishable from a daily one: the
+         read-out carries the clock time whenever the series is intraday */
+      const intraBars = (data.length > 1 && (data[1].timestamp - data[0].timestamp) < 20 * 3600 * 1000);
+      const hh = String(dt.getHours()).padStart(2, '0'), mi = String(dt.getMinutes()).padStart(2, '0');
+      const ds = '<span class="num">' + dt.getDate() + '/' + (dt.getMonth() + 1) + (intraBars ? ' ' + hh + ':' + mi : '') + '</span>';
       const f = (v) => (v == null ? '—' : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)));
       const fv = (v) => (v == null ? '—' : (Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : Math.round(v).toLocaleString('en-US'))));
       const i = idxOf(d);
