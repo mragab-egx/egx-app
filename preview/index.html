@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '386 · القراءة بترجع الساعة على الفريم اللحظي والترتيب O H L C V';
+window.__PREVIEW_ROUND__ = '387 · فريم الساعة بيشتغل على المؤشرات';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6363,8 +6363,10 @@ function screenStock(tk){
   if(RNG_ORDER.indexOf(ANA.tf) < 0){ ANA.tf = '6M'; anaSet(tk, ANA); }
   /* an index obeys the range chip like everything else: silently swapping its pick for another
      range is what made an index chart open on years of history */
-  if(!sessionLive() && INTRA_TFS.indexOf(ANA.tf) >= 0){ ANA.tf = '1D'; anaSet(tk, ANA); }
-  if((idxRec || STK.isGlobal) && INTRA_TFS.indexOf(ANA.tf) >= 0){ ANA.tf = '1D'; anaSet(tk, ANA); }
+  /* an hourly pick survives a closed session and an index page: the series exists, so the
+     frame shows real hours instead of being swapped for daily bars behind the user's back.
+     Only the fifteen- and thirty-minute frames, which no index has, fall back to daily. */
+  if((idxRec || STK.isGlobal) && (ANA.tf === '15' || ANA.tf === '30')){ ANA.tf = '1D'; anaSet(tk, ANA); }
   const nm = (idxRec && IDX_NAME[tk]) ? (LANG === 'ar' ? IDX_NAME[tk][0] : IDX_NAME[tk][1]) : (LANG === 'ar' ? sym.name_ar : sym.name_en);
   const prevClose = (q.last != null && q.change_pct != null) ? q.last / (1 + q.change_pct / 100) : null;
   const diff = prevClose != null ? (q.last - prevClose) : null;
@@ -7423,13 +7425,13 @@ async function drawStock(tk, keepRange){
   dailyBars.forEach((b, i) => { b.lastI = i; });
   KC_LAST_SESSION = dailyBars.length ? dailyBars[dailyBars.length - 1].time : null;
   let bars, indBars = dailyBars, intraday = false, intraFallback = false;
-  /* an index and a global instrument have no hourly series at all: the hourly chips fall back to
-     daily, and the chart says so in one line instead of pretending it drew hours */
+  /* a global instrument has no hourly series: its hourly chips fall back to daily and the chart
+     says so in one line. An index has one now (data/i/EGX30_h1.json), so it draws real hours. */
   const wantHourlyChip = (ANA.tf === '1D' || ANA.tf === '1W');
   /* the advanced chart uses the same chips, so it has to honour the same interval: an hourly
      chip there used to draw daily candles because this whole path was skipped in pro mode */
   const wantSimpleIntra = (!STK.isIdx && !GOPEN && ANA.tf === '1D');
-  if((rng.intra || wantSimpleIntra) && !STK.isIdx && !GOPEN){
+  if((rng.intra || wantSimpleIntra) && !GOPEN){
     const intraKey = wantSimpleIntra ? 'h1' : ((srcKey === '60' || srcKey === '240') ? 'h1' : 'm15');
     const fetchTf = (intraKey === 'h1') ? '60' : '15';
     let iraw = STK.cache['intra_' + intraKey];
@@ -9673,9 +9675,9 @@ function aggNumeric(bars, agg){
 function rngBarHtml(){
   const activeRng = RNG_ORDER.indexOf(ANA.tf) >= 0 ? ANA.tf : '6M';
   let chips = '';
-  /* an index has no intraday series of its own: offering «ساعة» only draws daily candles under
-     an hourly label, so the row is daily-and-up for indices and global instruments */
-  const rngOrder = (STK && (STK.isIdx || STK.isGlobal)) ? RNG_ORDER.filter(k => k !== '60') : RNG_ORDER;
+  /* an index carries its own hourly series now, so «ساعة» stays on its row; a global
+     instrument still has no intraday file, so the chip stays off there */
+  const rngOrder = (STK && STK.isGlobal) ? RNG_ORDER.filter(k => k !== '60') : RNG_ORDER;
   rngOrder.forEach(k => {
     chips += '<button class="tf' + (activeRng === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) + '</button>';
   });
