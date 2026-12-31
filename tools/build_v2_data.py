@@ -79,27 +79,38 @@ def sane_change(tk, last, prev):
         return None
     return chg
 
+# Two things the raw feed cannot know: a reference price that has to be restated after a
+# corporate action (a rights issue moves the price without anyone losing money), and a name that
+# trades off the main board. Both are recorded by hand, with the reason, in one file.
+try:
+    OVR = json.load(open(os.path.join(ROOT, 'data', 'egx', 'ref_override.json')))
+except Exception:
+    OVR = {}
+
 symbols, quotes = [], []
 for s in STOCKS:
     sid = s['id']
     it = items.get(sid) or {}
     lb = last_bar(sid)
     stale = bool(lb and lb < sess.isoformat())
+    _ov = OVR.get(sid) or {}
     symbols.append({
         'ticker': sid,
         'name_ar': s.get('name_ar') or s.get('name') or sid,   # Arabic from symbols.json, English fallback
         'name_en': s.get('name') or sid,
         'sector': None,
         'disclosures_count': 0,
-        'status': 'suspended' if (it.get('n') or 0) < 2 else 'active',
+        'status': _ov.get('status') or ('suspended' if (it.get('n') or 0) < 2 else 'active'),
+        'note_ar': _ov.get('note_ar'),
+        'note_en': _ov.get('note_en'),
         'last_trade': lb,
     })
     _vol = last_bar_vol(sid)
     quotes.append({
         'ticker': sid,
         'last': it.get('last'),
-        'prev_close': it.get('prev'),
-        'change_pct': sane_change(sid, it.get('last'), it.get('prev')),
+        'prev_close': (_ov.get('ref') if _ov.get('ref') else it.get('prev')),
+        'change_pct': sane_change(sid, it.get('last'), (_ov.get('ref') if _ov.get('ref') else it.get('prev'))),
         'volume': _vol,
         'value': (round(_vol * it['last'], 2) if (_vol is not None and it.get('last') is not None) else None),
         'bars': it.get('n') or 0,

@@ -1,0 +1,12 @@
+{
+  "ELEC": {
+    "ref": 0.89,
+    "note_ar": "المرجع معدّل بعد زيادة رأس المال — آخر يوم أحقية 29/12/2026",
+    "note_en": "Reference adjusted for the rights issue — last entitlement 29/12/2026"
+  },
+  "EITP": {
+    "status": "otc",
+    "note_ar": "خارج المقصورة — مشطوب 11/10/2020 وبيتداول خارج المقصورة",
+    "note_en": "Off-market — delisted 11/10/2020, trades OTC"
+  }
+}
