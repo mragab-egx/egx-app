@@ -87,7 +87,10 @@ def pack(rows, tf):
     if len(rows) < 60:
         return None
     last = rows[-1]
-    avg20 = sum(vols[-21:-1]) / 20 if len(vols) > 21 else 0
+    # a zero-volume session is a hole in the data, not a quiet day: counting it in the average
+    # drags the baseline down and inflates every ratio, so a 2x day can read as 20x
+    hist = [v for v in vols[-41:-1] if v > 0][-20:]
+    avg20 = (sum(hist) / len(hist)) if hist else 0
     vr = (vols[-1] / avg20) if avg20 > 0 else 0
     hi, lo = levels(rows)
     sh, sl = swings(rows)
@@ -116,12 +119,14 @@ def reason_and_plan(s):
         best = ("breakout",
                 "كسر قمة %s بحجم %s× المتوسط" % (fmt(lvl_res), fmt(s["vr"])),
                 "Broke %s high · %s× avg volume" % (fmt(lvl_res), fmt(s["vr"])),
-                c * 0.99, c * 1.01, min(lvl_res * 0.985, c * 0.97), c + (c - lvl_res) * 1.6 + (lvl_res * 0.02))
+                lvl_res, max(lvl_res * 1.005, c * 1.01), min(lvl_res * 0.985, c * 0.97),
+                c + (c - lvl_res) * 1.6 + (lvl_res * 0.02))
     elif lvl_sup and c < lvl_sup and vol_ok:
         best = ("breakdown",
                 "كسر دعم %s بحجم %s× المتوسط" % (fmt(lvl_sup), fmt(s["vr"])),
                 "Lost %s support · %s× avg volume" % (fmt(lvl_sup), fmt(s["vr"])),
-                c * 0.99, c * 1.01, max(lvl_sup * 1.015, c * 1.03), c - (lvl_sup - c) * 1.6 - (lvl_sup * 0.02))
+                min(c * 0.99, lvl_sup * 0.995), lvl_sup, max(lvl_sup * 1.015, c * 1.03),
+                c - (lvl_sup - c) * 1.6 - (lvl_sup * 0.02))
     if best is None and vol_ok and s["ema50"] and s["ema200"]:
         if c > s["ema50"] > s["ema200"] and c <= s["ema50"] * 1.03 and s["rsi"] and 40 <= s["rsi"] <= 62:
             best = ("pullback",
@@ -134,6 +139,25 @@ def reason_and_plan(s):
                     "Below EMA 50 %s in a downtrend" % fmt(s["ema50"]),
                     c * 0.99, c * 1.01, max(s["ema50"] * 1.02, c * 1.03), c * 0.95)
     return best
+
+
+def targets_for(typ, emid, stop, first):
+    """Up to three targets for a setup, each one further out than the last.
+    The first is the level the setup itself points at; the rest are the same risk taken two and
+    three times, which is how a target is measured once the first one is passed. A setup with a
+    first target already past the third multiple simply carries fewer targets."""
+    up = typ in ("breakout", "pullback")
+    risk = abs(emid - stop)
+    out = [round(first, 4)]
+    if risk <= 0:
+        return out
+    for mult in (2.0, 3.0):
+        lv = emid + (risk * mult if up else -risk * mult)
+        if (up and lv > out[-1]) or ((not up) and lv < out[-1]):
+            out.append(round(lv, 4))
+        if len(out) == 3:
+            break
+    return out[:3]
 
 
 def fmt(v):
@@ -334,6 +358,11 @@ def main():
             if not hit:
                 continue
             typ, why_ar, why_en, elo, ehi, stop, tgt = hit
+            # the entry zone starts where the setup was decided: a breakout is entered from the
+            # level it broke, a breakdown from the support it lost, not from a fixed 1% around
+            # the close that can sit above the level the reason line names
+            if elo > ehi:
+                elo, ehi = ehi, elo
             # keep the plan inside a range a person would actually trade: stop within 8%, target within 12%
             if typ in ("breakout", "pullback"):
                 stop = max(stop, s["close"] * 0.92)
@@ -348,6 +377,7 @@ def main():
                 "level": round(s["swingH"] if typ == "breakout" else (s["swingL"] if typ == "breakdown" else s["ema50"]), 4),
                 "vol_ratio": round(s["vr"], 2), "rsi": round(s["rsi"], 1) if s["rsi"] else None,
                 "entry": [round(elo, 4), round(ehi, 4)], "stop": round(stop, 4), "target": round(tgt, 4),
+                "targets": targets_for(typ, (elo + ehi) / 2.0, stop, tgt),
                 "value": int(value_today),
                 "date": TODAY,
                 "score": round(min(s["vr"], 3.0) * 1.2 + (1.4 if tf == "D" else 0.7), 2),
