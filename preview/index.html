@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '433 · الكريبتو لحظي من CoinGecko كل دقيقة';
+window.__PREVIEW_ROUND__ = '434 · مصدر الكريبتو بيتغيّر مع الرقم اللحظي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -13430,6 +13430,9 @@ Promise.race([loadData(), new Promise(r => setTimeout(r, 6000))]).then(() => {
             ce.className = 'th-chg ' + cls(pc);
             ce.innerHTML = '<span class="num">' + (pc > 0 ? '↗' : (pc < 0 ? '↙' : '→')) + ' ' + pct(pc) + '</span>';
           }
+          /* the source line has to say where this number came from the moment it changes */
+          const se = document.querySelector('.gsrc');
+          if(se) se.innerHTML = (LANG === 'ar' ? 'المصدر: CoinGecko (لحظي) · التغير على الإغلاق السابق' : 'Source: CoinGecko (live) · change vs previous close');
         }
         if(/^#\/global/.test(location.hash)) { try { screenGlobal(); } catch(e){} }
       } catch(e){}
