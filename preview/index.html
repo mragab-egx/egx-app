@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '394 · عرض محور السعر واحد في كل النوافذ';
+window.__PREVIEW_ROUND__ = '395 · الأدوات على الشريط الجانبي بس، ومفيش شريط أفقي';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8297,7 +8297,9 @@ function stkSetFs(on, tk, noPush){
     } catch(e){}
     if(!STK.simpleTf) STK.simpleTf = ANA.tf;
     document.body.classList.add('chartfs');
-    try { const bar = document.getElementById('dtbar'); if(bar && localStorage.getItem('ac-dtbar') !== '0'){ bar.classList.add('on'); document.body.classList.add('dt-open'); } } catch(e){}
+    /* the quick bar is gone: the tools live on the vertical rail and the favourites float in
+       their own draggable strip, so nothing opens a horizontal toolbar over the chart */
+    try { const bar = document.getElementById('dtbar'); if(bar) bar.classList.remove('on'); document.body.classList.remove('dt-open'); } catch(e){}
     if(!noPush){ try { history.pushState({ chartfs:1 }, ''); } catch(e){} }
   } else {
     document.body.classList.remove('chartfs');
@@ -13186,8 +13188,6 @@ function fsRailBuild(tk){
   h += fly('risk', 'meas', (ar ? 'صفقات شراء/بيع وقياس' : 'Long/Short & Risk'));
   h += fly('shape', 'rect', (ar ? 'أشكال ورسم حر' : 'Shapes & Brush'));
   h += fly('annot', 'txt', (ar ? 'تعليقات وأسهم' : 'Annotations'));
-  const barEl = document.getElementById('dtbar');
-  h += '<button data-fsbar="1" class="' + (barEl && barEl.classList.contains('on') ? 'on' : '') + '" title="' + (ar ? 'الشريط السريع' : 'Quick bar') + '">' + fsvg('dmod') + '</button>';
   h += '<div class="sep"></div>';
   h += fly('zoom', 'zoom', (ar ? 'تكبير' : 'Zoom'));
   h += '<button data-fstog="magnet" class="' + (st.magnet ? 'on' : '') + '" title="' + (ar ? 'مغناطيس الشموع' : 'Magnet') + '">' + fsvg('mag') + '</button>';
