@@ -253,6 +253,9 @@
   .minerow .mr-logo>*{width:38px;height:38px}
   .minerow .mr-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
   .minerow .mr-tk{font-weight:800;font-size:13.5px;letter-spacing:.2px}
+  /* the code is Latin but it belongs to the Arabic line: right-align it in RTL so it sits directly
+     above the name instead of drifting to the price side */
+  html[dir="rtl"] .minerow .mr-tk{text-align:right}
   .minerow .mr-nm{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .minerow .mr-num{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:end}
   .minerow .mr-px{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
@@ -1233,7 +1236,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '364 · كل القوايم بشكل «قائمتي»: الاسم العربي على عرض الصف كله';
+window.__PREVIEW_ROUND__ = '365 · الكود فوق الاسم في كل القوايم — مفيش فراغ في نص الصف';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
