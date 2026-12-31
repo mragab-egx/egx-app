@@ -1243,7 +1243,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '378 · قايمة واحدة 74px في كل التطبيق، والـ⚡ بقى في الهيدر وجنب تبويب الفرص';
+window.__PREVIEW_ROUND__ = '379 · التحليل بيسمّي الفريم اللي اختاره، وخطة الصفقة على اليومي أو الساعة بس';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6048,7 +6048,7 @@ async function shalCardInto(hostId, tk){
     host.insertAdjacentHTML('beforeend',
       '<div class="goba-card" id="shalCard">' +
         '<div class="gr-hd"><span class="gr-name">Alpha Analyze V1</span><span class="gr-state ' + cls + '">' + pct.toFixed(1) + '%</span>' +
-        '<span class="gr-tf">' + (ar ? 'يومي' : 'Daily') + ' · ' + (r.cnt != null ? r.cnt : 0) + '/9 · ' + (r.date || '') + '</span></div>' +
+        '<span class="gr-tf">' + anaFrameName() + ' · ' + (r.cnt != null ? r.cnt : 0) + '/9 · ' + (r.date || '') + '</span></div>' +
         '<div class="shal-grid">' + conds + '</div>' +
         (r.verdict ? '<div class="gr-line"><b>' + (ar ? 'الحكم ' : 'Verdict ') + esc(r.verdict) + '</b></div>' : '') +
         (f.length ? '<div class="gr-facts">' + f.map(x => '<span>' + x + '</span>').join('') + '</div>' : '') +
@@ -6076,7 +6076,9 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
     }
   }
   const tfN = gobaNormTf(tf);
-  const tfc = gobaTfName(tfN);
+  /* the reader shows the frame the user is looking at, not the bar resolution behind it:
+     «٥ سنة» is drawn from daily bars but it is not a daily read */
+  const tfc = anaFrameName();
   const cur = gobaState(bars);
   const last = bars[bars.length - 1].close;
   /* the frame above the one on screen decides whether the signal is with or against the tide */
@@ -6143,21 +6145,30 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   let plan = '';
   /* a plain space before the tag is swallowed between an LTR number and an RTL bracket, so the
      gap comes from a margin and the tag is its own isolated run */
+  const planFrameOk = (ANA.tf === '1D' || ANA.tf === '60');
   const tfTag = '<span class="dim tf-tag" style="font-size:10px;margin-inline-start:4px;unicode-bidi:isolate">(' + tfc + ')</span>';
-  if(cur.state === 'up' && cur.lastH != null){
+  /* a trade plan belongs to a trading frame: daily or hourly. On a weekly, monthly or multi-year
+     view the card shows direction and structure only — no entry, no stop, no target */
+  if(!planFrameOk){
+    plan = '<div class="gr-line dim">' + (ar ? ('الفريم ده (' + tfc + ') للاتجاه والهيكل بس — خطة الصفقة بتتحسب على اليومي أو الساعة')
+                                               : ('This ' + tfc + ' view is for direction and structure only — a trade plan is computed on the daily or hourly frame')) + '</div>';
+  } else if(cur.state === 'up' && cur.lastH != null){
     const lvl = cur.lastH;
     const lo = lvl * 0.99, hiP = lvl * 1.01;
-    const stop = Math.min(cur.lastL != null ? cur.lastL : lo * 0.995, lo) * 0.998;
+    /* the stop sits just under the level being traded, not at a swing low from months ago */
+    const structStop = (cur.lastL != null && cur.lastL > lo * 0.85) ? cur.lastL : null;
+    const stop = (structStop != null ? Math.min(structStop, lo) : lo) * 0.995;
     let tgt = res.length ? res[0] : null;
     if(tgt != null && tgt < hiP * 1.004) tgt = res.length > 1 ? res[1] : null;
     /* when price is still under the zone it is not an entry yet: it is the breakout level to wait for */
     const above = (last < lo);
-    plan = '<div class="gr-line"><b>' + (ar ? (above ? 'منطقة اختراق ' : 'منطقة الدخول ') : (above ? 'Breakout zone ' : 'Entry zone ')) + fmt(lo) + ' – ' + fmt(hiP) + '</b>' + tfTag + '</div>' +
-      (above ? '<div class="gr-line dim">' + (ar ? 'السعر دلوقتي ' : 'Price now ') + fmt(last) + (ar ? ' تحت المنطقة — الشرط إغلاق فوق ' : ' below the zone — needs a close above ') + fmt(lvl) + tfTag + '</div>' : '') +
-      '<div class="gr-line">' + (ar ? 'الوقف تحت الخط المكسور ' : 'Stop under the broken line ') + fmt(stop) + tfTag + '</div>' +
-      (tgt != null
-        ? '<div class="gr-line">' + (ar ? 'أول هدف ' : 'First target ') + fmt(tgt) + ' — ' + (ar ? 'أقرب مقاومة' : 'nearest resistance') + tfTag + '</div>'
-        : '<div class="gr-line dim">' + (ar ? 'مفيش مقاومة واضحة فوق السعر على الفريم ده — الهدف يتحدد بعد أول قمة جديدة' : 'No clear resistance above on this frame yet') + tfTag + '</div>');
+    /* no resistance above the price means no breakout zone to publish: the levels would be invented */
+    plan = (tgt == null)
+      ? '<div class="gr-line dim">' + (ar ? 'مفيش مقاومة واضحة فوق السعر على الفريم ده — مفيش خطة لحد ما تتكوّن أول قمة جديدة' : 'No clear resistance above on this frame yet — no plan until a new swing high forms') + tfTag + '</div>'
+      : '<div class="gr-line"><b>' + (ar ? (above ? 'منطقة اختراق ' : 'منطقة الدخول ') : (above ? 'Breakout zone ' : 'Entry zone ')) + fmt(lo) + ' – ' + fmt(hiP) + '</b>' + tfTag + '</div>' +
+        (above ? '<div class="gr-line dim">' + (ar ? 'السعر دلوقتي ' : 'Price now ') + fmt(last) + (ar ? ' تحت المنطقة — الشرط إغلاق فوق ' : ' below the zone — needs a close above ') + fmt(lvl) + tfTag + '</div>' : '') +
+        '<div class="gr-line">' + (ar ? 'الوقف تحت الخط المكسور ' : 'Stop under the broken line ') + fmt(stop) + tfTag + '</div>' +
+        '<div class="gr-line">' + (ar ? 'أول هدف ' : 'First target ') + fmt(tgt) + ' — ' + (ar ? 'أقرب مقاومة' : 'nearest resistance') + tfTag + '</div>';
   } else if(cur.state === 'down'){
     plan = '<div class="gr-line">' + (ar ? 'مفيش دخول شراء — الهيكل هابط على ' + tfc : 'No long setup — structure is down on ' + tfc) + '</div>' +
       (cur.lastH != null ? '<div class="gr-line">' + (ar ? 'الإشارة بتتقلب بإغلاق فوق قمة الهيكل ' : 'Flips on a close above the swing high ') + fmt(cur.lastH) + tfTag + '</div>' : '');
@@ -9563,6 +9574,8 @@ const RNG_EN = { '60':'1H', '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'Y
 const RNG_ORDER = ['60','1D','1W','1M','6M','1Y','5Y'];
 const INTRA_TFS = ['15','30','60','240'];   /* frames whose last bar is a session bar, not the day's close */
 function rngLabel(k){ if(k === '15') return t('rng_15m'); return (LANG === 'ar' ? RNG_AR[k] : RNG_EN[k]) || k; }
+/* the name of the frame the reader is actually looking at, for every label in the analysis */
+function anaFrameName(){ return rngLabel((typeof ANA !== 'undefined' && ANA && ANA.tf) ? ANA.tf : '1D'); }
 function msOf(t){ return (typeof t === 'number') ? t * 1000 : Date.parse(t + 'T00:00:00Z'); }
 function sliceRange(bars, r){
   if(!bars || !bars.length) return bars || [];
