@@ -1399,7 +1399,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '494 · شيلنا مربعات الفريمات · الشارت بيعرض آخر سعر بس · الفريمات صف واحد';
+window.__PREVIEW_ROUND__ = '495 · قراية المؤشرات فوق الشارت · شريط الأدوات على الحرف';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8984,7 +8984,8 @@ const FS_ICON_OPEN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none
 const FS_ICON_CLOSE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>';
 function stkFsMark(){ const b = document.getElementById('fsBtn'); if(b) b.innerHTML = stkFsOn() ? FS_ICON_CLOSE : FS_ICON_OPEN;
   /* the pro chart is the screen he reads for minutes: keep it awake while it is open */
-  try { wakeLockSync(); } catch(e){} }
+  try { wakeLockSync(); } catch(e){}
+  try { requestAnimationFrame(fsLegendPlace); setTimeout(fsLegendPlace, 260); } catch(e){} }
 function stkSetFs(on, tk, noPush){
   if(on === stkFsOn()) return;
   if(on){
@@ -9016,6 +9017,21 @@ function stkSetFs(on, tk, noPush){
   try { fsWorkspace(t); } catch(e){}
   if(t){ requestAnimationFrame(() => { if(t === STK.tk) drawStock(t, false); }); }
 }
+/* the indicator read-out belongs at the top of the chart, not floating over the candles: its
+   box is positioned against a column that starts below the toolbar row, so it is placed here */
+function fsLegendPlace(){
+  try{
+    const leg = document.getElementById('legend');
+    if(!leg) return;
+    if(!stkFsOn()){ leg.style.top = ''; return; }
+    const wrap = document.querySelector('body.chartfs .chartwrap');
+    const row = document.getElementById('fstop') || document.querySelector('body.chartfs .rngrow');
+    if(!wrap) return;
+    const wt = wrap.getBoundingClientRect().top;
+    const rb = row ? row.getBoundingClientRect().bottom : wt;
+    leg.style.top = Math.max(2, Math.round(rb - wt + 4)) + 'px';
+  }catch(e){}
+}
 function fsClampFavBar(){
   const bar = document.getElementById('fsFavBar');
   if(!bar || !stkFsOn()) return;
@@ -9025,7 +9041,13 @@ function fsClampFavBar(){
     const isLandCompact = (window.innerHeight <= 560);
     const minTop = isLandCompact ? 72 : 92;
     const maxTop = isLandCompact ? Math.max(minTop, 118) : Math.max(minTop, window.innerHeight - (bar.offsetHeight || 40) - 8);
-    bar.style.left = Math.min(Math.max(8, x), Math.max(8, window.innerWidth - (bar.offsetWidth || 120) - 8)) + 'px';
+    const bw = bar.offsetWidth || 120;
+    const rightEdge = Math.max(8, window.innerWidth - bw - 8);
+    let nx = Math.min(Math.max(8, x), rightEdge);
+    /* a bar parked over the middle of the candles covers them: it keeps to an edge */
+    const mid = window.innerWidth / 2;
+    if(nx + bw / 2 > mid - 20 && nx + bw / 2 < mid + 20) nx = rightEdge;
+    bar.style.left = nx + 'px';
     bar.style.top = Math.min(Math.max(minTop, y), maxTop) + 'px';
   }
 }
