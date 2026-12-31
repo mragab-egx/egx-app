@@ -1245,7 +1245,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '381 · سطر تاني تحت كل تبويب في الشريط السفلي';
+window.__PREVIEW_ROUND__ = '382 · صندوق القراءة بيرجع لآخر شمعة وبيتخطى الشمعات الناقصة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6845,8 +6845,18 @@ function kcMount(bars, tk, height){
       } catch(err){}
     }, { passive: true });
     host.__kcctx = { data: data, show: showBar, idx: idxOf };
-    /* before he touches anything the line shows the last candle, so it is never an empty hint */
-    try { if(data.length) showBar(data[data.length - 1]); } catch(e){}
+    /* a bar with open = high = low = close is a data gap, not a candle: the read-out skips it */
+    const lastRealBar = () => {
+      let i = data.length - 1;
+      while(i > 0){
+        const b = data[i];
+        if(!(b.open != null && b.open === b.high && b.high === b.low && b.low === b.close)) break;
+        i--;
+      }
+      return data[i];
+    };
+    /* before he touches anything the line shows the last real candle, so it is never an empty hint */
+    try { const lb = lastRealBar(); if(lb) showBar(lb); } catch(e){}
     /* Two fingers measure a range: the same gesture the SVG chart had, now on the engine.
        A two-finger tap that does not move picks two candles and prints the range between them;
        moving the fingers apart or together stays a pinch zoom, which the engine owns. */
@@ -6907,8 +6917,14 @@ function kcMount(bars, tk, height){
           if(b && ctx().show) ctx().show(b);
         }
       }, { passive: true, capture: true });
+      /* lifting one finger puts the read-out back on the last real candle: it used to stay on
+         whatever bar was last touched, which is how a 23/12 candle kept showing on 30/12 */
       host.addEventListener('touchend', (e) => {
-        if(!tf2) return;
+        if(!tf2){
+          const c2 = ctx();
+          try { const lb2 = lastRealBar(); if(lb2 && c2.show) c2.show(lb2); } catch(err){}
+          return;
+        }
         if(e.touches && e.touches.length !== 0) return;
         tf2 = false;
         if(pinched) return;                       /* a pinch is a zoom, not a measure */
