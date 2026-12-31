@@ -1280,7 +1280,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '415 · رقم الكارت منسّق زي البلوك';
+window.__PREVIEW_ROUND__ = '416 · آخر جلسة بدل النهاردة · ساعة واحدة للتحديث · فيد النهاردة لسه';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2021,7 +2021,7 @@ function liveLabel(){
   const tail = lv ? ' · ' + lv : '';
   if(d && d === today) return (LANG === 'ar' ? 'بيانات جلسة ' + d : 'Session ' + d + ' data') + tail;
   if(!d) return (LANG === 'ar' ? 'الجلسة مفتوحة' : 'Market open') + tail;
-  return (LANG === 'ar' ? 'الجلسة مفتوحة · البيانات من ' + d : 'Market open · data from ' + d) + tail;
+  return (LANG === 'ar' ? 'الجلسة مفتوحة · بيانات ' + d + ' · فيد النهاردة لسه' : 'Market open · ' + d + ' data · today\'s feed not in yet') + tail;
 }
 /* the chip that sits next to Analyze: two short lines, right aligned, never a full-width bar */
 function pillLabel(){
@@ -2666,7 +2666,8 @@ function pfDelPos(id){
 }
 function quotesStamp(){
   const m = S.meta || {};
-  const raw = m.updated_at || m.updated || m.generated_at || m.ts || null;
+  /* one clock for the whole app: the file's own fetch stamp, never the device's clock */
+  const raw = m.last_update || m.updated_at || m.updated || m.generated_at || m.ts || null;
   let dt = null;
   try { dt = raw ? new Date(raw) : new Date(); } catch(e){ dt = new Date(); }
   if(!dt || isNaN(dt.getTime())) dt = new Date();
@@ -3587,10 +3588,15 @@ function liquidityCardHtml(){
     ? '<span style="color:var(--up);display:inline-flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span>' + liveLabel() + '</span>'
     : '<span style="display:inline-flex;align-items:center;gap:4px">' + moonSvg + ' ' + t('mkt_closed') + '</span>';
   const dtTxt = fmtSessDateLong(liq.date || (S.meta && S.meta.session_date));
+  /* the card may not say "today" over a session that ended yesterday */
+  const sessIso = String((liq.date || (S.meta && S.meta.session_date)) || '');
+  const nowD = new Date();
+  const todayIso = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+  const ttlTxt = (sessIso && sessIso.slice(0, 10) !== todayIso) ? (LANG === 'ar' ? 'آخر جلسة' : 'Last session') : t('egx_today');
   return '<div class="liqcard" id="mktLiq">' +
     '<div class="liq-hd">' +
       '<div>' +
-        '<div class="liq-ttl">' + t('egx_today') + '</div>' +
+        '<div class="liq-ttl">' + ttlTxt + '</div>' +
         '<div class="liq-sub"><span>' + dtTxt + '</span><span>·</span>' + stHtml + '</div>' +
       '</div>' +
       '<a class="liq-all" href="#/overview">' + t('view_all') + '</a>' +
