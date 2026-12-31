@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '517';
+window.__PREVIEW_ROUND__ = '518';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8835,7 +8835,8 @@ async function drawStock(tk, keepRange){
         }
         if(cPts.length >= 2){
           try { main.priceScale('right').applyOptions({ mode: 2 }); } catch(e){}
-          try { cs.applyOptions({ priceLineVisible: false }); } catch(e){}
+          /* the percentage scale owns the axis: no price label sitting on it as if it were a % */
+          try { cs.applyOptions({ priceLineVisible: false, lastValueVisible: false }); } catch(e){}
           const cSer = addSeriesCompat(main, 'LineSeries', { color:'#38BDF8', lineWidth:2, priceLineVisible:false, lastValueVisible:true });
           cSer.setData(cPts);
           const win = Math.min(cPts.length, (STK && STK.defWin) ? STK.defWin : 120);
