@@ -898,8 +898,13 @@
   #legend .lgi{pointer-events:auto;cursor:pointer}
   #legend .lgfoot{margin-block-start:4px;display:flex;direction:ltr;justify-content:flex-start}
   /* a 34x32 target: the button that puts the block away has to be easy to hit with a thumb */
-  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:3px;width:34px;height:32px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(20,22,28,.85);color:#fff;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
-  #legend .legtog .lgdot{width:5px;height:5px;border-radius:50%;display:block}
+  /* put away, the block is one small round tool button: a dot per running indicator, then the
+     chevron — no empty square, and the same spot whatever the frame or the tool */
+  #legend .legtog{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:1px;width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(20,22,28,.72);color:#fff;font:inherit;font-size:9px;font-weight:700;line-height:1;cursor:pointer}
+  #legend .legtog .lgdot{width:4px;height:4px;border-radius:50%;display:block;flex:0 0 auto}
+  #legend.collapsed{background:transparent;border:0;padding:0;top:8px;left:8px}
+  #legend.collapsed .lgfoot{margin:0}
+  html[data-theme="light"] #legend .legtog{background:rgba(255,255,255,.9);color:#14161A;border-color:rgba(0,0,0,.18)}
   #legend .legtog::after{content:'';position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px}
   #legend.collapsed #legRows{display:none}
   #legend.collapsed .lgtop{display:none}
@@ -1321,7 +1326,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '459 · سهم الليجند بيفتح ويقفل وبيعرض نقط المؤشرات';
+window.__PREVIEW_ROUND__ = '460 · زر الليجند المقفول بقى زر دائري صغير في ركن الشارت';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
