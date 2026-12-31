@@ -1003,9 +1003,11 @@
   #drawStyleBar .ds-del{color:#F87171;border-color:rgba(248,113,113,.35)}
   #drawStyleBar .ds-hint{font-size:10px;color:#93C5FD;font-weight:700;white-space:nowrap;padding-inline:3px}
 
-  #fsfly{position:fixed;z-index:335;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;
-    display:flex;flex-direction:column;gap:2px;min-width:196px;max-height:70dvh;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,.6)}
-  #fsfly button{display:flex;gap:8px;align-items:center;padding:8px 9px;border-radius:7px;border:0;background:transparent;color:var(--text);font-size:12px;width:100%;cursor:pointer;text-align:start}
+  /* the flyout covered half the chart: it is a compact list with its own way out, not a panel */
+  #fsfly{position:fixed;z-index:335;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:4px;
+    display:flex;flex-direction:column;gap:1px;min-width:150px;max-width:200px;max-height:52dvh;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+  #fsfly button{display:flex;gap:6px;align-items:center;padding:6px 7px;border-radius:6px;border:0;background:transparent;color:var(--text);font-size:11.5px;width:100%;cursor:pointer;text-align:start}
+  #fsfly button.flyx{color:#F87171;font-weight:700;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-block-end:2px}
   #fsfly button.on{background:var(--accent);color:#fff}
   #fsfly .mv{margin-inline-start:auto;opacity:.75;font-size:14px;padding:0 4px}
   #fsfly .mv.starred{color:#FACC15;opacity:1}
@@ -1299,7 +1301,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '448 · كارت الأصل بعرض الشاشة · من غير «مؤشر»';
+window.__PREVIEW_ROUND__ = '449 · قايمة الأدوات بتتقفل بـ× أو لمسة برّه · كارت الأصل بعرض الشاشة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -13636,6 +13638,17 @@ function fsTfAvail(tk){
   });
 }
 function fsCloseFly(){ const f = document.getElementById('fsfly'); if(f) f.remove(); }
+/* the chart canvas swallows clicks, so the outside tap is caught in the capture phase: a flyout
+   that cannot be closed is a trap, and this one is closed three ways — the × row, a tap outside,
+   and the Escape key */
+document.addEventListener('pointerdown', e => {
+  const f = document.getElementById('fsfly');
+  if(!f) return;
+  if(f.contains(e.target)) return;
+  if(e.target.closest && (e.target.closest('#fsrail') || e.target.closest('#fstop'))) return;
+  fsCloseFly();
+}, true);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') fsCloseFly(); });
 document.addEventListener('click', e => {
   const f = document.getElementById('fsfly');
   if(f && !f.contains(e.target) && !(e.target.closest && (e.target.closest('#fsrail') || e.target.closest('#fstop')))) fsCloseFly();
@@ -13648,11 +13661,14 @@ function fsFly(anchor, items, onPick, onStar){
   const leftPos = Math.min(Math.max(8, r.right + 6), window.innerWidth - 190);
   box.style.left = leftPos + 'px';
   box.style.top = Math.min(Math.max(52, r.top), window.innerHeight - 30 - items.length * 38) + 'px';
-  box.innerHTML = items.map(it => '<button data-fs="' + it[0] + '"' + (it[3] ? ' class="on"' : '') + '>' +
+  box.innerHTML = '<button class="flyx" data-fsx="1">× ' + (LANG === 'ar' ? 'إغلاق' : 'Close') + '</button>' +
+    items.map(it => '<button data-fs="' + it[0] + '"' + (it[3] ? ' class="on"' : '') + '>' +
     '<span>' + it[1] + '</span><span>' + it[2] + '</span>' +
     (it[4] ? '<span class="mv' + (it[5] ? ' starred' : '') + '" data-fstar="' + it[0] + '">' + it[4] + '</span>' : '') +
     '</button>').join('');
   document.body.appendChild(box);
+  const xb = box.querySelector('[data-fsx]');
+  if(xb) xb.onclick = ev => { ev.stopPropagation(); fsCloseFly(); };
   box.querySelectorAll('[data-fstar]').forEach(st => st.onclick = ev => {
     ev.stopPropagation();
     if(!onStar) return;
