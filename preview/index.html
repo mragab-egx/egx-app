@@ -1267,7 +1267,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '409 · الإغلاق المكمّل من سلسلتنا معلّم بنجمة';
+window.__PREVIEW_ROUND__ = '410 · مرجع معاد التقويم = رقم واحد في كل شاشة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1447,6 +1447,17 @@ const CT_KEY = 'ac-ctype';
 const CT_LIST = [['candles','ct_candles','g_candles'],['bars','ct_bars','g_candles'],['hollow','ct_hollow','g_candles'],['volcandles','ct_volcandles','g_candles'],
                  ['line','ct_line','g_lines'],['linemark','ct_linemark','g_lines'],['stepline','ct_stepline','g_lines'],
                  ['area','ct_area','g_area']];
+/* one authority for a restated reference: a rights issue or a split moves the price without
+   anyone losing money, so the change must come from the reference in the file and never from
+   the series, which still carries the pre-adjustment closes. Every screen reads the change
+   through this, so there is one number per stock. */
+function qChg(q){
+  if(!q) return null;
+  if(q.ref_restated && q.prev_close != null && q.last != null){
+    return Math.round((q.last / q.prev_close - 1) * 10000) / 100;
+  }
+  return (q.change_pct == null) ? null : q.change_pct;
+}
 function ctype(){ try { const v = localStorage.getItem(CT_KEY); return (v && CT_LIST.some(x => x[0] === v)) ? v : 'line'; } catch(e){ return 'line'; } }
 function ctypeSet(v){ try { localStorage.setItem(CT_KEY, v); } catch(e){} }
 function ctLabel(k){ const x = CT_LIST.find(y => y[0] === k); return x ? t(x[1]) : k; }
@@ -2190,7 +2201,7 @@ function rowHtmlMine(r){
   const otc = (r.status === 'otc');
   const rawName = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
   const name = (LANG === 'ar') ? shortArName(rawName) : shortEnName(rawName);
-  const chg = (q.change_pct == null) ? null : Number(q.change_pct);
+  const chg = (function(){ const c = qChg(q); return c == null ? null : Number(c); })();
   const arrow = chg == null ? '' : (chg > 0 ? '▲' : (chg < 0 ? '▼' : '•'));
   const pctTxt = chg == null ? '—' : ((chg > 0 ? '+' : '') + chg.toFixed(2) + '%');
   const stale = (q.stale && !dead) ? '<span class="susp" title="' + t('eod') + '">·</span>' : '';
@@ -6458,6 +6469,7 @@ function screenStock(tk){
   const dead = sym.status === 'suspended';
   const otc = sym.status === 'otc';
   const onList = getList().indexOf(tk) !== -1;
+  q.change_pct = qChg(q);
   const chgCls = cls(q.change_pct);
   const chgArrow = (q.change_pct > 0 ? '↗' : (q.change_pct < 0 ? '↙' : '→'));
   const coNewsCnt = (typeof matchCompanyNews === 'function' && S.news && S.news.eg) ? matchCompanyNews(S.news.eg, tk, sym).length : 0;
@@ -12616,7 +12628,7 @@ function screenHeatmap(){
     const items = bySec[sec];
     let vsum = 0, wsum = 0, vtot = 0, nUp = 0, nDown = 0;
     items.forEach(x => {
-      const p = x.q.change_pct;
+      const p = qChg(x.q);
       const v = Number(x.q.value || 0);
       vtot += v;
       if(p == null) return;
