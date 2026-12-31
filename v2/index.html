@@ -268,6 +268,8 @@
   .minerow .mr-chg.up{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
   .minerow .mr-chg.down{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
   .minerow .mr-chg.dim{color:var(--dim);background:color-mix(in srgb,var(--dim) 12%,transparent)}
+  .bottom a{position:relative}
+  .bnav-bolt{font-size:9px;line-height:1;margin-inline-start:2px;vertical-align:top;opacity:.85}
   .minerow .mr-as{font-size:9.5px;font-weight:600;color:var(--dim);opacity:.75;direction:ltr;unicode-bidi:isolate;line-height:1}
   .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:var(--row);
        padding:8px 12px;border-block-end:1px solid var(--line)}
@@ -1241,7 +1243,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '376 · الوركر بيحسب التغيير من آخر نقطتين، ومفيش رقم من غير إغلاق سابق';
+window.__PREVIEW_ROUND__ = '377 · قايمة واحدة في كل التطبيق: الصف المضغوط 74px في الرئيسية كما القايمة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1305,7 +1307,7 @@ document.title = 'AlfaChart';
 
   <nav class="bottom" id="bnav">
     <a href="#/egx" data-sec="egx"><span data-i18n="nav_market"></span></a>
-    <a href="#/opps" data-sec="opps"><span data-i18n="nav_opps"></span></a>
+    <a href="#/opps" data-sec="opps"><span data-i18n="nav_opps"></span><span class="bnav-bolt" aria-hidden="true">⚡</span></a>
     <a href="#/global" data-sec="global"><span data-i18n="nav_global"></span></a>
     <a href="#/inflation" data-sec="inflation"><span data-i18n="nav_inflation"></span></a>
   </nav>
@@ -2079,22 +2081,6 @@ function gmark(sym){
     (P[kind] || P.line).replace(/COL/g, col) + '</svg>';
   return '<span class="circ mark">' + svg + '</span>';
 }
-function rowHtml(r){
-  const q = S.quotes[r.ticker] || {};
-  const dead = r.status === 'suspended' || q.last === null || q.last === undefined;
-  const price = dead ? '<span class="susp">' + t('no_data') + '</span>'
-    : (num(fmt(q.last)) + (q.stale ? '<span class="susp" title="' + t('eod') + '">·</span>' : ''));
-  const pill = dead ? '<span class="pill flat">—</span>'
-    : '<span class="pill ' + cls(q.change_pct) + '"' + (q.chg_conflict ? ' title="' + t('chg_conflict') + '"' : '') + '>' +
-      num(pct(q.change_pct)) + (q.chg_conflict ? '<sup style="opacity:.7;font-size:9px">*</sup>' : '') + '</span>';
-  const name = LANG === 'ar' ? (r.name_ar || r.ticker) : (r.name_en || r.ticker);
-  return '<a class="row grow5' + (r.status === 'suspended' ? ' muted' : '') + '" href="#/stock/' + encodeURIComponent(r.ticker) + '">' +
-    logoHtml(r.ticker, r.ticker) +
-    '<span><span class="tk">' + r.ticker + '</span><span class="nm" dir="auto">' + name + '</span></span>' +
-    '<span class="spk">' + sparkSVG(q.spark, q.change_pct == null ? null : (q.change_pct === 0 ? 'flat' : q.change_pct > 0)) + '</span>' +
-    '<span class="px">' + price + pill + '</span>' +
-    '</a>';
-}
 /* «قائمتي» has its own row: the logo, the code, the Arabic name on ONE line, the price in EGP and
    the change as a coloured arrow badge. The shared row keeps its sparkline for the whole market. */
 /* a long Arabic company name keeps its first two words and shortens the rest to two initials, so the
@@ -2844,7 +2830,9 @@ function sectionHtml(){
   const heads = [['egx', t('egx_stocks')], ['traded', t('most_traded')], ['mine', t('my_list')]]
     .map(([k, lb]) => '<button class="sechead ' + (SEC === k ? 'on' : '') + '" data-sec="' + k + '">' + lb + '</button>').join('');
   const rows = secRows();
-  const body = rows.length ? '<div class="plainrows">' + rows.map(rowHtml).join('') + '</div>'
+  /* one row for the whole app: the home section used to paint the old wide row, which is why the
+     same stocks looked like two different lists. It renders the shared compact row now. */
+  const body = rows.length ? '<div class="rowlist">' + rows.map(rowHtmlMine).join('') + '</div>'
                            : '<div class="empty">' + (SEC === 'mine' ? t('no_list') : t('no_results')) + '</div>';
   const more = (SEC === 'mine')
     ? '<div style="margin-block-start:10px"><a class="chip" href="#/mine">' + t('my_list') + ' ' + num(mineCount()) + ' ›</a></div>'
@@ -4307,7 +4295,7 @@ async function screenOpps(){
 function screenList(){
   const ar = (LANG === 'ar');
   const backList = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a><b>' + t('stocks') + '</b>' +
-    '<button class="btn" id="listRadarBtn" style="margin-inline-start:auto;flex:0 0 auto;padding:5px 10px;font-size:11.5px">' + (ar ? '⚡ رادار الفرص' : '⚡ Radar') + '</button></div>';
+    '<button class="btn" id="listRadarBtn" style="margin-inline-start:auto;flex:0 0 auto;padding:5px 10px;font-size:11.5px">' + (ar ? 'رادار الفرص' : 'Radar') + '</button></div>';
   setActive('egx');
   const mineMode = (S.chip === 'mine');
   const mineN = mineCount();
