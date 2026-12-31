@@ -1347,7 +1347,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '471 · فرص: شراء بس في القايمة وفي المتفقّلة';
+window.__PREVIEW_ROUND__ = '472 · فرص: العدد بيقول ٨ من ٨٢';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4255,7 +4255,9 @@ function oppBody(){
     ['D', ar ? 'يومي' : '1D'],
     ['60', ar ? 'ساعة' : '1H']
   ].map(x => '<button class="tf' + (OPPS_TF === x[0] ? ' on' : '') + '" data-opptf="' + x[0] + '">' + x[1] + '</button>').join('');
-  const sum = num(rows.length) + ' ' + (ar ? 'فرصة' : 'setups') +
+  const sum = ((!OPPS_SHOWALL && rowsAll.length > rows.length)
+      ? (num(rows.length) + (ar ? ' من ' : ' of ') + num(rowsAll.length))
+      : num(rows.length)) + ' ' + (ar ? 'فرصة' : 'setups') +
     (OPPS_TF === 'all' ? (ar ? ' — ' : ' — ') + num(nD) + (ar ? ' يومي · ' : ' daily · ') + num(nH) + (ar ? ' ساعة' : ' hourly') : '');
   box.innerHTML =
     '<div class="opp-chips">' + chips + '<button class="tf opp-bell" id="oppsBell"></button></div>' +
