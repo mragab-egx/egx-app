@@ -105,12 +105,16 @@
   .gsrc{font-size:10.5px;color:var(--dim);margin-block-start:3px}
   .gl-mk{font-weight:600}
   /* a global asset page on a phone: a smaller header and a chart that leaves room to scroll */
+  /* the asset page on a phone, Egyptian and global alike: a price card of at most 140px and a
+     chart of exactly 220px, so the price, the chart and the read-out share the first screen */
   @media (max-width:520px){
-    body.gdet .th{padding-block-start:4px}
-    body.gdet .th-price{font-size:clamp(23px,7vw,30px)}
-    body.gdet .th-logo-wrap{width:32px;height:32px}
-    body.gdet .simplewrap{min-height:168px;height:168px}
-    body.gdet .th-stats{gap:6px}
+    body.gdet .th, body.on-detail .th{padding-block-start:4px}
+    body.gdet .th-prow, body.on-detail .th-prow{max-height:140px;overflow:hidden;margin-block-start:6px}
+    body.gdet .th-price, body.on-detail .th-price{font-size:clamp(22px,6.6vw,28px)}
+    body.gdet .th-logo-wrap, body.on-detail .th-logo-wrap{width:30px;height:30px}
+    body.gdet .simplewrap, body.on-detail .simplewrap{height:220px;min-height:220px;max-height:220px;margin-block:6px 4px}
+    body.gdet .chartwrap, body.on-detail .chartwrap{height:220px}
+    body.gdet .th-stats, body.on-detail .th-stats{gap:6px}
   }
   .tape .it{flex:0 0 auto;padding-inline-end:6px;text-decoration:none}
   .tape .track.hold{animation-play-state:paused}
@@ -1280,7 +1284,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '416 · آخر جلسة بدل النهاردة · ساعة واحدة للتحديث · فيد النهاردة لسه';
+window.__PREVIEW_ROUND__ = '417 · كارت السعر 140px والشارت 220px على الموبايل';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
