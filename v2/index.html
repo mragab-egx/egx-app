@@ -476,7 +476,9 @@
   .goba-card .gr-verbox{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
   .goba-card .gr-verbox button{background:transparent;border:0;color:var(--dim);font:inherit;font-size:10.5px;font-weight:800;padding:3px 9px;cursor:pointer;line-height:1.4}
   .goba-card .gr-verbox button.on{background:var(--accent);color:#fff}
-  .goba-card .gr-head2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-block-end:6px}
+  .goba-card .gr-head2{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-block-end:6px}
+  .goba-card .gr-head2 .gr-state{flex:1 1 auto;min-width:0}
+  .goba-card .gr-head2 .gr-frame{flex:0 0 auto}
   .goba-card .gr-frame{font-size:10.5px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
   .goba-card .gr-sub{font-size:11px;line-height:1.6;color:var(--dim);margin-block:0 2px}
   .goba-card .gr-group{border-block-start:1px solid var(--line);padding-block-start:8px;margin-block-start:8px}
@@ -1368,7 +1370,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '477 · ملخص التحليل: محرّك واحد ظاهر + سويتش V1/V2';
+window.__PREVIEW_ROUND__ = '478 · 🟠 حاسبة المخاطرة على المؤشرات والعالمي + إشعار الفرص + حكم V1';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4630,7 +4632,14 @@ function notifyBellLabel(btn){
 async function oppsAskNotify(btn){
   const ar = (LANG === 'ar');
   try{
-    if(!('Notification' in window)) return;
+    /* a browser with no Notification API used to get silence: the bell did nothing and said
+       nothing, which reads as a broken button */
+    if(!('Notification' in window)){
+      try { showToast({ kind:'general', tk:'', meta: ar ? 'إشعارات' : 'Notifications',
+        title: ar ? 'المتصفح ده مابيدعمش إشعارات' : 'This browser does not support notifications',
+        sub: ar ? 'افتح التطبيق من كروم أو سفاري، أو ثبّته على الشاشة الرئيسية' : 'Open the app in Chrome or Safari, or add it to the home screen' }); } catch(e){}
+      return;
+    }
     /* a permission Chrome has blocked is not something the app can flip: say it, change nothing */
     if(notifyBlocked()){
       notifySet(false);
@@ -5253,17 +5262,36 @@ function screenDividends(){
 /* ============ Feature 5: Risk & Position Size Calculator ============ */
 function openRiskCalc(tk, preEntry, preSl, preTp){
   const ar = (LANG === 'ar');
-  const q = tk ? (S.quotes[tk] || {}) : {};
-  const entryDef = (preEntry != null && preEntry > 0) ? Number(preEntry) : ((q.last != null && q.last > 0) ? Number(q.last) : 10);
-  const slDef = (preSl != null && preSl > 0) ? Number(preSl) : Number((entryDef * 0.95).toFixed(2));
-  const tpDef = (preTp != null && preTp > 0) ? Number(preTp) : Number((entryDef * 1.12).toFixed(2));
+  /* the price is not always a stock quote: an index carries `value`, a global instrument
+     carries `last` under `symbol`, and the page's own live price is a real number too. 10 was
+     never a price, it was a placeholder that looked like one */
+  const anyLast = (k) => {
+    if(!k) return null;
+    const qq = (S.quotes || {})[k];
+    if(qq && qq.last != null) return Number(qq.last);
+    const ix = (S.indices || []).filter(x => x && (x.code === k || x.ticker === k))[0];
+    if(ix){ const v = (ix.value != null) ? ix.value : ix.last; if(v != null) return Number(v); }
+    const gl = (S.global || []).filter(x => x && (x.symbol === k || x.ticker === k || x.key === k))[0];
+    if(gl && gl.last != null) return Number(gl.last);
+    if(typeof STK !== 'undefined' && STK && STK.tk === k && STK.lastQuote != null) return Number(STK.lastQuote);
+    return null;
+  };
+  const px = (tk ? anyLast(tk) : null);
+  const entryDef = (preEntry != null && preEntry > 0) ? Number(preEntry) : ((px != null && px > 0) ? px : null);
+  const slDef = (preSl != null && preSl > 0) ? Number(preSl) : (entryDef != null ? Number((entryDef * 0.95).toFixed(2)) : null);
+  const tpDef = (preTp != null && preTp > 0) ? Number(preTp) : (entryDef != null ? Number((entryDef * 1.12).toFixed(2)) : null);
   document.body.insertAdjacentHTML('beforeend', sheetHtml(
     '<h3>' + (ar ? '⚖️ حاسبة المخاطرة والمستويات (R:R)' : '⚖️ Risk & Levels Calculator (R:R)') + (tk ? ' · <span class="ltr">' + esc(tk) + '</span>' : '') + '</h3>' +
     '<div class="dim" style="font-size:11.5px;margin-bottom:8px">' + (ar ? 'المستويات والنسب ونسبة العائد للمخاطرة بين الدخول والوقف والهدف.' : 'Levels, percentages and Risk:Reward ratio between entry, stop and target.') + '</div>' +
+    (entryDef == null
+      ? '<div class="dim" style="font-size:11.5px;margin-bottom:8px">' + (ar
+          ? 'مفيش سعر متاح لـ ' + esc(tk || '') + ' دلوقتي — اكتب الدخول والوقف والهدف بإيدك.'
+          : 'No price is available for ' + esc(tk || '') + ' right now — type the entry, stop and target yourself.') + '</div>'
+      : '') +
     '<div class="calc-grid">' +
-      '<div class="calc-fld"><label>' + (ar ? 'سعر الدخول' : 'Entry Price') + '</label><input type="number" id="rkEn" value="' + entryDef.toFixed(2) + '" min="0" step="any"></div>' +
-      '<div class="calc-fld"><label>' + (ar ? 'وقف الخسارة (SL)' : 'Stop Loss') + '</label><input type="number" id="rkSl" value="' + slDef.toFixed(2) + '" min="0" step="any"></div>' +
-      '<div class="calc-fld" style="grid-column:1 / -1"><label>' + (ar ? 'الهدف السعري (Target)' : 'Target Price') + '</label><input type="number" id="rkTp" value="' + tpDef.toFixed(2) + '" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'سعر الدخول' : 'Entry Price') + '</label><input type="number" id="rkEn" value="' + (entryDef != null ? entryDef.toFixed(2) : '') + '" min="0" step="any"></div>' +
+      '<div class="calc-fld"><label>' + (ar ? 'وقف الخسارة (SL)' : 'Stop Loss') + '</label><input type="number" id="rkSl" value="' + (slDef != null ? slDef.toFixed(2) : '') + '" min="0" step="any"></div>' +
+      '<div class="calc-fld" style="grid-column:1 / -1"><label>' + (ar ? 'الهدف السعري (Target)' : 'Target Price') + '</label><input type="number" id="rkTp" value="' + (tpDef != null ? tpDef.toFixed(2) : '') + '" min="0" step="any"></div>' +
     '</div>' +
     '<div class="calc-out" id="rkOut"></div>' +
     '<div class="row2" style="margin-top:12px"><button class="btn primary" id="rkClose">' + t('close') + '</button></div>'
@@ -6464,7 +6492,10 @@ async function shalCardInto(hostId, tk){
         '<span class="gr-frame">' + anaFrameName() + '</span>' +
         '<span class="gr-tf">' + (r.cnt != null ? r.cnt : 0) + '/9 · ' + (r.date || '') + '</span></div>' +
         '<div class="shal-grid">' + conds + '</div>' +
-        (r.verdict ? '<div class="gr-line"><b>' + (ar ? 'الحكم ' : 'Verdict ') + esc(r.verdict) + '</b></div>' : '') +
+        (r.verdict ? '<div class="gr-row"><span class="gr-k">' + (ar ? 'الحكم' : 'Verdict') + '</span>' +
+          '<span class="gr-v txt ' + (r.verdict === 'ممتاز' ? 'up' : (r.verdict === 'متحفظ' ? 'flat' : 'dn')) + '">' +
+          esc(ar ? r.verdict : (r.verdict === 'ممتاز' ? 'excellent' : (r.verdict === 'متحفظ' ? 'cautious' : (r.verdict === 'تجنب' ? 'avoid' : r.verdict)))) +
+          '</span></div>' : '') +
         (f.length ? '<div class="gr-facts">' + f.map(x => '<span>' + x + '</span>').join('') + '</div>' : '') +
         (hasPlan ? '<div style="margin-block-start:8px;display:flex;gap:6px"><button type="button" class="btn" id="shalCalcBtn" style="padding:6px 10px;font-size:11.5px;border-color:color-mix(in srgb,var(--accent) 50%,var(--line))">⚖️ ' + (ar ? 'احسب المستويات و R:R بأرقام التحليل' : 'Calculate R:R with these levels') + '</button></div>' : '') +
       '</div>');
