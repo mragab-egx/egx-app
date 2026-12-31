@@ -1267,7 +1267,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '408 · كرت الفرصة عمود واحد مرتّب';
+window.__PREVIEW_ROUND__ = '409 · الإغلاق المكمّل من سلسلتنا معلّم بنجمة';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1647,6 +1647,9 @@ async function loadData(){
            reference: the relayed official close is the pre-adjustment one and would undo it */
         if(q.ref_restated) return;
         const r = S.official.rows[tk];
+        /* the exchange published nothing for this name: the close we show is ours, and the
+           page says so with a star instead of passing it off as official */
+        if(r && r.unofficial) q.chg_unofficial = true;
         if(r && r.chg != null){
           q.change_official = r.chg;
           /* The official percentage belongs to the official close. While a newer trade exists the
@@ -6491,6 +6494,7 @@ function screenStock(tk){
                   (otc ? '<div class="th-chg"><span class="pill" style="background:rgba(148,163,184,.18);color:#94A3B8">' + t('otc_tag') + '</span></div>'
                        : '<div class="th-chg ' + chgCls + '" id="thChgLine">' +
                     '<span class="pill ' + chgCls + '"><span class="num">' + pct(q.change_pct) + '</span></span>' +
+                    (q.chg_unofficial ? '<sup title="' + (LANG === 'ar' ? 'الإغلاق من سلسلتنا — البورصة مش منشورة النهاردة' : 'Close from our own series — the exchange published nothing today') + '" style="opacity:.7;font-size:10px">*</sup>' : '') +
                     '<span class="num" dir="ltr" style="opacity:.72;unicode-bidi:isolate">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + curTail + '</span>' +
                   '</div>') +
                   '') +
