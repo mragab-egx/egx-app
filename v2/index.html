@@ -1406,7 +1406,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '491 · قراءة الشمعة على شارت الشموع شمال + كاش 490';
+window.__PREVIEW_ROUND__ = '492 · ليبلات أعلى/أدنى على الشارت بقت جوه البانة (padding) + كاش 492';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7494,7 +7494,14 @@ function kcMount(bars, tk, height){
        which candle style to draw, so «خط» really becomes a line instead of staying candles */
     try {
       const ctNow = (STK && STK.ct) ? STK.ct : simpleModeGet();
-      KC.setStyles({ candle: { type: (ctNow === 'line' ? 'area' : 'candle_solid') } });
+      /* the engine writes the high and low labels at the very edge of the pane, where the first
+         character is clipped on a phone: a little padding inside the label keeps it whole */
+      KC.setStyles({ candle: { type: (ctNow === 'line' ? 'area' : 'candle_solid'),
+        priceMark: {
+          high: { text: { paddingLeft: 9, paddingRight: 5 } },
+          low: { text: { paddingLeft: 9, paddingRight: 5 } },
+          last: { text: { paddingLeft: 9, paddingRight: 5 } }
+        } } });
     } catch(e){}
     KC.setSymbol({ ticker: tk });
     KC.setPeriod({ span: 1, type: 'day' });
