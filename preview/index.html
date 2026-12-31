@@ -1285,7 +1285,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '430 · مين حرّك EGX100 من مكونات 30+70';
+window.__PREVIEW_ROUND__ = '431 · أوزان EGX100 تقديرية من القيمة السوقية';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8856,7 +8856,8 @@ function indexMoversHtml(code){
   const ar = (LANG === 'ar');
   /* the 100 is the 30 plus the 70, so its member list is theirs even though it has no file of its own */
   const m = (S.members && S.members[code]) || ((code === 'EGX100' && S.members && S.members.EGX30 && S.members.EGX70)
-    ? { members: (S.members.EGX30.members || []).concat(S.members.EGX70.members || []), as_of: S.members.EGX70.as_of } : null);
+    /* an EGX30 weight is not an EGX100 weight: the members are borrowed, the weights are not */
+    ? { members: (S.members.EGX30.members || []).concat(S.members.EGX70.members || []).map(x => ({ t:x.t, w:null })), as_of: S.members.EGX70.as_of } : null);
   const iq = (S.indices || []).find(x => x.code === code) || {};
   const rows = [];
   let est = false, estKnown = 0, estTotal = 0;
@@ -8894,9 +8895,10 @@ function indexMoversHtml(code){
   rows.sort((a, b) => b.c - a.c);
   const top = rows.slice(0, 5);
   const lead = top[0];
+  const leadPts = (iq.value != null) ? (iq.value * lead.c / 100) : null;
   const line = (ar ? 'أكبر مساهمة: ' : 'Biggest contribution: ') + '<b class="ltr">' + lead.t + '</b> ' +
-    '<span class="num">' + (lead.c >= 0 ? '+' : '') + lead.c.toFixed(2) + '</span>' +
-    (ar ? ' نقطة من حركة المؤشر' : ' pts of the index move');
+    '<span class="num">' + (lead.c >= 0 ? '+' : '') + lead.c.toFixed(2) + '%</span>' +
+    (leadPts != null ? (ar ? ' من حركة المؤشر (' : ' of the index move (') + '<span class="num">' + (leadPts >= 0 ? '+' : '') + leadPts.toFixed(2) + (ar ? ' نقطة)' : ' pts)') : '');
   /* the contribution in index points as well as in per cent, so the card answers «مين حرّك» with
      a number he can check against the index move */
   const iLvl = (iq.value != null) ? iq.value : null;
