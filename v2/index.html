@@ -1254,7 +1254,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '397 · شريط التحليٌ السفلي بقى مكانه فاضي';
+window.__PREVIEW_ROUND__ = '398 · السوق العالمي بياخد الأحدث من المصدرين';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1784,11 +1784,18 @@ async function loadLive(){
        because gold and bitcoin do not stop when the Egyptian exchange closes */
     const gRaw = d.global || {};
     const gBySym = gRaw.items || gRaw;
+    /* two sources carry the global tape: the static quotes.json and the worker payload inside
+       live.json. Whichever is newer wins. Taking the worker every time is what put a session-old
+       Dow close on the list while the file already had the current one. */
+    const qStamp = (function(){ try { return (S.gmeta && S.gmeta.updated) ? Date.parse(S.gmeta.updated) : 0; } catch(e){ return 0; } })();
+    const wStamp = (gRaw && gRaw.as_of) ? (gRaw.as_of * 1000) : 0;
+    const takeWorker = !!(wStamp && (!qStamp || wStamp > qStamp));
     if(gRaw.items && gRaw.as_of){
       S.gpayload = gRaw;
       try { S.gmeta = { updated: new Date(gRaw.as_of * 1000).toISOString(), source: gRaw.source || 'yahoo' }; } catch(e){}
     }
     (S.global || []).forEach(g => {
+      if(!takeWorker) return;
       const row = gBySym[g.symbol];
       if(!row || row.last == null) return;
       g.last = row.last;
