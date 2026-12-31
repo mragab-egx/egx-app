@@ -1431,7 +1431,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '514';
+window.__PREVIEW_ROUND__ = '515';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7099,6 +7099,15 @@ function screenStock(tk){
             (pl ? esc(one) : (LANG === 'ar' ? 'اكتب خطتك على السهم — سبب الدخول والوقف والهدف' : 'Write your plan — entry reason, stop, target')) +
           '</span></button>';
       })() +
+      (function(){
+        const c = (typeof STK !== 'undefined' && STK && STK.cmp) ? STK.cmp : null;
+        if(!c) return '';
+        return '<button id="cmpRow" style="width:100%;text-align:start;display:flex;gap:7px;align-items:center;margin-block:2px 2px;padding:8px 10px;border-radius:11px;border:1px solid color-mix(in srgb,#38BDF8 45%,var(--line));background:color-mix(in srgb,#38BDF8 10%,transparent);color:inherit;font:inherit;font-size:11.5px">' +
+          '<span style="flex:0 0 auto">⇄</span>' +
+          '<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+            (LANG === 'ar' ? 'مقارنة مع ' : 'Comparing with ') + esc(c.label || c.tk) + (LANG === 'ar' ? ' — اضغط للتغيير' : ' — tap to change') +
+          '</span></button>';
+      })() +
       '<div class="th-prow">' +
         '<div class="th-pb">' +
           '<div class="th-lbl">' + t('last_price') + '</div>' +
@@ -7152,6 +7161,8 @@ function screenStock(tk){
   });
   const plr = $('#planRow');
   if(plr) plr.onclick = () => openPlanSheet(tk);
+  const cmr = $('#cmpRow');
+  if(cmr) cmr.onclick = () => openCompareSheet(tk);
   const fb = $('#followBtn');
   if(fb) fb.onclick = () => {
     const list = getList();
@@ -10913,6 +10924,7 @@ function thMoreSheet(tk){
     '<button class="btn" id="thFav" style="width:100%;margin-block-end:8px">' + (onList ? '\u2605 ' + (LANG === 'ar' ? '\u0634\u064a\u0644 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629' : 'Remove from list') : '\u2606 ' + (LANG === 'ar' ? '\u0636\u064a\u0641 \u0644\u0644\u0645\u0641\u0636\u0644\u0629' : 'Add to list')) + '</button>' +
     '<button class="btn" id="thAlert" style="width:100%;margin-block-end:8px">' + (LANG === 'ar' ? '\u062a\u0646\u0628\u064a\u0647 \u0633\u0639\u0631\u064a' : 'Price alert') + '</button>' +
     '<button class="btn" id="thPlan" style="width:100%;margin-block-end:8px">' + (LANG === 'ar' ? '📝 خطتي على السهم' : '📝 My plan for this stock') + '</button>' +
+    '<button class="btn" id="thCmp" style="width:100%;margin-block-end:8px">' + (LANG === 'ar' ? '⇄ قارن مع سهم أو مؤشر (%)' : '⇄ Compare with a stock or index (%)') + '</button>' +
     '<button class="btn" id="thInd" style="width:100%">' + t('ind_title') + '</button>';
   document.body.insertAdjacentHTML('beforeend', sheetHtml(body));
   const sh = [].slice.call(document.querySelectorAll('#sheetModal')).pop(); if(!sh) return;
@@ -10920,6 +10932,7 @@ function thMoreSheet(tk){
   const a = sh.querySelector('#thAlert'); if(a) a.onclick = () => { closeSheet(); alertSheet(tk); };
   const i2 = sh.querySelector('#thInd'); if(i2) i2.onclick = () => { closeSheet(); openIndSheet(tk); };
   const p2 = sh.querySelector('#thPlan'); if(p2) p2.onclick = () => { closeSheet(); openPlanSheet(tk); };
+  const c2 = sh.querySelector('#thCmp'); if(c2) c2.onclick = () => { closeSheet(); openCompareSheet(tk); };
 }
 function wireRng(tk){
   document.querySelectorAll('[data-rng]').forEach(b => b.onclick = () => {
