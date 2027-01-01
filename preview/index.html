@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '554';
+window.__PREVIEW_ROUND__ = '555';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8057,7 +8057,15 @@ function kcPaintAxis(){
   const plan = timeAxisLabels(bars.map(b => b.timestamp), xOf, Math.max(0, x0), Math.min(plotW, xN), { fs: 10 });
   el.innerHTML = plan.map(k => {
     const tf = (k.anchor === 'end') ? 'translateX(-100%)' : (k.anchor === 'middle' ? 'translateX(-50%)' : 'none');
-    return '<span style="position:absolute;left:' + k.x.toFixed(1) + 'px;transform:' + tf + ';white-space:nowrap;font-size:10px;color:var(--dim)">' + k.txt + '</span>';
+    /* the month and its year are two elements with a real gap between them: one string put the
+       year on top of the month's last letter */
+    const sp = String(k.txt).split(' ');
+    const mon = (sp.length > 1) ? sp.slice(0, -1).join(' ') : k.txt;
+    const yr = (sp.length > 1) ? sp[sp.length - 1] : '';
+    const inner = yr
+      ? '<span style="unicode-bidi:isolate">' + mon + '</span><span style="unicode-bidi:isolate;direction:ltr;font-size:9px;opacity:.85">' + yr + '</span>'
+      : '<span style="unicode-bidi:isolate">' + mon + '</span>';
+    return '<span style="position:absolute;left:' + k.x.toFixed(1) + 'px;transform:' + tf + ';display:inline-flex;gap:5px;align-items:baseline;direction:' + (yr ? 'rtl' : 'ltr') + ';white-space:nowrap;font-size:10px;color:var(--dim)">' + inner + '</span>';
   }).join('');
 }
 let KC_LAST_BADGE_T = null;
