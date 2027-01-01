@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '567';
+window.__PREVIEW_ROUND__ = '568';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3869,9 +3869,11 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
     /* every label is centred on its own date, the same rule for all of them, so the gaps
        between labels are the gaps between their dates and nothing else. The ends are inset
        by half a label so the first and last words stay inside the plot. */
-    let m = Math.max(wOf(txts[0].txt), wOf(txts[txts.length - 1].txt)) / 2 + 2;
-    if(plotR - plotL - 2 * m < 40) m = 2;
-    const lo = plotL + m, hi = plotR - m;
+    /* one inset per end: the first label carries the year and is much wider than the last one,
+       and a shared inset pulled the last label inward off its own candle */
+    let mL = wOf(txts[0].txt) / 2 + 2, mR = wOf(txts[txts.length - 1].txt) / 2 + 2;
+    if(plotR - plotL - mL - mR < 40){ mL = 2; mR = 2; }
+    const lo = plotL + mL, hi = plotR - mR;
     return txts.map((q) => {
       /* a label sits on the candle that carries its date, not on a fraction of the plot: the
          engine spaces bars by index and a market with holidays does not space dates that way,
