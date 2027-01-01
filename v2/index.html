@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '552';
+window.__PREVIEW_ROUND__ = '553';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8528,7 +8528,20 @@ function kcMount(bars, tk, height){
         KC.setOffsetRightDistance(0);
       } catch(e){}
     };
-    const kick = () => { try { KC.resize(); } catch(e){} setPanes(); fitBars(); try { KC.resize(); } catch(e){} };
+    /* the read-out line above the chart wraps to two lines at 390 and its height is only known
+       once it has its text: the chart takes what the frame has left, or the date strip under the
+       candles ends up outside the card */
+    const fitHeight = () => {
+      try {
+        const host = document.getElementById('simpleWrap');
+        const tipEl = document.getElementById('kcTip');
+        const kcEl = document.getElementById('kcChart');
+        if(!host || !kcEl) return;
+        const want = Math.max(140, (host.clientHeight || 0) - (tipEl ? tipEl.offsetHeight : 0));
+        if(want > 140 && Math.abs(kcEl.clientHeight - want) > 4) kcEl.style.height = want + 'px';
+      } catch(e){}
+    };
+    const kick = () => { fitHeight(); try { KC.resize(); } catch(e){} setPanes(); fitBars(); try { KC.resize(); } catch(e){} try { kcPaintAxis(); } catch(e){} };
     requestAnimationFrame(kick); setTimeout(kick, 120); setTimeout(kick, 420); setTimeout(kick, 900);
     /* last resort: if the price pane is still empty, drop the indicator panes and rebuild them
        at their own sizes — a chart with three indicator panes and no candles is worse than none */
