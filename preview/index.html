@@ -66,7 +66,7 @@
     .brand{font-size:14px}
     /* the name under the brand is the page's own name: on a phone it takes a second line so a
        company name reads whole, and only a name longer than two lines is ellipsized */
-    .brandblock #screenTitle{font-size:12px;line-height:1.2;white-space:normal;overflow:hidden;
+    header .brandblock #screenTitle{font-size:12px;line-height:1.2;white-space:normal;overflow:hidden;
       display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
   }
   #micBtn.listening,.vc-mic.listening{background:#DC2626 !important;border-color:#EF4444 !important;color:#fff !important;animation:wnPulse 1.2s infinite}
@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '549';
+window.__PREVIEW_ROUND__ = '550';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8010,6 +8010,52 @@ function kcDropFilled(bars){
   }
   return out;
 }
+/* the engine in this build draws the axis tick marks but not their text: the dates are ours.
+   One label per real month on the candle that opens it, the first at the first visible candle
+   and the last at the last visible one, laid on the strip the engine leaves empty. */
+function kcPaintAxis(){
+  const wrap = document.getElementById('simpleWrap');
+  const box = document.getElementById('kcChart');
+  if(!wrap || !box || typeof KC === 'undefined' || !KC) return;
+  let el = document.getElementById('kcXAxis');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'kcXAxis';
+    el.style.cssText = 'position:absolute;height:20px;line-height:20px;z-index:7;pointer-events:none;overflow:hidden;direction:ltr';
+    wrap.appendChild(el);
+  }
+  let vis = null, dl = null;
+  try { vis = KC.getVisibleRange(); dl = KC.getDataList(); } catch(e){ vis = null; }
+  if(!vis || !dl || dl.length < 2){ el.innerHTML = ''; return; }
+  const from = Math.max(0, vis.from | 0);
+  const to = Math.min(dl.length - 1, vis.to | 0);
+  if(to - from < 1){ el.innerHTML = ''; return; }
+  /* the plot is the axis strip: the price column on its right is not part of the dates */
+  let plotW = Math.max(60, box.clientWidth - 56);
+  try {
+    const cvs = box.querySelectorAll('canvas');
+    if(cvs.length){ const c = cvs[cvs.length - 2] || cvs[cvs.length - 1]; if(c && c.clientWidth) plotW = c.clientWidth; }
+  } catch(e){}
+  const br = box.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  el.style.left = Math.round(br.left - wr.left) + 'px';
+  el.style.width = Math.round(plotW) + 'px';
+  el.style.top = Math.round(br.top - wr.top + box.clientHeight - 20) + 'px';
+  const bars = dl.slice(from, to + 1);
+  const xOf = (i) => {
+    try {
+      const p = KC.convertToPixel({ timestamp: bars[i].timestamp }, { paneId: 'candle_pane' });
+      const x = (p && typeof p === 'object') ? p.x : p;
+      return (x == null || !isFinite(x)) ? null : Number(x);
+    } catch(e){ return null; }
+  };
+  const x0 = xOf(0), xN = xOf(bars.length - 1);
+  if(x0 == null || xN == null){ el.innerHTML = ''; return; }
+  const plan = timeAxisLabels(bars.map(b => b.timestamp), xOf, x0, xN, { fs: 10 });
+  el.innerHTML = plan.map(k => {
+    const tf = (k.anchor === 'end') ? 'translateX(-100%)' : (k.anchor === 'middle' ? 'translateX(-50%)' : 'none');
+    return '<span style="position:absolute;left:' + k.x.toFixed(1) + 'px;transform:' + tf + ';white-space:nowrap;font-size:10px;color:var(--dim)">' + k.txt + '</span>';
+  }).join('');
+}
 let KC_LAST_BADGE_T = null;
 function kcMount(bars, tk, height){
   const host = document.getElementById('simpleWrap');
@@ -8085,6 +8131,7 @@ function kcMount(bars, tk, height){
           bd.style.cssText = 'position:absolute;right:58px;transform:translateY(-50%);z-index:6;pointer-events:none;font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;color:#fff;white-space:nowrap';
           host2.appendChild(bd); }
         const paint = () => {
+          try { kcPaintAxis(); } catch(e){}
           try {
             const dl = KC.getDataList ? KC.getDataList() : null;
             const lb = dl && dl.length ? dl[dl.length - 1] : null;
@@ -8160,6 +8207,9 @@ function kcMount(bars, tk, height){
     KC.setPeriod({ span: 1, type: 'day' });
     KC.setDataLoader({ getBars: ({ callback }) => callback(data) });
     KC_DATA = data;
+    /* the dates land as soon as the series does, not on the next badge tick */
+    try { kcPaintAxis(); } catch(e){}
+    try { if(KC.subscribeAction) KC.subscribeAction('onVisibleRangeChange', () => { try { kcPaintAxis(); } catch(e){} }); } catch(e){}
     /* a new series ends any replay that was running on the old one */
     if(RPL.t){ clearInterval(RPL.t); }
     RPL = { on:false, i:0, t:null };
