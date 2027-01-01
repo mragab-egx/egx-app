@@ -1520,7 +1520,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '625';
+window.__PREVIEW_ROUND__ = '626';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8706,9 +8706,13 @@ function kcMount(bars, tk, height){
          A weekly or monthly candle's move is named after the candle it belongs to, so the same
          number can never read as the day's change just because the frame changed. */
       const isLastBarNow = (d.timestamp === data[data.length - 1].timestamp);
+      /* «يوم» draws one session of hourly candles, so a bare «شمعة» told him nothing about the
+         interval the ring was pointing at. The intraday candle is named by its own length. */
+      const intraWord = (gapDays * 24 <= 1.5) ? (LANG === 'ar' ? 'شمعة ساعة' : 'hourly candle')
+                                             : (LANG === 'ar' ? 'شمعة ٤ ساعات' : '4h candle');
       const barName = (LANG === 'ar')
-        ? (bucket === 'M' ? 'شمعة شهر' : (bucket === 'W' ? 'شمعة أسبوع' : (intraBars ? 'شمعة' : 'شمعة يوم')))
-        : (bucket === 'M' ? 'month candle' : (bucket === 'W' ? 'week candle' : (intraBars ? 'bar' : 'day candle')));
+        ? (bucket === 'M' ? 'شمعة شهر' : (bucket === 'W' ? 'شمعة أسبوع' : (intraBars ? intraWord : 'شمعة يوم')))
+        : (bucket === 'M' ? 'month candle' : (bucket === 'W' ? 'week candle' : (intraBars ? intraWord : 'day candle')));
       const frameWord = (bucket === 'D' && !intraBars && isLastBarNow)
         ? (LANG === 'ar' ? 'تغير اليوم' : 'day change')
         : barName;
