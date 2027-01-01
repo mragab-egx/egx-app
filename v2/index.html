@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '563';
+window.__PREVIEW_ROUND__ = '564';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8220,13 +8220,20 @@ function kcMount(bars, tk, height){
             } catch(e){}
             const shownPx = (livePx != null && isFinite(livePx)) ? livePx : lb.close;
             const px = KC.convertToPixel ? KC.convertToPixel({ value: shownPx }, { paneId: 'candle_pane' }) : null;
-            const y = (px && typeof px === 'object') ? px.y : px;
+            let y = (px && typeof px === 'object') ? px.y : px;
             if(y == null || !isFinite(y)){ bd.style.display = 'none'; return; }
+            /* the badge must never reach the date strip: its centre is kept half a badge inside
+               the price pane, so a price at the bottom of the plot lifts the badge, not the axis */
+            try {
+              const paneEl = (function(){ const b2 = document.getElementById('kcChart'); const r2 = b2 && b2.firstElementChild; const f2 = r2 && r2.firstElementChild; return f2 ? f2.getBoundingClientRect().height : 0; })();
+              if(paneEl > 30) y = Math.max(13, Math.min(paneEl - 13, y));
+            } catch(e){}
+            const y2 = y;
             const up = (livePx != null) ? (shownPx >= lb.close) : (lb.close >= lb.open);
             const cEl = document.getElementById('kcChart');
             const off = cEl ? (cEl.offsetTop || 0) : 0;
             bd.textContent = fmt(shownPx);
-            bd.style.top = Math.round(off + y) + 'px';
+            bd.style.top = Math.round(off + y2) + 'px';
             bd.style.background = up ? '#16A34A' : '#DC2626';
             bd.style.display = 'block';
           } catch(e){ bd.style.display = 'none'; }
@@ -8470,7 +8477,7 @@ function kcMount(bars, tk, height){
        host.__kcctx — a handler bound to the first mount measured the wrong series. */
     if(!host.__kcm){
       host.__kcm = 1;
-      let tf2 = false, d0 = 0, pinched = false, px0 = 0, px1 = 0, py0 = 0, py1 = 0;
+      let tf2 = false, d0 = 0, pinched = false, px0 = 0, px1 = 0, py0 = 0, py1 = 0, ia0 = -1, ib0 = -1;
       const dist2 = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
       const ctx = () => host.__kcctx || {};
       const banner = (html) => {
@@ -8509,6 +8516,21 @@ function kcMount(bars, tk, height){
           tf2 = true; pinched = false; d0 = dist2(e.touches);
           px0 = e.touches[0].clientX; py0 = e.touches[0].clientY;
           px1 = e.touches[1].clientX; py1 = e.touches[1].clientY;
+          /* both candles are read while the fingers are still down: the engine's own pinch can
+             move the pixels mid-gesture, and the two bars he picked must not move with them */
+          ia0 = ib0 = -1;
+          try {
+            const c0 = ctx();
+            const r0 = host.getBoundingClientRect();
+            const a0 = KC.convertFromPixel({ x: px0 - r0.left, y: py0 - r0.top }, 'candle_pane');
+            const b0 = KC.convertFromPixel({ x: px1 - r0.left, y: py1 - r0.top }, 'candle_pane');
+            if(a0 && b0 && c0.idx){
+              let x0 = c0.idx(a0.timestamp), x1 = c0.idx(b0.timestamp);
+              if(x0 < 0 && a0.dataIndex != null) x0 = a0.dataIndex | 0;
+              if(x1 < 0 && b0.dataIndex != null) x1 = b0.dataIndex | 0;
+              if(x0 >= 0 && x1 >= 0){ if(x0 > x1){ const t3 = x0; x0 = x1; x1 = t3; } ia0 = x0; ib0 = x1; }
+            }
+          } catch(e2){}
         } else if(e.touches && e.touches.length === 1){
           const b = barAt(e.touches[0].clientX, e.touches[0].clientY);
           if(b && ctx().show) ctx().show(b);
@@ -8537,15 +8559,19 @@ function kcMount(bars, tk, height){
         try {
           const r = host.getBoundingClientRect();
           if((py0 - r.top) > pricePaneH() || (py1 - r.top) > pricePaneH()) return;
-          const a = KC.convertFromPixel({ x: px0 - r.left, y: py0 - r.top }, 'candle_pane');
-          const b = KC.convertFromPixel({ x: px1 - r.left, y: py1 - r.top }, 'candle_pane');
-          if(!a || !b) return;
           const clamp = (i) => Math.max(0, Math.min(data2.length - 1, i | 0));
-          let ia = c.idx ? c.idx(a.timestamp) : -1, ib = c.idx ? c.idx(b.timestamp) : -1;
-          if(ia < 0) ia = (a.dataIndex == null ? -1 : clamp(a.dataIndex));
-          if(ib < 0) ib = (b.dataIndex == null ? -1 : clamp(b.dataIndex));
-          if(ia < 0 || ib < 0) return;
-          if(ia > ib){ const t2 = ia; ia = ib; ib = t2; }
+          let ia = ia0, ib = ib0;
+          if(ia < 0 || ib < 0){
+            const a = KC.convertFromPixel({ x: px0 - r.left, y: py0 - r.top }, 'candle_pane');
+            const b = KC.convertFromPixel({ x: px1 - r.left, y: py1 - r.top }, 'candle_pane');
+            if(!a || !b) return;
+            ia = c.idx ? c.idx(a.timestamp) : -1; ib = c.idx ? c.idx(b.timestamp) : -1;
+            if(ia < 0) ia = (a.dataIndex == null ? -1 : clamp(a.dataIndex));
+            if(ib < 0) ib = (b.dataIndex == null ? -1 : clamp(b.dataIndex));
+            if(ia < 0 || ib < 0) return;
+            if(ia > ib){ const t2 = ia; ia = ib; ib = t2; }
+          }
+          ia = clamp(ia); ib = clamp(ib);
           const A = data2[ia], B = data2[ib];
           if(!A || !B || !A.close || !B.close) return;
           const chg = B.close - A.close;
@@ -8558,6 +8584,18 @@ function kcMount(bars, tk, height){
             '<b class="' + (chg >= 0 ? 'up' : 'down') + ' ltr" dir="ltr">' + (chg >= 0 ? '+' : '') + f(chg) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)</b> · ' +
             '<span class="num">' + bars2 + '</span> ' + (ar2 ? 'شمعة' : 'bars') +
             '<span class="dim" style="font-size:12px"> · ' + (ar2 ? 'دوسة واحدة تمسح' : 'one tap clears') + '</span>');
+          /* the measured span becomes the view: the chart zooms to exactly those candles. The
+             banner keeps its 9 seconds, and a tap clears the banner but leaves the zoom, so the
+             timeframe buttons stay the way back to the full series. */
+          try {
+            const v0 = KC.getVisibleRange();
+            const cur = Math.max(1, (v0.to - v0.from));
+            const want = Math.max(2, ib - ia + 1);
+            if(want < cur - 1){
+              KC.zoomAtDataIndex(cur / want, Math.round((ia + ib) / 2));
+              KC.scrollToDataIndex(ib);
+            }
+          } catch(e3){}
           setTimeout(clearBanner, 9000);
         } catch(err){}
       }, { passive: true, capture: true });
