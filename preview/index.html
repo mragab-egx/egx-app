@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '572';
+window.__PREVIEW_ROUND__ = '573';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3871,9 +3871,9 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
        by half a label so the first and last words stay inside the plot. */
     /* one inset per end: the first label carries the year and is much wider than the last one,
        and a shared inset pulled the last label inward off its own candle */
-    let mL = wOf(txts[0].txt) / 2 + 2, mR = wOf(txts[txts.length - 1].txt) / 2 + 2;
-    if(plotR - plotL - mL - mR < 40){ mL = 2; mR = 2; }
-    const lo = plotL + mL, hi = plotR - mR;
+    /* no end inset: an end label keeps its anchor on its own bar and its box is turned inward
+       (start/end anchoring) only if it would otherwise cross the plot edge */
+    const lo = plotL + 2, hi = plotR - 2;
     return txts.map((q) => {
       /* a label sits on the candle that carries its date, not on a fraction of the plot: the
          engine spaces bars by index and a market with holidays does not space dates that way,
@@ -3885,10 +3885,11 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
       /* the two end labels are anchored, not centred: their anchor point stays on their own bar
          and the word grows inward, so the edge words cannot be dragged off their dates */
       let anchor = 'middle';
-      if(q === txts[0] && xi != null && isFinite(xi)){ anchor = 'start'; x = Math.min(hi, Math.max(plotL, xi)); }
-      /* the last label stays centred inside the right inset: anchoring it at the plot edge
-         pushed the word past the axis line and clipped it */
-      else if(q === txts[txts.length - 1] && xi != null && isFinite(xi)){ x = Math.max(lo, Math.min(hi, xi)); }
+      if(xi != null && isFinite(xi)){
+        const w = wOf(q.txt);
+        if(x - w / 2 < lo){ anchor = 'start'; x = lo; }
+        else if(x + w / 2 > hi){ anchor = 'end'; x = hi; }
+      }
       return { i: i, x: x, w: wOf(q.txt), txt: q.txt, anchor: anchor, yr: q.yr };
     });
   };
@@ -8094,11 +8095,10 @@ function kcPaintAxis(){
   const to = Math.min(dl.length - 1, vis.to | 0);
   if(to - from < 1){ el.innerHTML = ''; return; }
   /* the plot is the axis strip: the price column on its right is not part of the dates */
-  let plotW = Math.max(60, box.clientWidth - 56);
-  try {
-    const cvs = box.querySelectorAll('canvas');
-    if(cvs.length){ const c = cvs[cvs.length - 2] || cvs[cvs.length - 1]; if(c && c.clientWidth) plotW = c.clientWidth; }
-  } catch(e){}
+  /* the strip spans the whole chart box, not just the price pane: the engine's date-to-x values
+     live in the box's coordinate space, so a strip 56px narrower could never put the last label
+     on the last bar - it read as a month of drift at the right end */
+  const plotW = Math.max(60, box.clientWidth);
   const br = box.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
   el.style.left = Math.round(br.left - wr.left) + 'px';
   el.style.width = Math.round(plotW) + 'px';
@@ -8121,7 +8121,17 @@ function kcPaintAxis(){
   const x0 = xOf(0), xN = xOf(bars.length - 1);
   if(x0 == null || xN == null){ el.innerHTML = ''; return; }
   /* a candle half off the plot keeps its label on the edge rather than outside it */
-  const plan = timeAxisLabels(bars.map(b => b.timestamp), xOf, Math.max(0, x0), Math.min(plotW, xN), { fs: 10 });
+  /* the labels live in the price pane, not under the price column: the pane's width is the
+     widest canvas the engine draws, and the strip itself is the full box so a label at the pane
+     edge is never clipped */
+  let paneW = plotW;
+  try {
+    let wMax = 0;
+    box.querySelectorAll('canvas').forEach(c => { const w = c.clientWidth || 0; if(w > wMax) wMax = w; });
+    if(wMax > 60) paneW = wMax;
+    else paneW = Math.max(60, plotW - 56);
+  } catch(e){ paneW = Math.max(60, plotW - 56); }
+  const plan = timeAxisLabels(bars.map(b => b.timestamp), xOf, 0, paneW, { fs: 10 });
   el.innerHTML = plan.map(k => {
     const tf = (k.anchor === 'end') ? 'translateX(-100%)' : (k.anchor === 'middle' ? 'translateX(-50%)' : 'none');
     /* the month and its year are two elements with a real gap between them: one string put the
