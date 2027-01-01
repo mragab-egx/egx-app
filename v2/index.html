@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '580';
+window.__PREVIEW_ROUND__ = '581';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8616,7 +8616,17 @@ function kcMount(bars, tk, height){
         }
       }, { passive: true, capture: true });
       host.addEventListener('touchmove', (e) => {
-        if(tf2 && e.touches && e.touches.length === 2){ if(Math.abs(dist2(e.touches) - d0) > 14) pinched = true; return; }
+        if(tf2 && e.touches && e.touches.length === 2){
+          /* real fingers drift: a 14px change of the gap counted as a pinch on almost every
+             two-finger tap, so the measure never ran. Only a deliberate spread (a third of the
+             starting gap, and at least 40px) is a pinch. */
+          const dd = Math.abs(dist2(e.touches) - d0);
+          if(dd > Math.max(40, d0 * 0.35)) pinched = true;
+          /* the engine pans the chart on two fingers: while the gap is still a tap, it must not
+             move the view under the fingers we are measuring */
+          if(!pinched){ try { e.stopPropagation(); } catch(err){} }
+          return;
+        }
         if(e.touches && e.touches.length === 1){
           /* a drag that is mostly vertical is the page scrolling: the read-out does not chase it */
           if(sx0 != null){
