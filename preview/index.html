@@ -125,7 +125,7 @@
     /* the price card is not a fixed 140px box any more: it takes the full width and grows with its
        content (~150-170px), with the price and the change on one row instead of stacked in the middle */
     body.gdet .th-prow, body.on-detail .th-prow{max-height:none;overflow:visible;margin-block-start:4px}
-    body.gdet .th-pb, body.on-detail .th-pb{display:grid;grid-template-columns:auto;grid-template-areas:'lbl' 'price' 'chg';justify-content:start;row-gap:2px;align-items:baseline;min-width:0}
+    body.gdet .th-pb, body.on-detail .th-pb{display:grid;grid-template-columns:auto auto;grid-template-areas:'lbl lbl' 'price chg';justify-content:start;column-gap:12px;row-gap:2px;align-items:baseline;min-width:0}
     body.gdet .th-pb .th-lbl, body.on-detail .th-pb .th-lbl{grid-area:lbl}
     body.gdet .th-pb .th-price, body.on-detail .th-pb .th-price{grid-area:price}
     body.gdet .th-pb .th-chg, body.on-detail .th-pb .th-chg{grid-area:chg;margin-block-start:0}
@@ -495,10 +495,9 @@
   /* two thin rows of session numbers, right aligned: nothing is cut and the chart keeps the space */
   /* the OHLCV line starts at the left edge and takes the whole width on one line: it used to hug
      the right side and wrap into a second row */
-  /* volume over turnover, two columns that line up: labels on one edge, figures on the other,
-     and the block sits on the same left edge as the analyze button below it */
+  /* volume and turnover on one line, hugging the left edge the analyze button below them sits on */
   .th-sess{display:block;padding:1px 0 2px 0;font-size:12px;color:var(--dim)}
-  .th-sess .srow{display:grid;grid-template-columns:auto auto;justify-content:end;column-gap:8px;row-gap:2px;align-items:baseline;width:100%;overflow:hidden;white-space:nowrap}
+  .th-sess .srow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px;width:100%;overflow:hidden;white-space:nowrap}
   .th-sess .sv .num,.th-sess .sv b{unicode-bidi:isolate;direction:ltr}
   .th-sess 
 .goba-card{margin-block-start:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card,#101826)}
@@ -553,9 +552,8 @@
   .shal-c.no{color:#EF4444;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08);opacity:.9}
 .srow .sv .u{font-style:normal;font-size:12px;font-weight:500;opacity:.6;margin-inline-start:4px}
 .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:12px;max-width:100%;flex-wrap:wrap;row-gap:4px}
-  @media (max-width:400px){ .th-sess .srow{column-gap:6px;row-gap:2px} .th-sess .sv b{font-size:12px} .th-sess .sv i{font-size:12px} }
-  .th-sess .sv{display:contents}
-  .th-sess .srow b{text-align:left}
+  @media (max-width:400px){ .th-sess .srow{gap:4px 8px} .th-sess .sv b{font-size:12px} .th-sess .sv i{font-size:12px} }
+  .th-sess .sv{display:inline-flex;align-items:baseline;gap:4px}
   .th-sess .sv i{font-style:normal;opacity:.75;font-size:12px}
   .th-sess .sv b{font-weight:700;color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
   .th-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block-start:12px;padding-block-start:12px;border-block-start:1px dashed var(--line)}
@@ -674,7 +672,10 @@
   .th-act:hover{background:var(--card)}
   .th-act.fav-on{color:#FACC15}
   .th-prow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block-start:12px}
-  .th-pb{display:flex;flex-direction:column;min-width:0}
+  .th-pb{display:grid;grid-template-columns:auto auto;grid-template-areas:'lbl lbl' 'price chg';justify-content:start;column-gap:12px;row-gap:2px;align-items:baseline;min-width:0}
+  .th-pb .th-lbl{grid-area:lbl}
+  .th-pb .th-price{grid-area:price}
+  .th-pb .th-chg{grid-area:chg;margin-block-start:0}
   .th-lbl{font-size:12px;color:var(--dim);font-weight:500}
   .th-price{display:flex;align-items:baseline;gap:8px;margin-block-start:4px}
   .th-price .num{font-size:clamp(28px,9vw,36px);font-weight:800;line-height:1.08;letter-spacing:-.025em}
@@ -1447,7 +1448,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '534';
+window.__PREVIEW_ROUND__ = '535';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
