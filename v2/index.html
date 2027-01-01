@@ -132,6 +132,12 @@
   .tape .track.rot{display:flex;gap:12px;width:max-content;animation:tapeRun 40s linear infinite}
   @media (prefers-reduced-motion: reduce){ .tape .track.rot{animation:none} }
   .tape .track.rot .it .tt{min-width:38px}
+  /* a page that fits the strip does not need to drift: a drifting row cuts the tile at the edge
+     and its percentage with it. Two tiles share the width and neither is cut. */
+  .tape .track.fit{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;animation:none}
+  .tape .track.fit .it{justify-content:space-between;gap:5px;padding-inline-end:0;min-width:0}
+  .tape .track.fit .it .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .tape .track.fit .it .num,.tape .track.fit .it .pill{flex:0 0 auto}
   .gsrc{font-size:12px;color:var(--dim);margin-block-start:4px}
   .gl-mk{font-weight:600}
   /* a global asset page on a phone: a smaller header and a chart that leaves room to scroll */
@@ -1531,7 +1537,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '630';
+window.__PREVIEW_ROUND__ = '631';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2855,12 +2861,22 @@ function renderTapePage(){
     const tp = tapePool(); if(!tp.length) return;
     const page = tapeSlice();
     const t2 = document.getElementById('tapeTrack'); if(!t2) return;
-    t2.className = 'track rot';
     const html = page.map(tapeSlotHtml).join('');
+    t2.className = 'track rot';
     /* the same page twice: the loop lands exactly where it started, so there is no jump */
     t2.innerHTML = html + html;
     const half = (t2.scrollWidth / 2) || 1;
-    t2.style.animationDuration = Math.max(16, Math.round(half / 24)) + 's';   /* about 24px a second */
+    /* a page that already fits the strip is laid out, not drifted: drifting cut the last tile at
+       the edge and its percentage read as «-0». Only a page wider than the strip scrolls. */
+    const wrapW = (t2.parentElement ? t2.parentElement.clientWidth : 0) || 0;
+    if(wrapW > 0 && half <= wrapW + 2){
+      t2.className = 'track fit';
+      t2.innerHTML = html;
+      t2.style.animationDuration = '';
+    } else {
+      t2.className = 'track rot';
+      t2.style.animationDuration = Math.max(16, Math.round(half / 24)) + 's';   /* about 24px a second */
+    }
     tapePauseWire(t2);
   };
   if(TAPE_RAF){ try { cancelAnimationFrame(TAPE_RAF); } catch(e){} TAPE_RAF = 0; }
