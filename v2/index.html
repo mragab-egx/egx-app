@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '555';
+window.__PREVIEW_ROUND__ = '556';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3736,6 +3736,15 @@ function niceStep(raw){
 let AGID = 0;
 /* own SVG area chart: even price ticks, month labels across the whole range, no third-party mark */
 let LAST_AREA = null;
+/* a month and its year are two runs with a real gap between them: one string let the year
+   sit on the month's last letter in Arabic */
+function axisTspans(txt){
+  const sp = String(txt).split(' ');
+  if(sp.length < 2) return txt;
+  const yr = sp[sp.length - 1];
+  if(!/^\d{4}$/.test(yr)) return txt;
+  return sp.slice(0, -1).join(' ') + '<tspan dx="5" font-size="0.8em" opacity="0.8">' + yr + '</tspan>';
+}
 /* ---- the time axis is read off the candles, never off the pixel width -------------------
    Every label belongs to the first candle of its period: the month on a daily chart, the
    week on a short one, the year on a long one, the day on an intraday one. Its place is
@@ -3889,7 +3898,7 @@ function areaChartSVG(d, W, H, dec, dayUp){
     /* every month is a button: a transparent target behind the word, not just the glyphs */
     xlab += '<g class="xlab" data-i="' + k.i + '" style="cursor:pointer">' +
       '<rect x="' + rx.toFixed(1) + '" y="' + (H - 30) + '" width="' + (k.w + 6).toFixed(1) + '" height="26" fill="transparent"/>' +
-      '<text x="' + k.x.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="' + k.anchor + '" font-size="11" style="fill:var(--dim)">' + k.txt + '</text></g>';
+      '<text x="' + k.x.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="' + k.anchor + '" font-size="11" style="fill:var(--dim)">' + axisTspans(k.txt) + '</text></g>';
   });
   LAST_AREA = { xOf: xOf, yOf: yOf, c: c, tt: tt, padT: padT, ph: ph, n: n };
   const gid = 'ag' + (++AGID);
@@ -8063,9 +8072,9 @@ function kcPaintAxis(){
     const mon = (sp.length > 1) ? sp.slice(0, -1).join(' ') : k.txt;
     const yr = (sp.length > 1) ? sp[sp.length - 1] : '';
     const inner = yr
-      ? '<span style="unicode-bidi:isolate">' + mon + '</span><span style="unicode-bidi:isolate;direction:ltr;font-size:9px;opacity:.85">' + yr + '</span>'
+      ? '<span style="unicode-bidi:isolate">' + mon + '</span><span style="unicode-bidi:isolate;direction:ltr;font-size:8.5px;opacity:.75">' + yr + '</span>'
       : '<span style="unicode-bidi:isolate">' + mon + '</span>';
-    return '<span style="position:absolute;left:' + k.x.toFixed(1) + 'px;transform:' + tf + ';display:inline-flex;gap:5px;align-items:baseline;direction:' + (yr ? 'rtl' : 'ltr') + ';white-space:nowrap;font-size:10px;color:var(--dim)">' + inner + '</span>';
+    return '<span style="position:absolute;left:' + k.x.toFixed(1) + 'px;transform:' + tf + ';display:inline-flex;gap:8px;align-items:baseline;direction:' + (yr ? 'rtl' : 'ltr') + ';white-space:nowrap;font-size:10px;color:var(--dim)">' + inner + '</span>';
   }).join('');
 }
 let KC_LAST_BADGE_T = null;
@@ -8831,7 +8840,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
      candle that opens it, the first at the first visible candle, the last at the last one */
   const plan = timeAxisLabels(bars.map(b => b.time), xAt, xAt(0), xAt(bars.length - 1), { fs: 9.5, intraday: !!isIntraday });
   const xLabels = plan.map(k => '<text x="' + k.x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + k.anchor + '" fill="var(--dim)" font-size="9.5"' +
-    (isIntraday ? ' direction="ltr" style="unicode-bidi:isolate"' : '') + '>' + k.txt + '</text>');
+    (isIntraday ? ' direction="ltr" style="unicode-bidi:isolate"' : '') + '>' + axisTspans(k.txt) + '</text>');
   const areaPath = (mode === 'candles') ? '' :
     (function(){
       const pts = bars.map((b, i) => xAt(i).toFixed(1) + ',' + yAt(b.close).toFixed(1)).join(' L ');
