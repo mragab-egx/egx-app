@@ -1492,7 +1492,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '598';
+window.__PREVIEW_ROUND__ = '599';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8301,7 +8301,10 @@ function kcMount(bars, tk, height){
         /* the price column takes too much of a 390 screen: 54px still holds «22,653.33» at 10px
            and gives the candles the width back */
         /* a narrow price column, not a wide one: its labels at 9.5px plus 6px of air */
-        yAxis: { width: 44, tickText: { show: true, size: 9.5, color: '#94A3B8' } }
+        /* 52px, not 44: the widest price label the app can print is «22,653.33» at 9.5px, which
+           measures 45px, and the column also owes a few px of air on each side. 44 clipped the
+           last digit of six-figure prices; the plot gives up the 8px, nothing else changes. */
+        yAxis: { width: 52, tickText: { show: true, size: 9.5, color: '#94A3B8' } }
       }
     });
     if(!KC) return false;
