@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '551';
+window.__PREVIEW_ROUND__ = '552';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8081,11 +8081,22 @@ function kcMount(bars, tk, height){
   }
   /* the chart lives inside its box: on a phone the engine's default 320px bled past the 220px
      frame and the timeframe chips and the read card landed on top of the candles */
-  const availH = (window.innerWidth < 520)
+  let availH = (window.innerWidth < 520)
     ? Math.max(150, (host.clientHeight || 220) - 20)
     : (height || 320);
   host.innerHTML = '<div id="kcTip" style="font-size:12px;color:#94A3B8;padding:0 2px 4px;direction:rtl"></div>' +
     '<div id="kcChart" style="width:100%;height:' + availH + 'px"></div>';
+  /* the read-out above the chart wraps to two lines at 390 and ate the strip the dates sit in:
+     the chart takes what the frame has left once that line is measured */
+  try {
+    const tipEl = document.getElementById('kcTip');
+    const left = (host.clientHeight || 0) - (tipEl ? tipEl.offsetHeight : 0);
+    if(left > 120 && Math.abs(left - availH) > 4){
+      const kcEl = document.getElementById('kcChart');
+      if(kcEl) kcEl.style.height = left + 'px';
+      availH = left;
+    }
+  } catch(e){}
   /* how tall each indicator pane may be. The engine's default is 100px a pane, which at a 300px
      phone chart is most of the box; the price pane keeps whatever is left, so a smaller pane
      height is the only thing that gives the candles their room back. */
