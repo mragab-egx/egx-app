@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '581';
+window.__PREVIEW_ROUND__ = '582';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8553,11 +8553,13 @@ function kcMount(bars, tk, height){
        measure the range between them. The handlers live on the wrapper and run in the capture
        phase so the engine cannot swallow them, and they read the CURRENT mount's data through
        host.__kcctx — a handler bound to the first mount measured the wrong series. */
-    if(!host.__kcm){
-      host.__kcm = 1;
+    if(!window.__kcTouchBound){
+      window.__kcTouchBound = 1;
       let tf2 = false, d0 = 0, pinched = false, px0 = 0, px1 = 0, py0 = 0, py1 = 0, ia0 = -1, ib0 = -1, sx0 = null, sy0 = null;
       const dist2 = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-      const ctx = () => host.__kcctx || {};
+      /* the handlers live on the document now, so they must read the chart that is on screen,
+         not the one that was mounted when they were bound */
+      const ctx = () => { const w = document.getElementById('simpleWrap'); return (w && w.__kcctx) || host.__kcctx || {}; };
       const banner = (html) => {
         let el = document.getElementById('kcMeas');
         if(!el){
@@ -8577,6 +8579,17 @@ function kcMount(bars, tk, height){
         const first = root && root.firstElementChild;
         return first ? first.getBoundingClientRect().height : 0;
       };
+      /* a touch is ours if it lands anywhere over the chart card, not only on the engine's canvas:
+         a finger on the read-out, the frame row or the volume pane must still start the gesture */
+      const overChart = (t) => {
+        try {
+          const w = document.getElementById('simpleWrap');
+          if(!w || !t) return false;
+          const b = w.getBoundingClientRect();
+          return t.clientX >= b.left - 4 && t.clientX <= b.right + 4 && t.clientY >= b.top - 4 && t.clientY <= b.bottom + 4;
+        } catch(e){ return false; }
+      };
+      const tlog = (m) => { try { (window.__kcTouchLog = window.__kcTouchLog || []).push(m); if(window.__kcTouchLog.length > 60) window.__kcTouchLog.shift(); } catch(e){} };
       const barAt = (cx, cy) => {
         const c = ctx();
         if(!KC || !c.data || !c.idx) return null;
@@ -8589,7 +8602,9 @@ function kcMount(bars, tk, height){
           return i >= 0 ? c.data[i] : null;
         } catch(e){ return null; }
       };
-      host.addEventListener('touchstart', (e) => {
+      document.addEventListener('touchstart', (e) => {
+        if(!e.touches || !e.touches.length || !overChart(e.touches[0])) return;
+        tlog('start n=' + e.touches.length);
         if(e.touches && e.touches.length === 2){
           tf2 = true; pinched = false; d0 = dist2(e.touches);
           px0 = e.touches[0].clientX; py0 = e.touches[0].clientY;
@@ -8615,7 +8630,8 @@ function kcMount(bars, tk, height){
           if(b && ctx().show) ctx().show(b);
         }
       }, { passive: true, capture: true });
-      host.addEventListener('touchmove', (e) => {
+      document.addEventListener('touchmove', (e) => {
+        if(!tf2 && (!e.touches || !e.touches.length || !overChart(e.touches[0]))) return;
         if(tf2 && e.touches && e.touches.length === 2){
           /* real fingers drift: a 14px change of the gap counted as a pinch on almost every
              two-finger tap, so the measure never ran. Only a deliberate spread (a third of the
@@ -8639,7 +8655,8 @@ function kcMount(bars, tk, height){
       }, { passive: true, capture: true });
       /* lifting one finger puts the read-out back on the last real candle: it used to stay on
          whatever bar was last touched, which is how a 23/12 candle kept showing on 30/12 */
-      host.addEventListener('touchend', (e) => {
+      document.addEventListener('touchend', (e) => {
+        tlog('end n=' + (e.touches ? e.touches.length : -1) + ' tf2=' + tf2 + ' pinched=' + pinched);
         if(!tf2){
           /* the read-out stays on the candle he last touched: lifting the finger no longer
              jumps back to the newest bar. A tap outside the chart puts it back there. */
@@ -8653,7 +8670,8 @@ function kcMount(bars, tk, height){
         const data2 = c.data || [];
         try {
           const r = host.getBoundingClientRect();
-          if((py0 - r.top) > pricePaneH() || (py1 - r.top) > pricePaneH()) return;
+          tlog('measure py0=' + Math.round(py0 - r.top) + ' paneH=' + Math.round(pricePaneH()));
+          if((py0 - r.top) > pricePaneH() + 24 || (py1 - r.top) > pricePaneH() + 24) return;
           const clamp = (i) => Math.max(0, Math.min(data2.length - 1, i | 0));
           let ia = ia0, ib = ib0;
           if(ia < 0 || ib < 0){
