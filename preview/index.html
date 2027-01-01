@@ -11893,8 +11893,8 @@ const RANGES = {
   '5Y':{agg:'M',days:1826}         /* ٥ سنين: monthly candles over five years */
 };
 /* numbers stay Latin in this app: «٥ سنة» was read as «سنة 0» on a phone */
-const RNG_AR = { '60':'ساعة', '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'6 شهور', 'YTD':'العام', '1Y':'سنة', '5Y':'5 سنين' };
-const RNG_EN = { '60':'1H', '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
+const RNG_AR = { '60':'ساعة', '240':'٤ ساعات', '1D':'يوم', '1W':'أسبوع', '1M':'شهر', '6M':'6 شهور', 'YTD':'العام', '1Y':'سنة', '5Y':'5 سنين' };
+const RNG_EN = { '60':'1H', '240':'4H', '1D':'1D', '1W':'1W', '1M':'1M', '6M':'6M', 'YTD':'YTD', '1Y':'1Y', '5Y':'5Y' };
 const RNG_ORDER = ['60','1D','1W','1M','6M','1Y','5Y'];
 const INTRA_TFS = ['15','30','60','240'];   /* frames whose last bar is a session bar, not the day's close */
 function rngLabel(k){ if(k === '15') return t('rng_15m'); return (LANG === 'ar' ? RNG_AR[k] : RNG_EN[k]) || k; }
@@ -12509,27 +12509,36 @@ function wireTfBar(sym){
   if(cb) cb.onclick = () => openCtSheet(sym);
   wireFavBar(sym);
 }
-const TF_GROUPS = [['g_minutes', ['15', '30']], ['g_hours', ['60', '240']], ['g_days', ['D', 'W', 'M']]];
+/* the frame sheet carries the same frames the card chips carry, from one hour up: no minutes.
+   Two groups with a tab each, so moving between them is a tap and never a guess. */
+const TF_GROUPS = [['g_hours', ['60', '240']], ['g_days', ['1D', '1W', '1M', '6M', '1Y']]];
+let TF_SHEET_GRP = null;
 function openTfSheet(apply){
-  const dailyOnly = !!(STK && (STK.isIdx || STK.isGlobal));
+  /* a global instrument has no hourly series: its hour frames fall back to daily, so the sheet
+     says so instead of offering a frame the chart cannot draw */
+  const noIntra = !!(STK && STK.isGlobal);
+  const grpKeys = k => (TF_GROUPS.find(g => g[0] === k) || TF_GROUPS[0])[1];
+  if(!TF_SHEET_GRP) TF_SHEET_GRP = (grpKeys('g_hours').indexOf(ANA.tf) >= 0) ? 'g_hours' : 'g_days';
+  const framesIn = k => grpKeys(k).filter(f => !(noIntra && f === '60' || noIntra && f === '240'));
   const rowsHtml = () => {
-    const f = favGet();
-    const curFavs = (f.tf && f.tf.length) ? f.tf : (dailyOnly ? ['D', 'W', 'M'] : ['15', '60', '240', 'D']);
-    let h = '';
-    TF_GROUPS.forEach(g => {
-      if(dailyOnly && g[0] !== 'g_days') return;
-      const keys = tfList().map(x => x[0]).filter(k => g[1].indexOf(k) >= 0);
-      if(!keys.length) return;
-      h += '<div class="favhead">' + t(g[0]) + '</div>';
-      keys.forEach(k => {
-        const on = curFavs.indexOf(k) >= 0, cur = (ANA.tf === k);
-        h += '<div class="favrow' + (cur ? ' cur' : '') + '"><span class="lbl" data-picktf="' + k + '" style="cursor:pointer">' + tfLabel(k) + '</span>' +
-          '<button class="star' + (on ? ' on' : '') + '" data-favtf="' + k + '">' + (on ? '★' : '☆') + '</button></div>';
-      });
-    });
-    return h;
+    const keys = framesIn(TF_SHEET_GRP);
+    if(!keys.length) return '<div class="dim" style="padding:10px 0;font-size:12px">' + (LANG === 'ar' ? 'مفيش فريمات في المجموعة دي' : 'no frames in this group') + '</div>';
+    return keys.map(k => {
+      const cur = (ANA.tf === k);
+      return '<div class="favrow' + (cur ? ' cur' : '') + '">' +
+        '<span class="lbl" data-picktf="' + k + '" style="cursor:pointer;font-weight:' + (cur ? '700' : '500') + '">' + rngLabel(k) + '</span>' +
+        (cur ? '<span class="dim" style="font-size:11px">' + (LANG === 'ar' ? 'الحالي' : 'current') + '</span>' : '') +
+      '</div>';
+    }).join('');
   };
-  document.body.insertAdjacentHTML('beforeend', sheetHtml('<h3>' + t('tf_title') + '</h3><div id="tfRows">' + rowsHtml() + '</div>'));
+  const tabsHtml = () => TF_GROUPS.map(g =>
+    '<button type="button" class="btn" data-tfgrp="' + g[0] + '" style="flex:1 1 0;padding:7px 10px;font-size:12px;' +
+      (TF_SHEET_GRP === g[0] ? 'border-color:var(--accent);color:var(--accent);font-weight:700' : '') + '">' +
+      t(g[0]) + '</button>').join('');
+  document.body.insertAdjacentHTML('beforeend',
+    sheetHtml('<h3>' + t('tf_title') + '</h3>' +
+      '<div id="tfGrpTabs" style="display:flex;gap:8px;margin-block-end:8px">' + tabsHtml() + '</div>' +
+      '<div id="tfRows">' + rowsHtml() + '</div>'));
   const sh = [...document.querySelectorAll('#sheetModal')].pop(); if(!sh) return;
   const refreshBar = () => {
     const bar = document.getElementById('qbar');
@@ -12537,15 +12546,24 @@ function openTfSheet(apply){
     if(stkFsOn() && STK.tk) try { fsTopBuild(STK.tk); } catch(e){}
   };
   const wire = () => {
-    sh.querySelectorAll('[data-picktf]').forEach(el => el.onclick = () => { apply(el.getAttribute('data-picktf')); closeSheet(); });
-    sh.querySelectorAll('[data-favtf]').forEach(b => b.onclick = () => {
-      const k = b.getAttribute('data-favtf');
-      const v = favGet();
-      if(!v.tf || !v.tf.length) v.tf = ['15', '60', '240', 'D'];
-      const i = v.tf.indexOf(k);
-      if(i >= 0){ if(v.tf.length > 1) v.tf.splice(i, 1); } else v.tf.push(k);
-      favSet(v);
-      sh.querySelector('#tfRows').innerHTML = rowsHtml(); wire(); refreshBar();
+    sh.querySelectorAll('[data-picktf]').forEach(el => el.onclick = () => {
+      const k = el.getAttribute('data-picktf');
+      try { apply(k); } catch(e){}
+      closeSheet();
+      /* the frame must redraw the pro chart, not only close the sheet */
+      try {
+        if(STK && STK.tk){
+          ANA.tf = k; STK.proTf = k; anaSet(STK.tk, ANA);
+          drawStock(STK.tk, false);
+          if(stkFsOn()) fsTopBuild(STK.tk);
+        }
+      } catch(e){}
+    });
+    sh.querySelectorAll('[data-tfgrp]').forEach(b => b.onclick = () => {
+      TF_SHEET_GRP = b.getAttribute('data-tfgrp');
+      sh.querySelector('#tfGrpTabs').innerHTML = tabsHtml();
+      sh.querySelector('#tfRows').innerHTML = rowsHtml();
+      wire();
     });
   };
   wire();
