@@ -858,6 +858,7 @@
     /* one row that slides sideways: wrapping put «سنة» and «5 سنين» on a second line */
     .rngbar .rngchips .tf{padding:4px 8px;font-size:12px}
   .rngbar .tf-arw{margin-inline-start:3px;font-size:9px;line-height:1;vertical-align:middle;opacity:.9}
+  .th-tabs .thtab-ico{flex:0 0 auto;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
     .rngbar .rngchips{gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:0;
       scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
     .rngbar .tf{scroll-snap-align:start}
@@ -1477,7 +1478,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '592';
+window.__PREVIEW_ROUND__ = '593';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7715,28 +7716,12 @@ function screenStock(tk){
           '<button class="th-act' + (onList ? ' fav-on' : '') + '" id="followBtn" aria-label="' + t('my_list') + '">' + heartSvg(onList) + '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml + '</div></div>' +
-      (function(){
-        const pl = (typeof planGet === 'function') ? planGet(tk) : null;
-        const one = pl ? String(pl.text).replace(/\s+/g, ' ').slice(0, 110) : '';
-        return '<button id="planRow" style="width:100%;text-align:start;display:flex;gap:8px;align-items:center;margin-block:8px 4px;padding:8px 12px;border-radius:12px;border:1px dashed ' + (pl ? 'color-mix(in srgb,var(--accent) 45%,var(--line))' : 'var(--line)') + ';background:' + (pl ? 'color-mix(in srgb,var(--accent) 8%,transparent)' : 'transparent') + ';color:inherit;font:inherit;font-size:12px">' +
-          '<span style="flex:0 0 auto;font-size:12px">📝</span>' +
-          '<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
-            (pl ? esc(one) : (LANG === 'ar' ? 'اكتب خطتك على السهم — سبب الدخول والوقف والهدف' : 'Write your plan — entry reason, stop, target')) +
-          '</span></button>';
-      })() +
-      (function(){
-        const c = (typeof STK !== 'undefined' && STK && STK.cmp) ? STK.cmp : null;
-        const on = !!c;
-        return '<div id="cmpRow" role="button" tabindex="0" style="width:100%;display:flex;gap:8px;align-items:center;margin-block:4px;padding:8px 12px;border-radius:12px;border:1px ' + (on ? 'solid color-mix(in srgb,#38BDF8 45%,var(--line))' : 'dashed var(--line)') + ';background:' + (on ? 'color-mix(in srgb,#38BDF8 10%,transparent)' : 'transparent') + ';color:inherit;font:inherit;font-size:12px;cursor:pointer">' +
-          '<span style="flex:0 0 auto">⇄</span>' +
-          '<span data-cmplbl style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start">' +
-            (on ? ((LANG === 'ar' ? 'مقارنة مع ' : 'Comparing with ') + esc(c.label || c.tk) + (LANG === 'ar' ? ' — اضغط للتغيير' : ' — tap to change'))
-                : (LANG === 'ar' ? 'قارن الأداء مع مؤشر أو سهم (نسبة %)' : 'Compare performance with an index or stock (%)')) +
-          '</span>' +
-          (on ? '<span id="cmpOff" aria-label="' + (LANG === 'ar' ? 'إزالة المقارنة' : 'Clear comparison') + '" style="flex:0 0 auto;padding:2px 8px;font-size:14px;color:var(--dim)">✕</span>' : '') +
-        '</div>';
-      })() +
+      /* the plan and the comparison were two full-width rows; they are two icons in the tab row
+         now, so the card is shorter and the row still holds everything */
+      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml +
+        '<button class="thtab thtab-ico" id="planRow" type="button" aria-label="' + (LANG === 'ar' ? 'خطتي' : 'My plan') + '" title="' + (LANG === 'ar' ? 'خطتي' : 'My plan') + '">📝</button>' +
+        '<button class="thtab thtab-ico" id="cmpRow" type="button" aria-label="' + (LANG === 'ar' ? 'قارن' : 'Compare') + '" title="' + (LANG === 'ar' ? 'قارن' : 'Compare') + '">⇄</button>' +
+      '</div></div>' +
       '<div class="th-prow">' +
         '<div class="th-pb">' +
           '<div class="th-lbl">' + t('last_price') + '</div>' +
