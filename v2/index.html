@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '573';
+window.__PREVIEW_ROUND__ = '574';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7672,7 +7672,10 @@ function screenStock(tk){
   const onList = getList().indexOf(tk) !== -1;
   q.change_pct = qChg(q);
   const chgCls = cls(q.change_pct);
-  const chgArrow = (q.change_pct > 0 ? '↗' : (q.change_pct < 0 ? '↙' : '→'));
+  /* one arrow rule everywhere: a rise is a solid up triangle and a fall a solid down triangle,
+     the same glyph and colour logic the cards use - the diagonal variant read as a different
+     meaning from the card next to it */
+  const chgArrow = (q.change_pct > 0 ? '▲' : (q.change_pct < 0 ? '▼' : '•'));
   const coNewsCnt = (typeof matchCompanyNews === 'function' && S.news && S.news.eg) ? matchCompanyNews(S.news.eg, tk, sym).length : 0;
   const newsTabLbl = (LANG === 'ar' ? 'الأخبار' : 'News') + (coNewsCnt ? ' <span class="thtab-cnt">' + coNewsCnt + '</span>' : '');
   const tabDefs = [['details', LANG === 'ar' ? 'التفاصيل' : 'Details'], ['news', newsTabLbl]];
