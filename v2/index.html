@@ -136,7 +136,7 @@
      and its percentage with it. Two tiles share the width and neither is cut. */
   .tape .track.fit{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;animation:none}
   .tape .track.fit .it{justify-content:space-between;gap:5px;padding-inline-end:0;min-width:0}
-  .tape .track.fit .it .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .tape .track.fit .it .tt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .tape .track.fit .it .num,.tape .track.fit .it .pill{flex:0 0 auto}
   .gsrc{font-size:12px;color:var(--dim);margin-block-start:4px}
   .gl-mk{font-weight:600}
@@ -1537,7 +1537,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '631';
+window.__PREVIEW_ROUND__ = '632';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2869,7 +2869,10 @@ function renderTapePage(){
     /* a page that already fits the strip is laid out, not drifted: drifting cut the last tile at
        the edge and its percentage read as «-0». Only a page wider than the strip scrolls. */
     const wrapW = (t2.parentElement ? t2.parentElement.clientWidth : 0) || 0;
-    if(wrapW > 0 && half <= wrapW + 2){
+    /* what a laid-out page needs: a price and a percentage per tile always, and a name that can
+       shorten rather than push the percentage off the tile */
+    const need = page.length * 148 + (page.length - 1) * 10;
+    if(wrapW > 0 && (half <= wrapW + 2 || wrapW >= need)){
       t2.className = 'track fit';
       t2.innerHTML = html;
       t2.style.animationDuration = '';
@@ -3988,7 +3991,7 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
       return { i: i, x: x, w: wOf(q.txt), txt: q.txt, anchor: anchor, yr: q.yr };
     });
   };
-  const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 4));
+  const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 10));
   const startAt = Math.max(0, ladder.indexOf(pick(spanUnits, ladder)));
   let set = null;
   for(let k = startAt; k < ladder.length; k++){
