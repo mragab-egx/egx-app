@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '584';
+window.__PREVIEW_ROUND__ = '585';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8567,7 +8567,10 @@ function kcMount(bars, tk, height){
           el.id = 'kcMeas';
           el.style.cssText = 'margin:1px 0 3px;padding:4px 8px;border-radius:8px;background:rgba(109,103,240,.16);' +
             'border:1px solid rgba(109,103,240,.45);font-size:12px;direction:rtl;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-          host.insertBefore(el, host.firstChild);
+          /* the live card, not the element the handler was bound to: after a re-render the old
+             node is detached and the banner was being written into it - visible to nobody */
+          const w2 = document.getElementById('simpleWrap') || host;
+          w2.insertBefore(el, w2.firstChild);
         }
         el.innerHTML = html;
       };
