@@ -875,6 +875,9 @@
     .th-tabs{gap:1px}
     .th-tabs .thtab{padding:8px 2px;font-size:9.5px}
     .th-tabs .thtab-ico{min-width:34px}
+    /* on a 320 phone the price labels need 4px less of the bleed to land on the card's inner edge:
+       measured, -12px puts the last label exactly on the edge at 320 where -16px pushes it 4px out */
+    .simplewrap{margin-inline-start:-12px}
   }
     .rngbar .rngchips{gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:0;
       scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
@@ -1495,7 +1498,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '605';
+window.__PREVIEW_ROUND__ = '606';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
