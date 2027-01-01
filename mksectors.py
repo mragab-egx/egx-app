@@ -100,9 +100,24 @@ for sec, names in sorted(sectors.items()):
         continue
     last = hist[-1]
     prev = hist[-2] if len(hist) > 1 else [None, 1000.0, 0]
+    # who moved the sector today: every member with its last close and its day change, so the
+    # page can answer «مين جرّ القطاع» instead of leaving two thirds of the screen empty
+    members = []
+    for t in names:
+        ds = sorted(series[t])
+        if len(ds) < 2:
+            continue
+        d1, d0 = ds[-1], ds[-2]
+        c1, c0 = series[t][d1], series[t][d0]
+        if not c0:
+            continue
+        members.append({'tk': t, 'name': fund.get(t, {}).get('name') or t,
+                        'last': round(c1, 2), 'date': d1,
+                        'chg_pct': round((c1/c0 - 1.0)*100, 2)})
+    members.sort(key=lambda m: -m['chg_pct'])
     out['sectors'][sec] = {'name_ar': next((fund[t].get('sector_ar') for t in names if fund[t].get('sector_ar')), sec),
                            'count': len(names), 'n_today': last[2], 'level': last[1], 'date': last[0],
-                           'chg_pct': round((last[1]/prev[1]-1.0)*100, 2), 'hist': hist}
+                           'chg_pct': round((last[1]/prev[1]-1.0)*100, 2), 'members': members, 'hist': hist}
 
 json.dump(out, open('data/sectors.json', 'w'), ensure_ascii=False)
 print('splits', splits, 'prints', prints, 'returns skipped', skipped[0], 'sectors', len(out['sectors']), 'days', len(days))
