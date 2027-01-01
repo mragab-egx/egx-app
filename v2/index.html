@@ -1442,7 +1442,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '530';
+window.__PREVIEW_ROUND__ = '531';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2660,7 +2660,8 @@ function setInflChip(){
   const arL = (LANG === 'ar');
   const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ((arL ? 'تضخم ' : 'CPI ') + num(fmt(v, 1) + '%'));
   el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">' + (arL ? 'التضخم في مصر' : 'Egyptian Inflation') + '</span>';
-  el.style.display = 'inline-flex';
+  /* a phone that cannot fit the chip keeps the menu instead: never re-show it from here */
+  el.style.display = window.innerWidth <= 440 ? 'none' : 'inline-flex';
 }
 function inflationLine(){
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
