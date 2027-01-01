@@ -125,7 +125,7 @@
     /* the price card is not a fixed 140px box any more: it takes the full width and grows with its
        content (~150-170px), with the price and the change on one row instead of stacked in the middle */
     body.gdet .th-prow, body.on-detail .th-prow{max-height:none;overflow:visible;margin-block-start:4px}
-    body.gdet .th-pb, body.on-detail .th-pb{display:grid;grid-template-columns:auto auto;grid-template-areas:'lbl lbl' 'price chg';justify-content:start;column-gap:12px;align-items:baseline;min-width:0}
+    body.gdet .th-pb, body.on-detail .th-pb{display:grid;grid-template-columns:auto;grid-template-areas:'lbl' 'price' 'chg';justify-content:start;row-gap:2px;align-items:baseline;min-width:0}
     body.gdet .th-pb .th-lbl, body.on-detail .th-pb .th-lbl{grid-area:lbl}
     body.gdet .th-pb .th-price, body.on-detail .th-pb .th-price{grid-area:price}
     body.gdet .th-pb .th-chg, body.on-detail .th-pb .th-chg{grid-area:chg;margin-block-start:0}
@@ -495,8 +495,8 @@
   /* two thin rows of session numbers, right aligned: nothing is cut and the chart keeps the space */
   /* the OHLCV line starts at the left edge and takes the whole width on one line: it used to hug
      the right side and wrap into a second row */
-  .th-sess{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:1px 0 2px 8px;font-size:12px;color:var(--dim)}
-  .th-sess .srow{justify-content:flex-start;flex-wrap:nowrap;width:100%;overflow:hidden}
+  .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:1px 0 2px 8px;font-size:12px;color:var(--dim)}
+  .th-sess .srow{flex-direction:column;align-items:flex-end;justify-content:flex-start;flex-wrap:nowrap;gap:2px;width:100%;overflow:hidden}
   .th-sess .sv .num,.th-sess .sv b{unicode-bidi:isolate;direction:ltr}
   .th-sess 
 .goba-card{margin-block-start:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card,#101826)}
@@ -551,7 +551,7 @@
   .shal-c.no{color:#EF4444;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08);opacity:.9}
 .srow .sv .u{font-style:normal;font-size:12px;font-weight:500;opacity:.6;margin-inline-start:4px}
 .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:12px;max-width:100%;flex-wrap:wrap;row-gap:4px}
-  @media (max-width:400px){ .th-sess .srow{gap:8px} .th-sess .sv b{font-size:12px} .th-sess .sv i{font-size:12px} }
+  @media (max-width:400px){ .th-sess .srow{gap:4px} .th-sess .sv b{font-size:12px} .th-sess .sv i{font-size:12px} }
   .th-sess .sv{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
   .th-sess .sv i{font-style:normal;opacity:.75;font-size:12px}
   .th-sess .sv b{font-weight:700;color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
@@ -676,7 +676,9 @@
   .th-price{display:flex;align-items:baseline;gap:8px;margin-block-start:4px}
   .th-price .num{font-size:clamp(28px,9vw,36px);font-weight:800;line-height:1.08;letter-spacing:-.025em}
   .th-price .cur{font-size:14px;color:var(--text);font-weight:600;opacity:.88}
-  .th-chg{font-size:14px;font-weight:600;margin-block-start:8px;display:inline-flex;align-items:center;gap:4px}
+  .th-chg{font-size:14px;font-weight:600;margin-block-start:8px;display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .th-chg .th-chgtop{display:inline-flex;align-items:center;gap:4px}
+  .th-chg .th-chgval{font-size:13px;opacity:.72;unicode-bidi:isolate}
   .th-logo-wrap{width:50px;height:50px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;letter-spacing:.02em;border:1px solid var(--line);background:var(--card)}
   .th-logo-wrap img{width:100%;height:100%;object-fit:contain;display:block;padding:4px;box-sizing:border-box;background:#fff;border-radius:50%}
   .th-logo-wrap:has(img){background:#fff}
@@ -698,8 +700,8 @@
   .thtab.on{background:color-mix(in srgb,var(--text) 13%,var(--bg));border-color:transparent;color:var(--text);font-weight:700}
   .thtab-cnt{font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);direction:ltr}
   .th-mktrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block-start:12px;flex-wrap:wrap;row-gap:8px}
-  .th-mktrow .th-anagrp{order:1;flex:0 0 auto;padding-inline-start:0;border-inline-start:0}
-  .th-mktrow .th-mktpill{order:2;min-width:0;max-width:100%;flex:0 1 auto;overflow:hidden}
+  .th-mktrow .th-anagrp{order:2;flex:0 0 auto;padding-inline-start:0;border-inline-start:0}
+  .th-mktrow .th-mktpill{order:1;min-width:0;max-width:100%;flex:0 1 auto;overflow:hidden}
   .th-mktrow .th-mktpill .pilltxt{overflow:hidden;text-overflow:ellipsis;min-width:0}
   .th-mktpill .pilltxt{display:flex;flex-direction:row;align-items:center;gap:4px;line-height:1.25;font-size:12px;font-weight:600;text-align:end;white-space:nowrap}
   .th-mktpill{align-items:center}
@@ -1442,7 +1444,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '531';
+window.__PREVIEW_ROUND__ = '532';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3448,8 +3450,8 @@ function thStatsFill(q, tries){
     [ar ? 'إغلاق سابق' : 'Prev', prevC != null ? fmt(prevC) : '—']
   ];
   if(!(typeof STK !== 'undefined' && STK && STK.isIdx)){
-    bits.push([ar ? 'حجم' : 'Vol', volNow != null ? ltrTxt(fmtCompactNum(volNow) + ' ' + (ar ? 'سهم' : 'shares')) : '—']);
-    bits.push([ar ? 'قيمة' : 'Value', valNow != null ? fmtCompactNum(valNow) + ' <i class="u">' + (ar ? 'ج.م' : 'EGP') + '</i>' : '—']);
+    bits.push([ar ? 'حجم التداول' : 'Volume', volNow != null ? ltrTxt(fmtCompactNum(volNow) + ' ' + (ar ? 'سهم' : 'shares')) : '—']);
+    bits.push([ar ? 'قيمة التداول' : 'Turnover', valNow != null ? fmtCompactNum(valNow) + ' <i class="u">' + (ar ? 'ج.م' : 'EGP') + '</i>' : '—']);
   }
   const rowOf = (arr) => '<div class="srow">' + arr.map(b => '<span class="sv"><i>' + b[0] + '</i><b class="num">' + b[1] + '</b></span>').join('') + '</div>';
   /* the session's four prices live on the chart read-out now; the card keeps volume and value only */
@@ -7346,9 +7348,9 @@ function screenStock(tk){
                 : '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(q.last) + '</span>' + curTxt + '</div>' +
                   (otc ? '<div class="th-chg"><span class="pill" style="background:rgba(148,163,184,.18);color:#94A3B8">' + t('otc_tag') + '</span></div>'
                        : '<div class="th-chg ' + chgCls + '" id="thChgLine">' +
-                    '<span class="pill ' + chgCls + '"><span class="num">' + pct(q.change_pct) + '</span></span>' +
-                    (q.chg_unofficial ? '<sup title="' + (LANG === 'ar' ? 'الإغلاق من سلسلتنا — البورصة مش منشورة النهاردة' : 'Close from our own series — the exchange published nothing today') + '" style="opacity:.7;font-size:12px">*</sup>' : '') +
-                    '<span class="num" dir="ltr" style="opacity:.72;unicode-bidi:isolate">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + curTail + '</span>' +
+                    '<span class="th-chgtop"><span class="pill ' + chgCls + '"><span class="num">' + pct(q.change_pct) + '</span></span>' +
+                    (q.chg_unofficial ? '<sup title="' + (LANG === 'ar' ? 'الإغلاق من سلسلتنا — البورصة مش منشورة النهاردة' : 'Close from our own series — the exchange published nothing today') + '" style="opacity:.7;font-size:12px">*</sup>' : '') + '</span>' +
+                    '<span class="num th-chgval" dir="ltr">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + curTail + '</span>' +
                   '</div>') +
                   '') +
         '</div>' +
