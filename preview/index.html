@@ -1512,7 +1512,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '621';
+window.__PREVIEW_ROUND__ = '622';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7214,8 +7214,8 @@ function gobaPivots(bars, n){
 /* ---- multi-timeframe confluence: the structure read (gobaState) on 15m, 1H, daily and weekly,
    so the four frames answer at a glance instead of one chart switch at a time. No new logic: it is
    the same state function the read card and the higher-frame warning already use. ---- */
-const MTF_FRAMES = [['15', () => (LANG === 'ar' ? '15 د' : '15m')],
-                    ['60', () => (LANG === 'ar' ? 'ساعة' : '1H')],
+/* nothing below an hour: he ruled the 15-minute frame out of the app, so the strip starts at 1H */
+const MTF_FRAMES = [['60', () => (LANG === 'ar' ? 'ساعة' : '1H')],
                     ['D',  () => (LANG === 'ar' ? 'يومي' : '1D')],
                     ['W',  () => (LANG === 'ar' ? 'أسبوعي' : '1W')]];
 function mtfStripHtml(){
@@ -7251,16 +7251,12 @@ async function mtfFill(tk){
     note('D', stateOf(daily));
     note('W', stateOf(daily ? aggNumeric(daily, 'W') : null));
   } catch(e){ note('D', 'na'); note('W', 'na'); }
-  if(GOPEN){ note('60', 'na'); note('15', 'na'); }
+  if(GOPEN){ note('60', 'na'); }
   else {
     try {
       const h1 = await fetchIntradaySeries(tk, '60');
       note('60', stateOf(h1 && h1.t && h1.t.length >= 2 ? aggBars(h1, '60') : null));
     } catch(e){ note('60', 'na'); }
-    try {
-      const m15 = await fetchIntradaySeries(tk, '15');
-      note('15', stateOf(m15 && m15.t && m15.t.length >= 2 ? aggBars(m15, '15') : null));
-    } catch(e){ note('15', 'na'); }
   }
   if(STK) STK.mtf = { tk: tk, cells: cells };
 }
@@ -8627,9 +8623,16 @@ function kcMount(bars, tk, height){
       const pair = (k, v) => '<span style="opacity:.75;white-space:nowrap">' + k + '</span> <span style="white-space:nowrap">' + v + '</span>';
       /* the % on this line belongs to the bar on screen, so it says which frame it is: a weekly
          candle's move must never read as the day's */
-      const frameWord = (LANG === 'ar')
-        ? (bucket === 'M' ? 'تغير الشهر' : (bucket === 'W' ? 'تغير الأسبوع' : (intraBars ? 'تغير الشمعة' : 'تغير اليوم')))
-        : (bucket === 'M' ? 'month change' : (bucket === 'W' ? 'week change' : (intraBars ? 'bar change' : 'day change')));
+      /* «تغير اليوم» means today and nothing else: the day's own move against the previous close.
+         A weekly or monthly candle's move is named after the candle it belongs to, so the same
+         number can never read as the day's change just because the frame changed. */
+      const isLastBarNow = (d.timestamp === data[data.length - 1].timestamp);
+      const barName = (LANG === 'ar')
+        ? (bucket === 'M' ? 'شمعة شهر' : (bucket === 'W' ? 'شمعة أسبوع' : (intraBars ? 'شمعة' : 'شمعة يوم')))
+        : (bucket === 'M' ? 'month candle' : (bucket === 'W' ? 'week candle' : (intraBars ? 'bar' : 'day candle')));
+      const frameWord = (bucket === 'D' && !intraBars && isLastBarNow)
+        ? (LANG === 'ar' ? 'تغير اليوم' : 'day change')
+        : barName;
       const tail = chgHtml ? (' \u00b7 <span style="opacity:.7">' + frameWord + '</span> ' + chgHtml.replace(/^\s+/, '')) : '';
       /* the newest price is not always the last candle: when the quote has moved past the bar on
          screen, the line says so instead of leaving two numbers on the page unexplained */
@@ -11884,7 +11887,7 @@ function favToggle(kind, key){
   if(i >= 0) a.splice(i, 1); else a.push(key);
   favSet(v); return i < 0;
 }
-function tfList(){ return [['15', t('tf15')], ['30', t('tf30')], ['60', t('tf60')], ['240', t('tf240')], ['D', t('tfD')], ['W', t('tfW')], ['M', t('tfM')]]; }
+function tfList(){ return [['60', t('tf60')], ['240', t('tf240')], ['D', t('tfD')], ['W', t('tfW')], ['M', t('tfM')]]; }
 function tfLabel(k){ const x = tfList().find(y => y[0] === k); return x ? x[1] : k; }
 /* ---- chart ranges, in his order: day, week, month, 6m, year, 5y ---- */
 const RANGES = {
