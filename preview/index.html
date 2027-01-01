@@ -575,7 +575,9 @@
   .goba-card .gr-v.txt{font-size:12px;font-weight:600;white-space:normal;text-align:end}
   /* a way back that never scrolls away: on every inner page the header arrow leaves the screen
      as soon as the page scrolls, so a floating one takes over only while it is out of view */
-  #floatBack{position:fixed;inset-inline-start:10px;top:calc(8px + var(--sat,0px));z-index:295;display:none;
+  /* it sits under the app header, not on top of it: at top 8 it floated over the brand and the
+     page name, which is the one part of the screen that must stay readable while scrolling */
+  #floatBack{position:fixed;inset-inline-start:10px;top:calc(var(--hh,56px) + var(--sat,0px) + 10px);z-index:295;display:none;
     width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;padding:0;
     background:var(--card,#101826);border:1px solid var(--line);color:var(--text);
     box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer}
@@ -1543,7 +1545,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '638';
+window.__PREVIEW_ROUND__ = '639';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
