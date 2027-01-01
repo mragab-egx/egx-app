@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '583';
+window.__PREVIEW_ROUND__ = '584';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8691,8 +8691,9 @@ function kcMount(bars, tk, height){
             if(ia > ib){ const t2 = ia; ia = ib; ib = t2; }
           }
           ia = clamp(ia); ib = clamp(ib);
+          tlog('idx ia=' + ia + ' ib=' + ib + ' ia0=' + ia0 + ' ib0=' + ib0 + ' n=' + data2.length);
           const A = data2[ia], B = data2[ib];
-          if(!A || !B || !A.close || !B.close) return;
+          if(!A || !B || !A.close || !B.close){ tlog('AB missing'); return; }
           const chg = B.close - A.close;
           const pct = (chg / A.close) * 100;
           const bars2 = ib - ia;
