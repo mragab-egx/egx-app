@@ -43,7 +43,9 @@
   header{grid-area:head;display:flex;align-items:center;gap:8px;padding-inline:var(--pad);
          padding-block-start:var(--sat);min-height:56px;box-sizing:border-box;
          background:var(--card);border-block-end:1px solid var(--line);position:fixed;inset-inline:0;inset-block-start:0;z-index:60;width:100%}
-  .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:none;flex:1 1 auto;overflow:hidden}
+  .brandblock{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;max-width:none;flex:1 1 auto;overflow:hidden;padding-inline-end:2px}
+  /* the header never scrolls sideways: a row that outgrows the screen loses text, not buttons */
+  header{overflow:hidden}
   .inflchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;font-size:12px;padding:4px 8px;border-radius:12px;
             border:1px solid var(--line);color:var(--text);white-space:nowrap;text-decoration:none;flex:0 0 auto;line-height:1.15}
   .inflchip .inflv{font-weight:700;font-size:12px;direction:ltr;unicode-bidi:isolate}
@@ -1466,7 +1468,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '545';
+window.__PREVIEW_ROUND__ = '546';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1489,7 +1491,7 @@ document.title = 'AlfaChart';
     <span class="hspacer"></span>
     <button class="iconbtn" id="micBtn" title="مساعد صوتي / Voice" aria-label="Voice Assistant"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg></button>
     <button class="iconbtn" id="searchBtn" title="search" aria-label="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <button class="iconbtn" id="langBtn" title="AR / EN">EN</button>
+    <button class="iconbtn" id="langBtn" title="AR / EN" aria-label="AR / EN"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg><span id="langLbl" style="display:none">EN</span></button>
     <button class="iconbtn" id="themeBtn" title="dark / light">◐</button>
     <button class="iconbtn" id="notifBtn" title="notifications" aria-label="notifications"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bell-dot" id="notifDot" style="display:none"></span></button>
     <button class="iconbtn" id="setBtn" title="مينيو / Menu" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -1619,7 +1621,11 @@ function setLang(l){
   try { document.cookie = 'ac-lang=' + l + ';path=/;max-age=31536000;SameSite=Lax'; } catch(e){}
   document.documentElement.lang = l;
   document.documentElement.dir = (l === 'ar') ? 'rtl' : 'ltr';   /* the one direction token */
-  document.getElementById('langBtn').textContent = (l === 'ar') ? 'EN' : 'ع';
+  (function(){ const b = document.getElementById('langBtn'); if(!b) return;
+    const lbl = document.getElementById('langLbl');
+    if(lbl) lbl.textContent = (l === 'ar') ? 'EN' : 'AR';
+    b.setAttribute('aria-label', (l === 'ar') ? 'Switch to English' : 'التبديل للعربية');
+  })();
   document.getElementById('brand').textContent = 'AlfaChart';
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   route();
@@ -2684,8 +2690,9 @@ function setInflChip(){
   const arL = (LANG === 'ar');
   const val = (v == null) ? (arL ? 'تضخم —' : 'CPI —') : ((arL ? 'تضخم ' : 'CPI ') + num(fmt(v, 1) + '%'));
   el.innerHTML = '<span class="inflv">' + val + '</span><span class="inflL">' + (arL ? 'التضخم في مصر' : 'Egyptian Inflation') + '</span>';
-  /* a phone that cannot fit the chip keeps the menu instead: never re-show it from here */
-  el.style.display = window.innerWidth <= 440 ? 'none' : 'inline-flex';
+  /* the stylesheet owns this: an inline display written while the window was wide outlived the
+     resize and pushed the menu button off the left edge. No inline style, no stale state. */
+  el.style.display = '';
 }
 function inflationLine(){
   let inf = S.inflation || (S.meta && S.meta.inflation) || null;
@@ -7491,7 +7498,9 @@ function screenStock(tk){
                   : ((q.last != null && q.change_pct != null) ? q.last / (1 + q.change_pct / 100) : null);
   const diff = prevClose != null ? (q.last - prevClose) : null;
   STK = { tk:tk, nm:nm, prevClose:prevClose, lastQuote:q.last, lastChgPct:q.change_pct, cache:{}, charts:[], syncing:false, isIdx:!!idxRec, noIntra:false, ct:simpleModeGet() };
-  $('#screenTitle').textContent = idxRec ? t('index') : t('market');
+  /* the subtitle names the page: on a stock it is the ticker and the company, not «السوق» */
+  $('#screenTitle').textContent = idxRec ? ((IDX_NAME[tk] ? (LANG === 'ar' ? IDX_NAME[tk][0] : IDX_NAME[tk][1]) : t('index')))
+                                         : (tk + ' · ' + nm);
   const dead = sym.status === 'suspended';
   const otc = sym.status === 'otc';
   const onList = getList().indexOf(tk) !== -1;
