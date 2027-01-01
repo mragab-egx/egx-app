@@ -89,7 +89,9 @@ for sec, names in sorted(sectors.items()):
             prevd[t] = d
         # a day on which only one or two names printed is not the sector: the level carries
         # forward instead of letting a single stock define a whole sector's move
-        need = max(3, int(len(names)*0.5 + 0.5))
+        # half the sector, but never more names than the sector actually has: a one-name sector
+        # would otherwise sit at 1000 for ever, which reads as a flat sector instead of a thin one
+        need = min(len(names), max(2, int(len(names)*0.5 + 0.5)))
         if len(rets) >= need:
             rets.sort()
             k = int(len(rets)*0.10)
