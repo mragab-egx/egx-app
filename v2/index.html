@@ -770,7 +770,8 @@
   @media (max-width:819px){
     /* the detail page keeps the way back and the way out: header and tab bar stay */
     body.search-open nav.bottom{display:none}
-    body.on-detail main{padding-block-start:calc(10px + var(--sat))}
+    /* the header is a real bar again, so the page starts under it */
+    body.on-detail main{padding-block-start:calc(64px + var(--sat))}
   }
 
   /* Minimalist Simple Line Chart (no box, no grid, high/low peak tags, touch scrub) */
@@ -1438,7 +1439,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '527';
+window.__PREVIEW_ROUND__ = '528';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
