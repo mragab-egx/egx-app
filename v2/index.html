@@ -1466,7 +1466,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '543';
+window.__PREVIEW_ROUND__ = '544';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7903,6 +7903,8 @@ let KC_LAST_BADGE_T = null;
 function kcMount(bars, tk, height){
   const host = document.getElementById('simpleWrap');
   if(!host) return false;
+  /* a comparison is a percentage chart and this engine draws prices: the svg path owns compare mode */
+  if(typeof STK !== 'undefined' && STK && STK.cmp) return false;
   const data = kcDropFilled(kcBars(bars));
   if(data.length < 2) return false;
   if(!window.klinecharts){
@@ -8480,9 +8482,15 @@ async function renderSimpleCmp(bars, wrap, svg, tip){
   svg.innerHTML = out;
 }
 function renderSimpleChart(bars, refPrice, isIntraday){
-  const svg = document.getElementById('simpleChart');
   const wrap = document.getElementById('simpleWrap');
-  const tip = document.getElementById('simpleTip');
+  let svg = document.getElementById('simpleChart');
+  let tip = document.getElementById('simpleTip');
+  /* the engine replaced the svg box with its own canvas: compare mode swaps the svg back in */
+  if(wrap && !svg && (typeof STK !== 'undefined' && STK && STK.cmp)){
+    wrap.innerHTML = '<div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg>';
+    svg = document.getElementById('simpleChart');
+    tip = document.getElementById('simpleTip');
+  }
   if(!svg || !wrap) return;
   if(!bars || bars.length < 2){
     svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--dim)" font-size="13">' + t('no_chart') + '</text>';
