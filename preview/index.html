@@ -8988,7 +8988,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   if(winN && winN >= 8) bars = fullBars.slice(-winN);
   if(typeof STK !== 'undefined' && STK && STK.cmp){ renderSimpleCmp(bars, wrap, svg, tip).catch(() => {}); return; }
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
-  const H = 224, padL = 6, padR = 44, padT = 20;
+  const H = 224, padL = 6, padR = 10, padT = 20;   /* no price column: the numbers sit inside the plot */
   /* the read-out is clipped to the plot box: from the first candle to the price axis, nothing outside */
   if(tip){ tip.style.left = (padL + 2) + 'px'; tip.style.right = (padR + 2) + 'px'; }
   /* volume lives in a thin strip under the plot: it takes its height from the plot, never the card */
@@ -9098,7 +9098,10 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     const y = yAt(vv);
     if(y < padT - 2 || y > H - padB + 2) continue;
     gridLines.push('<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>');
-    gridLabels.push('<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" direction="ltr" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums;direction:ltr">' + fmt(vv, yDec) + '</text>');
+    const ytxt2 = fmt(vv, yDec);
+    const ytw2 = Math.max(20, (typeof textWidthPx === 'function' ? textWidthPx(ytxt2, 9.5) : ytxt2.length * 6) + 7);
+    gridLabels.push('<rect x="' + (W - 5 - ytw2).toFixed(1) + '" y="' + (y - 6.5).toFixed(1) + '" width="' + ytw2.toFixed(1) + '" height="13" rx="3" fill="var(--card)" opacity=".78"/>' +
+      '<text x="' + (W - 7) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" direction="ltr" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums;direction:ltr">' + ytxt2 + '</text>');
   }
   /* the axis is read off the candles, not off the width: one label per real month on the
      candle that opens it, the first at the first visible candle, the last at the last one */
