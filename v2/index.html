@@ -145,7 +145,10 @@
     body.gdet .th-prow .th-logo-wrap, body.on-detail .th-prow .th-logo-wrap{display:none}
     /* the gold page used to sit inset by 13px on each side, so its card was narrower than the
        index card on the same phone: one width for every card */
-    body.gdet{padding-inline:8px !important}
+    /* the .gdet component rule (grid with a second auto column and a 12px gap) also matched the
+       BODY, so the whole page sat in a narrow grid column: that is why the gold card was 328px
+       while the index card was 382. The body is a block; the component keeps its own rule. */
+    body.gdet{display:block !important; padding-inline:8px !important}
     body.gdet .app{width:auto !important; margin-inline:0 !important; padding-inline:0 !important}
     body.gdet .th-pb, body.on-detail .th-pb{width:100%}
     body.gdet .th-price, body.on-detail .th-price{font-size:clamp(30px,10vw,40px)}
@@ -1491,7 +1494,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '596';
+window.__PREVIEW_ROUND__ = '597';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
