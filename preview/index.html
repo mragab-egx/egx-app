@@ -1466,7 +1466,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '544';
+window.__PREVIEW_ROUND__ = '545';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8446,17 +8446,17 @@ async function renderSimpleCmp(bars, wrap, svg, tip){
   /* the percentage grid, with the zero line drawn heavier: it is the starting bar */
   const step = (function(){
     const span = hi - lo;
-    const raw2 = span / 4;
-    const pows = [0.5, 1, 2, 5, 10, 20, 25, 50, 100];
+    const raw2 = span / 5;
+    const pows = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100];
     for(let i = 0; i < pows.length; i++){ if(pows[i] >= raw2) return pows[i]; }
-    return 100;
+    return 200;
   })();
   for(let v = Math.ceil(lo / step) * step; v <= hi; v += step){
     const y = Y(v);
     if(y < padT - 2 || y > H - padB + 2) continue;
     const zero = Math.abs(v) < 1e-9;
     out += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="' + (zero ? '0.35' : '0.12') + '" stroke-width="1"' + (zero ? ' stroke-dasharray="4 3"' : '') + '/>' +
-      '<text x="' + (W - padR + 4) + '" y="' + (y + 3).toFixed(1) + '" fill="var(--dim)" font-size="9.5" font-weight="600">' + (v > 0 ? '+' : '') + (Math.abs(v) < 0.05 ? '0' : v.toFixed(v % 1 ? 1 : 0)) + '%</text>';
+      '<text direction="ltr" text-anchor="start" x="' + (W - padR + 4) + '" y="' + (y + 3).toFixed(1) + '" fill="var(--dim)" font-size="9.5" font-weight="600">' + (v > 0 ? '+' : '') + (Math.abs(v) < 0.05 ? '0' : v.toFixed(v % 1 ? 1 : 0)) + '%</text>';
   }
   const path = (arr) => {
     let d = '', open = false;
@@ -8472,10 +8472,12 @@ async function renderSimpleCmp(bars, wrap, svg, tip){
   const lastM = mPct[mPct.length - 1], lastC = (function(){ for(let i = cPct.length - 1; i >= 0; i--) if(cPct[i] != null) return cPct[i]; return null; })();
   const fmtP = (v) => (v == null ? '—' : ((v > 0 ? '+' : '') + v.toFixed(1) + '%'));
   /* the legend is the two names and their percentage since the first bar on screen */
-  out += '<circle cx="' + (padL + 3) + '" cy="' + (padT - 12) + '" r="3.2" fill="' + acc + '"/>' +
-    '<text x="' + (padL + 11) + '" y="' + (padT - 8) + '" fill="var(--text)" font-size="10.5" font-weight="700">' + esc(STK.tk) + ' <tspan fill="' + (lastM >= 0 ? '#0E6E4E' : '#B93A3A') + '">' + fmtP(lastM) + '</tspan></text>' +
-    '<circle cx="' + (padL + 78) + '" cy="' + (padT - 12) + '" r="3.2" fill="' + BLUE + '"/>' +
-    '<text x="' + (padL + 86) + '" y="' + (padT - 8) + '" fill="var(--text)" font-size="10.5" font-weight="700">' + esc(cmp.label || cmp.tk) + ' <tspan fill="' + (lastC >= 0 ? '#0E6E4E' : '#B93A3A') + '">' + fmtP(lastC) + '</tspan></text>';
+  /* the two names sit at opposite ends: in an RTL page svg text grows leftwards, so each one is
+     anchored to the end it belongs to instead of being placed by an offset that runs off screen */
+  out += '<circle cx="' + (W - padR - 3) + '" cy="' + (padT - 12) + '" r="3.2" fill="' + acc + '"/>' +
+    '<text direction="ltr" text-anchor="end" x="' + (W - padR - 10) + '" y="' + (padT - 8) + '" fill="var(--text)" font-size="10.5" font-weight="700">' + esc(STK.tk) + ' <tspan fill="' + (lastM >= 0 ? '#0E6E4E' : '#B93A3A') + '">' + fmtP(lastM) + '</tspan></text>' +
+    '<circle cx="' + (padL + 3) + '" cy="' + (padT - 12) + '" r="3.2" fill="' + BLUE + '"/>' +
+    '<text direction="ltr" text-anchor="start" x="' + (padL + 10) + '" y="' + (padT - 8) + '" fill="var(--text)" font-size="10.5" font-weight="700">' + esc(cmp.label || cmp.tk) + ' <tspan fill="' + (lastC >= 0 ? '#0E6E4E' : '#B93A3A') + '">' + fmtP(lastC) + '</tspan></text>';
   if(tip) tip.style.display = 'none';
   svg.setAttribute('width', W); svg.setAttribute('height', H);
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
