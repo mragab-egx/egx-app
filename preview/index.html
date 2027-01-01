@@ -853,6 +853,7 @@
     .rngrow{gap:4px}
     /* one row that slides sideways: wrapping put «سنة» and «5 سنين» on a second line */
     .rngbar .rngchips .tf{padding:4px 8px;font-size:12px}
+  .rngbar .tf-arw{margin-inline-start:3px;font-size:9px;line-height:1;vertical-align:middle;opacity:.9}
     .rngbar .rngchips{gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:0;
       scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
     .rngbar .tf{scroll-snap-align:start}
@@ -1472,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '576';
+window.__PREVIEW_ROUND__ = '577';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -11758,8 +11759,42 @@ function rngBarHtml(){
   /* an index carries its own hourly series now, so «ساعة» stays on its row; a global
      instrument still has no intraday file, so the chip stays off there */
   const rngOrder = (STK && STK.isGlobal) ? RNG_ORDER.filter(k => k !== '60') : RNG_ORDER;
+  /* each chip says which way its own frame is going: the trend is read from that frame's own
+     series, so a chip can never point the way another frame did */
+  const frameTrend = (k) => {
+    try {
+      const intra = INTRA_TFS.indexOf(k) >= 0;
+      const raw = (STK && STK.cache) ? (intra ? (STK.cache['intra_' + (RANGES[k] && RANGES[k].intra || 'h1')] || null) : STK.cache['daily']) : null;
+      if(!raw || !raw.c || raw.c.length < 2) return null;
+      const c = raw.c;
+      const last = c[c.length - 1];
+      if(last == null || !isFinite(last)) return null;
+      let ref = null;
+      if(intra){ ref = c[0]; }
+      else {
+        const days = (RANGES[k] && RANGES[k].days) || (k === '1D' ? 1 : 30);
+        if(days <= 1){ ref = c[c.length - 2]; }
+        else {
+          const tt = raw.t || [];
+          const endMs = (typeof msOf === 'function' && tt.length) ? msOf(tt[tt.length - 1]) : null;
+          const startMs = (endMs == null) ? null : (endMs - days * 86400000);
+          if(startMs != null){
+            for(let i = c.length - 1; i >= 0; i--){ if(msOf(tt[i]) <= startMs){ ref = c[i]; break; } }
+          }
+          if(ref == null) ref = c[0];
+        }
+      }
+      if(ref == null || !isFinite(ref) || ref === 0) return null;
+      const d = last - ref;
+      return (d > 0) ? 'up' : (d < 0 ? 'down' : 'flat');
+    } catch(e){ return null; }
+  };
   rngOrder.forEach(k => {
-    chips += '<button class="tf' + (activeRng === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) + '</button>';
+    const tr = frameTrend(k);
+    const glyph = (tr === 'up') ? '▲' : (tr === 'down' ? '▼' : '•');
+    const cls2 = (tr === 'up') ? 'up' : (tr === 'down' ? 'down' : 'dim');
+    chips += '<button class="tf' + (activeRng === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) +
+      '<span class="tf-arw ' + cls2 + '" aria-hidden="true">' + glyph + '</span></button>';
   });
   const sm = simpleModeGet();
   const modeIcon = (sm === 'candles')
