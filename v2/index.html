@@ -859,6 +859,11 @@
     .rngbar .rngchips .tf{padding:4px 8px;font-size:12px}
   .rngbar .tf-arw{margin-inline-start:3px;font-size:9px;line-height:1;vertical-align:middle;opacity:.9}
   .th-tabs .thtab-ico{flex:0 0 auto;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+  /* six items on one row at 390: the labels keep their words, the padding gives the width */
+  @media (max-width:430px){
+    .th-tabs .thtab{padding-inline:9px}
+    .th-tabs .thtab-ico{padding-inline:0}
+  }
     .rngbar .rngchips{gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:0;
       scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
     .rngbar .tf{scroll-snap-align:start}
@@ -1478,7 +1483,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '593';
+window.__PREVIEW_ROUND__ = '594';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7718,9 +7723,12 @@ function screenStock(tk){
       '</div>' +
       /* the plan and the comparison were two full-width rows; they are two icons in the tab row
          now, so the card is shorter and the row still holds everything */
-      '<div class="th-tabsrow"><div class="th-tabs">' + tabsHtml +
+      /* the two icons come first in the row (the right edge in Arabic), so they are on screen
+         without scrolling the tabs */
+      '<div class="th-tabsrow"><div class="th-tabs">' +
         '<button class="thtab thtab-ico" id="planRow" type="button" aria-label="' + (LANG === 'ar' ? 'خطتي' : 'My plan') + '" title="' + (LANG === 'ar' ? 'خطتي' : 'My plan') + '">📝</button>' +
         '<button class="thtab thtab-ico" id="cmpRow" type="button" aria-label="' + (LANG === 'ar' ? 'قارن' : 'Compare') + '" title="' + (LANG === 'ar' ? 'قارن' : 'Compare') + '">⇄</button>' +
+        tabsHtml +
       '</div></div>' +
       '<div class="th-prow">' +
         '<div class="th-pb">' +
