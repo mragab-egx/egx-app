@@ -1464,7 +1464,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '537';
+window.__PREVIEW_ROUND__ = '538';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6870,14 +6870,15 @@ function mtfStripHtml(){
     '<div class="mtf-cell wait" data-mtf="' + f[0] + '"><span class="mtf-tf">' + f[1]() + '</span>' +
     '<span class="mtf-st">…</span></div>').join('') + '</div>';
 }
-function mtfPaint(el, st){
+function mtfPaint(el, info){
   const ar = (LANG === 'ar');
+  const st = info.state;
   const word = st === 'up' ? (ar ? 'صاعد' : 'Up') : st === 'down' ? (ar ? 'هابط' : 'Down')
              : st === 'side' ? (ar ? 'عرضي' : 'Side') : (ar ? 'مش متاح' : 'n/a');
   const arw = st === 'up' ? '▲' : st === 'down' ? '▼' : (st === 'side' ? '→' : '·');
-  const cell = el.querySelector('[data-mtf="' + st.k + '"]');
+  const cell = el.querySelector('[data-mtf="' + info.k + '"]');
   if(!cell) return;
-  cell.className = 'mtf-cell ' + st.state;
+  cell.className = 'mtf-cell ' + st;
   const s = cell.querySelector('.mtf-st');
   if(s) s.textContent = arw + ' ' + word;
 }
