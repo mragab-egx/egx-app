@@ -8253,7 +8253,7 @@ function kcMount(bars, tk, height){
     if(KC && KC_TK === tk){ try { klinecharts.dispose('kcChart'); } catch(e){} }
     KC = klinecharts.init('kcChart', {
       timezone: 'Africa/Cairo',
-      layout: { pane: { height: paneH, minHeight: 36 } },
+      layout: { pane: { height: paneH, minHeight: 36 }, yAxis: { inside: true, position: 'right', scrollZoomEnabled: true, needWidget: true } },
       styles: {
         /* the time axis names the period it is showing: a date on daily candles, a month on
            weekly ones, and the year itself whenever a January tick starts a new one */
@@ -8282,7 +8282,7 @@ function kcMount(bars, tk, height){
         indicator: { tooltip: { showRule: 'none' } },
         /* the price column takes too much of a 390 screen: 54px still holds «22,653.33» at 10px
            and gives the candles the width back */
-        yAxis: { width: 0, tickText: { size: 10, color: '#94A3B8' } }
+        yAxis: { width: 0, tickText: { show: false, size: 10, color: '#94A3B8' } }
       }
     });
     if(!KC) return false;
