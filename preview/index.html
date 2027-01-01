@@ -50,6 +50,9 @@
   .inflchip .inflL{font-size:12px;color:var(--dim);letter-spacing:.02em}
   .brand{font-weight:700;font-size:clamp(13.5px,3.9vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
   @media (max-width:440px){
+    /* five 44px targets plus the brand do not leave room for the inflation chip; the tab bar
+       already carries تضخم, so the header drops it rather than the menu */
+    header .inflchip{display:none}
     .inflchip{padding:4px 8px}
     .inflchip .inflv{font-size:12px}
     .inflchip .inflL{display:none}
@@ -1439,7 +1442,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '529';
+window.__PREVIEW_ROUND__ = '530';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
