@@ -3925,7 +3925,9 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
 function areaChartSVG(d, W, H, dec, dayUp){
   const c = d.c || [], tt = d.t || [], n = c.length;
   if(n < 2 || !W || !H) return '';
-  const padR = 44, padT = 8, padB = 30, padL = 2;
+  /* the price numbers sit inside the plot's right edge instead of owning a column: the chart
+     gets the width back and each number keeps a soft plate behind it */
+  const padR = 10, padT = 8, padB = 30, padL = 2;
   const pw = Math.max(20, W - padR - padL), ph = Math.max(20, H - padT - padB);
   let lo = Infinity, hi = -Infinity;
   for(let i = 0; i < n; i++){ if(c[i] < lo) lo = c[i]; if(c[i] > hi) hi = c[i]; }
@@ -3948,7 +3950,10 @@ function areaChartSVG(d, W, H, dec, dayUp){
   ticks.forEach(v => {
     const y = yOf(v);
     grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
-    ylab += '<text x="' + (W - 3) + '" y="' + (y + 3.6).toFixed(1) + '" text-anchor="end" font-size="10.5" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 0 : dec) + '</text>';
+    const ytxt = fmt(v, dec == null ? 0 : dec);
+    const ytw = Math.max(20, (typeof textWidthPx === 'function' ? textWidthPx(ytxt, 10.5) : ytxt.length * 6) + 7);
+    ylab += '<rect x="' + (W - 5 - ytw).toFixed(1) + '" y="' + (y - 7.5).toFixed(1) + '" width="' + ytw.toFixed(1) + '" height="15" rx="3" fill="var(--card)" opacity=".78"/>' +
+      '<text x="' + (W - 7) + '" y="' + (y + 3.6).toFixed(1) + '" text-anchor="end" font-size="10.5" style="fill:var(--dim);direction:ltr">' + ytxt + '</text>';
   });
   let line = '';
   for(let i = 0; i < n; i++) line += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ' ' + yOf(c[i]).toFixed(1) + ' ';
