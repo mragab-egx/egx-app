@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '589';
+window.__PREVIEW_ROUND__ = '590';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3927,7 +3927,7 @@ function areaChartSVG(d, W, H, dec, dayUp){
   if(n < 2 || !W || !H) return '';
   /* the price numbers sit inside the plot's right edge instead of owning a column: the chart
      gets the width back and each number keeps a soft plate behind it */
-  const padR = 10, padT = 8, padB = 30, padL = 2;
+  const padR = 46, padT = 8, padB = 30, padL = 2;
   const pw = Math.max(20, W - padR - padL), ph = Math.max(20, H - padT - padB);
   let lo = Infinity, hi = -Infinity;
   for(let i = 0; i < n; i++){ if(c[i] < lo) lo = c[i]; if(c[i] > hi) hi = c[i]; }
@@ -3950,10 +3950,7 @@ function areaChartSVG(d, W, H, dec, dayUp){
   ticks.forEach(v => {
     const y = yOf(v);
     grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) + '" y2="' + y.toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>';
-    const ytxt = fmt(v, dec == null ? 0 : dec);
-    const ytw = Math.max(20, (typeof textWidthPx === 'function' ? textWidthPx(ytxt, 10.5) : ytxt.length * 6) + 7);
-    ylab += '<rect x="' + (W - 5 - ytw).toFixed(1) + '" y="' + (y - 7.5).toFixed(1) + '" width="' + ytw.toFixed(1) + '" height="15" rx="3" fill="var(--card)" opacity=".78"/>' +
-      '<text x="' + (W - 7) + '" y="' + (y + 3.6).toFixed(1) + '" text-anchor="end" font-size="10.5" style="fill:var(--dim);direction:ltr">' + ytxt + '</text>';
+    ylab += '<text x="' + (W - 5) + '" y="' + (y + 3.6).toFixed(1) + '" text-anchor="end" font-size="10" style="fill:var(--dim);direction:ltr">' + fmt(v, dec == null ? 0 : dec) + '</text>';
   });
   let line = '';
   for(let i = 0; i < n; i++) line += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ' ' + yOf(c[i]).toFixed(1) + ' ';
@@ -8268,7 +8265,7 @@ function kcMount(bars, tk, height){
     if(KC && KC_TK === tk){ try { klinecharts.dispose('kcChart'); } catch(e){} }
     KC = klinecharts.init('kcChart', {
       timezone: 'Africa/Cairo',
-      layout: { pane: { height: paneH, minHeight: 36 }, yAxis: { inside: true, position: 'right', scrollZoomEnabled: true, needWidget: true } },
+      layout: { pane: { height: paneH, minHeight: 36 } },
       styles: {
         /* the time axis names the period it is showing: a date on daily candles, a month on
            weekly ones, and the year itself whenever a January tick starts a new one */
@@ -8297,7 +8294,8 @@ function kcMount(bars, tk, height){
         indicator: { tooltip: { showRule: 'none' } },
         /* the price column takes too much of a 390 screen: 54px still holds «22,653.33» at 10px
            and gives the candles the width back */
-        yAxis: { width: 0, tickText: { show: false, size: 10, color: '#94A3B8' } }
+        /* a narrow price column, not a wide one: its labels at 9.5px plus 6px of air */
+        yAxis: { width: 44, tickText: { show: true, size: 9.5, color: '#94A3B8' } }
       }
     });
     if(!KC) return false;
@@ -8311,7 +8309,7 @@ function kcMount(bars, tk, height){
           host2.appendChild(bd); }
         const paint = () => {
           try { kcPaintAxis(); } catch(e){}
-          try { kcPaintPriceAxis(); } catch(e){}
+          /* the engine's own narrow column is back: our overlay labels would double it */
           try {
             const dl = KC.getDataList ? KC.getDataList() : null;
             const lb = dl && dl.length ? dl[dl.length - 1] : null;
@@ -8989,7 +8987,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   if(winN && winN >= 8) bars = fullBars.slice(-winN);
   if(typeof STK !== 'undefined' && STK && STK.cmp){ renderSimpleCmp(bars, wrap, svg, tip).catch(() => {}); return; }
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
-  const H = 224, padL = 6, padR = 10, padT = 20;   /* no price column: the numbers sit inside the plot */
+  const H = 224, padL = 6, padR = 46, padT = 20;   /* a narrow price column with a divider */
   /* the read-out is clipped to the plot box: from the first candle to the price axis, nothing outside */
   if(tip){ tip.style.left = (padL + 2) + 'px'; tip.style.right = (padR + 2) + 'px'; }
   /* volume lives in a thin strip under the plot: it takes its height from the plot, never the card */
@@ -9099,10 +9097,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     const y = yAt(vv);
     if(y < padT - 2 || y > H - padB + 2) continue;
     gridLines.push('<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>');
-    const ytxt2 = fmt(vv, yDec);
-    const ytw2 = Math.max(20, (typeof textWidthPx === 'function' ? textWidthPx(ytxt2, 9.5) : ytxt2.length * 6) + 7);
-    gridLabels.push('<rect x="' + (W - 5 - ytw2).toFixed(1) + '" y="' + (y - 6.5).toFixed(1) + '" width="' + ytw2.toFixed(1) + '" height="13" rx="3" fill="var(--card)" opacity=".78"/>' +
-      '<text x="' + (W - 7) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" direction="ltr" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums;direction:ltr">' + ytxt2 + '</text>');
+    gridLabels.push('<text x="' + (W - 5) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" direction="ltr" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums;direction:ltr">' + fmt(vv, yDec) + '</text>');
   }
   /* the axis is read off the candles, not off the width: one label per real month on the
      candle that opens it, the first at the first visible candle, the last at the last one */
