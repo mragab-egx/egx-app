@@ -1439,7 +1439,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '528';
+window.__PREVIEW_ROUND__ = '529';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3645,6 +3645,13 @@ function storyStamp(it){
   const d = new Date(it.ts * 1000);
   return '<span class="num">' + d.getDate() + '</span> ' + t('month' + (d.getMonth() + 1)) + ' · <span class="num">' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + '</span>';
 }
+/* the RSS summary is often the headline with the outlet name bolted on: that is not a summary */
+function sameStoryText(a, b){
+  const x = norm(a).replace(/\s*[-–—|]\s*[^-–—|]{2,40}$/, '');
+  const y = norm(b).replace(/\s*[-–—|]\s*[^-–—|]{2,40}$/, '');
+  if(!x || !y) return true;
+  return x === y || y.startsWith(x) || x.startsWith(y);
+}
 function screenStory(tab, i){
   const it = newsItems(tab)[i];
   if(!it){ $('#screenTitle').textContent = t('news'); $('#view').innerHTML = '<div class="empty">' + t('no_results') + '</div>'; return; }
@@ -3660,7 +3667,7 @@ function screenStory(tab, i){
       '<p dir="auto">' + esc(p) + '</p>' +
       (extraImgs[idx] ? '<img src="' + esc(extraImgs[idx]) + '" alt="" loading="lazy" onerror="this.remove()" style="width:100%;border-radius:12px;margin-block:12px;display:block">' : '')
     ).join('');
-  } else if(summary && norm(summary) !== norm(itemTitle(it)) && norm(summary).length > 24){
+  } else if(summary && norm(summary).length > 24 && !sameStoryText(summary, itemTitle(it))){
     /* a "summary" that is just the headline again says nothing: say the honest line instead */
     inner = '<p dir="auto">' + esc(summary) + '</p>' +
       '<div class="dim" style="font-size:var(--f12);margin-block-start:8px;line-height:1.5">' + t('story_summary_note') + '</div>';
