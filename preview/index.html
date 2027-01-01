@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '585';
+window.__PREVIEW_ROUND__ = '586';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8893,6 +8893,9 @@ async function renderSimpleCmp(bars, wrap, svg, tip){
   svg.innerHTML = out;
 }
 function renderSimpleChart(bars, refPrice, isIntraday){
+  /* an index level is a whole number on the axis too: gold is a price and keeps its decimals */
+  const _hcCode = (typeof hchartCode === 'function') ? hchartCode() : null;
+  const yDec = (!_hcCode || _hcCode === 'GOLD') ? undefined : 0;
   const wrap = document.getElementById('simpleWrap');
   let svg = document.getElementById('simpleChart');
   let tip = document.getElementById('simpleTip');
@@ -9034,11 +9037,13 @@ function renderSimpleChart(bars, refPrice, isIntraday){
     const y = yAt(vv);
     if(y < padT - 2 || y > H - padB + 2) continue;
     gridLines.push('<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>');
-    gridLabels.push('<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" direction="ltr" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums;direction:ltr">' + fmt(vv) + '</text>');
+    gridLabels.push('<text x="' + (W - 3) + '" y="' + (y + 3.4).toFixed(1) + '" text-anchor="end" direction="ltr" fill="var(--dim)" font-size="9.5" style="font-variant-numeric:tabular-nums;direction:ltr">' + fmt(vv, yDec) + '</text>');
   }
   /* the axis is read off the candles, not off the width: one label per real month on the
      candle that opens it, the first at the first visible candle, the last at the last one */
-  const plan = timeAxisLabels(bars.map(b => b.time), xAt, xAt(0), xAt(bars.length - 1), { fs: 9.5, intraday: !!isIntraday });
+  /* the card is small and its weekly bars are not evenly spaced: pinning a label to a bar reads
+     as uneven spacing, so on the card the date is the position */
+  const plan = timeAxisLabels(bars.map(b => b.time), xAt, xAt(0), xAt(bars.length - 1), { fs: 9.5, intraday: !!isIntraday, linear: true });
   const xLabels = plan.map(k => (isIntraday
     ? '<text x="' + k.x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + k.anchor + '" fill="var(--dim)" font-size="9.5" direction="ltr" style="unicode-bidi:isolate">' + k.txt + '</text>'
     : axisLabelSvg(k.x, k.anchor, k.txt, H - 8, 9.5)));
