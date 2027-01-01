@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '574';
+window.__PREVIEW_ROUND__ = '575';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8068,6 +8068,10 @@ function kcDropFilled(bars){
   const out = [];
   for(let i = 0; i < bars.length; i++){
     const b = bars[i];
+    /* a bar whose open/high/low are all zero is a broken row from the feed, not a candle: drawn
+       as-is it becomes a candle from 0 to the close and drags the whole axis with it */
+    const zeroOHL = (b.open === 0 && b.high === 0 && b.low === 0);
+    if(zeroOHL && b.close > 0){ b.open = b.high = b.low = b.close; }
     const flat = (b.open != null && b.open === b.high && b.high === b.low && b.low === b.close);
     const vol = b.volume || 0;
     const prev = out.length ? out[out.length - 1] : null;
