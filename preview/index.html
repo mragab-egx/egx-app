@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '558';
+window.__PREVIEW_ROUND__ = '559';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3754,10 +3754,12 @@ function axisLabelSvg(x, anchor, txt, y, fs){
   const dim = 'fill:var(--dim)';
   if(!yr) return '<text x="' + x.toFixed(1) + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + fs + '" style="' + dim + '">' + txt + '</text>';
   const mon = sp.slice(0, -1).join(' ');
-  const yfs = Math.max(7, Math.round(fs * 0.8 * 10) / 10);
+  const yfs = Math.max(7, Math.round(fs * 0.75 * 10) / 10);
   const mw = textWidthPx(mon, fs);
-  const yw = textWidthPx(yr, yfs);
-  const gap = 4;
+  /* the ink of an Arabic word starts a little left of its box, so the gap is the box gap plus
+     that bearing: 4px measured as one pixel on the screen and read as no gap at all */
+  const yw = textWidthPx(yr, yfs) + 1;
+  const gap = 7;
   const total = yw + gap + mw;
   const left = (anchor === 'start') ? x : ((anchor === 'end') ? (x - total) : (x - total / 2));
   return '<text x="' + left.toFixed(1) + '" y="' + y + '" text-anchor="start" font-size="' + yfs + '" style="' + dim + ';opacity:.72">' + yr + '</text>' +
