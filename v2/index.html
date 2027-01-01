@@ -1543,7 +1543,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '636';
+window.__PREVIEW_ROUND__ = '637';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7295,7 +7295,7 @@ function gobaPivots(bars, n){
 const MTF_FRAMES = [['60', () => (LANG === 'ar' ? 'ساعة' : '1H')],
                     ['D',  () => (LANG === 'ar' ? 'يومي' : '1D')],
                     ['W',  () => (LANG === 'ar' ? 'أسبوعي' : '1W')],
-                    ['M',  () => (LANG === 'ar' ? 'شهر' : '1M')]];
+                    ['M',  () => (LANG === 'ar' ? 'شهري' : '1M')]];
 function mtfStripHtml(){
   /* each cell switches to the frame it names, so the cell he taps is always the cell that gets
      the ring. ساعة -> the hourly chip, يومي -> يوم, أسبوعي -> أسبوع, شهر -> شهر. */
@@ -12184,12 +12184,8 @@ function frameTrendOf(k){
 function refreshChipArrows(){
   try {
     document.querySelectorAll('.rngchips .tf').forEach(b => {
-      const k = b.getAttribute('data-rng');
       const sp = b.querySelector('.tf-arw');
-      if(!k || !sp) return;
-      const tr = frameTrendOf(k);
-      sp.textContent = (tr === 'up') ? '\u25b2' : (tr === 'down' ? '\u25bc' : '\u2022');
-      sp.className = 'tf-arw ' + ((tr === 'up') ? 'up' : (tr === 'down' ? 'down' : 'dim'));
+      if(sp) sp.remove();          /* the chips carry no verdict any more */
     });
     try { mtfMarkSel(); } catch(e){}
   } catch(e){}
@@ -12201,11 +12197,11 @@ function rngBarHtml(){
      instrument still has no intraday file, so the chip stays off there */
   const rngOrder = (STK && STK.isGlobal) ? RNG_ORDER.filter(k => k !== '60') : RNG_ORDER;
   rngOrder.forEach(k => {
-    const tr = frameTrendOf(k);
-    const glyph = (tr === 'up') ? '▲' : (tr === 'down' ? '▼' : '•');
-    const cls2 = (tr === 'up') ? 'up' : (tr === 'down' ? 'down' : 'dim');
-    chips += '<button class="tf' + (activeRng === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) +
-      '<span class="tf-arw ' + cls2 + '" aria-hidden="true">' + glyph + '</span></button>';
+    /* a range chip names a range; it does not carry a verdict. The arrow that used to sit here
+       was the price change over the range while the frames bar above it carried the structural
+       trend, so «شهر ▲ صاعد» in one row and «شهر ▼» in the other were both right and read as a
+       contradiction. The verdict lives in the frames bar and in the analyse card, one place each. */
+    chips += '<button class="tf' + (activeRng === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) + '</button>';
   });
   const sm = simpleModeGet();
   const modeIcon = (sm === 'candles')
