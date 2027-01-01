@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '588';
+window.__PREVIEW_ROUND__ = '589';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7740,12 +7740,13 @@ function screenStock(tk){
         '<div class="th-pb">' +
           '<div class="th-lbl">' + t('last_price') + '</div>' +
           (dead ? '<div class="th-price"><span class="num" style="font-size:var(--f16)">' + t('suspended_tag') + '</span></div>'
-                : '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(q.last) + '</span>' + curTxt + '</div>' +
+                /* an index level is a whole number: 51,328.80 reads as noise beside a tile that says 51,329 */
+                : '<div class="th-price"><span class="num" id="thPriceNum">' + fmt(q.last, idxRec ? 0 : undefined) + '</span>' + curTxt + '</div>' +
                   (otc ? '<div class="th-chg"><span class="pill" style="background:rgba(148,163,184,.18);color:#94A3B8">' + t('otc_tag') + '</span></div>'
                        : '<div class="th-chg ' + chgCls + '" id="thChgLine"' + (q.chg_unofficial ? ' title="' + (LANG === 'ar' ? 'الإغلاق من سلسلتنا — البورصة مش منشورة النهاردة' : 'Close from our own series — the exchange published nothing today') + '"' : '') + '>' +
                     '<span class="th-chgpct num" dir="ltr">(' + pct(q.change_pct) + ')</span>' +
                     '<span class="th-chgarw" aria-hidden="true">' + (q.change_pct > 0 ? '▲' : (q.change_pct < 0 ? '▼' : '—')) + '</span>' +
-                    '<span class="th-chgval num" dir="ltr">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff))) : '—') + curTail + '</span>' +
+                    '<span class="th-chgval num" dir="ltr">' + (diff != null ? ((diff >= 0 ? '+' : '-') + fmt(Math.abs(diff), idxRec ? 0 : undefined) + (idxRec ? (LANG === 'ar' ? ' نقطة' : ' pts') : '')) : '—') + curTail + '</span>' +
                   '</div>') +
                   '') +
         '</div>' +
