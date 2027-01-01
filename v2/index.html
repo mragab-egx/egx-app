@@ -555,6 +555,19 @@
   @media (max-width:400px){ .th-sess .srow{column-gap:6px;row-gap:2px} .th-sess .sv b{font-size:12px} .th-sess .sv i{font-size:12px} }
   .th-sess .sv{display:contents}
   .th-sess .srow b{text-align:left}
+  /* the confluence strip: the same structure read on four frames, one cell each, side by side */
+  .mtf-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:8px 4px}
+  .mtf-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-width:0;
+            border-radius:8px;border:1px solid var(--line);background:var(--card)}
+  .mtf-cell .mtf-tf{font-size:12px;font-weight:600;color:var(--dim);white-space:nowrap}
+  .mtf-cell .mtf-st{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .mtf-cell.up{border-color:color-mix(in srgb,var(--up) 45%,var(--line));background:color-mix(in srgb,var(--up) 10%,transparent)}
+  .mtf-cell.up .mtf-st{color:var(--up)}
+  .mtf-cell.down{border-color:color-mix(in srgb,var(--down) 45%,var(--line));background:color-mix(in srgb,var(--down) 10%,transparent)}
+  .mtf-cell.down .mtf-st{color:var(--down)}
+  .mtf-cell.side .mtf-st{color:var(--dim)}
+  .mtf-cell.na .mtf-st{color:var(--dim);font-weight:600}
+  .mtf-cell.wait .mtf-st{color:var(--dim);font-weight:600}
   .th-sess .sv i{font-style:normal;opacity:.75;font-size:12px}
   .th-sess .sv b{font-weight:700;color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
   .th-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block-start:12px;padding-block-start:12px;border-block-start:1px dashed var(--line)}
@@ -1451,7 +1464,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '536';
+window.__PREVIEW_ROUND__ = '537';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -6845,6 +6858,58 @@ function gobaPivots(bars, n){
   }
   return out;
 }
+/* ---- multi-timeframe confluence: the structure read (gobaState) on 15m, 1H, daily and weekly,
+   so the four frames answer at a glance instead of one chart switch at a time. No new logic: it is
+   the same state function the read card and the higher-frame warning already use. ---- */
+const MTF_FRAMES = [['15', () => (LANG === 'ar' ? '15 د' : '15m')],
+                    ['60', () => (LANG === 'ar' ? 'ساعة' : '1H')],
+                    ['D',  () => (LANG === 'ar' ? 'يومي' : '1D')],
+                    ['W',  () => (LANG === 'ar' ? 'أسبوعي' : '1W')]];
+function mtfStripHtml(){
+  return '<div class="mtf-strip" id="mtfStrip">' + MTF_FRAMES.map(f =>
+    '<div class="mtf-cell wait" data-mtf="' + f[0] + '"><span class="mtf-tf">' + f[1]() + '</span>' +
+    '<span class="mtf-st">…</span></div>').join('') + '</div>';
+}
+function mtfPaint(el, st){
+  const ar = (LANG === 'ar');
+  const word = st === 'up' ? (ar ? 'صاعد' : 'Up') : st === 'down' ? (ar ? 'هابط' : 'Down')
+             : st === 'side' ? (ar ? 'عرضي' : 'Side') : (ar ? 'مش متاح' : 'n/a');
+  const arw = st === 'up' ? '▲' : st === 'down' ? '▼' : (st === 'side' ? '→' : '·');
+  const cell = el.querySelector('[data-mtf="' + st.k + '"]');
+  if(!cell) return;
+  cell.className = 'mtf-cell ' + st.state;
+  const s = cell.querySelector('.mtf-st');
+  if(s) s.textContent = arw + ' ' + word;
+}
+async function mtfFill(tk){
+  const el = document.getElementById('mtfStrip');
+  if(!el) return;
+  const stateOf = (bars) => (!bars || bars.length < 20) ? 'na' : ((gobaState(bars) || {}).state || 'side');
+  if(STK && STK.mtf && STK.mtf.tk === tk){ STK.mtf.cells.forEach(c => mtfPaint(el, c)); return; }
+  const cells = [];
+  const note = (k, st) => { cells.push({ k: k, state: st }); mtfPaint(el, { k: k, state: st }); };
+  try {
+    let adj = null;
+    if(!STK.isIdx && !GOPEN){ try { adj = await jget('../data/sd/' + tk + '.json'); } catch(e){ adj = null; } }
+    let raw = STK.cache['daily'];
+    if(!raw){ raw = await jget(GOPEN ? ('../data/global/s/' + GOPEN.slug + '.json') : ('../data/s/' + tk + '.json')); if(raw) STK.cache['daily'] = raw; }
+    const daily = (adj && adj.t && adj.t.length) ? aggBars(adj, 'D') : ((raw && raw.t && raw.t.length) ? aggBars(raw, 'D') : null);
+    note('D', stateOf(daily));
+    note('W', stateOf(daily ? aggNumeric(daily, 'W') : null));
+  } catch(e){ note('D', 'na'); note('W', 'na'); }
+  if(GOPEN){ note('60', 'na'); note('15', 'na'); }
+  else {
+    try {
+      const h1 = await fetchIntradaySeries(tk, '60');
+      note('60', stateOf(h1 && h1.t && h1.t.length >= 2 ? aggBars(h1, '60') : null));
+    } catch(e){ note('60', 'na'); }
+    try {
+      const m15 = await fetchIntradaySeries(tk, '15');
+      note('15', stateOf(m15 && m15.t && m15.t.length >= 2 ? aggBars(m15, '15') : null));
+    } catch(e){ note('15', 'na'); }
+  }
+  if(STK) STK.mtf = { tk: tk, cells: cells };
+}
 function gobaState(bars){
   if(!bars || bars.length < 20) return { state: 'side', txt: '' };
   const piv = gobaPivots(bars.slice(-120), 3);
@@ -7369,6 +7434,7 @@ function screenStock(tk){
       alertNoticeHtml(tk) +
     '</div>';
   const detailsBlock = '<div id="thDetails"><div class="chartcol">' +
+      mtfStripHtml() +
       '<div class="simplewrap" id="simpleWrap"><div id="simpleTip"></div><svg id="simpleChart" xmlns="http://www.w3.org/2000/svg"></svg></div>' +
       '<div class="chartwrap"><div id="chart"></div><div id="legend"></div><button class="fsbtn" id="fsBtn" aria-label="fullscreen"></button><div class="mktchip"></div><svg id="drawSvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="drawDel" aria-label="delete" style="display:none;position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid #D64545;background:rgba(214,69,69,.92);color:#fff;font-size:12px;line-height:1;padding:0;cursor:pointer">✕</button><div class="dtbar" id="dtbar"></div><div id="pVol" class="pane"></div><div id="pMacd" class="pane"></div><div id="pRsi" class="pane"></div><div id="pAtr" class="pane"></div><div id="pCind" class="pane"></div></div>' +
       '<div id="vwapNote" class="dim" style="font-size:12px;margin-block-start:4px;display:none"></div>' +
@@ -7387,6 +7453,7 @@ function screenStock(tk){
     (idxRec ? '<div id="thComp" style="display:none">' + membersHtml(tk) + '</div>' + indexMoversHtml(tk) : '');
   wireTfBar(tk);
   thStatsFill(q, 40);
+  mtfFill(tk);
   wireRng(tk);
   wireThTabs(tk);
   try { wirePosCard(tk); } catch(e){}
