@@ -15523,6 +15523,7 @@ function showUpdateBar(ver){
     window.addEventListener('scroll', function once(){ bye(); window.removeEventListener('scroll', once); }, { passive: true });
   }catch(e){}
 }
+try{ if(!window.__VER_GATE){ window.__VER_GATE = setInterval(verBarGateAll, 700); } }catch(e){}
 try{
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('../sw.js?v=' + ((String(window.__PREVIEW_ROUND__ || '').match(/^\d+/) || ['0'])[0]), { updateViaCache: 'none' }).then(function(reg){
@@ -16233,7 +16234,6 @@ function fsTopBuild(tk){
         (chTxt ? '<i>·</i><b class="num ' + chCls + '">' + chTxt + (idx ? ' ' + (LANG === 'ar' ? 'نقطة' : 'pt') : '') + '</b>' : '') +
       '</span>' +
       '<button type="button" class="fspill" data-fsopen="ind" aria-label="' + t('ind_title') + '">▤<span>' + indN + '</span>' +
-        ((indN > 0 && IND_DRAWN === 0) ? '<span class="dot"></span>' : '') +
       '</button></div>';
   } catch(e){ symLine = ''; }
   bar.innerHTML = symLine + '<div class="mid">' + mid + '</div>';
