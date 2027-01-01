@@ -64,7 +64,10 @@
     /* the brand shrinks so the buttons never leave the screen: a long company name ellipsizes */
     .brandblock{flex:1 1 auto;min-width:0}
     .brand{font-size:14px}
-    .brandblock #screenTitle{font-size:12px}
+    /* the name under the brand is the page's own name: on a phone it takes a second line so a
+       company name reads whole, and only a name longer than two lines is ellipsized */
+    .brandblock #screenTitle{font-size:12px;line-height:1.2;white-space:normal;overflow:hidden;
+      display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
   }
   #micBtn.listening,.vc-mic.listening{background:#DC2626 !important;border-color:#EF4444 !important;color:#fff !important;animation:wnPulse 1.2s infinite}
   .brandblock #screenTitle{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1469,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '547';
+window.__PREVIEW_ROUND__ = '548';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
