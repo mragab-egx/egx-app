@@ -144,12 +144,10 @@
     body.on-detail .th, body.gdet .th{padding-inline:8px}
     body.gdet .th-prow .th-logo-wrap, body.on-detail .th-prow .th-logo-wrap{display:none}
     /* the gold page used to sit inset by 13px on each side, so its card was narrower than the
-       index card on the same phone: one width for every card */
-    /* the .gdet component rule (grid with a second auto column and a 12px gap) also matched the
-       BODY, so the whole page sat in a narrow grid column: that is why the gold card was 328px
-       while the index card was 382. The body is a block; the component keeps its own rule. */
-    body.gdet{display:block !important; padding-inline:8px !important}
-    body.gdet .app{width:auto !important; margin-inline:0 !important; padding-inline:0 !important}
+       index card on the same phone: one width for every card.
+       Cause: the .gdet row component (a grid with a second auto column and a 12px gap) also
+       matched the BODY, which carries the same class name for the gold detail page, so the whole
+       page was laid out inside a narrow grid column. Fixed at the component selector (div.gdet). */
     body.gdet .th-pb, body.on-detail .th-pb{width:100%}
     body.gdet .th-price, body.on-detail .th-price{font-size:clamp(30px,10vw,40px)}
     body.gdet .th-price .num, body.on-detail .th-price .num{font-size:clamp(30px,10vw,40px)}
@@ -319,7 +317,7 @@
       border-block-end:1px solid var(--line);cursor:pointer}
   .sr .nm{font-size:var(--f12);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sr .go{font-size:var(--f11);color:var(--dim)}
-  .gdet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;
+  div.gdet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;
         background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
   .gdet .p{font-size:var(--f20);font-weight:700}
   .hint{padding:24px 0;text-align:center;color:var(--dim);font-size:var(--f12)}
@@ -1494,7 +1492,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '597';
+window.__PREVIEW_ROUND__ = '598';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
