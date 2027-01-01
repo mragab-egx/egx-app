@@ -1495,7 +1495,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '608';
+window.__PREVIEW_ROUND__ = '609';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7270,7 +7270,6 @@ function gobaState(bars){
    chip. These are the same nine rules shalboka.py applies, computed here from the candles the chart
    is showing, so a weekly or monthly chip gets that frame's numbers. ---- */
 let KC_BARS = null, KC_BARS_TF = '';
-let KC_CLAMP_HOOK = false;
 function v1Ema(x,n){const a=2/(n+1),o=new Array(x.length).fill(null);let s=null;
   for(let i=0;i<x.length;i++){const v=x[i];if(v==null||!isFinite(v))continue;
     if(s===null){if(i>=n-1){let ok=true,sum=0;for(let j=i-n+1;j<=i;j++){const q=x[j];if(q==null||!isFinite(q)){ok=false;break}sum+=q}
@@ -8304,38 +8303,6 @@ function kcPaintPriceAxis(){
     el.innerHTML = html;
   } catch(e){}
 }
-/* the engine sizes its price column from the widest label it has to draw, so a fixed bleed can
-   leave the last label outside the card on one width and 8px inside on another. This measures what
-   the axis actually painted and moves the chart's right edge so the labels land a few px INSIDE the
-   card's inner edge, never outside it. Two passes: the engine can snap its column width. */
-function kcAxisClamp(pass){
-  try{
-    const wrap = document.getElementById('simpleWrap'); if(!wrap) return;
-    const card = wrap.closest('.chartcol') || wrap.parentElement;
-    const first = wrap.querySelector('canvas'); if(!first || !card) return;
-    const holder = first.parentElement.parentElement; if(!holder || holder.children.length < 2) return;
-    const cv = holder.children[1].querySelector('canvas'); if(!cv) return;
-    const r = cv.getBoundingClientRect(), cardR = card.getBoundingClientRect().right;
-    if(!r.width) return;
-    const sc = cv.width / r.width;
-    const d = cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
-    let maxx = -1;
-    for(let y = 0; y < cv.height; y++){
-      for(let x = cv.width - 1; x >= 0; x--){
-        const i = (y*cv.width + x)*4;
-        if(d[i+3] > 8 && (d[i]+d[i+1]+d[i+2]) < 735){ if(x > maxx) maxx = x; break; }
-      }
-    }
-    if(maxx < 0) return;
-    const labelRight = r.left + maxx/sc;
-    const delta = Math.round((cardR - 3) - labelRight);
-    if(Math.abs(delta) >= 1 && (pass||0) < 2){
-      const cur = parseFloat(getComputedStyle(wrap).marginInlineStart) || 0;
-      wrap.style.marginInlineStart = (cur + delta) + 'px';
-      setTimeout(function(){ kcAxisClamp((pass||0) + 1); }, 120);
-    }
-  }catch(e){}
-}
 function kcMount(bars, tk, height){
   const host = document.getElementById('simpleWrap');
   if(!host) return false;
@@ -8535,11 +8502,6 @@ function kcMount(bars, tk, height){
     KC.setPeriod({ span: 1, type: 'day' });
     KC.setDataLoader({ getBars: ({ callback }) => callback(data) });
     KC_DATA = data;
-    /* place the price labels inside the card once the engine has drawn its column */
-    setTimeout(function(){ kcAxisClamp(0); }, 400);
-    if(!KC_CLAMP_HOOK){ KC_CLAMP_HOOK = true;
-      window.addEventListener('resize', function(){ setTimeout(function(){ kcAxisClamp(0); }, 350); });
-    }
     /* the dates land as soon as the series does, not on the next badge tick */
     try { kcPaintAxis(); } catch(e){}
     try { if(KC.subscribeAction) KC.subscribeAction('onVisibleRangeChange', () => { try { kcPaintAxis(); } catch(e){} }); } catch(e){}
