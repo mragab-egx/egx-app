@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '550';
+window.__PREVIEW_ROUND__ = '551';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8039,7 +8039,10 @@ function kcPaintAxis(){
   const br = box.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
   el.style.left = Math.round(br.left - wr.left) + 'px';
   el.style.width = Math.round(plotW) + 'px';
-  el.style.top = Math.round(br.top - wr.top + box.clientHeight - 20) + 'px';
+  /* the box can be taller than the frame it sits in after a layout change: the dates stay on
+     the last visible strip instead of sliding out of the card with the clipped part */
+  const topInWrap = Math.min((box.offsetTop || 0) + box.clientHeight, wrap.clientHeight || box.clientHeight) - 20;
+  el.style.top = Math.round(topInWrap) + 'px';
   const bars = dl.slice(from, to + 1);
   const xOf = (i) => {
     try {
@@ -8050,7 +8053,8 @@ function kcPaintAxis(){
   };
   const x0 = xOf(0), xN = xOf(bars.length - 1);
   if(x0 == null || xN == null){ el.innerHTML = ''; return; }
-  const plan = timeAxisLabels(bars.map(b => b.timestamp), xOf, x0, xN, { fs: 10 });
+  /* a candle half off the plot keeps its label on the edge rather than outside it */
+  const plan = timeAxisLabels(bars.map(b => b.timestamp), xOf, Math.max(0, x0), Math.min(plotW, xN), { fs: 10 });
   el.innerHTML = plan.map(k => {
     const tf = (k.anchor === 'end') ? 'translateX(-100%)' : (k.anchor === 'middle' ? 'translateX(-50%)' : 'none');
     return '<span style="position:absolute;left:' + k.x.toFixed(1) + 'px;transform:' + tf + ';white-space:nowrap;font-size:10px;color:var(--dim)">' + k.txt + '</span>';
