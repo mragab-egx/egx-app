@@ -1520,7 +1520,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '626';
+window.__PREVIEW_ROUND__ = '627';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8655,6 +8655,17 @@ function kcMount(bars, tk, height){
       ds.sort((a, b) => a - b);
       return ds.length ? ds[Math.floor(ds.length / 2)] : 1;
     })();
+    /* the bar's own length: the smallest gap in the window, not the median. Overnight and weekend
+       gaps push the median to hours even when every candle is one hour long, which made an hourly
+       chart call itself «شمعة ٤ ساعات». */
+    const barGapDays = (function(){
+      let m = Infinity;
+      for(let i = 1; i < data.length && i < 40; i++){
+        const g = (data[i].timestamp - data[i - 1].timestamp) / 86400000;
+        if(g > 0 && g < m) m = g;
+      }
+      return isFinite(m) ? m : 1;
+    })();
     const bucket = (gapDays >= 20) ? 'M' : ((gapDays >= 6) ? 'W' : 'D');
     const barLabel = (ts) => {
       const d0 = new Date(ts);
@@ -8708,7 +8719,7 @@ function kcMount(bars, tk, height){
       const isLastBarNow = (d.timestamp === data[data.length - 1].timestamp);
       /* «يوم» draws one session of hourly candles, so a bare «شمعة» told him nothing about the
          interval the ring was pointing at. The intraday candle is named by its own length. */
-      const intraWord = (gapDays * 24 <= 1.5) ? (LANG === 'ar' ? 'شمعة ساعة' : 'hourly candle')
+      const intraWord = (barGapDays * 24 <= 1.5) ? (LANG === 'ar' ? 'شمعة ساعة' : 'hourly candle')
                                              : (LANG === 'ar' ? 'شمعة ٤ ساعات' : '4h candle');
       const barName = (LANG === 'ar')
         ? (bucket === 'M' ? 'شمعة شهر' : (bucket === 'W' ? 'شمعة أسبوع' : (intraBars ? intraWord : 'شمعة يوم')))
