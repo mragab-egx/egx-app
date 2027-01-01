@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '578';
+window.__PREVIEW_ROUND__ = '579';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -11805,7 +11805,7 @@ function rngBarHtml(){
      instrument still has no intraday file, so the chip stays off there */
   const rngOrder = (STK && STK.isGlobal) ? RNG_ORDER.filter(k => k !== '60') : RNG_ORDER;
   rngOrder.forEach(k => {
-    const tr = frameTrend(k);
+    const tr = frameTrendOf(k);
     const glyph = (tr === 'up') ? '▲' : (tr === 'down' ? '▼' : '•');
     const cls2 = (tr === 'up') ? 'up' : (tr === 'down' ? 'down' : 'dim');
     chips += '<button class="tf' + (activeRng === k ? ' on' : '') + '" data-rng="' + k + '">' + rngLabel(k) +
