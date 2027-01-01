@@ -846,7 +846,7 @@
   #gobaRead{margin-block-start:4px}
   #gobaRead .goba-card{margin-block-start:0}
   .rngrow{display:flex;gap:4px;align-items:center;min-width:0}
-  .rngbar .rngchips{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:center;-webkit-overflow-scrolling:touch;padding-inline:4px}
+  .rngbar .rngchips{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:center;-webkit-overflow-scrolling:touch;padding-inline:4px;touch-action:pan-x;overscroll-behavior-x:contain}
   .ctbtn{position:relative;flex:0 0 auto;min-width:38px;height:36px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;z-index:2}
   .ctbtn:hover{background:color-mix(in srgb,var(--text) 10%,var(--bg))}
   .ctbtn::after{content:'';position:absolute;inset:-5px -3px}
@@ -1106,7 +1106,7 @@
     padding:3px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;cursor:pointer;min-height:26px}
   html[data-theme="light"] #fstop .fspill{border-color:var(--line)}
   #fstop .fspill .dot{position:absolute;top:-2px;inset-inline-end:-2px;width:6px;height:6px;border-radius:50%;background:#F59E0B}
-  #fstop .mid{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;
+  #fstop .mid{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;
     -webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:4px}
   /* the chips keep their width, so the row really overflows and pans instead of squeezing */
   #fstop .mid > *{flex:0 0 auto}
@@ -1343,7 +1343,7 @@
     body.chartfs #fstop .mid{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-content:center;justify-content:flex-start;padding-inline:4px;scrollbar-width:none}
     body.chartfs #fstop .mid::-webkit-scrollbar{display:none}
     body.chartfs #fstop .fc{min-height:24px;padding:4px 8px;font-size:12px}
-    body.chartfs #fstop{gap:4px;flex-wrap:nowrap;overflow:hidden}
+    body.chartfs #fstop{gap:4px;flex-wrap:nowrap;overflow:visible}
     body.chartfs #fstop > *{flex:0 0 auto}
     body.chartfs #fstop .mid{flex:1 1 auto;min-width:0}
     body.chartfs #fsrail{top:calc(72px + var(--sat));left:var(--sal);width:40px;padding:4px 3px calc(6px + var(--sab));gap:4px;z-index:322}
@@ -1507,7 +1507,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '619';
+window.__PREVIEW_ROUND__ = '620';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7338,7 +7338,11 @@ function v1Compute(bars){
   const i=n-1;
   let uc=null,lc=null;const j=i-26;
   if(j>=0&&lead1[j]!=null&&lead2[j]!=null){uc=Math.max(lead1[j],lead2[j]);lc=Math.min(lead1[j],lead2[j]);}
-  const sc=[trend===1,gt(C[i],e20[i]),gt(e20[i],e50[i]),(uc!=null&&C[i]>uc),
+  /* «الاتجاه» is one definition for both engines: V2 reads it as close above EMA50 above EMA200
+     (and the mirror for down), so V1's trend chip asks exactly that. A supertrend of its own made
+     V1 say صاعد while V2 said هابط on the same candles. */
+  const v1Up = gt(C[i], e50[i]) && gt(e50[i], e200[i]);
+  const sc=[v1Up,gt(C[i],e20[i]),gt(e20[i],e50[i]),(uc!=null&&C[i]>uc),
             gt(conv[i],base[i]),gt(C[i],e200[i]),
             (vma[i]!=null&&V[i]>vma[i]*P.vol_mult),
             (R[i]!=null&&P.rsi_lo<=R[i]&&R[i]<=P.rsi_hi),
@@ -16220,21 +16224,12 @@ function fsTopBuild(tk){
   mid += '<button class="fc ico" data-fsredo="1" aria-label="' + t('redo') + '" title="' + t('redo') + '">↻</button>';
   /* the compact line: symbol · frame · last · change, then the indicator pill with its live count.
      Nothing here repeats the card header, which is not on screen in the fullscreen chart. */
+  /* the strip carries controls only: the symbol and its name live in the header once, and the
+     price card is not on screen here, so repeating the name here was a duplicate */
   let symLine = '';
   try {
-    const q = (S && S.quotes) ? S.quotes[tk] : null;
-    const lv = (q && q.last != null) ? q.last : ((STK && STK.last != null) ? STK.last : null);
-    const ch = (typeof qChg === 'function') ? qChg(q) : null;
-    const chCls = (ch == null) ? '' : (ch >= 0 ? 'up' : 'dn');
-    const chTxt = (ch == null) ? '' : ((ch > 0 ? '+' : '') + ch.toFixed(2) + '%');
-    const idx = !!(STK && STK.isIdx);
-    symLine = '<div class="fssymwrap"><span class="fssym" dir="ltr">' +
-        '<b>' + esc(tk) + '</b><i>·</i><span>' + esc(tfLabel(ANA.tf) || anaFrameName()) + '</span>' +
-        (lv != null ? '<i>·</i><b class="num">' + fmt(idx ? Math.round(lv) : lv) + '</b>' : '') +
-        (chTxt ? '<i>·</i><b class="num ' + chCls + '">' + chTxt + (idx ? ' ' + (LANG === 'ar' ? 'نقطة' : 'pt') : '') + '</b>' : '') +
-      '</span>' +
-      '<button type="button" class="fspill" data-fsopen="ind" aria-label="' + t('ind_title') + '">▤<span>' + indN + '</span>' +
-      '</button></div>';
+    symLine = '<div class="fssymwrap">' +
+      '<button type="button" class="fspill" data-fsopen="ind" aria-label="' + t('ind_title') + '">▤<span>' + indN + '</span></button></div>';
   } catch(e){ symLine = ''; }
   bar.innerHTML = symLine + '<div class="mid">' + mid + '</div>';
   bar.querySelectorAll('[data-fstf]').forEach(b => b.onclick = () => {
