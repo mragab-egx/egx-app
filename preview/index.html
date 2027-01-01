@@ -1495,7 +1495,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '603';
+window.__PREVIEW_ROUND__ = '604';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7330,10 +7330,11 @@ function v1Compute(bars){
   const satr=(a10[i]!=null)?a10[i]:C[i]*0.01;
   const dd=new Date(bars[i].timestamp);
   const ds=isFinite(dd.getTime())?dd.toISOString().slice(0,10):'';
-  return {cnt:cnt,pct:pct,conds:sc.map(v=>v?1:0),trend:trend,rsi:R[i],atr:a10[i],
-          close:C[i],upper_cloud:uc,lower_cloud:lc,
-          new_sl:(C[i]-satr*P.sl_mult)*(1-P.sl_buf/100),
-          new_tp:[C[i]+satr*P.tp1,C[i]+satr*P.tp2,C[i]+satr*P.tp3],
+  const r2=x=>x==null?null:Math.round(x*100)/100;
+  return {cnt:cnt,pct:pct,conds:sc.map(v=>v?1:0),trend:trend,rsi:r2(R[i]),atr:r2(a10[i]),
+          close:r2(C[i]),upper_cloud:r2(uc),lower_cloud:r2(lc),
+          new_sl:r2((C[i]-satr*P.sl_mult)*(1-P.sl_buf/100)),
+          new_tp:[r2(C[i]+satr*P.tp1),r2(C[i]+satr*P.tp2),r2(C[i]+satr*P.tp3)],
           date:ds,verdict:(pct>=75?'ممتاز':(pct>=60?'متحفظ':'تجنب'))};
 }
 const SHAL_COND = [['الاتجاه صاعد','Trend up'],['فوق EMA20','Above EMA20'],['EMA20 > EMA50','EMA20 > EMA50'],
