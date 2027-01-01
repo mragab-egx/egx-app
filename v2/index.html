@@ -1543,7 +1543,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '637';
+window.__PREVIEW_ROUND__ = '638';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7535,9 +7535,10 @@ async function shalCardInto(hostId, tk){
     const v1Dir = (r.dir) ? r.dir : ((r.conds && r.conds[0]) ? 'up' : 'side');
     const conds = (r.conds || []).map((v, i) => {
       if(i === 0){
-        const w = v1Dir === 'up' ? (ar ? 'الاتجاه صاعد' : 'Trend up')
-                : v1Dir === 'down' ? (ar ? 'الاتجاه هابط' : 'Trend down')
-                : (ar ? 'الاتجاه عرضي' : 'Trend sideways');
+        const _fn = (typeof anaFrameName === 'function') ? anaFrameName() : '';
+        const w = v1Dir === 'up' ? (ar ? ('الاتجاه على ' + _fn + ' صاعد') : ('Trend on ' + _fn + ' up'))
+                : v1Dir === 'down' ? (ar ? ('الاتجاه على ' + _fn + ' هابط') : ('Trend on ' + _fn + ' down'))
+                : (ar ? ('الاتجاه على ' + _fn + ' عرضي') : ('Trend on ' + _fn + ' sideways'));
         const k = v1Dir === 'up' ? 'ok' : (v1Dir === 'down' ? 'no' : 'mid');
         return '<span class="shal-c ' + k + '">' + (v1Dir === 'up' ? '✓' : (v1Dir === 'down' ? '✕' : '→')) + ' ' + mixTxt(w) + '</span>';
       }
@@ -7670,11 +7671,15 @@ function gobaReadCard(bars, cfg, tf, dailyBars, adj){
   const w = (x) => x === 'up' ? (ar ? 'صاعد' : 'up') : x === 'down' ? (ar ? 'هابط' : 'down') : (ar ? 'عرضي' : 'sideways');
   const stateCls = trendState === 'up' ? 'up' : trendState === 'down' ? 'dn' : 'flat';
   /* the frame is a badge in the header now, so the status line says only what the states are */
+  /* every verdict names the frame it was computed on. A chip that says «صاعد» with no frame
+     beside it is a claim the reader cannot check, and it was read as the selected frame's verdict
+     when the card was judging another one. */
+  const tfw = (ar ? 'على ' : 'on ') + tfc;
   const stateTxt = (trendState === cur.state)
-    ? (ar ? ('الاتجاه ' + w(trendState) + ' · الهيكل ' + w(cur.state))
-          : ('Trend ' + w(trendState) + ' · structure ' + w(cur.state)))
-    : (ar ? ('الاتجاه العام ' + w(trendState) + ' · الهيكل قصير المدى ' + w(cur.state))
-          : ('Long trend ' + w(trendState) + ' · short-term structure ' + w(cur.state)));
+    ? (ar ? ('الاتجاه ' + tfw + ' ' + w(trendState) + ' · الهيكل ' + w(cur.state))
+          : ('Trend ' + tfw + ' ' + w(trendState) + ' · structure ' + w(cur.state)))
+    : (ar ? ('الاتجاه العام ' + tfw + ' ' + w(trendState) + ' · الهيكل قصير المدى ' + w(cur.state))
+          : ('Long trend ' + tfw + ' ' + w(trendState) + ' · short-term structure ' + w(cur.state)));
 
   /* one row per item: the name on the right, the value on the left, every number its own
      isolated run. A plan's numbers become rows here too — never a sentence with a number and a
