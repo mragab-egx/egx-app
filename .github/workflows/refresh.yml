@@ -26,6 +26,10 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
       - run: python3 tools/build_v2_data.py
+      # the sectors page reads data/sectors.json, and nothing else writes it: without this step
+      # the page kept whatever the last manual run left, which was 2026-12-31
+      - run: python3 mksectors.py
+        continue-on-error: true
       - run: python3 tools/fetch_index_series.py
         continue-on-error: true
       - run: python3 tools/fetch_global.py
