@@ -16217,7 +16217,7 @@ function fsTopBuild(tk){
         (chTxt ? '<i>·</i><b class="num ' + chCls + '">' + chTxt + (idx ? ' ' + (LANG === 'ar' ? 'نقطة' : 'pt') : '') + '</b>' : '') +
       '</span>' +
       '<button type="button" class="fspill" data-fsopen="ind" aria-label="' + t('ind_title') + '">▤<span>' + indN + '</span>' +
-        ((indN > 0 && IND_DRAWN !== indN) ? '<span class="dot"></span>' : '') +
+        ((indN > 0 && IND_DRAWN === 0) ? '<span class="dot"></span>' : '') +
       '</button></div>';
   } catch(e){ symLine = ''; }
   bar.innerHTML = symLine + '<div class="mid">' + mid + '</div>';
