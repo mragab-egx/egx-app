@@ -700,6 +700,19 @@
  "DEIN": [
   {
    "year": 2026,
+   "coupon": 2.4549865454,
+   "currency": "EGP",
+   "coupon_no": "40",
+   "last_cum_date": "2026-11-24",
+   "payout_start": "2026-11-29",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://6ix.com/news/delta-insurance-deinca-declares-cash-dividends",
+   "disclosed_at": "2026-11-12",
+   "title": "Delta Insurance (DEIN.CA) Declares Cash Dividends"
+  },
+  {
+   "year": 2026,
    "coupon": 0.1,
    "currency": "shares",
    "coupon_no": null,
@@ -1958,6 +1971,19 @@
  "INFI": [
   {
    "year": 2026,
+   "coupon": 1.0,
+   "currency": "EGP",
+   "coupon_no": "4",
+   "last_cum_date": "2026-12-10",
+   "payout_start": "2026-12-15",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://6ix.com/news/ismailia-national-food-industries-infica-declares-cash-dividends",
+   "disclosed_at": "2026-11-24",
+   "title": "Ismailia National Food Industries (INFI.CA) Declares Cash Dividends"
+  },
+  {
+   "year": 2026,
    "coupon": 0.4,
    "currency": "shares",
    "coupon_no": null,
@@ -2178,6 +2204,19 @@
   }
  ],
  "SKPC": [
+  {
+   "year": 2026,
+   "coupon": 0.5,
+   "currency": "EGP",
+   "coupon_no": "22",
+   "last_cum_date": "2026-12-28",
+   "payout_start": "2026-12-31",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://6ix.com/news/sidi-kerir-petrochemicals-skpcca-declares-cash-dividends",
+   "disclosed_at": "2026-11-30",
+   "title": "Sidi Kerir Petrochemicals (SKPC.CA) Declares Cash Dividends"
+  },
   {
    "year": 2026,
    "coupon": 0.25,
