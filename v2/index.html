@@ -1447,7 +1447,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '533';
+window.__PREVIEW_ROUND__ = '534';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5631,6 +5631,7 @@ function screenDividends(){
     const badgeCol = !x.isCash ? '#818CF8' : (x.curCode === 'USD' ? '#38BDF8' : '#22C55E');
     const badgeLbl = !x.isCash ? (ar ? 'أسهم' : 'Stock') : x.curCode;
     const meta = [
+      h.instalment ? divInstalmentLbl(h.instalment, ar) : '',
       h.last_cum_date ? (ar ? 'نهاية الحق ' : 'Cum ') + divDate(h.last_cum_date) : '',
       h.payout_start ? (ar ? 'الصرف ' : 'Pay ') + divDate(h.payout_start) : ''
     ].filter(Boolean).join(' · ');
@@ -11322,6 +11323,12 @@ function divDate(iso){
   if(isNaN(d.getTime())) return String(iso);
   return d.getUTCDate() + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
 }
+function divInstalmentLbl(n, ar){
+  const AR = ['القسط الأول', 'القسط الثاني', 'القسط الثالث', 'القسط الرابع'];
+  const EN = ['1st instalment', '2nd instalment', '3rd instalment', '4th instalment'];
+  const i = Math.max(0, (Number(n) || 1) - 1);
+  return (ar ? AR : EN)[i] || (ar ? ('القسط ' + n) : ('instalment ' + n));
+}
 function thDivHtml(tk){
   const ar = LANG === 'ar';
   const px = (S.quotes[tk] || {}).last;
@@ -11331,45 +11338,99 @@ function thDivHtml(tk){
   if(!list.length){
     return '<div class="card"><div class="empty">' + (ar ? 'مفيش توزيعات مسجّلة' : 'No dividends recorded') + '</div></div>';
   }
-  const rows = list.slice(0, 4).map(h => {
-    const isCash = (h.type || 'cash') !== 'stock';
-    const curCode = String(h.currency || (isCash ? 'EGP' : 'shares')).toUpperCase();
-    const isEgp = curCode === 'EGP';
-    const stockQty = (() => {
-      const v = Number(h.coupon);
-      if(!isFinite(v)) return String(h.coupon);
-      return (v < 1) ? v.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') : String(v);
-    })();
-    const couponTxt = isCash
-      ? ltrTxt(fmt(h.coupon) + ' ' + (isEgp ? t('egp_unit') : (curCode === 'USD' ? (ar ? 'دولار' : 'USD') : curCode)) + (ar ? ' / سهم' : ' / share'))
+  /* a coupon paid in instalments is one dividend, not two: rows that share a coupon number are
+     drawn under one header, so the total and the last cum day are stated once and each instalment
+     keeps a line of its own instead of looking like a second dividend */
+  const groups = [], gi = {};
+  list.forEach(h => {
+    const k = String(h.coupon_no || '') + '|' + String(h.year || '');
+    if(h.coupon_no && gi[k] != null){ groups[gi[k]].rows.push(h); return; }
+    if(h.coupon_no) gi[k] = groups.length;
+    groups.push({ head: h, rows: [h] });
+  });
+  const isCashOf = (h) => (h.type || 'cash') !== 'stock';
+  const curOf = (h) => String(h.currency || (isCashOf(h) ? 'EGP' : 'shares')).toUpperCase();
+  const couponTxtOf = (h, v) => {
+    const isCash = isCashOf(h), curCode = curOf(h);
+    const stockQty = (() => { const n2 = Number(v); if(!isFinite(n2)) return String(v); return (n2 < 1) ? n2.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') : String(n2); })();
+    return isCash
+      ? ltrTxt(fmt(v) + ' ' + (curCode === 'EGP' ? t('egp_unit') : (curCode === 'USD' ? (ar ? 'دولار' : 'USD') : curCode)) + (ar ? ' / سهم' : ' / share'))
       : (stockQty + (ar ? ' سهم لكل سهم' : ' share / share'));
-    /* a dollar coupon against an EGP price is not a yield */
+  };
+  const cashPill = (h) => {
+    const isCash = isCashOf(h), col = isCash ? '#22c55e' : '#818CF8';
+    return '<span class="pill" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,' + col + ' 18%,transparent);color:' + col + '">' + (isCash ? (ar ? 'نقدي' : 'cash') : (ar ? 'أسهم' : 'stock')) + '</span>';
+  };
+  const curBadge = (h) => {
+    const curCode = curOf(h);
+    return (isCashOf(h) && curCode !== 'EGP')
+      ? ('<span class="pill" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,#3B82F6 18%,transparent);color:#3B82F6">' + esc(curCode) + '</span>') : '';
+  };
+  const headBits = (h) => esc(String(h.year || '')) + curBadge(h) + cashPill(h) +
+    (h.coupon_no ? '<span class="dim" style="font-size:12px">' + (ar ? 'توزيع ' : '#') + esc(String(h.coupon_no)) + '</span>' : '');
+  const discLink = (h, extra) => h.source_url
+    ? '<a style="font-size:12px;font-weight:600;text-decoration:none;color:var(--accent)' + (extra || '') + '" href="' + esc(h.source_url) + '" target="_blank" rel="noopener">' + (ar ? 'الإفصاح ↗' : 'disclosure ↗') + '</a>'
+    : '';
+
+  const singleRow = (h) => {
+    const isCash = isCashOf(h), isEgp = curOf(h) === 'EGP';
     const yld = (isCash && isEgp && px && h.coupon) ? (h.coupon / px * 100) : null;
     const meta = [
       h.last_cum_date ? (ar ? 'آخر يوم حق ' : 'last cum ') + divDate(h.last_cum_date) : '',
       h.payout_start ? (ar ? 'الصرف ' : 'paid ') + divDate(h.payout_start) : ''
     ].filter(Boolean).join(' · ');
-    const curBadge = (isCash && !isEgp) ? ('<span class="pill" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,#3B82F6 18%,transparent);color:#3B82F6">' + esc(curCode) + '</span>') : '';
     return '<div class="kv" style="border-block-end:1px solid var(--line);align-items:flex-start;padding-block:12px">' +
       '<span style="display:flex;flex-direction:column;gap:4px;min-width:0">' +
-        '<b style="display:flex;align-items:center;gap:8px">' + esc(String(h.year || '')) + curBadge +
-          '<span class="pill" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,' + (isCash ? '#22c55e' : '#818CF8') + ' 18%,transparent);color:' + (isCash ? '#22c55e' : '#818CF8') + '">' +
-            (isCash ? (ar ? 'نقدي' : 'cash') : (ar ? 'أسهم' : 'stock')) + '</span>' +
-          (h.coupon_no ? '<span class="dim" style="font-size:12px">' + (ar ? 'توزيع ' : '#') + esc(String(h.coupon_no)) + '</span>' : '') +
-        '</b>' +
+        '<b style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + headBits(h) + '</b>' +
         (meta ? '<span class="dim" style="font-size:12px">' + esc(meta) + '</span>' : '') +
       '</span>' +
       '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto">' +
-        '<b class="num">' + couponTxt + '</b>' +
+        '<b class="num">' + couponTxtOf(h, h.coupon) + '</b>' +
         (yld != null ? '<span class="dim num" style="font-size:12px">' + yld.toFixed(2) + '%</span>' : '') +
-        (h.source_url ? '<a style="font-size:12px;font-weight:600;text-decoration:none;color:var(--accent)" href="' + esc(h.source_url) + '" target="_blank" rel="noopener">' + (ar ? 'الإفصاح ↗' : 'disclosure ↗') + '</a>' : '') +
+        discLink(h) +
       '</span>' +
     '</div>';
-  }).join('');
+  };
+
+  const groupRow = (g) => {
+    const h = g.head;
+    const isCash = isCashOf(h), isEgp = curOf(h) === 'EGP';
+    const total = g.rows.reduce((sum, r) => sum + (Number(r.coupon) || 0), 0);
+    const yld = (isCash && isEgp && px && total) ? (total / px * 100) : null;
+    const cum = g.rows.map(r => r.last_cum_date).filter(Boolean).sort()[0] || '';
+    const pays = g.rows.slice().sort((a, b) => String(a.payout_start || '').localeCompare(String(b.payout_start || '')));
+    const lines = pays.map((r, i) => {
+      const n = Number(r.instalment) || (i + 1);
+      return '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">' +
+        '<span style="font-size:12px;font-weight:700;flex:0 0 auto">' + divInstalmentLbl(n, ar) + '</span>' +
+        '<span class="num" style="font-size:12px;font-weight:700;flex:1 1 auto;text-align:end">' + couponTxtOf(r, r.coupon) + '</span>' +
+        '<span class="dim" style="font-size:12px;flex:0 0 auto">' + (r.payout_start ? divDate(r.payout_start) : '—') + '</span>' +
+      '</div>';
+    }).join('');
+    return '<div style="border-block-end:1px solid var(--line);padding-block:12px">' +
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">' +
+        '<b style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0">' + headBits(h) + '</b>' +
+        '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto">' +
+          '<b class="num">' + couponTxtOf(h, total) + '</b>' +
+          (yld != null ? '<span class="dim num" style="font-size:12px">' + yld.toFixed(2) + '%</span>' : '') +
+        '</span>' +
+      '</div>' +
+      '<div class="dim" style="font-size:12px;margin-block-start:4px">' +
+        (cum ? (ar ? 'آخر يوم حق ' : 'last cum ') + divDate(cum) + ' · ' : '') +
+        (pays.length === 2 ? (ar ? 'الإجمالي على قسطين' : 'total across two instalments')
+                           : (ar ? 'الإجمالي على ' + pays.length + ' أقساط' : 'total across ' + pays.length + ' instalments')) +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-block-start:8px">' + lines + '</div>' +
+      discLink(h, ';display:inline-block;margin-block-start:6px') +
+    '</div>';
+  };
+
+  const shown = groups.slice(0, 4);
+  const rows = shown.map(g => (g.rows.length > 1 ? groupRow(g) : singleRow(g.head))).join('');
   return '<div class="card">' +
     '<div class="dim" style="font-size:var(--f11);margin-block-end:4px">' +
-      (ar ? 'التوزيعات · آخر ' + Math.min(4, list.length) + ' · بعملة الإفصاح · العائد للكوبونات بالجنيه بس'
-          : 'Dividends · last ' + Math.min(4, list.length) + ' · in the disclosed currency · yield for EGP coupons only') +
+      (ar ? 'التوزيعات · آخر ' + shown.length + ' · بعملة الإفصاح · العائد للكوبونات بالجنيه بس'
+          : 'Dividends · last ' + shown.length + ' · in the disclosed currency · yield for EGP coupons only') +
     '</div>' + rows + '</div>';
 }
 function thPosHtml(tk){
