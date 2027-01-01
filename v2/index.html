@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '565';
+window.__PREVIEW_ROUND__ = '566';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8468,6 +8468,24 @@ function kcMount(bars, tk, height){
       } catch(err){}
     }, { passive: true });
     host.__kcctx = { data: data, show: showBar, idx: idxOf };
+    /* the newest mount's context, so a tap outside the chart can put the read-out back on the
+       newest candle even after the chart was rebuilt for another instrument or timeframe */
+    try { window.__kcCtx = host.__kcctx; } catch(e){}
+    if(!window.__kcOutsideTap){
+      window.__kcOutsideTap = 1;
+      document.addEventListener('pointerdown', (ev) => {
+        try {
+          const w = document.getElementById('simpleWrap');
+          if(w && ev.target && w.contains(ev.target)) return;
+          const c3 = window.__kcCtx || {};
+          const dd = c3.data || [];
+          if(!dd.length || !c3.show) return;
+          let i3 = dd.length - 1;
+          while(i3 > 0){ const b3 = dd[i3]; if(!(b3.open != null && b3.open === b3.high && b3.high === b3.low && b3.low === b3.close)) break; i3--; }
+          c3.show(dd[i3]);
+        } catch(err){}
+      }, { passive: true, capture: true });
+    }
     /* a bar with open = high = low = close is a data gap, not a candle: the read-out skips it */
     const lastRealBar = () => {
       let i = data.length - 1;
@@ -8492,7 +8510,7 @@ function kcMount(bars, tk, height){
        host.__kcctx — a handler bound to the first mount measured the wrong series. */
     if(!host.__kcm){
       host.__kcm = 1;
-      let tf2 = false, d0 = 0, pinched = false, px0 = 0, px1 = 0, py0 = 0, py1 = 0, ia0 = -1, ib0 = -1;
+      let tf2 = false, d0 = 0, pinched = false, px0 = 0, px1 = 0, py0 = 0, py1 = 0, ia0 = -1, ib0 = -1, sx0 = null, sy0 = null;
       const dist2 = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
       const ctx = () => host.__kcctx || {};
       const banner = (html) => {
@@ -8547,6 +8565,7 @@ function kcMount(bars, tk, height){
             }
           } catch(e2){}
         } else if(e.touches && e.touches.length === 1){
+          sx0 = e.touches[0].clientX; sy0 = e.touches[0].clientY;
           const b = barAt(e.touches[0].clientX, e.touches[0].clientY);
           if(b && ctx().show) ctx().show(b);
         }
@@ -8554,6 +8573,11 @@ function kcMount(bars, tk, height){
       host.addEventListener('touchmove', (e) => {
         if(tf2 && e.touches && e.touches.length === 2){ if(Math.abs(dist2(e.touches) - d0) > 14) pinched = true; return; }
         if(e.touches && e.touches.length === 1){
+          /* a drag that is mostly vertical is the page scrolling: the read-out does not chase it */
+          if(sx0 != null){
+            const dx = Math.abs(e.touches[0].clientX - sx0), dy = Math.abs(e.touches[0].clientY - sy0);
+            if(dy > dx + 8) return;
+          }
           const b = barAt(e.touches[0].clientX, e.touches[0].clientY);
           if(b && ctx().show) ctx().show(b);
         }
@@ -8562,8 +8586,9 @@ function kcMount(bars, tk, height){
          whatever bar was last touched, which is how a 23/12 candle kept showing on 30/12 */
       host.addEventListener('touchend', (e) => {
         if(!tf2){
-          const c2 = ctx();
-          try { const lb2 = lastRealBar(); if(lb2 && c2.show) c2.show(lb2); } catch(err){}
+          /* the read-out stays on the candle he last touched: lifting the finger no longer
+             jumps back to the newest bar. A tap outside the chart puts it back there. */
+          sx0 = sy0 = null;
           return;
         }
         if(e.touches && e.touches.length !== 0) return;
