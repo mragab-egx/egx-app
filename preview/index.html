@@ -859,10 +859,18 @@
     .rngbar .rngchips .tf{padding:4px 8px;font-size:12px}
   .rngbar .tf-arw{margin-inline-start:3px;font-size:9px;line-height:1;vertical-align:middle;opacity:.9}
   .th-tabs .thtab-ico{flex:0 0 auto;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
-  /* six items on one row at 390: the labels keep their words, the padding gives the width */
+  /* six items on one row, nothing clipped: the words keep their letters and the padding, the
+     gap and the font give the width back. Two steps, one for a 390 phone and one for a 320 one */
   @media (max-width:430px){
-    .th-tabs .thtab{padding-inline:9px}
-    .th-tabs .thtab-ico{padding-inline:0}
+    .th-tabs{gap:3px;padding-inline:0}
+    .th-tabs .thtab{padding:8px 5px;font-size:10.5px;gap:3px}
+    .th-tabs .thtab-ico{min-width:40px;padding-inline:0;font-size:14px}
+    .th-tabs .thtab-cnt{font-size:9px;padding:2px 4px}
+  }
+  @media (max-width:345px){
+    .th-tabs{gap:2px}
+    .th-tabs .thtab{padding:8px 3px;font-size:10px}
+    .th-tabs .thtab-ico{min-width:38px}
   }
     .rngbar .rngchips{gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:0;
       scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
@@ -1483,7 +1491,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '594';
+window.__PREVIEW_ROUND__ = '595';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
