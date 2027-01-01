@@ -495,8 +495,10 @@
   /* two thin rows of session numbers, right aligned: nothing is cut and the chart keeps the space */
   /* the OHLCV line starts at the left edge and takes the whole width on one line: it used to hug
      the right side and wrap into a second row */
-  .th-sess{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:1px 0 2px 8px;font-size:12px;color:var(--dim)}
-  .th-sess .srow{flex-direction:column;align-items:flex-end;justify-content:flex-start;flex-wrap:nowrap;gap:2px;width:100%;overflow:hidden}
+  /* volume over turnover, two columns that line up: labels on one edge, figures on the other,
+     and the block sits on the same left edge as the analyze button below it */
+  .th-sess{display:block;padding:1px 0 2px 0;font-size:12px;color:var(--dim)}
+  .th-sess .srow{display:grid;grid-template-columns:auto auto;justify-content:end;column-gap:8px;row-gap:2px;align-items:baseline;width:100%;overflow:hidden;white-space:nowrap}
   .th-sess .sv .num,.th-sess .sv b{unicode-bidi:isolate;direction:ltr}
   .th-sess 
 .goba-card{margin-block-start:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card,#101826)}
@@ -551,8 +553,9 @@
   .shal-c.no{color:#EF4444;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08);opacity:.9}
 .srow .sv .u{font-style:normal;font-size:12px;font-weight:500;opacity:.6;margin-inline-start:4px}
 .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:12px;max-width:100%;flex-wrap:wrap;row-gap:4px}
-  @media (max-width:400px){ .th-sess .srow{gap:4px} .th-sess .sv b{font-size:12px} .th-sess .sv i{font-size:12px} }
-  .th-sess .sv{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+  @media (max-width:400px){ .th-sess .srow{column-gap:6px;row-gap:2px} .th-sess .sv b{font-size:12px} .th-sess .sv i{font-size:12px} }
+  .th-sess .sv{display:contents}
+  .th-sess .srow b{text-align:left}
   .th-sess .sv i{font-style:normal;opacity:.75;font-size:12px}
   .th-sess .sv b{font-weight:700;color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
   .th-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block-start:12px;padding-block-start:12px;border-block-start:1px dashed var(--line)}
@@ -1444,7 +1447,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '532';
+window.__PREVIEW_ROUND__ = '533';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
