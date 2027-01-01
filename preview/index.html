@@ -143,6 +143,10 @@
     body.on-detail .app > div, body.gdet .app > div{padding-inline:8px}
     body.on-detail .th, body.gdet .th{padding-inline:8px}
     body.gdet .th-prow .th-logo-wrap, body.on-detail .th-prow .th-logo-wrap{display:none}
+    /* the gold page used to sit inset by 13px on each side, so its card was narrower than the
+       index card on the same phone: one width for every card */
+    body.gdet{padding-inline:8px !important}
+    body.gdet .app{width:auto !important; margin-inline:0 !important; padding-inline:0 !important}
     body.gdet .th-pb, body.on-detail .th-pb{width:100%}
     body.gdet .th-price, body.on-detail .th-price{font-size:clamp(30px,10vw,40px)}
     body.gdet .th-price .num, body.on-detail .th-price .num{font-size:clamp(30px,10vw,40px)}
@@ -1473,7 +1477,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '591';
+window.__PREVIEW_ROUND__ = '592';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
