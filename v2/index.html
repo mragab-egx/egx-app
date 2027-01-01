@@ -581,6 +581,12 @@
   .mtf-cell.down .mtf-st{color:var(--down)}
   .mtf-cell.side .mtf-st{color:var(--dim)}
   .mtf-cell.na .mtf-st{color:var(--dim);font-weight:600}
+  /* the frame the chart is on: a ring and a dot, not a colour, so it reads the same whether the
+     verdict is صاعد, هابط or عرضي */
+  .mtf-cell{position:relative}
+  .mtf-cell.sel{border-color:var(--text);box-shadow:0 0 0 2px color-mix(in srgb,var(--text) 45%,transparent)}
+  .mtf-cell.sel .mtf-tf{color:var(--text);font-weight:800}
+  .mtf-cell.sel::after{content:'';position:absolute;top:5px;inset-inline-end:6px;width:6px;height:6px;border-radius:50%;background:var(--text)}
   .mtf-cell.wait .mtf-st{color:var(--dim);font-weight:600}
   .th-sess .sv i{font-style:normal;opacity:.75;font-size:12px}
   .th-sess .sv b{font-weight:700;color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
@@ -886,7 +892,7 @@
     .ctbtn::after{inset:-6px -2px}
   }
   .rngbar .tf{flex:0 0 auto;font-size:12px;min-height:36px;padding:8px 12px;white-space:nowrap;background:transparent;color:var(--dim);border:1px solid var(--line)}
-  .rngbar .tf.on{background:color-mix(in srgb,var(--text) 15%,var(--bg));border-color:transparent;color:var(--text);font-weight:700}
+  .rngbar .tf.on{background:color-mix(in srgb,var(--text) 15%,var(--bg));border-color:var(--text);color:var(--text);font-weight:800;box-shadow:0 0 0 2px color-mix(in srgb,var(--text) 28%,transparent)}
   .qrbox{margin-block-start:16px;font-size:var(--f12);line-height:1.65;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
   .qrbox:empty{display:none}
   .qrbox div{padding:2px 0}
@@ -1513,7 +1519,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '623';
+window.__PREVIEW_ROUND__ = '624';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7250,6 +7256,25 @@ function mtfMarkNa(k){
   const s = cell.querySelector('.mtf-st');
   if(s) s.textContent = '· ' + (LANG === 'ar' ? 'مفيش بيانات' : 'no data');
 }
+/* which confluence cell is the frame on screen. A chip is a candle interval plus a span, so the
+   cell follows the interval: hourly candles mark ساعة, daily marks يومي, weekly 6 شهور marks أسبوعي. */
+function mtfCurrentKey(){
+  try {
+    const tf = (STK && STK.simpleTf) ? STK.simpleTf : ((typeof ANA !== 'undefined' && ANA.tf) ? ANA.tf : '1D');
+    const agg = (RANGES[tf] && RANGES[tf].agg) ? RANGES[tf].agg : tf;
+    if(agg === '15' || agg === '30' || agg === '60') return '60';
+    if(agg === 'D') return 'D';
+    if(agg === 'W') return 'W';
+    if(agg === 'M') return 'M';
+    return '';
+  } catch(e){ return ''; }
+}
+function mtfMarkSel(){
+  const el = document.getElementById('mtfStrip');
+  if(!el) return;
+  const k = mtfCurrentKey();
+  el.querySelectorAll('.mtf-cell').forEach(c => c.classList.toggle('sel', !!k && c.getAttribute('data-mtf') === k));
+}
 async function mtfFill(tk){
   const el = document.getElementById('mtfStrip');
   if(!el) return;
@@ -7275,6 +7300,7 @@ async function mtfFill(tk){
     } catch(e){ note('60', 'na'); }
   }
   if(STK) STK.mtf = { tk: tk, cells: cells };
+  try { mtfMarkSel(); } catch(e){}
 }
 function gobaState(bars){
   if(!bars || bars.length < 20) return { state: 'side', txt: '' };
@@ -12058,6 +12084,7 @@ function refreshChipArrows(){
       sp.textContent = (tr === 'up') ? '\u25b2' : (tr === 'down' ? '\u25bc' : '\u2022');
       sp.className = 'tf-arw ' + ((tr === 'up') ? 'up' : (tr === 'down' ? 'down' : 'dim'));
     });
+    try { mtfMarkSel(); } catch(e){}
   } catch(e){}
 }
 function rngBarHtml(){
@@ -12156,6 +12183,7 @@ function wireRng(tk){
   document.querySelectorAll('[data-rng]').forEach(b => b.onclick = () => {
     ANA.tf = b.getAttribute('data-rng'); anaSet(tk, ANA);
     document.querySelectorAll('[data-rng]').forEach(x => x.classList.toggle('on', x === b));
+    try { mtfMarkSel(); } catch(e){}
     drawStock(tk, false);
   });
   document.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => {
