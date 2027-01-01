@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '568';
+window.__PREVIEW_ROUND__ = '569';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3881,8 +3881,13 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
       const i = idxNear(q.ms);
       const frac = Math.min(1, Math.max(0, (q.ms - firstMs) / (lastMs - firstMs)));
       const xi = (xOf && i >= 0) ? xOf(i) : null;
-      const x = (xi == null || !isFinite(xi)) ? (lo + frac * (hi - lo)) : Math.min(hi, Math.max(lo, xi));
-      return { i: i, x: x, w: wOf(q.txt), txt: q.txt, anchor: 'middle', yr: q.yr };
+      let x = (xi == null || !isFinite(xi)) ? (lo + frac * (hi - lo)) : Math.min(hi, Math.max(lo, xi));
+      /* the two end labels are anchored, not centred: their anchor point stays on their own bar
+         and the word grows inward, so the edge words cannot be dragged off their dates */
+      let anchor = 'middle';
+      if(q === txts[0] && xi != null && isFinite(xi)){ anchor = 'start'; x = Math.min(hi, Math.max(plotL, xi)); }
+      else if(q === txts[txts.length - 1] && xi != null && isFinite(xi)){ anchor = 'end'; x = Math.max(lo, Math.min(plotR, xi)); }
+      return { i: i, x: x, w: wOf(q.txt), txt: q.txt, anchor: anchor, yr: q.yr };
     });
   };
   const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 4));
