@@ -876,9 +876,10 @@
     .th-tabs .thtab{padding:8px 2px;font-size:9.5px}
     .th-tabs .thtab-ico{min-width:34px}
   }
+    /* no scroll-snap here: proximity snapping pulled the row straight back to the first chip,
+       which is why dragging it did nothing. It scrolls freely now. */
     .rngbar .rngchips{gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:0;
-      scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-    .rngbar .tf{scroll-snap-align:start}
+      -webkit-overflow-scrolling:touch}
     .rngbar .tf{font-size:12px;padding:8px;min-height:32px;letter-spacing:0}
     .ctbtn{min-width:32px;height:32px;padding:0 4px}
     .ctbtn::after{inset:-6px -2px}
@@ -1161,7 +1162,11 @@
   /* the bottom strip floats over the column, so the column keeps room for it: the last pane was
      being cut in half behind it */
   body.chartfs #chartcol{padding-block-end:64px}
-  body.chartfs #fsFavBar{display:flex;flex-wrap:nowrap;position:fixed;bottom:calc(96px + var(--sab));right:8px;top:auto;z-index:325;
+  /* this quick bar floated over the plot's top-right and covered the price axis: it is docked to
+     the left edge as a rail now, beside the tools rail, clear of the candles and the axis */
+  body.chartfs #fsFavBar{display:flex;flex-direction:column;flex-wrap:nowrap;position:fixed;
+    left:calc(46px + var(--sal));right:auto;top:calc(96px + var(--sat));bottom:auto;z-index:325;
+    max-height:56vh;overflow-y:auto;overflow-x:hidden;
     width:fit-content;height:44px;max-width:calc(100vw - 100px);overflow-x:auto;overflow-y:hidden;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
     align-items:center;justify-content:flex-start;gap:4px;padding:4px 8px;border-radius:12px;background:rgba(26,29,36,.94);color:#E5E7EB;
@@ -1507,7 +1512,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '620';
+window.__PREVIEW_ROUND__ = '621';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -16188,9 +16193,9 @@ function fsTopBuild(tk){
   }
   const dailyOnly = !!(STK && (STK.isIdx || STK.isGlobal));
   const f = favGet();
-  const orderTf = dailyOnly ? ['D', 'W', 'M'] : ['15', '30', '60', '240', 'D', 'W', 'M'];
+  const orderTf = dailyOnly ? ['D', 'W', 'M'] : ['60', '240', 'D', 'W', 'M'];
   const rawFavTf = (f.tf && f.tf.length) ? f.tf.filter(k => orderTf.indexOf(k) >= 0) : [];
-  const favTfs = rawFavTf.length ? orderTf.filter(k => rawFavTf.indexOf(k) >= 0) : (dailyOnly ? ['D', 'W', 'M'] : ['15', '60', '240', 'D']);
+  const favTfs = rawFavTf.length ? orderTf.filter(k => rawFavTf.indexOf(k) >= 0) : (dailyOnly ? ['D', 'W', 'M'] : ['60', '240', 'D']);
   if(orderTf.indexOf(ANA.tf) >= 0 && favTfs.indexOf(ANA.tf) < 0) favTfs.push(ANA.tf);
   let mid = '';
   favTfs.forEach(k => {
