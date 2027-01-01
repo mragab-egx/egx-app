@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '557';
+window.__PREVIEW_ROUND__ = '558';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3736,14 +3736,32 @@ function niceStep(raw){
 let AGID = 0;
 /* own SVG area chart: even price ticks, month labels across the whole range, no third-party mark */
 let LAST_AREA = null;
-/* a month and its year are two runs with a real gap between them: one string let the year
-   sit on the month's last letter in Arabic */
-function axisTspans(txt){
+/* a month and its year are two text elements at measured x positions: one string let the
+   browser's bidi decide where the year went, and it landed on the month's last letter */
+let _AXC = null;
+function textWidthPx(s, fs){
+  try {
+    if(!_AXC) _AXC = document.createElement('canvas').getContext('2d');
+    _AXC.font = fs + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
+    const w = _AXC.measureText(String(s)).width;
+    if(isFinite(w) && w > 0) return w;
+  } catch(e){}
+  return String(s).length * fs * 0.58;
+}
+function axisLabelSvg(x, anchor, txt, y, fs){
   const sp = String(txt).split(' ');
-  if(sp.length < 2) return txt;
-  const yr = sp[sp.length - 1];
-  if(!/^\d{4}$/.test(yr)) return txt;
-  return sp.slice(0, -1).join(' ') + '<tspan dx="5" font-size="0.8em" opacity="0.8">' + yr + '</tspan>';
+  const yr = (sp.length > 1 && /^\d{4}$/.test(sp[sp.length - 1])) ? sp[sp.length - 1] : '';
+  const dim = 'fill:var(--dim)';
+  if(!yr) return '<text x="' + x.toFixed(1) + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + fs + '" style="' + dim + '">' + txt + '</text>';
+  const mon = sp.slice(0, -1).join(' ');
+  const yfs = Math.max(7, Math.round(fs * 0.8 * 10) / 10);
+  const mw = textWidthPx(mon, fs);
+  const yw = textWidthPx(yr, yfs);
+  const gap = 4;
+  const total = yw + gap + mw;
+  const left = (anchor === 'start') ? x : ((anchor === 'end') ? (x - total) : (x - total / 2));
+  return '<text x="' + left.toFixed(1) + '" y="' + y + '" text-anchor="start" font-size="' + yfs + '" style="' + dim + ';opacity:.72">' + yr + '</text>' +
+         '<text x="' + (left + yw + gap).toFixed(1) + '" y="' + y + '" text-anchor="start" font-size="' + fs + '" style="' + dim + '">' + mon + '</text>';
 }
 /* ---- the time axis is read off the candles, never off the pixel width -------------------
    Every label belongs to the first candle of its period: the month on a daily chart, the
@@ -3898,7 +3916,7 @@ function areaChartSVG(d, W, H, dec, dayUp){
     /* every month is a button: a transparent target behind the word, not just the glyphs */
     xlab += '<g class="xlab" data-i="' + k.i + '" style="cursor:pointer">' +
       '<rect x="' + rx.toFixed(1) + '" y="' + (H - 30) + '" width="' + (k.w + 6).toFixed(1) + '" height="26" fill="transparent"/>' +
-      '<text x="' + k.x.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="' + k.anchor + '" font-size="11" style="fill:var(--dim)">' + k.txt + '</text></g>';
+      axisLabelSvg(k.x, k.anchor, k.txt, H - 16, 11) + '</g>';
   });
   LAST_AREA = { xOf: xOf, yOf: yOf, c: c, tt: tt, padT: padT, ph: ph, n: n };
   const gid = 'ag' + (++AGID);
@@ -8839,8 +8857,9 @@ function renderSimpleChart(bars, refPrice, isIntraday){
   /* the axis is read off the candles, not off the width: one label per real month on the
      candle that opens it, the first at the first visible candle, the last at the last one */
   const plan = timeAxisLabels(bars.map(b => b.time), xAt, xAt(0), xAt(bars.length - 1), { fs: 9.5, intraday: !!isIntraday });
-  const xLabels = plan.map(k => '<text x="' + k.x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + k.anchor + '" fill="var(--dim)" font-size="9.5"' +
-    (isIntraday ? ' direction="ltr" style="unicode-bidi:isolate"' : '') + '>' + k.txt + '</text>');
+  const xLabels = plan.map(k => (isIntraday
+    ? '<text x="' + k.x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + k.anchor + '" fill="var(--dim)" font-size="9.5" direction="ltr" style="unicode-bidi:isolate">' + k.txt + '</text>'
+    : axisLabelSvg(k.x, k.anchor, k.txt, H - 8, 9.5)));
   const areaPath = (mode === 'candles') ? '' :
     (function(){
       const pts = bars.map((b, i) => xAt(i).toFixed(1) + ',' + yAt(b.close).toFixed(1)).join(' L ');
