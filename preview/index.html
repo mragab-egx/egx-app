@@ -574,6 +574,11 @@
     padding:calc(4px + var(--sat)) calc(14px + var(--sar)) 0 calc(14px + var(--sal));background:transparent;overflow:visible;
     border:0;position:relative;z-index:2;margin-block-end:-4px}
   .sheethead .backbtn{width:44px;height:44px;margin:0;border-radius:12px}
+  /* a sheet is pulled, not just tapped away: the bar says so, and the slide follows the finger */
+  .sheet{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  body.sheet-drag .sheet{transition:none}
+  .sheetgrab{position:absolute;inset-inline:0;top:calc(6px + var(--sat));margin-inline:auto;width:40px;height:4px;
+    border-radius:3px;background:var(--line);pointer-events:none}
   .suspcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
     min-height:180px;padding:18px 16px;border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}
   .susp-t{font-size:15px;font-weight:700;color:var(--text)}
@@ -1431,7 +1436,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '523';
+window.__PREVIEW_ROUND__ = '524';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2993,7 +2998,7 @@ function sheetHtml(inner){
   /* a sheet is a step down from the screen behind it, so it carries its own way back */
   setTimeout(() => { try { history.pushState({ sheet:1 }, ''); } catch(e){}; try { document.body.classList.add('sheet-open'); } catch(e){} }, 0);
   return '<div class="modal on" id="sheetModal"><div class="sheet">' +
-    '<div class="sheethead"><button class="backbtn" id="sheetBack" aria-label="' + t('back') + '">' + backChevSvg() + '</button></div>' +
+    '<div class="sheethead"><span class="sheetgrab" aria-hidden="true"></span><button class="backbtn" id="sheetBack" aria-label="' + t('back') + '">' + backChevSvg() + '</button></div>' +
     '<div class="sheetbody">' + inner + '</div></div></div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sheetBack'); if(b) closeSheet(); });
@@ -3145,6 +3150,46 @@ function closeSheet(){
   /* the page scrolls again only when the last sheet is gone */
   if(!document.querySelectorAll('#sheetModal').length) document.body.classList.remove('sheet-open');
 }
+/* pulling a sheet down closes it, from its head or from the top of its body. A tap still
+   works (the chevron), a drag works too, and a short pull springs back instead of closing. */
+(function(){
+  let drag = null;
+  document.addEventListener('pointerdown', (e) => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    const tgt = e.target;
+    const sh = tgt && tgt.closest ? tgt.closest('#sheetModal .sheet') : null;
+    if(!sh) return;
+    const head = tgt.closest('.sheethead'), body = tgt.closest('.sheetbody');
+    if(!head && !(body && body.scrollTop <= 0)) return;
+    drag = { sh: sh, y0: e.clientY, dy: 0, t0: Date.now(), active: false };
+  }, { passive: true });
+  document.addEventListener('pointermove', (e) => {
+    if(!drag) return;
+    const dy = e.clientY - drag.y0;
+    if(!drag.active){
+      if(dy < 8){ if(dy < -10) drag = null; return; }
+      drag.active = true;
+      document.body.classList.add('sheet-drag');
+    }
+    drag.dy = dy;
+    drag.sh.style.transform = 'translateY(' + Math.max(0, dy) + 'px)';
+  }, { passive: true });
+  const end = () => {
+    if(!drag) return;
+    const d = drag; drag = null;
+    document.body.classList.remove('sheet-drag');
+    if(!d.active) return;
+    const speed = d.dy / Math.max(1, Date.now() - d.t0);
+    if(d.dy > 96 || speed > 0.9){
+      d.sh.style.transform = 'translateY(105%)';
+      setTimeout(() => { try { closeSheet(); } catch(e){} }, 170);
+    } else {
+      d.sh.style.transform = '';
+    }
+  };
+  document.addEventListener('pointerup', end, { passive: true });
+  document.addEventListener('pointercancel', end, { passive: true });
+})();
 let PICK = null;
 function openAddPos(preTk){
   PICK = preTk || null;
