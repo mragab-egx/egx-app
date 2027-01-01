@@ -1464,7 +1464,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '540';
+window.__PREVIEW_ROUND__ = '541';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4801,6 +4801,7 @@ function localState(){
     signals: (function(){ try { return JSON.parse(localStorage.getItem('ac-signals-v1') || '[]'); } catch(e){ return []; } })(),
     settings: { lang: LANG, theme: (function(){ try { return localStorage.getItem('ac-theme') || 'dark'; } catch(e){ return 'dark'; } })(),
                 drawings: (function(){ try { return JSON.parse(localStorage.getItem('ac-draw-v1') || '{}'); } catch(e){ return {}; } })(),
+                drawMeta: (function(){ try { return JSON.parse(localStorage.getItem('ac-draw-meta-v1') || '{}'); } catch(e){ return {}; } })(),
                 plans: (function(){ try { return JSON.parse(localStorage.getItem('ac-plan-v1') || '{}'); } catch(e){ return {}; } })(),
                 radarPresets: (function(){ try { return JSON.parse(localStorage.getItem('ac-radar-presets-v1') || '[]'); } catch(e){ return []; } })(),
                 notify: (function(){ try { return localStorage.getItem('ac-notify') || 'on'; } catch(e){ return 'on'; } })(),
@@ -4819,6 +4820,7 @@ function applyState(st){
     if(s.radar && typeof s.radar === 'object') localStorage.setItem('ac-radar-v1', JSON.stringify(s.radar));
     if(s.pfnotif && typeof s.pfnotif === 'object') localStorage.setItem('ac-pfnotif-v1', JSON.stringify(s.pfnotif));
     if(s.drawings && typeof s.drawings === 'object') localStorage.setItem('ac-draw-v1', JSON.stringify(s.drawings));
+    if(s.drawMeta && typeof s.drawMeta === 'object') localStorage.setItem('ac-draw-meta-v1', JSON.stringify(s.drawMeta));
     if(s.plans && typeof s.plans === 'object') localStorage.setItem('ac-plan-v1', JSON.stringify(s.plans));
     if(Array.isArray(s.radarPresets)) localStorage.setItem('ac-radar-presets-v1', JSON.stringify(s.radarPresets));
   } catch(e){}
@@ -4842,19 +4844,40 @@ function mergeState(local, remote){
   [].concat(remote.signals || [], local.signals || []).forEach(s => sm.set(sigKey(s), s));
   out.signals = [...sm.values()];
   out.settings = Object.assign({}, local.settings || {}, remote.settings || {});
-  /* drawings: every shape from both sides, once. plans: the newer note wins per symbol */
+  /* drawings: per symbol the newest edit wins, and a shape deleted on one device stays deleted on
+     the other because the deletion carries its own time. Two sides with no clock at all (shapes
+     saved before this shipped) still union, so nothing already drawn is ever dropped. */
   const dr = Object.assign({}, (remote.settings || {}).drawings || {});
   const ld = (local.settings || {}).drawings || {};
-  Object.keys(ld).forEach(tk => {
+  const dm = Object.assign({}, (remote.settings || {}).drawMeta || {});
+  const lm = Object.assign({}, (local.settings || {}).drawMeta || {});
+  const outMeta = {};
+  const unionShapes = (a, b) => {
     const seen = new Set(), all = [];
-    [].concat(dr[tk] || [], ld[tk] || []).forEach(it => {
-      const k = JSON.stringify([it && it.t, it && it.t1, it && it.p1, it && it.t2, it && it.p2, it && it.p, it && it.pts]);
-      if(seen.has(k)) return;
-      seen.add(k); all.push(it);
-    });
-    dr[tk] = all;
+    [].concat(a || [], b || []).forEach(it => { const k = drawShapeKey(it); if(seen.has(k)) return; seen.add(k); all.push(it); });
+    return all;
+  };
+  new Set([].concat(Object.keys(dr), Object.keys(ld))).forEach(tk => {
+    const la = Number((lm[tk] || {}).at) || 0, ra = Number((dm[tk] || {}).at) || 0;
+    if(!la && !ra){                                  /* nothing dated: keep every shape, once */
+      const all = unionShapes(dr[tk], ld[tk]);
+      if(all.length) dr[tk] = all; else delete dr[tk];
+      return;
+    }
+    const remoteWins = ra > la;
+    const winList = remoteWins ? (dr[tk] || []) : (ld[tk] || []);
+    const loseList = remoteWins ? (ld[tk] || []) : (dr[tk] || []);
+    const winAt = Math.max(la, ra);
+    const del = Object.assign({}, ((remoteWins ? dm[tk] : lm[tk]) || {}).del || {});
+    const winKeys = new Set(winList.map(drawShapeKey));
+    /* what the loser still holds and the winner no longer has is a deletion made on the winner */
+    loseList.forEach(it => { const k = drawShapeKey(it); if(!winKeys.has(k) && !del[k]) del[k] = winAt; });
+    const kept = winList.filter(it => !(Number(del[drawShapeKey(it)]) || 0));
+    if(kept.length) dr[tk] = kept; else delete dr[tk];
+    outMeta[tk] = { at: winAt, del: del };
   });
   out.settings.drawings = dr;
+  out.settings.drawMeta = outMeta;
   const pl = Object.assign({}, (remote.settings || {}).plans || {});
   const lp = (local.settings || {}).plans || {};
   Object.keys(lp).forEach(tk => {
@@ -10240,6 +10263,9 @@ function wireIndCfg(root, redraw){
 }
 /* ---- Pro Drawing Engine (24 TradingView-grade tools + style mini-bar) ---- */
 const DRAW_KEY = 'ac-draw-v1';
+/* when each symbol's drawings were last touched, and which shapes were deleted and when: a shape
+   removed on the phone has to stay removed on the laptop, and the newest edit wins per symbol */
+const DRAW_META_KEY = 'ac-draw-meta-v1';
 const DRAW_STYLE_KEY = 'ac-draw-style-v1';
 const DRAW_PALETTE = ['#FFFFFF','#F59E0B','#22C55E','#EF4444','#38BDF8','#A855F7','#EC4899','#94A3B8'];
 function drawStyleGet(){
@@ -10385,9 +10411,29 @@ function drawHit(px, py){
 }
 function drawAll(){ try { return JSON.parse(localStorage.getItem(DRAW_KEY)) || {}; } catch(e){ return {}; } }
 function drawItems(tk){ const a = drawAll(); return a[tk] || []; }
+function drawMetaAll(){ try { return JSON.parse(localStorage.getItem(DRAW_META_KEY) || '{}') || {}; } catch(e){ return {}; } }
+function drawMetaSave(m){ try { localStorage.setItem(DRAW_META_KEY, JSON.stringify(m || {})); } catch(e){} }
+function drawShapeKey(it){ return JSON.stringify([it && it.t, it && it.t1, it && it.p1, it && it.t2, it && it.p2, it && it.p, it && it.pts]); }
 function drawSave(tk, items){
-  const a = drawAll(); if(items && items.length) a[tk] = items; else delete a[tk];
+  const a = drawAll();
+  const before = (a[tk] || []).slice();
+  if(items && items.length) a[tk] = items; else delete a[tk];
   try { localStorage.setItem(DRAW_KEY, JSON.stringify(a)); } catch(e){}
+  try {
+    const meta = drawMetaAll();
+    const now = Date.now();
+    const prev = meta[tk] || {};
+    const del = Object.assign({}, prev.del || {});
+    const keep = new Set((items || []).map(drawShapeKey));
+    /* a shape that was here a moment ago and is not here now was deleted on purpose */
+    before.forEach(it => { const k = drawShapeKey(it); if(!keep.has(k)) del[k] = now; });
+    /* drawing the same shape again cancels its deletion */
+    (items || []).forEach(it => { delete del[drawShapeKey(it)]; });
+    const keys = Object.keys(del);
+    if(keys.length > 200) keys.sort((x, y) => (del[y] || 0) - (del[x] || 0)).slice(200).forEach(k => delete del[k]);
+    meta[tk] = { at: now, del: del };
+    drawMetaSave(meta);
+  } catch(e){}
   try { if(typeof sbSyncSoon === 'function') sbSyncSoon(); } catch(e){}
 }
 /* ---- the plan note: why he entered, where he is wrong, what he expects ---- */
