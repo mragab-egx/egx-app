@@ -1495,7 +1495,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '607';
+window.__PREVIEW_ROUND__ = '608';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -14614,6 +14614,7 @@ function openSettings(){
       '<div class="mn-list">' +
         item('mnInd', ico.ind, ar ? 'مؤشرات (Indicators)' : 'Indicators', indSummary(d) + (cCount ? ' · +' + cCount : ''), false, 'long') +
         item('mnHm', ico.hm, ar ? 'الخريطة الحرارية' : 'Heatmap', hmBadge) +
+        item('mnSectors', ico.hm, ar ? 'قطاعات البورصة' : 'Sector Indices', '') +
         item('mnDivs', ico.div, ar ? 'أجندة التوزيعات' : 'Dividends Calendar', divBadge, true) +
         item('mnSignals', ico.bell, ar ? 'سجل الإشارات' : 'Signal Log', '') +
         item('mnCrypto', ico.btc, ar ? 'العملات والعالمية' : 'Currencies & Global', '') +
@@ -14675,6 +14676,7 @@ function openSettings(){
   on('mnRisk', () => { closeSheet(); openRiskCalc(STK && STK.tk ? STK.tk : null); });
   on('mnPine', () => { closeSheet(); openPineEditor(null, STK && STK.tk ? STK.tk : null); });
   on('mnHm', () => { closeSheet(); location.hash = '#/heatmap'; });
+  on('mnSectors', () => { closeSheet(); location.hash = '#/sectors'; });
   on('mnSearch', () => { closeSheet(); setTimeout(openSearch, 120); });
   on('mnSettings', () => { closeSheet(); openAppSettings(); });
   on('mnAdvTog', () => {
@@ -15283,6 +15285,88 @@ window.addEventListener('offline', offlineBarSync);
 window.addEventListener('online', offlineBarSync);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') wakeLockSync(); });
 
+/* ============ Sector indices (#/sectors) =====================================================
+   Equal-weighted index per sector, built by mksectors.py from the daily closes we already store:
+   base 1000 on 2020-01-02, 10% trimmed mean of the day's returns, splits back-adjusted, one-day bad
+   prints dropped, and a day needs at least half the sector trading before the level moves. */
+let SECT_DATA = null;
+async function sectData(){
+  if(SECT_DATA) return SECT_DATA;
+  try { SECT_DATA = await jget('../data/sectors.json'); } catch(e){ SECT_DATA = null; }
+  return SECT_DATA;
+}
+function sectChartSVG(hist, W, H){
+  const c = hist.map(x => x[1]);
+  const n = c.length;
+  if(n < 2) return '';
+  let lo = Math.min.apply(null, c), hi = Math.max.apply(null, c);
+  if(hi === lo) hi = lo + 1;
+  const padL = 6, padR = 46, padT = 10, padB = 22;
+  const pw = Math.max(20, W - padL - padR), ph = Math.max(20, H - padT - padB);
+  const X = i => padL + pw * i / (n - 1);
+  const Y = v => padT + ph * (1 - (v - lo) / (hi - lo));
+  let d = '';
+  for(let i = 0; i < n; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(c[i]).toFixed(1);
+  const area = d + 'L' + X(n - 1).toFixed(1) + ' ' + (padT + ph) + 'L' + X(0).toFixed(1) + ' ' + (padT + ph) + 'Z';
+  let grid = '', lbl = '';
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+    const v = lo + (hi - lo) * f, y = Y(v);
+    grid += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.12"/>';
+    lbl += '<text x="' + (W - padR + 6) + '" y="' + (y + 3).toFixed(1) + '" font-size="9.5" fill="var(--dim)" direction="ltr">' + fmt(Math.round(v)) + '</text>';
+  });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" preserveAspectRatio="xMidYMid meet" style="display:block">' +
+    grid + '<path d="' + area + '" fill="color-mix(in srgb, var(--accent) 16%, transparent)"/>' +
+    '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="1.6"/>' + lbl +
+    '<text x="' + padL + '" y="' + (H - 6) + '" font-size="9.5" fill="var(--dim)" direction="ltr">' + hist[0][0] + '</text>' +
+    '<text x="' + (W - padR) + '" y="' + (H - 6) + '" font-size="9.5" fill="var(--dim)" text-anchor="end" direction="ltr">' + hist[n - 1][0] + '</text>' +
+  '</svg>';
+}
+async function screenSectors(){
+  setActive('egx');
+  const ar = (LANG === 'ar');
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/egx" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+    '<b>' + (ar ? 'قطاعات البورصة' : 'EGX Sectors') + '</b></div>' +
+    '<div id="sectList" class="dim" style="padding:16px;font-size:13px">' + (ar ? 'بنحسب…' : 'loading…') + '</div>';
+  const d = await sectData();
+  const box = document.getElementById('sectList');
+  if(!box) return;
+  if(!d || !d.sectors){ box.textContent = ar ? 'مفيش بيانات قطاعات' : 'no sector data'; return; }
+  const rows = Object.keys(d.sectors).map(k => Object.assign({k: k}, d.sectors[k])).sort((a, b) => b.count - a.count);
+  box.className = '';
+  box.innerHTML = '<div class="dim" style="padding:0 0 8px;font-size:12px">' +
+      (ar ? 'مؤشر لكل قطاع، متساوي الأوزان، أساس 1000 من ' + d.base : 'Equal-weighted, base 1000 from ' + d.base) + '</div>' +
+    rows.map(r => {
+      const up = r.chg_pct >= 0;
+      return '<a href="#/sector/' + encodeURIComponent(r.k) + '" class="div-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
+        '<div style="min-width:0"><b style="font-size:13px">' + esc(r.name_ar) + '</b>' +
+        '<div class="dim" style="font-size:12px">' + r.count + (ar ? ' سهم' : ' names') + (r.count < 5 ? ' · ' + (ar ? 'عدد قليل' : 'thin') : '') + '</div></div>' +
+        '<div style="text-align:end"><b class="num" style="font-size:13px">' + fmt(r.level) + '</b>' +
+        '<div class="num" style="font-size:12px;color:' + (up ? '#16A34A' : '#DC2626') + '">' + (up ? '+' : '') + r.chg_pct.toFixed(2) + '%</div></div></a>';
+    }).join('');
+}
+async function screenSector(key){
+  setActive('egx');
+  const ar = (LANG === 'ar');
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/sectors" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+    '<b>' + esc(key) + '</b></div><div id="sectBody" class="dim" style="padding:16px">…</div>';
+  const d = await sectData();
+  const s = (d && d.sectors) ? d.sectors[key] : null;
+  const body = document.getElementById('sectBody');
+  if(!body) return;
+  if(!s){ body.textContent = ar ? 'مفيش قطاع بالاسم ده' : 'no such sector'; return; }
+  const W = Math.max(280, Math.round(body.clientWidth || 340));
+  const up = s.chg_pct >= 0;
+  body.className = '';
+  body.innerHTML = '<div class="goba-card">' +
+      '<div class="gr-top"><span class="gr-name">' + esc(s.name_ar) + '</span></div>' +
+      '<div class="gr-head2"><span class="gr-state ' + (up ? 'up' : 'dn') + '">' + (up ? '+' : '') + s.chg_pct.toFixed(2) + '%</span>' +
+      '<span class="gr-tf">' + fmt(s.level) + ' · ' + s.count + (ar ? ' سهم' : ' names') + ' · ' + s.date + '</span></div>' +
+      '<div style="margin-block-start:8px">' + sectChartSVG(s.hist, W, 190) + '</div>' +
+      (s.count < 5 ? '<div class="gr-line dim" style="margin-block-start:6px">' + (ar
+        ? 'عدد الأسهم في القطاع ده قليل، فالمؤشر بيتحرك بحركة سهم أو اتنين — اقرأه كإشارة مش كمقياس.'
+        : 'This sector holds too few names, so one stock moves it: read it as a signal, not a measure.') + '</div>' : '') +
+    '</div>';
+}
 function route(){
   try { document.body.classList.remove('gdet'); } catch(e){}
   const hh = location.hash || '#/egx';
@@ -15315,6 +15399,9 @@ function routeInner(){
   if(h.startsWith('#/dividends')) return screenDividends();
   if(h.startsWith('#/signals')) return screenSignals();
   if(h.startsWith('#/heatmap')) return screenHeatmap();
+  const sm3 = h.match(/^#\/sector\/(.+)$/);
+  if(sm3) return screenSector(decodeURIComponent(sm3[1]));
+  if(h.startsWith('#/sectors')) return screenSectors();
   if(h.startsWith('#/list')){ if(S.chip === 'mine') S.chip = 'all'; return screenList(); }
   if(h.startsWith('#/mine')){ S.chip = 'mine'; return screenList(); }
   const sm = h.match(/^#\/story\/(eg|global)\/(\d+)$/);
