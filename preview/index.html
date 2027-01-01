@@ -134,7 +134,7 @@
   .tape .track.rot .it .tt{min-width:38px}
   /* a page that fits the strip does not need to drift: a drifting row cuts the tile at the edge
      and its percentage with it. Two tiles share the width and neither is cut. */
-  .tape .track.fit{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;animation:none}
+  .tape .track.fit{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;animation:none}
   .tape .track.fit .it{justify-content:space-between;gap:5px;padding-inline-end:0;min-width:0}
   .tape .track.fit .it .tt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .tape .track.fit .it .num,.tape .track.fit .it .pill{flex:0 0 auto}
@@ -1537,7 +1537,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '632';
+window.__PREVIEW_ROUND__ = '633';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2871,7 +2871,7 @@ function renderTapePage(){
     const wrapW = (t2.parentElement ? t2.parentElement.clientWidth : 0) || 0;
     /* what a laid-out page needs: a price and a percentage per tile always, and a name that can
        shorten rather than push the percentage off the tile */
-    const need = page.length * 148 + (page.length - 1) * 10;
+    const need = page.length * 145 + (page.length - 1) * 8;
     if(wrapW > 0 && (half <= wrapW + 2 || wrapW >= need)){
       t2.className = 'track fit';
       t2.innerHTML = html;
