@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '564';
+window.__PREVIEW_ROUND__ = '565';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8233,9 +8233,24 @@ function kcMount(bars, tk, height){
             const cEl = document.getElementById('kcChart');
             const off = cEl ? (cEl.offsetTop || 0) : 0;
             bd.textContent = fmt(shownPx);
-            bd.style.top = Math.round(off + y2) + 'px';
+            let topPx = Math.round(off + y2);
+            bd.style.top = topPx + 'px';
             bd.style.background = up ? '#16A34A' : '#DC2626';
             bd.style.display = 'block';
+            /* measured, not assumed: the badge's own box is compared with the date strip's, and a
+               badge that would reach the dates is lifted by exactly the overlap. The pane lookup
+               above cannot do this on every chart (the gold page mounts without the same inner
+               wrapper), so the strip itself is the reference. */
+            try {
+              const axEl = document.getElementById('kcXAxis');
+              if(axEl){
+                const br2 = bd.getBoundingClientRect(), ar2 = axEl.getBoundingClientRect();
+                if(ar2.top > 0 && br2.bottom > ar2.top - 2){
+                  topPx = Math.round(topPx - (br2.bottom - ar2.top + 2));
+                  bd.style.top = topPx + 'px';
+                }
+              }
+            } catch(e){}
           } catch(e){ bd.style.display = 'none'; }
         };
         paint();
