@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '553';
+window.__PREVIEW_ROUND__ = '554';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8123,7 +8123,10 @@ function kcMount(bars, tk, height){
             if(bucket === 'W') return M[d.getMonth()];
             return d.getDate() + '/' + (d.getMonth() + 1);
           } catch(e){ return ''; }
-        }, color: '#94A3B8' } },
+        }, color: '#94A3B8' },
+          /* the engine's tick marks sit where its own untexted ticks were, not under the dates
+             we draw: the axis line stays, the stray ticks go */
+          tickLine: { show: false } },
         grid: { horizontal: { color: 'rgba(148,163,184,.14)' }, vertical: { color: 'rgba(148,163,184,.10)' } },
         candle: { bar: { upColor: '#16A34A', downColor: '#DC2626', noChangeColor: '#94A3B8' }, tooltip: { showRule: 'none' },
                   /* the engine draws its last-price badge on the axis, where it lands on the date
