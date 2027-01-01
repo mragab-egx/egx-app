@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '559';
+window.__PREVIEW_ROUND__ = '560';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3765,13 +3765,12 @@ function axisLabelSvg(x, anchor, txt, y, fs){
   return '<text x="' + left.toFixed(1) + '" y="' + y + '" text-anchor="start" font-size="' + yfs + '" style="' + dim + ';opacity:.72">' + yr + '</text>' +
          '<text x="' + (left + yw + gap).toFixed(1) + '" y="' + y + '" text-anchor="start" font-size="' + fs + '" style="' + dim + '">' + mon + '</text>';
 }
-/* ---- the time axis is read off the candles, never off the pixel width -------------------
-   Every label belongs to the first candle of its period: the month on a daily chart, the
-   week on a short one, the year on a long one, the day on an intraday one. Its place is
-   that candle's place, the first label starts at the first visible candle and the last one
-   ends at the last candle, so the axis covers exactly the series on the screen. A label
-   that would touch its neighbour is dropped, never nudged off its candle. A year shows on
-   the first label, on any January, wherever the year changes. */
+/* ---- the time axis steps evenly, so no gap on it is longer than another ------------------
+   One step for the whole axis: the first candle opens the first label, every later label
+   sits on the candle that opens its period, and the step is chosen so about four labels
+   stay on the screen. The step never varies inside one axis, so the same month cannot be
+   named twice and no gap is wider than another. The year rides on the first and the last
+   label only. */
 function timeAxisLabels(tt, xOf, plotL, plotR, opt){
   opt = opt || {};
   const n = tt.length, out = [];
@@ -3787,97 +3786,110 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
     } catch(e){}
     return null;
   };
-  const firstMs = asMs(tt[0]), lastMs = asMs(tt[n - 1]);
-  const spanDays = (isFinite(firstMs) && isFinite(lastMs)) ? (lastMs - firstMs) / 86400000 : 0;
-  /* the period the axis names follows the span it shows: hours within days, days within
-     months, months within a few years, years beyond that */
-  const mode = opt.intraday ? 'clock' : (spanDays <= 70 ? 'week' : (spanDays >= 1000 ? 'year' : 'month'));
   const pad2 = (v) => String(v).padStart(2, '0');
-  const marks = [];
-  let prevKey = null;
+  const firstMs = asMs(tt[0]), lastMs = asMs(tt[n - 1]);
+  if(!isFinite(firstMs) || !isFinite(lastMs) || lastMs <= firstMs) return out;
+  const spanDays = (lastMs - firstMs) / 86400000;
+  /* what the axis names follows the span it shows: the clock inside a few days, days inside
+     a couple of months, months inside a few years, years beyond that */
+  const mode = opt.intraday ? 'clock' : (spanDays <= 70 ? 'day' : (spanDays >= 1000 ? 'year' : 'month'));
+  const P = [];
   for(let i = 0; i < n; i++){
     const ms = asMs(tt[i]);
-    if(!isFinite(ms)) continue;
-    const d = new Date(ms);
+    const ok = isFinite(ms);
+    const d = new Date(ok ? ms : firstMs);
     const c = (mode === 'clock') ? cairoOf(tt[i]) : null;
-    const yr = c ? (parseInt(c.y, 10) || d.getUTCFullYear()) : d.getUTCFullYear();
-    const mo = c ? c.mo : d.getUTCMonth();
-    const da = c ? c.da : d.getUTCDate();
-    let key;
-    if(mode === 'clock') key = yr * 10000 + (mo + 1) * 100 + da;
-    else if(mode === 'week'){ const t = Date.UTC(yr, mo, da); key = Math.floor((t - ((d.getUTCDay() + 6) % 7) * 86400000) / 86400000); }
-    else if(mode === 'year') key = yr;
-    else key = yr * 12 + mo;
-    if(key !== prevKey){ marks.push({ i: i, mo: mo, da: da, yr: yr }); prevKey = key; }
+    P.push({ ms: ok ? ms : firstMs,
+      yr: c ? (parseInt(c.y, 10) || d.getUTCFullYear()) : d.getUTCFullYear(),
+      mo: c ? c.mo : d.getUTCMonth(),
+      da: c ? c.da : d.getUTCDate(),
+      hh: c ? (parseInt(c.hh, 10) || 0) : 0,
+      mm: c ? (parseInt(c.mm, 10) || 0) : 0 });
   }
-  if(!marks.length) return out;
-  const labelOf = (m, withYear) => {
-    if(mode === 'clock'){
-      const c = cairoOf(tt[m.i]) || { hh: '00', mm: '00' };
-      return pad2(m.da) + '/' + pad2(m.mo + 1) + ' · ' + c.hh + ':' + c.mm;
-    }
-    if(mode === 'week') return pad2(m.da) + '/' + pad2(m.mo + 1) + (withYear ? '/' + m.yr : '');
-    if(mode === 'year') return String(m.yr);
-    return M[m.mo] + (withYear ? ' ' + m.yr : '');
+  const dayNum = (p) => Math.floor(Date.UTC(p.yr, p.mo, p.da) / 86400000);
+  const unit = (p) => (mode === 'month') ? (p.yr * 12 + p.mo)
+    : (mode === 'year') ? p.yr
+    : (mode === 'day') ? dayNum(p)
+    : Math.floor(p.ms / 60000);
+  const labelAt = (i, withYear) => {
+    const p = P[i];
+    if(mode === 'clock') return pad2(p.da) + '/' + pad2(p.mo + 1) + ' · ' + pad2(p.hh) + ':' + pad2(p.mm);
+    if(mode === 'day') return pad2(p.da) + '/' + pad2(p.mo + 1) + (withYear ? '/' + p.yr : '');
+    if(mode === 'year') return String(p.yr);
+    return M[p.mo] + (withYear ? ' ' + p.yr : '');
   };
-  const wOf = (s) => Math.max(16, s.length * fs * 0.58);
-  const rightOf = (k) => (k.anchor === 'start') ? k.x + k.w : k.x + k.w / 2;
-  const withYearFor = (m) => (mode === 'year') ? false : (!out.length || m.mo === 0 || m.yr !== out[out.length - 1].yr);
-  const push = (m, anchor) => {
-    /* a month named twice on one axis reads as a mistake: the second one carries its year */
-    let txt = labelOf(m, withYearFor(m));
-    if(mode !== 'year' && out.some(k => k.txt === txt)) txt = labelOf(m, true);
-    const w = wOf(txt);
-    const x = (anchor === 'start') ? plotL : (anchor === 'end') ? plotR : xOf(m.i);
-    out.push({ i: m.i, x: x, w: w, txt: txt, anchor: anchor, yr: m.yr });
+  /* the width the label really takes: a month name is not an average Latin character */
+  const wOf = (s) => {
+    const w = textWidthPx(String(s), fs);
+    return (isFinite(w) && w > 0) ? (w + 2) : Math.max(16, String(s).length * fs * 0.55);
   };
-  /* the first candle of the series always carries a label, anchored on the plot's own edge */
-  push(marks[0], 'start');
-  const lastI = n - 1;
-  const lastMs2 = asMs(tt[lastI]);
-  const lastC = (mode === 'clock') ? cairoOf(tt[lastI]) : null;
-  const lastD = new Date(lastMs2);
-  const lastMark = { i: lastI,
-    yr: lastC ? (parseInt(lastC.y, 10) || lastD.getUTCFullYear()) : lastD.getUTCFullYear(),
-    mo: lastC ? lastC.mo : lastD.getUTCMonth(),
-    da: lastC ? lastC.da : lastD.getUTCDate() };
-  for(let k = 1; k < marks.length; k++){
-    const m = marks[k];
-    if(m.i >= lastI) break;
-    const txt = labelOf(m, withYearFor(m));
-    const w = wOf(txt);
-    const x = xOf(m.i);
-    if(x - w / 2 < rightOf(out[out.length - 1]) + 6) continue;
-    if(x + w / 2 > plotR - 6) continue;
-    push(m, 'middle');
-  }
-  /* the last visible candle closes the axis on the plot's right edge. A label that would sit
-     under it makes way instead of doubling the same period */
-  const endText = () => {
-    let txt = labelOf(lastMark, withYearFor(lastMark));
-    if(mode !== 'year' && out.some(k => k.txt === txt)) txt = labelOf(lastMark, true);
-    return txt;
+  const leftOf = (q) => (q.anchor === 'start') ? q.x : (q.anchor === 'end') ? q.x - q.w : q.x - q.w / 2;
+  const rightOf = (q) => (q.anchor === 'start') ? q.x + q.w : (q.anchor === 'end') ? q.x : q.x + q.w / 2;
+  /* the largest round step that still leaves three intervals on the axis: roughly four
+     labels, and the same step from one end of the axis to the other */
+  const pick = (span, ladder) => {
+    let best = ladder[0];
+    for(let k = 0; k < ladder.length; k++){ if(span / ladder[k] >= 3) best = ladder[k]; }
+    return best;
   };
-  let lastTxt = endText(), lastW = wOf(lastTxt);
-  for(let guard = 0; guard < 6; guard++){
-    if(out.length > 1 && rightOf(out[out.length - 1]) + 3 > plotR - lastW){
-      out.pop(); lastTxt = endText(); lastW = wOf(lastTxt); continue;
+  const ladder = (mode === 'month') ? [1, 2, 3, 4, 6, 12, 24, 36, 60]
+    : (mode === 'year') ? [1, 2, 3, 5, 10, 20, 50]
+    : (mode === 'day') ? [1, 2, 3, 5, 7, 10, 14, 21, 30, 60]
+    : [15, 30, 60, 120, 180, 240, 360, 480, 720, 1440, 2880, 4320, 10080];
+  const unit0 = unit(P[0]), unit1 = unit(P[n - 1]);
+  const buildSet = (st) => {
+    const idx = [], seen = {};
+    /* a step that does not divide the span is counted back from the last candle, so the
+       axis ends on the date it is showing instead of stopping a step short of it */
+    const span = unit1 - unit0;
+    const phase = (span % st === 0) ? 0 : (span % st);
+    let cur = 0;
+    for(let g = unit0 + phase; g <= unit1; g += st){
+      while(cur < n - 1 && unit(P[cur]) < g) cur++;
+      if(unit(P[cur]) < g) continue;
+      if(seen[cur]) continue;
+      seen[cur] = 1;
+      idx.push(cur);
     }
-    break;
+    if(!idx.length) return [];
+    const lx = xOf(idx[idx.length - 1]);
+    /* the last label closes on the plot's edge only when the step itself lands on the last
+       candle: sliding it to the edge would break the even spacing it is there to keep */
+    const endsAtEdge = (lx != null) && (lx >= plotR - 10);
+    return idx.map((i, k) => {
+      const isFirst = (k === 0), isLast = (k === idx.length - 1);
+      const txt = labelAt(i, isFirst || isLast);
+      let x = xOf(i);
+      if(x == null) x = plotL + (plotR - plotL) * (k / Math.max(1, idx.length - 1));
+      let anchor = 'middle';
+      if(isFirst && phase === 0){ anchor = 'start'; x = plotL; }
+      if(isLast && endsAtEdge && idx.length > 1){ anchor = 'end'; x = plotR; }
+      if(idx.length === 1){ anchor = 'middle'; x = (plotL + plotR) / 2; }
+      return { i: i, x: x, w: wOf(txt), txt: txt, anchor: anchor, yr: P[i].yr };
+    });
+  };
+  const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 4));
+  /* the step that reads as four labels is the first one tried; a plot too narrow for it steps
+     up instead of losing a label, because a lost label is exactly the uneven gap to avoid */
+  const startAt = Math.max(0, ladder.indexOf(pick(unit1 - unit0, ladder)));
+  let set = null;
+  for(let k = startAt; k < ladder.length; k++){
+    const cand = buildSet(ladder[k]);
+    if(cand.length >= 2 && fits(cand)){ set = cand; break; }
   }
-  /* the same period would be named twice: the label belongs on the last candle, where the
-     axis has to end, and a lone one is centred instead of hugging an edge */
-  if(out.length && out[out.length - 1].txt === lastTxt){
-    if(out.length === 1){
-      const k = out[0];
-      out[0] = { i: k.i, x: (plotL + plotR) / 2, w: k.w, txt: k.txt, anchor: 'middle', yr: k.yr };
-    } else {
-      out.pop(); lastTxt = endText(); lastW = wOf(lastTxt);
+  if(!set) set = buildSet(ladder[ladder.length - 1]);
+  if(!set || !set.length) return out;
+  /* last resort on a plot that fits nothing: a label makes way, it never slides off its candle */
+  const keep = [];
+  set.forEach((k, i) => {
+    const prev = keep[keep.length - 1];
+    if(prev && leftOf(k) < rightOf(prev) + 4){
+      if(i === set.length - 1 && keep.length > 1) keep.pop();
+      else return;
     }
-  }
-  if(!(out.length && out[out.length - 1].txt === lastTxt))
-    out.push({ i: lastI, x: plotR, w: lastW, txt: lastTxt, anchor: 'end', yr: lastMark.yr });
-  return out;
+    keep.push(k);
+  });
+  return keep;
 }
 function areaChartSVG(d, W, H, dec, dayUp){
   const c = d.c || [], tt = d.t || [], n = c.length;
