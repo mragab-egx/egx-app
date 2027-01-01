@@ -278,7 +278,7 @@
   .secheads{display:flex;gap:8px;margin-block:24px 12px;overflow-x:auto;scrollbar-width:none}
   .secheads::-webkit-scrollbar{display:none}
   .sechead{background:none;border:1px solid transparent;font:inherit;font-size:var(--f14);font-weight:700;color:var(--dim);
-           padding:8px 12px;border-radius:16px;cursor:pointer;white-space:nowrap}
+           padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
   .sechead + .sechead{margin-inline-start:4px}
   .sechead.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
   .plainrows{display:block}
@@ -1439,7 +1439,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '525';
+window.__PREVIEW_ROUND__ = '526';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3024,7 +3024,7 @@ function alertHit(a){
 function alertCountBadge(tk){
   const n = alertsOf(tk).length;
   if(!n) return '';
-  return '<span style="position:absolute;inset-inline-end:-4px;top:-4px;background:var(--accent);color:#fff;font-size:12px;line-height:1;padding:4px;border-radius:16px">' + n + '</span>';
+  return '<span style="position:absolute;inset-inline-end:-4px;top:-4px;background:var(--accent);color:#fff;font-size:12px;line-height:1;padding:4px;border-radius:999px">' + n + '</span>';
 }
 function alertNoticeHtml(tk){
   const hit = alertsOf(tk).filter(alertHit);
@@ -11332,11 +11332,11 @@ function thDivHtml(tk){
       h.last_cum_date ? (ar ? 'آخر يوم حق ' : 'last cum ') + divDate(h.last_cum_date) : '',
       h.payout_start ? (ar ? 'الصرف ' : 'paid ') + divDate(h.payout_start) : ''
     ].filter(Boolean).join(' · ');
-    const curBadge = (isCash && !isEgp) ? ('<span class="pill" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:16px;background:color-mix(in srgb,#3B82F6 18%,transparent);color:#3B82F6">' + esc(curCode) + '</span>') : '';
+    const curBadge = (isCash && !isEgp) ? ('<span class="pill" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,#3B82F6 18%,transparent);color:#3B82F6">' + esc(curCode) + '</span>') : '';
     return '<div class="kv" style="border-block-end:1px solid var(--line);align-items:flex-start;padding-block:12px">' +
       '<span style="display:flex;flex-direction:column;gap:4px;min-width:0">' +
         '<b style="display:flex;align-items:center;gap:8px">' + esc(String(h.year || '')) + curBadge +
-          '<span class="pill" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:16px;background:color-mix(in srgb,' + (isCash ? '#22c55e' : '#818CF8') + ' 18%,transparent);color:' + (isCash ? '#22c55e' : '#818CF8') + '">' +
+          '<span class="pill" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,' + (isCash ? '#22c55e' : '#818CF8') + ' 18%,transparent);color:' + (isCash ? '#22c55e' : '#818CF8') + '">' +
             (isCash ? (ar ? 'نقدي' : 'cash') : (ar ? 'أسهم' : 'stock')) + '</span>' +
           (h.coupon_no ? '<span class="dim" style="font-size:12px">' + (ar ? 'توزيع ' : '#') + esc(String(h.coupon_no)) + '</span>' : '') +
         '</b>' +
