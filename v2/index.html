@@ -561,6 +561,7 @@
   .shal-c{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;border:1px solid var(--line)}
   .shal-c.ok{color:#22C55E;border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.10)}
   .shal-c.no{color:#EF4444;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08);opacity:.9}
+  .shal-c.mid{color:#94A3B8;border-color:rgba(148,163,184,.35);background:rgba(148,163,184,.08)}
 .srow .sv .u{font-style:normal;font-size:12px;font-weight:500;opacity:.6;margin-inline-start:4px}
 .srow{display:flex;align-items:baseline;justify-content:flex-end;gap:12px;max-width:100%;flex-wrap:wrap;row-gap:4px}
   @media (max-width:400px){ .th-sess .srow{column-gap:6px;row-gap:2px} .th-sess .sv b{font-size:12px} .th-sess .sv i{font-size:12px} }
@@ -1512,7 +1513,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '622';
+window.__PREVIEW_ROUND__ = '623';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7214,10 +7215,11 @@ function gobaPivots(bars, n){
 /* ---- multi-timeframe confluence: the structure read (gobaState) on 15m, 1H, daily and weekly,
    so the four frames answer at a glance instead of one chart switch at a time. No new logic: it is
    the same state function the read card and the higher-frame warning already use. ---- */
-/* nothing below an hour: he ruled the 15-minute frame out of the app, so the strip starts at 1H */
+/* nothing below an hour, and the month belongs in it: ساعة · يومي · أسبوعي · شهر */
 const MTF_FRAMES = [['60', () => (LANG === 'ar' ? 'ساعة' : '1H')],
                     ['D',  () => (LANG === 'ar' ? 'يومي' : '1D')],
-                    ['W',  () => (LANG === 'ar' ? 'أسبوعي' : '1W')]];
+                    ['W',  () => (LANG === 'ar' ? 'أسبوعي' : '1W')],
+                    ['M',  () => (LANG === 'ar' ? 'شهر' : '1M')]];
 function mtfStripHtml(){
   return '<div class="mtf-strip" id="mtfStrip">' + MTF_FRAMES.map(f =>
     '<div class="mtf-cell wait" data-mtf="' + f[0] + '"><span class="mtf-tf">' + f[1]() + '</span>' +
@@ -7227,13 +7229,26 @@ function mtfPaint(el, info){
   const ar = (LANG === 'ar');
   const st = info.state;
   const word = st === 'up' ? (ar ? 'صاعد' : 'Up') : st === 'down' ? (ar ? 'هابط' : 'Down')
-             : st === 'side' ? (ar ? 'عرضي' : 'Side') : (ar ? 'مش متاح' : 'n/a');
+             : st === 'side' ? (ar ? 'عرضي' : 'Side') : (ar ? 'مفيش بيانات' : 'no data');
   const arw = st === 'up' ? '▲' : st === 'down' ? '▼' : (st === 'side' ? '→' : '·');
   const cell = el.querySelector('[data-mtf="' + info.k + '"]');
   if(!cell) return;
   cell.className = 'mtf-cell ' + st;
   const s = cell.querySelector('.mtf-st');
   if(s) s.textContent = arw + ' ' + word;
+}
+/* the chart itself sometimes knows a frame has no data at all (an index has no hourly
+   series, and the page says so under the chart). The cell must agree with that line instead of
+   showing a direction the app does not have. */
+function mtfMarkNa(k){
+  const el = document.getElementById('mtfStrip');
+  if(STK && STK.mtf && STK.mtf.cells) STK.mtf.cells.forEach(c => { if(c.k === k) c.state = 'na'; });
+  if(!el) return;
+  const cell = el.querySelector('[data-mtf="' + k + '"]');
+  if(!cell) return;
+  cell.className = 'mtf-cell na';
+  const s = cell.querySelector('.mtf-st');
+  if(s) s.textContent = '· ' + (LANG === 'ar' ? 'مفيش بيانات' : 'no data');
 }
 async function mtfFill(tk){
   const el = document.getElementById('mtfStrip');
@@ -7250,7 +7265,8 @@ async function mtfFill(tk){
     const daily = (adj && adj.t && adj.t.length) ? aggBars(adj, 'D') : ((raw && raw.t && raw.t.length) ? aggBars(raw, 'D') : null);
     note('D', stateOf(daily));
     note('W', stateOf(daily ? aggNumeric(daily, 'W') : null));
-  } catch(e){ note('D', 'na'); note('W', 'na'); }
+    note('M', stateOf(daily ? aggNumeric(daily, 'M') : null));
+  } catch(e){ note('D', 'na'); note('W', 'na'); note('M', 'na'); }
   if(GOPEN){ note('60', 'na'); }
   else {
     try {
@@ -7353,7 +7369,8 @@ function v1Compute(bars){
   const dd=new Date(bars[i].timestamp);
   const ds=isFinite(dd.getTime())?dd.toISOString().slice(0,10):'';
   const r2=x=>x==null?null:Math.round(x*100)/100;
-  return {cnt:cnt,pct:pct,conds:sc.map(v=>v?1:0),trend:trend,rsi:r2(R[i]),atr:r2(a10[i]),
+  const v1Down = gt(e50[i], C[i]) && gt(e200[i], e50[i]);
+  return {cnt:cnt,pct:pct,conds:sc.map(v=>v?1:0),trend:trend,dir:(v1Up ? 'up' : (v1Down ? 'down' : 'side')),rsi:r2(R[i]),atr:r2(a10[i]),
           close:r2(C[i]),upper_cloud:r2(uc),lower_cloud:r2(lc),
           new_sl:r2((C[i]-satr*P.sl_mult)*(1-P.sl_buf/100)),
           new_tp:[r2(C[i]+satr*P.tp1),r2(C[i]+satr*P.tp2),r2(C[i]+satr*P.tp3)],
@@ -7394,8 +7411,21 @@ async function shalCardInto(hostId, tk){
     const ar = (LANG === 'ar');
     const pct = (r.pct != null) ? Number(r.pct) : 0;
     const cls = pct >= 75 ? 'up' : (pct >= 60 ? 'flat' : 'dn');
-    const conds = (r.conds || []).map((v, i) => '<span class="shal-c ' + (v ? 'ok' : 'no') + '">' +
-      (v ? '✓' : '✕') + ' ' + ltrTxt(SHAL_COND[i] ? SHAL_COND[i][ar ? 0 : 1] : ('#' + (i + 1))) + '</span>').join('');
+    /* the first chip used to be a fixed claim («الاتجاه صاعد») with a red ✕ next to it when it was
+       false, which reads as "it says up and marks it wrong". It states the direction now, and the
+       colour comes from the same value as the words. */
+    const v1Dir = (r.dir) ? r.dir : ((r.conds && r.conds[0]) ? 'up' : 'side');
+    const conds = (r.conds || []).map((v, i) => {
+      if(i === 0){
+        const w = v1Dir === 'up' ? (ar ? 'الاتجاه صاعد' : 'Trend up')
+                : v1Dir === 'down' ? (ar ? 'الاتجاه هابط' : 'Trend down')
+                : (ar ? 'الاتجاه عرضي' : 'Trend sideways');
+        const k = v1Dir === 'up' ? 'ok' : (v1Dir === 'down' ? 'no' : 'mid');
+        return '<span class="shal-c ' + k + '">' + (v1Dir === 'up' ? '✓' : (v1Dir === 'down' ? '✕' : '→')) + ' ' + ltrTxt(w) + '</span>';
+      }
+      return '<span class="shal-c ' + (v ? 'ok' : 'no') + '">' +
+        (v ? '✓' : '✕') + ' ' + ltrTxt(SHAL_COND[i] ? SHAL_COND[i][ar ? 0 : 1] : ('#' + (i + 1))) + '</span>';
+    }).join('');
     const f = [];
     if(r.close != null) f.push((ar ? 'إغلاق ' : 'Close ') + fmt(r.close));
     if(r.upper_cloud != null && r.lower_cloud != null) f.push((ar ? 'سحابة ' : 'Cloud ') + fmt(r.lower_cloud) + '–' + fmt(r.upper_cloud));
@@ -9451,6 +9481,7 @@ async function drawStock(tk, keepRange){
   /* the hourly chips on an index or a global instrument land on daily bars: flag it so the
      chart carries the one-line note instead of an hourly label over daily candles */
   if(wantHourlyChip && !intraday && (STK.isIdx || STK.isGlobal || (typeof GOPEN !== 'undefined' && GOPEN))) intraFallback = true;
+  if(intraFallback){ try { mtfMarkNa('60'); } catch(e){} }
   STK.intraday = intraday;
   /* the page chart carries the same one line the advanced chart does: an hourly chip over daily
      bars has to say so on the chart itself, not only in the fullscreen view */
