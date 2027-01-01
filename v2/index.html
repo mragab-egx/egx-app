@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '566';
+window.__PREVIEW_ROUND__ = '567';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3873,8 +3873,14 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
     if(plotR - plotL - 2 * m < 40) m = 2;
     const lo = plotL + m, hi = plotR - m;
     return txts.map((q) => {
+      /* a label sits on the candle that carries its date, not on a fraction of the plot: the
+         engine spaces bars by index and a market with holidays does not space dates that way,
+         so a time-linear position drifted the label up to a month off its own candle */
+      const i = idxNear(q.ms);
       const frac = Math.min(1, Math.max(0, (q.ms - firstMs) / (lastMs - firstMs)));
-      return { i: idxNear(q.ms), x: lo + frac * (hi - lo), w: wOf(q.txt), txt: q.txt, anchor: 'middle', yr: q.yr };
+      const xi = (xOf && i >= 0) ? xOf(i) : null;
+      const x = (xi == null || !isFinite(xi)) ? (lo + frac * (hi - lo)) : Math.min(hi, Math.max(lo, xi));
+      return { i: i, x: x, w: wOf(q.txt), txt: q.txt, anchor: 'middle', yr: q.yr };
     });
   };
   const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 4));
@@ -8219,6 +8225,12 @@ function kcMount(bars, tk, height){
               if(gs2){ const row2 = (S.global || []).find(x => x.symbol === gs2); if(row2 && row2.live && row2.last != null) livePx = Number(row2.last); }
             } catch(e){}
             const shownPx = (livePx != null && isFinite(livePx)) ? livePx : lb.close;
+            /* a zoomed view that stops before the newest candle has no last price to mark: the
+               badge used to float at the right edge with a price that is not on the screen */
+            try {
+              const vv = KC.getVisibleRange ? KC.getVisibleRange() : null;
+              if(vv && vv.to < dl.length - 1){ bd.style.display = 'none'; return; }
+            } catch(e){}
             const px = KC.convertToPixel ? KC.convertToPixel({ value: shownPx }, { paneId: 'candle_pane' }) : null;
             let y = (px && typeof px === 'object') ? px.y : px;
             if(y == null || !isFinite(y)){ bd.style.display = 'none'; return; }
