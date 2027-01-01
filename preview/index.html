@@ -1495,7 +1495,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '610';
+window.__PREVIEW_ROUND__ = '611';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -15325,9 +15325,11 @@ async function screenSector(key){
       '<div class="gr-top"><span class="gr-name">' + esc(s.name_ar) + '</span>' +
         (s.count < 5 ? '<span class="pill" style="font-size:11px;padding:3px 7px">' + (ar ? 'عدد قليل' : 'thin') + '</span>' : '') + '</div>' +
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-start:6px">' +
-        '<span class="gr-state ' + (up ? 'up' : 'dn') + '">' + (up ? '+' : '') + s.chg_pct.toFixed(2) + '%</span>' +
+        '<span class="gr-state ' + (up ? 'up' : 'dn') + '" dir="ltr" style="unicode-bidi:isolate">' + (up ? '+' : '') + s.chg_pct.toFixed(2) + '%</span>' +
       '</div>' +
-      '<div class="dim num" style="font-size:12px;margin-block-start:4px">' + fmt(s.level) + ' · ' + s.count + (ar ? ' سهم' : ' names') + ' · ' + s.date + '</div>' +
+      /* a date at the head of an RTL run reverses the whole line, so the read-out is isolated LTR */
+      '<div class="dim num" dir="ltr" style="font-size:12px;margin-block-start:4px;unicode-bidi:isolate;text-align:end">' +
+        fmt(s.level) + ' · ' + s.count + ' · ' + s.date + '</div>' +
       '<div style="margin-block-start:10px">' + sectChartSVG(s.hist, W, 240) + '</div>' +
       (s.count < 5 ? '<div class="gr-line dim" style="margin-block-start:6px">' + (ar
         ? 'عدد الأسهم في القطاع ده قليل، فالمؤشر بيتحرك بحركة سهم أو اتنين — اقرأه كإشارة مش كمقياس.'
