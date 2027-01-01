@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '556';
+window.__PREVIEW_ROUND__ = '557';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3898,7 +3898,7 @@ function areaChartSVG(d, W, H, dec, dayUp){
     /* every month is a button: a transparent target behind the word, not just the glyphs */
     xlab += '<g class="xlab" data-i="' + k.i + '" style="cursor:pointer">' +
       '<rect x="' + rx.toFixed(1) + '" y="' + (H - 30) + '" width="' + (k.w + 6).toFixed(1) + '" height="26" fill="transparent"/>' +
-      '<text x="' + k.x.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="' + k.anchor + '" font-size="11" style="fill:var(--dim)">' + axisTspans(k.txt) + '</text></g>';
+      '<text x="' + k.x.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="' + k.anchor + '" font-size="11" style="fill:var(--dim)">' + k.txt + '</text></g>';
   });
   LAST_AREA = { xOf: xOf, yOf: yOf, c: c, tt: tt, padT: padT, ph: ph, n: n };
   const gid = 'ag' + (++AGID);
@@ -8840,7 +8840,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
      candle that opens it, the first at the first visible candle, the last at the last one */
   const plan = timeAxisLabels(bars.map(b => b.time), xAt, xAt(0), xAt(bars.length - 1), { fs: 9.5, intraday: !!isIntraday });
   const xLabels = plan.map(k => '<text x="' + k.x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + k.anchor + '" fill="var(--dim)" font-size="9.5"' +
-    (isIntraday ? ' direction="ltr" style="unicode-bidi:isolate"' : '') + '>' + axisTspans(k.txt) + '</text>');
+    (isIntraday ? ' direction="ltr" style="unicode-bidi:isolate"' : '') + '>' + k.txt + '</text>');
   const areaPath = (mode === 'candles') ? '' :
     (function(){
       const pts = bars.map((b, i) => xAt(i).toFixed(1) + ',' + yAt(b.close).toFixed(1)).join(' L ');
