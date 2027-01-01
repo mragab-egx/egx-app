@@ -1466,7 +1466,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '542';
+window.__PREVIEW_ROUND__ = '543';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7535,12 +7535,15 @@ function screenStock(tk){
       })() +
       (function(){
         const c = (typeof STK !== 'undefined' && STK && STK.cmp) ? STK.cmp : null;
-        if(!c) return '';
-        return '<button id="cmpRow" style="width:100%;text-align:start;display:flex;gap:8px;align-items:center;margin-block:4px;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#38BDF8 45%,var(--line));background:color-mix(in srgb,#38BDF8 10%,transparent);color:inherit;font:inherit;font-size:12px">' +
+        const on = !!c;
+        return '<div id="cmpRow" role="button" tabindex="0" style="width:100%;display:flex;gap:8px;align-items:center;margin-block:4px;padding:8px 12px;border-radius:12px;border:1px ' + (on ? 'solid color-mix(in srgb,#38BDF8 45%,var(--line))' : 'dashed var(--line)') + ';background:' + (on ? 'color-mix(in srgb,#38BDF8 10%,transparent)' : 'transparent') + ';color:inherit;font:inherit;font-size:12px;cursor:pointer">' +
           '<span style="flex:0 0 auto">⇄</span>' +
-          '<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
-            (LANG === 'ar' ? 'مقارنة مع ' : 'Comparing with ') + esc(c.label || c.tk) + (LANG === 'ar' ? ' — اضغط للتغيير' : ' — tap to change') +
-          '</span></button>';
+          '<span data-cmplbl style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start">' +
+            (on ? ((LANG === 'ar' ? 'مقارنة مع ' : 'Comparing with ') + esc(c.label || c.tk) + (LANG === 'ar' ? ' — اضغط للتغيير' : ' — tap to change'))
+                : (LANG === 'ar' ? 'قارن الأداء مع مؤشر أو سهم (نسبة %)' : 'Compare performance with an index or stock (%)')) +
+          '</span>' +
+          (on ? '<span id="cmpOff" aria-label="' + (LANG === 'ar' ? 'إزالة المقارنة' : 'Clear comparison') + '" style="flex:0 0 auto;padding:2px 8px;font-size:14px;color:var(--dim)">✕</span>' : '') +
+        '</div>';
       })() +
       '<div class="th-prow">' +
         '<div class="th-pb">' +
@@ -7597,8 +7600,7 @@ function screenStock(tk){
   });
   const plr = $('#planRow');
   if(plr) plr.onclick = () => openPlanSheet(tk);
-  const cmr = $('#cmpRow');
-  if(cmr) cmr.onclick = () => openCompareSheet(tk);
+  wireCmpRow(tk);
   const fb = $('#followBtn');
   if(fb) fb.onclick = () => {
     const list = getList();
@@ -8378,6 +8380,105 @@ function kcMount(bars, tk, height){
     return true;
   } catch(e){ return false; }
 }
+/* the phone chart in compare mode: two lines on one percentage scale, both starting at 0% on the
+   first bar of the window that is on screen. A price and a percentage cannot share an axis, so the
+   whole chart is redrawn on the percentage scale instead of laying one over the other. */
+async function renderSimpleCmp(bars, wrap, svg, tip){
+  const ar = (LANG === 'ar');
+  const W = Math.max(280, Math.round((wrap && wrap.clientWidth) || 340));
+  const H = 224, padL = 8, padR = 46, padT = 28, padB = 26;
+  const cmp = (STK && STK.cmp) || null;
+  const note = (msg) => {
+    if(tip) tip.style.display = 'none';
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" fill="var(--dim)" font-size="12">' + esc(msg) + '</text>' +
+      '<text x="' + (W / 2) + '" y="' + (H / 2 + 18) + '" text-anchor="middle" fill="var(--dim)" font-size="11">' + esc(ar ? 'اضغط على شريط المقارنة فوق لتغييره' : 'Tap the compare bar above to change it') + '</text>';
+  };
+  if(!cmp || !cmp.path) return note(ar ? 'مفيش مقارنة محددة' : 'No comparison picked');
+  if(!bars || bars.length < 2) return note(ar ? 'مفيش شموع كفاية' : 'Not enough candles');
+  let raw = null;
+  try {
+    STK.cmpCache = STK.cmpCache || {};
+    raw = STK.cmpCache[cmp.path];
+    if(!raw){ raw = await jget(cmp.path); if(raw) STK.cmpCache[cmp.path] = raw; }
+  } catch(e){ raw = null; }
+  if(!raw || !Array.isArray(raw.t) || !Array.isArray(raw.c) || raw.t.length < 2){
+    return note(ar ? ('مفيش بيانات كفاية لـ ' + (cmp.label || cmp.tk)) : ('Not enough data for ' + (cmp.label || cmp.tk)));
+  }
+  const byDay = {};
+  for(let i = 0; i < raw.t.length; i++){
+    const cv = raw.c[i];
+    if(cv == null || !isFinite(cv)) continue;
+    const ds = (typeof raw.t[i] === 'number') ? new Date(raw.t[i] * 1000).toISOString().slice(0, 10) : String(raw.t[i]).slice(0, 10);
+    byDay[ds] = cv;
+  }
+  const cvals = [];
+  let lastV = null;
+  for(let i = 0; i < bars.length; i++){
+    const bt = bars[i].time;
+    const ds = (typeof bt === 'number') ? new Date(bt * 1000).toISOString().slice(0, 10) : String(bt).slice(0, 10);
+    if(byDay[ds] != null) lastV = byDay[ds];
+    cvals.push(lastV);
+  }
+  const base = Number(bars[0].close);
+  let cbase = null;
+  for(let i = 0; i < cvals.length; i++){ if(cvals[i] != null){ cbase = Number(cvals[i]); break; } }
+  if(!(base > 0)) return note(ar ? 'مفيش سعر بداية للمقارنة' : 'No starting price to compare from');
+  if(!(cbase > 0)) return note(ar ? ('مفيش بيانات كفاية لـ ' + (cmp.label || cmp.tk)) : ('Not enough data for ' + (cmp.label || cmp.tk)));
+  const mPct = bars.map(b => (Number(b.close) / base - 1) * 100);
+  const cPct = cvals.map(v => (v == null) ? null : (Number(v) / cbase - 1) * 100);
+  let hi = 0, lo = 0;
+  mPct.forEach(v => { if(isFinite(v)){ if(v > hi) hi = v; if(v < lo) lo = v; } });
+  cPct.forEach(v => { if(v != null && isFinite(v)){ if(v > hi) hi = v; if(v < lo) lo = v; } });
+  if(!isFinite(hi) || !isFinite(lo)) return note(ar ? 'مفيش بيانات كفاية' : 'Not enough data');
+  if(hi - lo < 1){ hi += 0.5; lo -= 0.5; }
+  const padY = (hi - lo) * 0.12;
+  hi += padY; lo -= padY;
+  const n = bars.length;
+  const X = (i) => padL + (W - padL - padR) * (n > 1 ? i / (n - 1) : 0);
+  const Y = (p) => padT + (H - padT - padB) * ((hi - p) / (hi - lo));
+  const acc = (function(){ try { return (getComputedStyle(document.documentElement).getPropertyValue('--accent') || '#818CF8').trim() || '#818CF8'; } catch(e){ return '#818CF8'; } })();
+  const BLUE = '#38BDF8';
+  let out = '';
+  /* the percentage grid, with the zero line drawn heavier: it is the starting bar */
+  const step = (function(){
+    const span = hi - lo;
+    const raw2 = span / 4;
+    const pows = [0.5, 1, 2, 5, 10, 20, 25, 50, 100];
+    for(let i = 0; i < pows.length; i++){ if(pows[i] >= raw2) return pows[i]; }
+    return 100;
+  })();
+  for(let v = Math.ceil(lo / step) * step; v <= hi; v += step){
+    const y = Y(v);
+    if(y < padT - 2 || y > H - padB + 2) continue;
+    const zero = Math.abs(v) < 1e-9;
+    out += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="' + (zero ? '0.35' : '0.12') + '" stroke-width="1"' + (zero ? ' stroke-dasharray="4 3"' : '') + '/>' +
+      '<text x="' + (W - padR + 4) + '" y="' + (y + 3).toFixed(1) + '" fill="var(--dim)" font-size="9.5" font-weight="600">' + (v > 0 ? '+' : '') + (Math.abs(v) < 0.05 ? '0' : v.toFixed(v % 1 ? 1 : 0)) + '%</text>';
+  }
+  const path = (arr) => {
+    let d = '', open = false;
+    arr.forEach((v, i) => {
+      if(v == null || !isFinite(v)){ open = false; return; }
+      d += (open ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1);
+      open = true;
+    });
+    return d;
+  };
+  out += '<path d="' + path(cPct) + '" fill="none" stroke="' + BLUE + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+  out += '<path d="' + path(mPct) + '" fill="none" stroke="' + acc + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  const lastM = mPct[mPct.length - 1], lastC = (function(){ for(let i = cPct.length - 1; i >= 0; i--) if(cPct[i] != null) return cPct[i]; return null; })();
+  const fmtP = (v) => (v == null ? '—' : ((v > 0 ? '+' : '') + v.toFixed(1) + '%'));
+  /* the legend is the two names and their percentage since the first bar on screen */
+  out += '<circle cx="' + (padL + 3) + '" cy="' + (padT - 12) + '" r="3.2" fill="' + acc + '"/>' +
+    '<text x="' + (padL + 11) + '" y="' + (padT - 8) + '" fill="var(--text)" font-size="10.5" font-weight="700">' + esc(STK.tk) + ' <tspan fill="' + (lastM >= 0 ? '#0E6E4E' : '#B93A3A') + '">' + fmtP(lastM) + '</tspan></text>' +
+    '<circle cx="' + (padL + 78) + '" cy="' + (padT - 12) + '" r="3.2" fill="' + BLUE + '"/>' +
+    '<text x="' + (padL + 86) + '" y="' + (padT - 8) + '" fill="var(--text)" font-size="10.5" font-weight="700">' + esc(cmp.label || cmp.tk) + ' <tspan fill="' + (lastC >= 0 ? '#0E6E4E' : '#B93A3A') + '">' + fmtP(lastC) + '</tspan></text>';
+  if(tip) tip.style.display = 'none';
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = out;
+}
 function renderSimpleChart(bars, refPrice, isIntraday){
   const svg = document.getElementById('simpleChart');
   const wrap = document.getElementById('simpleWrap');
@@ -8402,6 +8503,7 @@ function renderSimpleChart(bars, refPrice, isIntraday){
            : (((typeof STK !== 'undefined' && STK && STK.defWin) ? STK.defWin : 0) || SIM_DEF_N[tfNow] || 0);
   if(winN && winN >= fullBars.length) winN = 0;
   if(winN && winN >= 8) bars = fullBars.slice(-winN);
+  if(typeof STK !== 'undefined' && STK && STK.cmp){ renderSimpleCmp(bars, wrap, svg, tip).catch(() => {}); return; }
   const W = Math.max(280, Math.round(wrap.clientWidth || 340));
   const H = 224, padL = 6, padR = 44, padT = 20;
   /* the read-out is clipped to the plot box: from the first candle to the price axis, nothing outside */
@@ -15223,23 +15325,44 @@ function fsRailBuild(tk){
 }
 
 /* the comparison stays visible on the stock page, right under the plan row */
+function cmpClear(tk){
+  STK.cmp = null;
+  STK.cmpCache = {};
+  try { drawStock(tk, false); } catch(e){}
+  try { fsTopBuild(tk); } catch(e){}
+  cmpRowPaint();
+}
+function wireCmpRow(tk){
+  const row = document.getElementById('cmpRow');
+  if(row) row.onclick = () => openCompareSheet(tk);
+  const off = document.getElementById('cmpOff');
+  if(off) off.onclick = (ev) => { if(ev) ev.stopPropagation(); cmpClear(tk); };
+}
 function cmpRowPaint(){
   try {
-    const host = document.getElementById('planRow');
-    if(!host) return;
-    let row = document.getElementById('cmpRow');
+    const row = document.getElementById('cmpRow');
+    if(!row) return;
     const c = (typeof STK !== 'undefined' && STK && STK.cmp) ? STK.cmp : null;
-    if(!c){ if(row) row.remove(); return; }
-    if(!row){
-      row = document.createElement('button');
-      row.id = 'cmpRow';
-      row.style.cssText = 'width:100%;text-align:start;display:flex;gap:8px;align-items:center;margin-block:4px;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#38BDF8 45%,var(--line));background:color-mix(in srgb,#38BDF8 10%,transparent);color:inherit;font:inherit;font-size:12px';
-      row.innerHTML = '<span style="flex:0 0 auto">⇄</span><span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>';
-      host.insertAdjacentElement('afterend', row);
-      row.onclick = () => openCompareSheet((typeof STK !== 'undefined' && STK && STK.tk) ? STK.tk : '');
+    const on = !!c;
+    const ar = (LANG === 'ar');
+    row.style.border = '1px ' + (on ? 'solid color-mix(in srgb,#38BDF8 45%,var(--line))' : 'dashed var(--line)');
+    row.style.background = on ? 'color-mix(in srgb,#38BDF8 10%,transparent)' : 'transparent';
+    const lbl = row.querySelector('[data-cmplbl]');
+    if(lbl) lbl.textContent = on
+      ? ((ar ? 'مقارنة مع ' : 'Comparing with ') + (c.label || c.tk) + (ar ? ' — اضغط للتغيير' : ' — tap to change'))
+      : (ar ? 'قارن الأداء مع مؤشر أو سهم (نسبة %)' : 'Compare performance with an index or stock (%)');
+    let off = document.getElementById('cmpOff');
+    if(on && !off){
+      off = document.createElement('span');
+      off.id = 'cmpOff';
+      off.setAttribute('aria-label', ar ? 'إزالة المقارنة' : 'Clear comparison');
+      off.style.cssText = 'flex:0 0 auto;padding:2px 8px;font-size:14px;color:var(--dim)';
+      off.textContent = '✕';
+      row.appendChild(off);
     }
-    row.lastElementChild.textContent = (LANG === 'ar' ? 'مقارنة مع ' : 'Comparing with ') + (c.label || c.tk) +
-      (LANG === 'ar' ? ' — اضغط للتغيير' : ' — tap to change');
+    if(!on && off) off.remove();
+    const tk = (STK && STK.tk) ? STK.tk : '';
+    if(tk) wireCmpRow(tk);
   } catch(e){}
 }
 function openCompareSheet(tk){
@@ -15248,6 +15371,7 @@ function openCompareSheet(tk){
   const quicks = [
     { tk:'EGX30', label:'EGX30', path:'../data/s/EGX30.json' },
     { tk:'EGX70', label:'EGX70', path:'../data/s/EGX70.json' },
+    { tk:'EGX100', label:'EGX100', path:'../data/s/EGX100.json' },
     { tk:'GC=F',  label:(ar ? 'الذهب (GC=F)' : 'Gold (GC=F)'), path:'../data/global/s/GCF.json' },
     { tk:'BTC-USD', label:(ar ? 'بيتكوين (BTC)' : 'Bitcoin (BTC)'), path:'../data/global/s/BTC-USD.json' }
   ];
