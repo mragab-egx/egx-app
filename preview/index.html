@@ -66,8 +66,15 @@
     .brand{font-size:14px}
     /* the name under the brand is the page's own name: on a phone it takes a second line so a
        company name reads whole, and only a name longer than two lines is ellipsized */
-    header .brandblock #screenTitle{font-size:12px;line-height:1.2;white-space:normal;overflow:hidden;
-      display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+    /* every line in the header owns its height: the brand 16px, the page name up to two 14px
+       lines. Nothing here is free to grow into its neighbour, which is how the name and the
+       market line ended up drawn on top of each other at 390. */
+    header{min-height:56px}
+    .brandblock{gap:1px;overflow:visible}
+    .brand{font-size:13px;line-height:16px;height:16px;max-width:100%}
+    header .brandblock #screenTitle{font-size:11.5px;line-height:14px;height:auto;max-height:28px;
+      white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;
+      -webkit-line-clamp:2;overflow-wrap:anywhere;margin:0}
   }
   #micBtn.listening,.vc-mic.listening{background:#DC2626 !important;border-color:#EF4444 !important;color:#fff !important;animation:wnPulse 1.2s infinite}
   .brandblock #screenTitle{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1520,7 +1527,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '627';
+window.__PREVIEW_ROUND__ = '628';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -1878,6 +1885,10 @@ const num = (s) => '<span class="num">' + s + '</span>';
    flips its unit. Force the base direction LTR on the element and isolate it: the Arabic words
    keep their own order, the signs and units stop flipping. Use this for any figure+operator text. */
 const ltrTxt = (s) => '<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' + s + '</span>';
+/* a label that mixes Arabic words with numbers keeps the words in their own order and isolates
+   only the numeric runs. Wrapping the whole sentence in dir="ltr" reversed it: «RSI بين 50 و75»
+   came out as «RSI 75 و 50 بين». */
+const mixTxt = (s) => String(s).replace(/([\x21-\x7E]+(?: [\x21-\x7E]+)*)/g, '<bdi dir="ltr">$1</bdi>');
 
 let READY = false;
 const BOOT_T0 = Date.now();
@@ -7470,10 +7481,10 @@ async function shalCardInto(hostId, tk){
                 : v1Dir === 'down' ? (ar ? 'الاتجاه هابط' : 'Trend down')
                 : (ar ? 'الاتجاه عرضي' : 'Trend sideways');
         const k = v1Dir === 'up' ? 'ok' : (v1Dir === 'down' ? 'no' : 'mid');
-        return '<span class="shal-c ' + k + '">' + (v1Dir === 'up' ? '✓' : (v1Dir === 'down' ? '✕' : '→')) + ' ' + ltrTxt(w) + '</span>';
+        return '<span class="shal-c ' + k + '">' + (v1Dir === 'up' ? '✓' : (v1Dir === 'down' ? '✕' : '→')) + ' ' + mixTxt(w) + '</span>';
       }
       return '<span class="shal-c ' + (v ? 'ok' : 'no') + '">' +
-        (v ? '✓' : '✕') + ' ' + ltrTxt(SHAL_COND[i] ? SHAL_COND[i][ar ? 0 : 1] : ('#' + (i + 1))) + '</span>';
+        (v ? '✓' : '✕') + ' ' + mixTxt(SHAL_COND[i] ? SHAL_COND[i][ar ? 0 : 1] : ('#' + (i + 1))) + '</span>';
     }).join('');
     const f = [];
     if(r.close != null) f.push((ar ? 'إغلاق ' : 'Close ') + fmt(r.close));
