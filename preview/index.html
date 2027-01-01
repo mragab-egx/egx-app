@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '561';
+window.__PREVIEW_ROUND__ = '562';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3882,7 +3882,9 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
       return { i: m.i, x: x, w: wOf(txt), txt: txt, anchor: anchor, yr: P[m.i].yr };
     });
   };
-  const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 4));
+  /* a crowded first pair is not a reason to drop to a wider step: the label hugging the edge
+     makes way instead, and the step stays the one the span asked for */
+  const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 4) || (i === 1 && set.length >= 3));
   /* the step that reads as four labels is the first one tried; a plot too narrow for it steps
      up instead of losing a label, because a lost label is exactly the uneven gap to avoid */
   const startAt = Math.max(0, ladder.indexOf(pick(unit1 - unit0, ladder)));
@@ -3898,11 +3900,24 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
   set.forEach((k, i) => {
     const prev = keep[keep.length - 1];
     if(prev && leftOf(k) < rightOf(prev) + 4){
-      if(i === set.length - 1 && keep.length > 1) keep.pop();
+      if(keep.length === 1 && i === 1 && set.length > 2) keep.pop();
+      else if(i === set.length - 1 && keep.length > 1) keep.pop();
       else return;
     }
     keep.push(k);
   });
+  /* the year belongs on the first label the axis actually shows, even when that is not the
+     first period the step named */
+  if(keep.length > 1 && mode !== 'year' && mode !== 'clock'){
+    const first = keep[0], lastK = keep[keep.length - 1];
+    if(keep[1] && String(first.txt).indexOf(String(P[first.i].yr)) < 0){
+      const withY = labelAt(first.i, true), w = wOf(withY);
+      if(leftOf({ x: first.x, w: w, anchor: first.anchor }) + w <= leftOf(keep[1]) - 4 ||
+         rightOf({ x: first.x, w: w, anchor: first.anchor }) + 4 <= leftOf(keep[1])){
+        first.txt = withY; first.w = w;
+      }
+    }
+  }
   return keep;
 }
 function areaChartSVG(d, W, H, dec, dayUp){
