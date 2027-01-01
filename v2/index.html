@@ -71,10 +71,12 @@
        market line ended up drawn on top of each other at 390. */
     header{min-height:56px}
     .brandblock{gap:1px;overflow:visible}
-    .brand{font-size:13px;line-height:16px;height:16px;max-width:100%}
-    header .brandblock #screenTitle{font-size:11.5px;line-height:14px;height:auto;max-height:28px;
+    .brand{font-size:13px;line-height:16px;height:16px;max-width:100%;text-overflow:ellipsis}
+    /* Arabic needs more than 1.2 between lines: at 14px lines the two rows of a long name ran
+       into each other and read as one smudged line. 15px lines, two of them, 30px total. */
+    header .brandblock #screenTitle{font-size:11.5px;line-height:15px;height:auto;max-height:30px;
       white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;
-      -webkit-line-clamp:2;overflow-wrap:anywhere;margin:0}
+      -webkit-line-clamp:2;overflow-wrap:anywhere;margin:0;padding-block:0}
   }
   #micBtn.listening,.vc-mic.listening{background:#DC2626 !important;border-color:#EF4444 !important;color:#fff !important;animation:wnPulse 1.2s infinite}
   .brandblock #screenTitle{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1527,7 +1529,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '628';
+window.__PREVIEW_ROUND__ = '629';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
