@@ -816,7 +816,7 @@
   /* the chart bleeds 12px past the card on each side; the engine's axis column keeps its own right
      padding, so with a 60px column the last label lands exactly on the card's inner edge and no
      dead band is left between the label and the card. */
-  .simplewrap{position:relative;margin-block:12px 8px;margin-inline:-18px -12px;min-height:228px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .simplewrap{position:relative;margin-block:12px 8px;margin-inline:-16px -12px;min-height:228px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   #simpleChart{width:100%;height:228px;display:block;overflow:visible}
   /* the OHLC read-out sits inside the plot's own top padding, never in the gap above the chart */
   /* the read-out starts at the plot's left edge: flex-end pushed it to the right, so the line read
@@ -1495,7 +1495,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '604';
+window.__PREVIEW_ROUND__ = '605';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
