@@ -1495,7 +1495,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '609';
+window.__PREVIEW_ROUND__ = '610';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -15309,24 +15309,42 @@ async function screenSectors(){
 async function screenSector(key){
   setActive('egx');
   const ar = (LANG === 'ar');
-  $('#view').innerHTML = '<div class="stockhead"><a href="#/sectors" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
-    '<b>' + esc(key) + '</b></div><div id="sectBody" class="dim" style="padding:16px">…</div>';
   const d = await sectData();
   const s = (d && d.sectors) ? d.sectors[key] : null;
+  /* the header carries the sector's Arabic name, so it is written after the data lands */
+  $('#view').innerHTML = '<div class="stockhead"><a href="#/sectors" class="backbtn" aria-label="' + t('back') + '">' + backChevSvg() + '</a>' +
+    '<b>' + esc(s ? s.name_ar : key) + '</b></div><div id="sectBody" class="dim" style="padding:16px">…</div>';
   const body = document.getElementById('sectBody');
   if(!body) return;
   if(!s){ body.textContent = ar ? 'مفيش قطاع بالاسم ده' : 'no such sector'; return; }
   const W = Math.max(280, Math.round(body.clientWidth || 340));
   const up = s.chg_pct >= 0;
+  const mem = (s.members || []).slice();
   body.className = '';
   body.innerHTML = '<div class="goba-card">' +
-      '<div class="gr-top"><span class="gr-name">' + esc(s.name_ar) + '</span></div>' +
-      '<div class="gr-head2"><span class="gr-state ' + (up ? 'up' : 'dn') + '">' + (up ? '+' : '') + s.chg_pct.toFixed(2) + '%</span>' +
-      '<span class="gr-tf">' + fmt(s.level) + ' · ' + s.count + (ar ? ' سهم' : ' names') + ' · ' + s.date + '</span></div>' +
-      '<div style="margin-block-start:8px">' + sectChartSVG(s.hist, W, 190) + '</div>' +
+      '<div class="gr-top"><span class="gr-name">' + esc(s.name_ar) + '</span>' +
+        (s.count < 5 ? '<span class="pill" style="font-size:11px;padding:3px 7px">' + (ar ? 'عدد قليل' : 'thin') + '</span>' : '') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-start:6px">' +
+        '<span class="gr-state ' + (up ? 'up' : 'dn') + '">' + (up ? '+' : '') + s.chg_pct.toFixed(2) + '%</span>' +
+      '</div>' +
+      '<div class="dim num" style="font-size:12px;margin-block-start:4px">' + fmt(s.level) + ' · ' + s.count + (ar ? ' سهم' : ' names') + ' · ' + s.date + '</div>' +
+      '<div style="margin-block-start:10px">' + sectChartSVG(s.hist, W, 240) + '</div>' +
       (s.count < 5 ? '<div class="gr-line dim" style="margin-block-start:6px">' + (ar
         ? 'عدد الأسهم في القطاع ده قليل، فالمؤشر بيتحرك بحركة سهم أو اتنين — اقرأه كإشارة مش كمقياس.'
         : 'This sector holds too few names, so one stock moves it: read it as a signal, not a measure.') + '</div>' : '') +
+    '</div>' +
+    '<div class="goba-card" style="margin-block-start:10px">' +
+      '<div class="gr-top"><span class="gr-name">' + (ar ? 'مين حرّك القطاع النهاردة' : "Who moved the sector today") + '</span></div>' +
+      '<div class="dim" style="font-size:11px;margin-block-start:2px">' + (ar ? 'مرتبين بحركة اليوم، من الأعلى للأقل' : 'Sorted by today\'s move, largest first') + '</div>' +
+      '<div style="margin-block-start:6px">' + mem.map(function(m){
+        const mu = m.chg_pct >= 0;
+        const stale = m.date !== s.date;
+        return '<a href="#/stock/' + encodeURIComponent(m.tk) + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-block-end:1px solid var(--line);text-decoration:none;color:inherit' + (stale ? ';opacity:.55' : '') + '">' +
+          '<span class="ltr" style="font-size:12.5px;font-weight:700">' + esc(m.tk) + '</span>' +
+          '<span class="num" style="font-size:12px;color:var(--dim);flex:1;text-align:end">' + fmt(m.last) + (stale ? ' · ' + m.date : '') + '</span>' +
+          '<span class="num" style="font-size:12px;font-weight:700;color:' + (mu ? '#16A34A' : '#DC2626') + ';min-width:62px;text-align:end;direction:ltr">' + (mu ? '+' : '') + m.chg_pct.toFixed(2) + '%</span>' +
+        '</a>';
+      }).join('') + '</div>' +
     '</div>';
 }
 function route(){
