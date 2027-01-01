@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '586';
+window.__PREVIEW_ROUND__ = '587';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8200,6 +8200,15 @@ function kcPaintPriceAxis(){
       const y = (p && typeof p === 'object') ? p.y : p;
       if(y == null || !isFinite(y)) continue;
       if(y < 8 || y > box.clientHeight - 8) continue;
+      /* the last-price tag is the number he compares with the header: a gridline label behind it
+         is noise, so that one label steps aside */
+      try {
+        const bd = document.getElementById('kcLastBadge');
+        if(bd && bd.style.display !== 'none' && bd.style.top){
+          const by = parseFloat(bd.style.top);
+          if(isFinite(by) && Math.abs((by - (box.offsetTop || 0)) - y) < 13) continue;
+        }
+      } catch(e){}
       html += '<span style="position:absolute;right:3px;top:' + Math.round(y) + 'px;transform:translateY(-50%);' +
         'font-size:10px;padding:0 4px;border-radius:4px;background:var(--card);opacity:.85;color:var(--dim);direction:ltr;' +
         'font-variant-numeric:tabular-nums">' + fmt(t, dec) + '</span>';

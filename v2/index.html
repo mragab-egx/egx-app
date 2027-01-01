@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '586';
+window.__PREVIEW_ROUND__ = '587';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8161,6 +8161,61 @@ function kcPaintAxis(){
   }).join('');
 }
 let KC_LAST_BADGE_T = null;
+/* the price column is gone from the engine: the numbers are drawn inside the plot's right edge,
+   right-aligned on a soft plate, and the candles get the width the column used to take */
+function kcPaintPriceAxis(){
+  try {
+    const box = document.getElementById('kcChart');
+    const wrap = document.getElementById('simpleWrap');
+    if(!box || !wrap || typeof KC === 'undefined' || !KC) return;
+    let el = document.getElementById('kcYAxis');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'kcYAxis';
+      el.style.cssText = 'position:absolute;pointer-events:none;z-index:55;overflow:hidden';
+      wrap.appendChild(el);
+    }
+    const br = box.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    let paneW = box.clientWidth;
+    try { let m = 0; box.querySelectorAll('canvas').forEach(c => { if(c.clientWidth > m) m = c.clientWidth; }); if(m > 60) paneW = m; } catch(e){}
+    el.style.left = Math.round(br.left - wr.left) + 'px';
+    el.style.top = Math.round(br.top - wr.top) + 'px';
+    el.style.width = Math.round(paneW) + 'px';
+    el.style.height = Math.round(box.clientHeight) + 'px';
+    const dl = (KC.getDataList && KC.getDataList()) || [];
+    const v = KC.getVisibleRange ? KC.getVisibleRange() : null;
+    if(dl.length < 2 || !v){ el.innerHTML = ''; return; }
+    let lo = Infinity, hi = -Infinity;
+    const a = Math.max(0, v.from | 0), b = Math.min(dl.length - 1, v.to | 0);
+    for(let i = a; i <= b; i++){ const bar = dl[i]; if(bar.low < lo) lo = bar.low; if(bar.high > hi) hi = bar.high; }
+    if(!isFinite(lo) || !isFinite(hi) || hi <= lo){ el.innerHTML = ''; return; }
+    const dec = (typeof STK !== 'undefined' && STK && STK.isIdx) ? 0 : 2;
+    const raw = (hi - lo) / 4;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const nn = raw / mag;
+    const step = (nn >= 5 ? 5 : (nn >= 2 ? 2 : 1)) * mag;
+    let html = '';
+    for(let t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step){
+      const p = KC.convertToPixel ? KC.convertToPixel({ value: t }, { paneId: 'candle_pane' }) : null;
+      const y = (p && typeof p === 'object') ? p.y : p;
+      if(y == null || !isFinite(y)) continue;
+      if(y < 8 || y > box.clientHeight - 8) continue;
+      /* the last-price tag is the number he compares with the header: a gridline label behind it
+         is noise, so that one label steps aside */
+      try {
+        const bd = document.getElementById('kcLastBadge');
+        if(bd && bd.style.display !== 'none' && bd.style.top){
+          const by = parseFloat(bd.style.top);
+          if(isFinite(by) && Math.abs((by - (box.offsetTop || 0)) - y) < 13) continue;
+        }
+      } catch(e){}
+      html += '<span style="position:absolute;right:3px;top:' + Math.round(y) + 'px;transform:translateY(-50%);' +
+        'font-size:10px;padding:0 4px;border-radius:4px;background:var(--card);opacity:.85;color:var(--dim);direction:ltr;' +
+        'font-variant-numeric:tabular-nums">' + fmt(t, dec) + '</span>';
+    }
+    el.innerHTML = html;
+  } catch(e){}
+}
 function kcMount(bars, tk, height){
   const host = document.getElementById('simpleWrap');
   if(!host) return false;
@@ -8207,7 +8262,7 @@ function kcMount(bars, tk, height){
     if(KC && KC_TK === tk){ try { klinecharts.dispose('kcChart'); } catch(e){} }
     KC = klinecharts.init('kcChart', {
       timezone: 'Africa/Cairo',
-      layout: { pane: { height: paneH, minHeight: 36 } },
+      layout: { pane: { height: paneH, minHeight: 36 }, yAxis: { inside: true, position: 'right', scrollZoomEnabled: true, needWidget: true } },
       styles: {
         /* the time axis names the period it is showing: a date on daily candles, a month on
            weekly ones, and the year itself whenever a January tick starts a new one */
@@ -8236,7 +8291,7 @@ function kcMount(bars, tk, height){
         indicator: { tooltip: { showRule: 'none' } },
         /* the price column takes too much of a 390 screen: 54px still holds «22,653.33» at 10px
            and gives the candles the width back */
-        yAxis: { width: 54, tickText: { size: 10, color: '#94A3B8' } }
+        yAxis: { width: 0, tickText: { show: false, size: 10, color: '#94A3B8' } }
       }
     });
     if(!KC) return false;
@@ -8250,6 +8305,7 @@ function kcMount(bars, tk, height){
           host2.appendChild(bd); }
         const paint = () => {
           try { kcPaintAxis(); } catch(e){}
+          try { kcPaintPriceAxis(); } catch(e){}
           try {
             const dl = KC.getDataList ? KC.getDataList() : null;
             const lb = dl && dl.length ? dl[dl.length - 1] : null;
