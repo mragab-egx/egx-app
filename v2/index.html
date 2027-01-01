@@ -1543,7 +1543,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '635';
+window.__PREVIEW_ROUND__ = '636';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3979,7 +3979,7 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
     /* no end inset: an end label keeps its anchor on its own bar and its box is turned inward
        (start/end anchoring) only if it would otherwise cross the plot edge */
     const lo = plotL + 2, hi = plotR - 2;
-    return txts.map((q) => {
+    const lab = txts.map((q) => {
       /* a label sits on the candle that carries its date, not on a fraction of the plot: the
          engine spaces bars by index and a market with holidays does not space dates that way,
          so a time-linear position drifted the label up to a month off its own candle */
@@ -4000,6 +4000,22 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
       }
       return { i: i, x: x, w: wOf(q.txt), txt: q.txt, anchor: anchor, yr: q.yr };
     });
+    /* the month the chart ends in gets a word even when the step does not land on it: an axis
+       whose last word sits three months before the last candle reads as a chart that stops there */
+    try {
+      const lp = parts(lastMs);
+      const lname = M[lp.mo];
+      if(lab.length && !lab.some(k => String(k.txt).indexOf(lname) === 0)){
+        const lms = Date.UTC(lp.yr, lp.mo, 1);
+        const li = idxNear(lms);
+        const lx = (xOf && li >= 0) ? xOf(li) : null;
+        if(lx != null && isFinite(lx)){
+          const lt = textAt(lms, false);
+          lab.push({ i: li, x: Math.min(hi, Math.max(lo, lx)), w: wOf(lt), txt: lt, anchor: 'middle', yr: lp.yr });
+        }
+      }
+    } catch(e){}
+    return lab;
   };
   const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 10));
   const startAt = Math.max(0, ladder.indexOf(pick(spanUnits, ladder)));
