@@ -315,6 +315,46 @@ def plain_reason(r):
     return (r.get("why_ar") or "").strip()
 
 
+def write_volstats():
+    """A compact per-name sheet for the live volume-surge radar: the 20-session average volume in
+    shares and the swing levels the app's own level code finds on the daily frame. The radar on the
+    phone compares today's live volume against this, so it never invents its own average or level.
+    Written for every name with enough history, not only for the names that made today's list."""
+    syms = load(os.path.join(ROOT, "data", "egx", "symbols.json")) or []
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat()
+    rows = {}
+    for r in syms:
+        tk = r.get("ticker")
+        if not tk or r.get("status") == "suspended":
+            continue
+        daily = bars_from(load(os.path.join(ROOT, "data", "s", tk + ".json")))
+        if len(daily) < 60:
+            continue
+        st = pack(daily, "D")
+        if not st or not st.get("avg20"):
+            continue
+        rows[tk] = {
+            "avg20": int(round(st["avg20"])),
+            "res": round(st["swingH"], 4) if st.get("swingH") else None,
+            "sup": round(st["swingL"], 4) if st.get("swingL") else None,
+            "close": round(daily[-1]["c"], 4),
+            "date": today,
+        }
+    out = {
+        "updated": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).isoformat(timespec="seconds"),
+        "rule": "live volume >= 2x the 20-session average (scaled by the share of the session that has traded) "
+                "and either a price above the daily swing high or a price within 0.5% of the session high",
+        "count": len(rows),
+        "rows": rows,
+    }
+    path = os.path.join(ROOT, "data", "egx", "volstats.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+    print("volstats:", len(rows), "names")
+    return rows
+
+
 def main():
     TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date().isoformat()
     rules = load_rules()
@@ -392,6 +432,11 @@ def main():
         track_history(rows_out, TODAY)
     except Exception as _e:
         print("setups history skipped:", _e)
+    # the live radar needs its own sheet: averages and levels for every name, written alongside
+    try:
+        write_volstats()
+    except Exception as _e:
+        print("volstats skipped:", _e)
     payload = {
         "updated": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).isoformat(timespec="seconds"),
         "rule": "close through a swing or range level with volume >= 0.8x the 20-bar average, or a pullback holding EMA 50 inside the trend",

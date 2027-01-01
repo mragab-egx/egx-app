@@ -1464,7 +1464,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '538';
+window.__PREVIEW_ROUND__ = '539';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4489,6 +4489,104 @@ function oppRow(o){
   '</button>';
 }
 let OPPS_SHOWALL = false;
+/* ---- the live volume-surge radar ----
+   Only while the EGX session is running. A name shows when today's traded volume has already
+   passed twice its 20-session average — scaled by the share of the session that has actually
+   traded, so 11:00 is not judged against a full day — and either price is above the daily swing
+   high our own level code found, or price is sitting within 0.5% of the session high. */
+function egxSessionFrac(){
+  const nowSec = (typeof S !== 'undefined' && S.live && S.live.as_of) ? S.live.as_of : (Date.now() / 1000);
+  const c = (typeof _cairoObj === 'function') ? _cairoObj(nowSec) : null;
+  if(!c) return 1;
+  const mins = (parseInt(c.hh, 10) * 60 + parseInt(c.mm, 10)) - 600;   /* 10:00 open */
+  return Math.min(1, Math.max(0.15, mins / 270));                      /* 4h30 session */
+}
+function sessionHighOf(tk){
+  try {
+    const raw = (S.liveBars && S.liveBars[tk]) || null;
+    if(raw && raw.t && raw.t.length){
+      const dayOf = (t) => { const c = _cairoObj(t); return c ? (c.y + '-' + c.mo + '-' + c.da) : ''; };
+      const lastDay = dayOf(raw.t[raw.t.length - 1]);
+      let hi = null;
+      for(let i = 0; i < raw.t.length; i++){
+        if(dayOf(raw.t[i]) !== lastDay) continue;
+        const h = raw.h ? raw.h[i] : null;
+        if(h != null && (hi == null || h > hi)) hi = h;
+      }
+      if(hi != null) return hi;
+    }
+  } catch(e){}
+  const q = (S.quotes && S.quotes[tk]) || {};
+  return (q.high != null) ? q.high : null;
+}
+function volSurgeCard(){
+  const ar = (LANG === 'ar');
+  const head = (title, pill, note) => '<div class="kv" style="border-block-end:0">' +
+    '<b>' + title + '</b>' + pill + '</div>' +
+    '<div class="dim" style="font-size:12px;line-height:1.55;margin-block-start:4px">' + note + '</div>';
+  const live = (typeof sessionLive === 'function') && sessionLive();
+  if(!live){
+    return '<div class="card" style="margin-block-end:8px">' +
+      head(ar ? 'رادار السيولة والاختراق' : 'Volume surge radar',
+           '<span class="pill flat" style="font-size:12px">' + (ar ? 'بيشتغل أثناء الجلسة' : 'runs in session') + '</span>',
+           ar ? 'بيظهر لوحده لما الجلسة تفتح: الأسهم اللي حجمها عدى ٢× متوسط ٢٠ جلسة ومعاها اختراق مقاومة أو قرب أعلى الجلسة.'
+              : 'It appears when the session opens: names trading past 2x their 20-session volume with a breakout or a close near the session high.') +
+      '</div>';
+  }
+  const V = S.volstats;
+  if(!V || !V.rows){
+    return '<div class="card" style="margin-block-end:8px">' +
+      head(ar ? 'رادار السيولة والاختراق' : 'Volume surge radar',
+           '<span class="pill flat" style="font-size:12px">…</span>',
+           ar ? 'بيانات المتوسطات لسه ما وصلتش' : 'The averages sheet has not loaded yet') + '</div>';
+  }
+  const frac = egxSessionFrac();
+  const quotes = (S.live && S.live.quotes) ? S.live.quotes : {};
+  const hits = [];
+  Object.keys(V.rows).forEach(tk => {
+    const st = V.rows[tk] || {};
+    const q = quotes[tk] || ((S.quotes && S.quotes[tk]) || null);
+    if(!q || q.last == null) return;
+    const vol = (q.vol != null) ? Number(q.vol) : null;
+    const avg = Number(st.avg20);
+    if(vol == null || !(avg > 0)) return;
+    const ratio = vol / (avg * frac);
+    if(!(ratio >= 2)) return;
+    const res = (st.res != null) ? Number(st.res) : null;
+    const broke = res != null && q.last > res;
+    const hi = sessionHighOf(tk);
+    const nearHigh = hi != null && hi > 0 && q.last >= hi * 0.995;
+    if(!broke && !nearHigh) return;
+    hits.push({ tk: tk, ratio: ratio, last: q.last, chg: (typeof qChg === 'function' ? qChg(q) : q.chg_pct),
+                res: res, broke: broke, nearHigh: nearHigh });
+  });
+  hits.sort((a, b) => b.ratio - a.ratio);
+  const top = hits.slice(0, 12);
+  const stamp = (V.updated || '').slice(11, 16);
+  const rows = top.map(x => {
+    const why = [];
+    if(x.broke) why.push((ar ? 'اختراق ' : 'broke ') + fmt(x.res));
+    if(x.nearHigh) why.push(ar ? 'قرب أعلى الجلسة' : 'near session high');
+    const cc = cls(x.chg);
+    return '<a href="#/stock/' + encodeURIComponent(x.tk) + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:8px;border-block-start:1px solid var(--line);color:inherit;text-decoration:none">' +
+      '<span style="display:flex;flex-direction:column;gap:2px;min-width:0">' +
+        '<b class="ltr" style="font-size:14px">' + esc(x.tk) + '</b>' +
+        '<span class="dim" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(why.join(' · ')) + '</span>' +
+      '</span>' +
+      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto">' +
+        '<b class="num" style="font-size:14px">' + x.ratio.toFixed(1) + '×</b>' +
+        '<span class="num ' + cc + '" style="font-size:12px" dir="ltr">' + fmt(x.last) + ' · ' + pct(x.chg) + '</span>' +
+      '</span></a>';
+  }).join('');
+  return '<div class="card" style="margin-block-end:8px">' +
+    head(ar ? 'رادار السيولة والاختراق' : 'Volume surge radar',
+         '<span class="pill up" style="font-size:12px">' + (ar ? '● شغال' : '● live') + (stamp ? ' ' + ltrTxt(stamp) : '') + '</span>',
+         ar ? 'حجم ≥ ٢× متوسط ٢٠ جلسة (بمحاسبة الجزء اللي عدّى من الجلسة) + اختراق مقاومة أو قرب أعلى الجلسة.'
+            : 'Volume at or past 2x the 20-session average (scaled to the session so far) plus a breakout or a close near the session high.') +
+    (top.length ? rows
+      : '<div class="empty" style="margin-block-start:8px">' + (ar ? 'مفيش سهم مطابق دلوقتي — الرادار بيقيس مع كل تحديث.' : 'Nothing matches right now — it re-checks on every update.') + '</div>') +
+    '</div>';
+}
 function oppBody(){
   const ar = (LANG === 'ar');
   const box = document.getElementById('oppsBody');
@@ -4532,6 +4630,7 @@ function oppBody(){
             : ' — ' + nD + ' daily · ' + nH + ' hourly')
       : '');
   box.innerHTML =
+    volSurgeCard() +
     '<div class="opp-chips">' + chips + '<button class="tf opp-bell" id="oppsBell"></button></div>' +
     '<div class="opp-sum"><b>' + sum + '</b><span class="dim">' + (ar ? 'الأقوى الأول' : 'strongest first') + '</span></div>' +
     (rows.length
@@ -4980,6 +5079,7 @@ async function screenOpps(){
   if(!OPPS){
     try { OPPS = await jget('../data/egx/opportunities.json'); } catch(e){ OPPS = null; }
     try { OPPS_HIST = await jget('../data/egx/setups_history.json'); } catch(e){ OPPS_HIST = null; }
+    try { S.volstats = await jget('../data/egx/volstats.json'); } catch(e){ S.volstats = null; }
   }
   const u = document.getElementById('oppsUpd');
   if(u) u.textContent = (OPPS && OPPS.updated) ? (ar ? 'آخر تحديث ' : 'Updated ') + String(OPPS.updated).slice(11, 16) + (ar ? ' · من نفس محرك التحليل' : ' · same engine as the read card') : '';
