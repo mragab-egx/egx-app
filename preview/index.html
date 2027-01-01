@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '569';
+window.__PREVIEW_ROUND__ = '570';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3886,7 +3886,9 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
          and the word grows inward, so the edge words cannot be dragged off their dates */
       let anchor = 'middle';
       if(q === txts[0] && xi != null && isFinite(xi)){ anchor = 'start'; x = Math.min(hi, Math.max(plotL, xi)); }
-      else if(q === txts[txts.length - 1] && xi != null && isFinite(xi)){ anchor = 'end'; x = Math.max(lo, Math.min(plotR, xi)); }
+      /* the last label stays centred inside the right inset: anchoring it at the plot edge
+         pushed the word past the axis line and clipped it */
+      else if(q === txts[txts.length - 1] && xi != null && isFinite(xi)){ x = Math.max(lo, Math.min(hi, xi)); }
       return { i: i, x: x, w: wOf(q.txt), txt: q.txt, anchor: anchor, yr: q.yr };
     });
   };
