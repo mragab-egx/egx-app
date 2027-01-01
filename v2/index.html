@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '560';
+window.__PREVIEW_ROUND__ = '561';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3837,8 +3837,13 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
     : (mode === 'day') ? [1, 2, 3, 5, 7, 10, 14, 21, 30, 60]
     : [15, 30, 60, 120, 180, 240, 360, 480, 720, 1440, 2880, 4320, 10080];
   const unit0 = unit(P[0]), unit1 = unit(P[n - 1]);
+  /* the clock time a step starts at: the first of its month, its day or its minute */
+  const startMsOf = (g) => (mode === 'month') ? Date.UTC(Math.floor(g / 12), ((g % 12) + 12) % 12, 1)
+    : (mode === 'year') ? Date.UTC(g, 0, 1)
+    : (mode === 'day') ? g * 86400000
+    : g * 60000;
   const buildSet = (st) => {
-    const idx = [], seen = {};
+    const marks = [], seen = {};
     /* a step that does not divide the span is counted back from the last candle, so the
        axis ends on the date it is showing instead of stopping a step short of it */
     const span = unit1 - unit0;
@@ -3849,23 +3854,32 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
       if(unit(P[cur]) < g) continue;
       if(seen[cur]) continue;
       seen[cur] = 1;
-      idx.push(cur);
+      /* a weekly or holiday-broken series puts the first candle of a month at an uneven
+         number of bars: the step starts where its month really starts, between two candles,
+         so equal steps stay equal distances apart on the screen */
+      let x = xOf(cur);
+      const prevX = (cur > 0) ? xOf(cur - 1) : null;
+      if(x != null && prevX != null && P[cur].ms > P[cur - 1].ms){
+        const t = (startMsOf(g) - P[cur - 1].ms) / (P[cur].ms - P[cur - 1].ms);
+        x = prevX + Math.min(1, Math.max(0, t)) * (x - prevX);
+      }
+      marks.push({ i: cur, x: x, g: g });
     }
-    if(!idx.length) return [];
-    const lx = xOf(idx[idx.length - 1]);
+    if(!marks.length) return [];
+    const lx = marks[marks.length - 1].x;
     /* the last label closes on the plot's edge only when the step itself lands on the last
        candle: sliding it to the edge would break the even spacing it is there to keep */
     const endsAtEdge = (lx != null) && (lx >= plotR - 10);
-    return idx.map((i, k) => {
-      const isFirst = (k === 0), isLast = (k === idx.length - 1);
-      const txt = labelAt(i, isFirst || isLast);
-      let x = xOf(i);
-      if(x == null) x = plotL + (plotR - plotL) * (k / Math.max(1, idx.length - 1));
+    return marks.map((m, k) => {
+      const isFirst = (k === 0), isLast = (k === marks.length - 1);
+      const txt = labelAt(m.i, isFirst || isLast);
+      let x = m.x;
+      if(x == null) x = plotL + (plotR - plotL) * (k / Math.max(1, marks.length - 1));
       let anchor = 'middle';
       if(isFirst && phase === 0){ anchor = 'start'; x = plotL; }
-      if(isLast && endsAtEdge && idx.length > 1){ anchor = 'end'; x = plotR; }
-      if(idx.length === 1){ anchor = 'middle'; x = (plotL + plotR) / 2; }
-      return { i: i, x: x, w: wOf(txt), txt: txt, anchor: anchor, yr: P[i].yr };
+      if(isLast && endsAtEdge && marks.length > 1){ anchor = 'end'; x = plotR; }
+      if(marks.length === 1){ anchor = 'middle'; x = (plotL + plotR) / 2; }
+      return { i: m.i, x: x, w: wOf(txt), txt: txt, anchor: anchor, yr: P[m.i].yr };
     });
   };
   const fits = (set) => set.every((k, i) => (i === 0) || (leftOf(k) >= rightOf(set[i - 1]) + 4));
