@@ -816,7 +816,7 @@
   /* the chart bleeds 12px past the card on each side; the engine's axis column keeps its own right
      padding, so with a 60px column the last label lands exactly on the card's inner edge and no
      dead band is left between the label and the card. */
-  .simplewrap{position:relative;margin-block:12px 8px;margin-inline:-16px -12px;min-height:228px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .simplewrap{position:relative;margin-block:12px 8px;margin-inline:-18px -12px;min-height:228px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   #simpleChart{width:100%;height:228px;display:block;overflow:visible}
   /* the OHLC read-out sits inside the plot's own top padding, never in the gap above the chart */
   /* the read-out starts at the plot's left edge: flex-end pushed it to the right, so the line read
@@ -1495,7 +1495,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '602';
+window.__PREVIEW_ROUND__ = '603';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7265,6 +7265,77 @@ function gobaState(bars){
 /* ---- Shalboka read: the same nine conditions its Pine indicator counts, read from the file our
    own Python port writes (shalboka.py -> data/shal.json). Nothing is recomputed in the page, so a
    number here is the number the job wrote; the card says which frame it belongs to. ---- */
+/* ---- V1 on the frame's own candles ------------------------------------------------------------
+   shal.json is one daily snapshot, so the card printed the same nine conditions under every frame
+   chip. These are the same nine rules shalboka.py applies, computed here from the candles the chart
+   is showing, so a weekly or monthly chip gets that frame's numbers. ---- */
+let KC_BARS = null, KC_BARS_TF = '';
+function v1Ema(x,n){const a=2/(n+1),o=new Array(x.length).fill(null);let s=null;
+  for(let i=0;i<x.length;i++){const v=x[i];if(v==null||!isFinite(v))continue;
+    if(s===null){if(i>=n-1){let ok=true,sum=0;for(let j=i-n+1;j<=i;j++){const q=x[j];if(q==null||!isFinite(q)){ok=false;break}sum+=q}
+      if(ok){s=sum/n;o[i]=s}}}
+    else{s=a*v+(1-a)*s;o[i]=s}}
+  return o}
+function v1Rma(x,n){const o=new Array(x.length).fill(null);let s=null;
+  for(let i=0;i<x.length;i++){const v=x[i];if(v==null||!isFinite(v))continue;
+    if(s===null){if(i>=n-1){let ok=true,sum=0;for(let j=i-n+1;j<=i;j++){const q=x[j];if(q==null||!isFinite(q)){ok=false;break}sum+=q}
+      if(ok){s=sum/n;o[i]=s}}}
+    else{s=(v+(n-1)*s)/n;o[i]=s}}
+  return o}
+function v1Sma(x,n){const o=new Array(x.length).fill(null);let s=0;
+  for(let i=0;i<x.length;i++){const v=x[i];if(v==null||!isFinite(v))continue;s+=v;if(i>=n)s-=x[i-n];if(i>=n-1)o[i]=s/n}
+  return o}
+function v1Rsi(c,n){const ch=[null];for(let i=1;i<c.length;i++)ch.push(c[i]-c[i-1]);
+  const up=ch.map(v=>v==null?null:Math.max(v,0)),dn=ch.map(v=>v==null?null:Math.max(-v,0));
+  const ru=v1Rma(up,n),rd=v1Rma(dn,n),o=[];
+  for(let i=0;i<ru.length;i++){const a=ru[i],b=rd[i];
+    if(a==null||b==null)o.push(null);else if(b===0)o.push(100);else if(a===0)o.push(0);else o.push(100-100/(1+a/b));}
+  return o}
+function v1HiLo(h,l,n){const H=new Array(h.length).fill(null),L=new Array(l.length).fill(null);
+  for(let i=n-1;i<h.length;i++){let hi=-Infinity,lo=Infinity;for(let j=i-n+1;j<=i;j++){if(h[j]>hi)hi=h[j];if(l[j]<lo)lo=l[j]}H[i]=hi;L[i]=lo}
+  return [H,L]}
+function v1Atr(h,l,c,n){const tr=[h[0]-l[0]];for(let i=1;i<c.length;i++)tr.push(Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));
+  return v1Rma(tr,n)}
+function v1Compute(bars){
+  const n=bars.length; if(n<30) return null;
+  const H=bars.map(b=>b.high),L=bars.map(b=>b.low),C=bars.map(b=>b.close),V=bars.map(b=>b.volume||0);
+  const P={sens:1.7,atr_len:10,rsi_lo:50,rsi_hi:75,vol_mult:1.2,sl_mult:1,tp1:1.5,tp2:3,tp3:4.5,sl_buf:0.75};
+  const e20=v1Ema(C,20),e50=v1Ema(C,50),e200=v1Ema(C,200),e12=v1Ema(C,12),e26=v1Ema(C,26);
+  const hl9=v1HiLo(H,L,9),hl26=v1HiLo(H,L,26),hl52=v1HiLo(H,L,52);
+  const H9=hl9[0],L9=hl9[1],H26=hl26[0],L26=hl26[1],H52=hl52[0],L52=hl52[1];
+  const conv=H9.map((v,i)=>v==null?null:(v+L9[i])/2);
+  const base=H26.map((v,i)=>v==null?null:(v+L26[i])/2);
+  const lead1=conv.map((v,i)=>(v==null||base[i]==null)?null:(v+base[i])/2);
+  const lead2=H52.map((v,i)=>v==null?null:(v+L52[i])/2);
+  const a10=v1Atr(H,L,C,P.atr_len),R=v1Rsi(C,14);
+  const macd=e12.map((v,i)=>(v==null||e26[i]==null)?null:v-e26[i]),sig=v1Ema(macd,9),vma=v1Sma(V,20);
+  const gt=(a,b)=>a!=null&&b!=null&&a>b;
+  let trend=1,up=null,dn=null;
+  for(let i=0;i<n;i++){
+    const hl2=(H[i]+L[i])/2,a=a10[i];
+    const upper=a==null?null:hl2-P.sens*a,lower=a==null?null:hl2+P.sens*a;
+    const pu=up==null?upper:up,pd=dn==null?lower:dn;
+    if(upper!=null){up=(C[i]>pu)?Math.max(upper,pu):upper;dn=(C[i]<pd)?Math.min(lower,pd):lower;}
+    if(upper!=null){if(trend===-1&&C[i]>dn)trend=1;else if(trend===1&&C[i]<up)trend=-1;}
+  }
+  const i=n-1;
+  let uc=null,lc=null;const j=i-26;
+  if(j>=0&&lead1[j]!=null&&lead2[j]!=null){uc=Math.max(lead1[j],lead2[j]);lc=Math.min(lead1[j],lead2[j]);}
+  const sc=[trend===1,gt(C[i],e20[i]),gt(e20[i],e50[i]),(uc!=null&&C[i]>uc),
+            gt(conv[i],base[i]),gt(C[i],e200[i]),
+            (vma[i]!=null&&V[i]>vma[i]*P.vol_mult),
+            (R[i]!=null&&P.rsi_lo<=R[i]&&R[i]<=P.rsi_hi),
+            gt(macd[i],sig[i])];
+  const cnt=sc.filter(Boolean).length,pct=cnt/9*100;
+  const satr=(a10[i]!=null)?a10[i]:C[i]*0.01;
+  const dd=new Date(bars[i].timestamp);
+  const ds=isFinite(dd.getTime())?dd.toISOString().slice(0,10):'';
+  return {cnt:cnt,pct:pct,conds:sc.map(v=>v?1:0),trend:trend,rsi:R[i],atr:a10[i],
+          close:C[i],upper_cloud:uc,lower_cloud:lc,
+          new_sl:(C[i]-satr*P.sl_mult)*(1-P.sl_buf/100),
+          new_tp:[C[i]+satr*P.tp1,C[i]+satr*P.tp2,C[i]+satr*P.tp3],
+          date:ds,verdict:(pct>=75?'ممتاز':(pct>=60?'متحفظ':'تجنب'))};
+}
 const SHAL_COND = [['الاتجاه صاعد','Trend up'],['فوق EMA20','Above EMA20'],['EMA20 > EMA50','EMA20 > EMA50'],
                    ['فوق سحابة إيشيموكو','Above Ichimoku cloud'],['Tenkan > Kijun','Tenkan > Kijun'],['فوق EMA200','Above EMA200'],
                    ['حجم أعلى من 1.2× المتوسط','Volume > 1.2× avg'],['RSI بين 50 و75','RSI 50–75'],['MACD فوق الإشارة','MACD above signal']];
@@ -7278,7 +7349,10 @@ async function shalData(){
 async function shalCardInto(hostId, tk){
   try{
     const host = document.getElementById(hostId); if(!host || !tk) return;
-    const d = await shalData(); const r = d[tk];
+    /* the candles on screen come first: V1 is nine rules on the frame the user picked */
+    let r = null;
+    try { if(KC_BARS && KC_BARS.length > 30) r = v1Compute(KC_BARS); } catch(e){ r = null; }
+    if(!r){ const d = await shalData(); r = d[tk]; }
     if(!r){
       /* V1 is computed for stocks only: on an index or a global instrument the card still
          appears, and says why it carries no verdict instead of leaving one version on the page */
@@ -9690,6 +9764,7 @@ async function drawStock(tk, keepRange){
     const wantKc = !/(?:^|[?&])svg=1/.test(location.search);
     if(!(wantKc && kcMount(bars, tk, kcH))) renderSimpleChart(bars, refP, intraday);
     /* the read card belongs on the page the phone opens, not only in the fullscreen chart */
+    try { KC_BARS = kcDropFilled(kcBars(bars)); KC_BARS_TF = (typeof ANA !== 'undefined' && ANA) ? ANA.tf : ''; } catch(e){}
     const gs = document.getElementById('gobaRead');
     if(gs){
       try {
@@ -10069,6 +10144,7 @@ async function drawStock(tk, keepRange){
   /* the bar belongs to the analysis screen only: the simple stock chart keeps its own row */
   try { if(proMode){ anaBottomBar(tk); } else { const _ab = document.getElementById('anaBotBar'); if(_ab) _ab.remove(); } } catch(e){}
   /* the read card lives on the stock page itself, not inside #anaBox (which the fullscreen chart hides) */
+  try { KC_BARS = kcDropFilled(kcBars(bars)); KC_BARS_TF = (typeof ANA !== 'undefined' && ANA) ? ANA.tf : ''; } catch(e){}
   const gbox = document.getElementById('gobaRead');
   if(gbox){
     try {
