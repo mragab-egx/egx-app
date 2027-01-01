@@ -108,8 +108,10 @@
     background:var(--bg);display:flex;flex-direction:column;padding-block-start:calc(8px + var(--sat));padding-block-end:calc(8px + var(--sab))}
   body.idxfs .chartcard #ichart{flex:1 1 auto;height:auto !important;min-height:0}
   h2{font-size:var(--f16);margin:16px 0 8px}
-  .indices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block-end:4px}
-  .idx{min-width:0;padding:8px clamp(6px,1.4vw,12px);border-radius:12px;container-type:inline-size}
+  /* five tiles, one row, none of them cut: a fixed four-column grid pushed the fifth onto a
+     second row, and a narrower phone clipped the last tile's percentage to «-0» */
+  .indices{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-block-end:4px}
+  .idx{min-width:0;padding:7px clamp(4px,1.2vw,10px);border-radius:12px;container-type:inline-size}
   .idx .lb{white-space:normal;line-height:1.15;font-size:12px;word-break:break-word}
   .idx .lb{font-size:clamp(9px,2.6cqw,13px);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .idx .v{font-size:clamp(11px,5.4cqw,20px);font-weight:700;margin-block-start:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1529,7 +1531,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '629';
+window.__PREVIEW_ROUND__ = '630';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3883,6 +3885,10 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
     const dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
     return Date.UTC(y, m, Math.min(d.getUTCDate(), dim));
   };
+  const stepFwd = (ms, st) => (mode === 'month') ? addMonths(ms, st)
+    : (mode === 'year') ? addMonths(ms, st * 12)
+    : (mode === 'day') ? (ms + st * 86400000)
+    : (ms + st * 60000);
   const stepBack = (ms, st) => (mode === 'month') ? addMonths(ms, -st)
     : (mode === 'year') ? addMonths(ms, -st * 12)
     : (mode === 'day') ? (ms - st * 86400000)
@@ -3913,15 +3919,20 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
     return best;
   };
   const build = (st) => {
+    /* the axis starts where the window starts. Stepping back from the last date put every label
+       on a month END, so «مارس» sat on the 30 March candle and read as April, and the month the
+       chart begins in was never named at all. Forward from the first date, every label lands on
+       the first candle of the month it names. */
+    const fp0 = parts(firstMs);
     const stamps = [];
-    let t = lastMs, guard = 0;
-    while(guard++ < 240){
+    let t = (mode === 'month') ? Date.UTC(fp0.yr, fp0.mo, 1)
+      : (mode === 'year') ? Date.UTC(fp0.yr, 0, 1)
+      : firstMs;
+    let guard = 0;
+    while(guard++ < 240 && t <= lastMs){
       stamps.push(t);
-      const prev = stepBack(t, st);
-      if(!(prev >= firstMs)) break;
-      t = prev;
+      t = stepFwd(t, st);
     }
-    stamps.reverse();
     if(stamps.length < 2) return [];
     const y0 = parts(stamps[0]).yr;
     const txts = stamps.map((ms, k) => {
