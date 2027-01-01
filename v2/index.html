@@ -583,7 +583,8 @@
   .mtf-cell.na .mtf-st{color:var(--dim);font-weight:600}
   /* the frame the chart is on: a ring and a dot, not a colour, so it reads the same whether the
      verdict is صاعد, هابط or عرضي */
-  .mtf-cell{position:relative}
+  .mtf-cell{position:relative;cursor:pointer}
+  .mtf-cell:active{transform:scale(.98)}
   .mtf-cell.sel{border-color:var(--text);box-shadow:0 0 0 2px color-mix(in srgb,var(--text) 45%,transparent)}
   .mtf-cell.sel .mtf-tf{color:var(--text);font-weight:800}
   .mtf-cell.sel::after{content:'';position:absolute;top:5px;inset-inline-end:6px;width:6px;height:6px;border-radius:50%;background:var(--text)}
@@ -1519,7 +1520,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '624';
+window.__PREVIEW_ROUND__ = '625';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -7227,8 +7228,12 @@ const MTF_FRAMES = [['60', () => (LANG === 'ar' ? 'ساعة' : '1H')],
                     ['W',  () => (LANG === 'ar' ? 'أسبوعي' : '1W')],
                     ['M',  () => (LANG === 'ar' ? 'شهر' : '1M')]];
 function mtfStripHtml(){
+  /* each cell switches to the frame it names, so the cell he taps is always the cell that gets
+     the ring. ساعة -> the hourly chip, يومي -> يوم, أسبوعي -> أسبوع, شهر -> شهر. */
+  const jump = { '60': '60', 'D': '1D', 'W': '1W', 'M': '1M' };
   return '<div class="mtf-strip" id="mtfStrip">' + MTF_FRAMES.map(f =>
-    '<div class="mtf-cell wait" data-mtf="' + f[0] + '"><span class="mtf-tf">' + f[1]() + '</span>' +
+    '<div class="mtf-cell wait" data-mtf="' + f[0] + '" data-jump="' + (jump[f[0]] || '') + '" role="button" tabindex="0">' +
+    '<span class="mtf-tf">' + f[1]() + '</span>' +
     '<span class="mtf-st">…</span></div>').join('') + '</div>';
 }
 function mtfPaint(el, info){
@@ -7260,7 +7265,11 @@ function mtfMarkNa(k){
    cell follows the interval: hourly candles mark ساعة, daily marks يومي, weekly 6 شهور marks أسبوعي. */
 function mtfCurrentKey(){
   try {
-    const tf = (STK && STK.simpleTf) ? STK.simpleTf : ((typeof ANA !== 'undefined' && ANA.tf) ? ANA.tf : '1D');
+    const tf = (typeof ANA !== 'undefined' && ANA.tf) ? ANA.tf : ((STK && STK.simpleTf) ? STK.simpleTf : '1D');
+    /* a chip whose name is one of the four cells marks that cell, even when its candles are of a
+       different interval (شهر is a month of daily candles, but he tapped شهر, so شهر rings) */
+    const byName = { '60': '60', '1D': 'D', '1W': 'W', '1M': 'M' };
+    if(byName[tf]) return byName[tf];
     const agg = (RANGES[tf] && RANGES[tf].agg) ? RANGES[tf].agg : tf;
     if(agg === '15' || agg === '30' || agg === '60') return '60';
     if(agg === 'D') return 'D';
@@ -7269,8 +7278,22 @@ function mtfCurrentKey(){
     return '';
   } catch(e){ return ''; }
 }
+function mtfJump(k){
+  try {
+    const tk = (STK && STK.tk) ? STK.tk : '';
+    if(!tk || RNG_ORDER.indexOf(k) < 0) return;
+    ANA.tf = k; anaSet(tk, ANA);
+    document.querySelectorAll('[data-rng]').forEach(x => x.classList.toggle('on', x.getAttribute('data-rng') === k));
+    try { mtfMarkSel(); } catch(e){}
+    drawStock(tk, false);
+  } catch(e){}
+}
 function mtfMarkSel(){
   const el = document.getElementById('mtfStrip');
+  if(el && !el.__wired){ el.__wired = 1; el.addEventListener('click', (ev) => {
+    const c = ev.target.closest ? ev.target.closest('.mtf-cell') : null;
+    if(!c) return; const j = c.getAttribute('data-jump'); if(j) mtfJump(j);
+  }); }
   if(!el) return;
   const k = mtfCurrentKey();
   el.querySelectorAll('.mtf-cell').forEach(c => c.classList.toggle('sel', !!k && c.getAttribute('data-mtf') === k));
