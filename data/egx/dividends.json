@@ -3433,5 +3433,35 @@
    "disclosed_at": "2024-03-18",
    "title": "Egyptians For Housing Development & Reconstruction (EHDR.CA) Declares Cash Dividends"
   }
+ ],
+ "GSSC": [
+  {
+   "year": 2027,
+   "coupon": 2.5,
+   "currency": "EGP",
+   "coupon_no": "31",
+   "last_cum_date": "2027-01-11",
+   "payout_start": "2027-01-14",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.mubasher.info/news/21595593",
+   "disclosed_at": "2026-12-29",
+   "title": "العامة للصوامع والتخزين (GSSC.CA) — كوبون 31، القسط الأول 2.5 ج.م",
+   "instalment": 1
+  },
+  {
+   "year": 2027,
+   "coupon": 2.5,
+   "currency": "EGP",
+   "coupon_no": "31",
+   "last_cum_date": "2027-01-11",
+   "payout_start": "2027-02-14",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.mubasher.info/news/21595593",
+   "disclosed_at": "2026-12-29",
+   "title": "العامة للصوامع والتخزين (GSSC.CA) — كوبون 31، القسط الثاني 2.5 ج.م",
+   "instalment": 2
+  }
  ]
 }
