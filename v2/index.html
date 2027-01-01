@@ -557,6 +557,8 @@
   .th-sess .srow b{text-align:left}
   /* the confluence strip: the same structure read on four frames, one cell each, side by side */
   .mtf-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:8px 4px}
+  /* the fullscreen chart owns the whole screen: the strip belongs to the page under it */
+  body.chartfs .mtf-strip{display:none}
   .mtf-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-width:0;
             border-radius:8px;border:1px solid var(--line);background:var(--card)}
   .mtf-cell .mtf-tf{font-size:12px;font-weight:600;color:var(--dim);white-space:nowrap}
@@ -1464,7 +1466,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '541';
+window.__PREVIEW_ROUND__ = '542';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
