@@ -1464,7 +1464,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '539';
+window.__PREVIEW_ROUND__ = '540';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4541,24 +4541,26 @@ function volSurgeCard(){
            ar ? 'بيانات المتوسطات لسه ما وصلتش' : 'The averages sheet has not loaded yet') + '</div>';
   }
   const frac = egxSessionFrac();
-  const quotes = (S.live && S.live.quotes) ? S.live.quotes : {};
+  /* the live snapshot is the freshest number we hold; the quote file is the fallback */
+  const liveE = (S.live && S.live.egx) ? S.live.egx : {};
   const hits = [];
   Object.keys(V.rows).forEach(tk => {
     const st = V.rows[tk] || {};
-    const q = quotes[tk] || ((S.quotes && S.quotes[tk]) || null);
-    if(!q || q.last == null) return;
-    const vol = (q.vol != null) ? Number(q.vol) : null;
+    const lq = liveE[tk] || null;
+    const q = (S.quotes && S.quotes[tk]) || null;
+    const last = (lq && lq.c != null) ? Number(lq.c) : (q && q.last != null ? Number(q.last) : null);
+    const vol = (lq && lq.vol != null) ? Number(lq.vol) : (q && q.volume != null ? Number(q.volume) : null);
     const avg = Number(st.avg20);
-    if(vol == null || !(avg > 0)) return;
+    if(last == null || vol == null || !(avg > 0)) return;
     const ratio = vol / (avg * frac);
     if(!(ratio >= 2)) return;
     const res = (st.res != null) ? Number(st.res) : null;
-    const broke = res != null && q.last > res;
+    const broke = res != null && last > res;
     const hi = sessionHighOf(tk);
-    const nearHigh = hi != null && hi > 0 && q.last >= hi * 0.995;
+    const nearHigh = hi != null && hi > 0 && last >= hi * 0.995;
     if(!broke && !nearHigh) return;
-    hits.push({ tk: tk, ratio: ratio, last: q.last, chg: (typeof qChg === 'function' ? qChg(q) : q.chg_pct),
-                res: res, broke: broke, nearHigh: nearHigh });
+    const chg = (lq && lq.chg != null) ? Number(lq.chg) : (q && typeof qChg === 'function' ? qChg(q) : null);
+    hits.push({ tk: tk, ratio: ratio, last: last, chg: chg, res: res, broke: broke, nearHigh: nearHigh });
   });
   hits.sort((a, b) => b.ratio - a.ratio);
   const top = hits.slice(0, 12);
