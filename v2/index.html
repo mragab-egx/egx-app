@@ -1473,7 +1473,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '582';
+window.__PREVIEW_ROUND__ = '583';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8594,7 +8594,11 @@ function kcMount(bars, tk, height){
         const c = ctx();
         if(!KC || !c.data || !c.idx) return null;
         try {
-          const r = host.getBoundingClientRect();
+          /* the engine's pixels are relative to the chart box, not to the wrapper that also holds
+             the read-out line: measuring from the wrapper put every touch hundreds of pixels
+             "below" the price pane and the gesture was rejected */
+          const bx = document.getElementById('kcChart');
+          const r = bx ? bx.getBoundingClientRect() : host.getBoundingClientRect();
           if((cy - r.top) > pricePaneH()) return null;
           const p = KC.convertFromPixel({ x: cx - r.left, y: cy - r.top }, 'candle_pane');
           if(!p) return null;
@@ -8614,7 +8618,8 @@ function kcMount(bars, tk, height){
           ia0 = ib0 = -1;
           try {
             const c0 = ctx();
-            const r0 = host.getBoundingClientRect();
+            const bx0 = document.getElementById('kcChart');
+            const r0 = bx0 ? bx0.getBoundingClientRect() : host.getBoundingClientRect();
             const a0 = KC.convertFromPixel({ x: px0 - r0.left, y: py0 - r0.top }, 'candle_pane');
             const b0 = KC.convertFromPixel({ x: px1 - r0.left, y: py1 - r0.top }, 'candle_pane');
             if(a0 && b0 && c0.idx){
@@ -8669,7 +8674,8 @@ function kcMount(bars, tk, height){
         const c = ctx();
         const data2 = c.data || [];
         try {
-          const r = host.getBoundingClientRect();
+          const bx2 = document.getElementById('kcChart');
+          const r = bx2 ? bx2.getBoundingClientRect() : host.getBoundingClientRect();
           tlog('measure py0=' + Math.round(py0 - r.top) + ' paneH=' + Math.round(pricePaneH()));
           if((py0 - r.top) > pricePaneH() + 24 || (py1 - r.top) > pricePaneH() + 24) return;
           const clamp = (i) => Math.max(0, Math.min(data2.length - 1, i | 0));
