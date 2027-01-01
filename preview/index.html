@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '575';
+window.__PREVIEW_ROUND__ = '576';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3759,7 +3759,9 @@ function axisLabelSvg(x, anchor, txt, y, fs){
   /* the ink of an Arabic word starts a little left of its box, so the gap is the box gap plus
      that bearing: 4px measured as one pixel on the screen and read as no gap at all */
   const yw = textWidthPx(yr, yfs) + 1;
-  const gap = 7;
+  /* the year is part of the month, not a word of its own: a 7px gap read as two separate items
+     on a 390 screen, so the year sits tight against the month it belongs to */
+  const gap = 3;
   const total = yw + gap + mw;
   const left = (anchor === 'start') ? x : ((anchor === 'end') ? (x - total) : (x - total / 2));
   return '<text x="' + left.toFixed(1) + '" y="' + y + '" text-anchor="start" font-size="' + yfs + '" style="' + dim + ';opacity:.72">' + yr + '</text>' +
@@ -8383,14 +8385,9 @@ function kcMount(bars, tk, height){
     /* the read-out is a line of numbers: it reads left to right and starts at the plot's left edge
        in both languages. An RTL base direction pushed the whole line to the right and let it wrap. */
     if(strip) strip.style.cssText = 'font-size:12px;line-height:1.3;color:#94A3B8;padding:0 2px 1px;margin:0;direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-    if(idxChart && strip){
-      const n = document.createElement('div');
-      n.style.cssText = 'font-size:12px;color:#94A3B8;padding:0 2px 2px;direction:' + (LANG === 'ar' ? 'rtl' : 'ltr');
-      n.textContent = (typeof GOPEN !== 'undefined' && GOPEN)
-        ? (LANG === 'ar' ? ('فوليوم ' + assetLabel() + ' مش متاح من المصدر على الفريم ده') : 'Volume is not available from the source on this frame')
-        : ((LANG === 'ar') ? 'فوليوم المؤشر مش متاح من المصدر على الفريم ده' : 'Index volume is not available from the source on this frame');
-      strip.parentNode.insertBefore(n, strip.nextSibling);
-    }
+    /* no volume pane and no sentence about it: a line of text over the plot is not a note, and
+       an asset whose source publishes no volume simply has no volume pane */
+    if(false && idxChart && strip){}
     /* the engine hands back a timestamp that is the bar's own time in the chart's timezone,
        which is hours away from the UTC midnight in the file, so the bar is matched by the
        closest one within a day and a half rather than by an exact number */
@@ -14531,7 +14528,8 @@ async function screenGlobalDetail(sym){
   STK = { tk:sym, short:short, nm:nm, prevClose:prev, lastQuote:last, lastChgPct:chg, cache:{}, charts:[], syncing:false, isIdx:true, isGlobal:true, noIntra:true, ct:'line' };
   const onList = getList().indexOf(sym) >= 0;   /* gold and the rest follow the same header as an index */
   const chgCls = cls(chg);
-  const chgArrow = (chg > 0 ? '↗' : (chg < 0 ? '↙' : '→'));
+  /* the diagonal arrow read as a tick beside a red loss: the same triangle rule as the cards */
+  const chgArrow = (chg > 0 ? '▲' : (chg < 0 ? '▼' : '•'));
   const live = mktOpen(mktKeyFor(sym));
   const moonSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const mktPill = live
