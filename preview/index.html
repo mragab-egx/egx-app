@@ -1472,7 +1472,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '570';
+window.__PREVIEW_ROUND__ = '571';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -8104,8 +8104,14 @@ function kcPaintAxis(){
   el.style.width = Math.round(plotW) + 'px';
   /* the box can be taller than the frame it sits in after a layout change: the dates stay on
      the last visible strip instead of sliding out of the card with the clipped part */
-  const topInWrap = Math.min((box.offsetTop || 0) + box.clientHeight, wrap.clientHeight || box.clientHeight) - 20;
+  /* the date strip gets its own band BELOW the whole plot, volume pane included: laid on the
+     last 20px of the plot it was painted over by the volume pane whenever the engine drew one */
+  const topInWrap = (box.offsetTop || 0) + box.clientHeight + 1;
   el.style.top = Math.round(topInWrap) + 'px';
+  try {
+    const need = Math.round(topInWrap) + 20;
+    if((wrap.clientHeight || 0) < need){ wrap.style.height = need + 'px'; }
+  } catch(e){}
   const bars = dl.slice(from, to + 1);
   const xOf = (i) => {
     try {
