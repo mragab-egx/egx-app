@@ -4916,11 +4916,15 @@ function versionCheck(){
     el.id = 'verBar';
     /* it used to sit at the top and cover the whole header, so nothing up there could be tapped
        until you updated: it is a toast above the nav now, with a way to put it off */
-    el.style.cssText = 'position:fixed;inset-inline:10px;inset-block-end:calc(74px + var(--sab));inset-block-start:auto;z-index:9999;background:#F59E0B;color:#111;border-radius:12px;padding:12px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    el.style.cssText = 'position:fixed;inset-inline:10px;inset-block-end:calc(74px + var(--sab));inset-block-start:auto;z-index:9999;display:none;background:#F59E0B;color:#111;border-radius:12px;padding:12px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.35)';
     el.innerHTML = '<span>' + (ar ? 'نسخة جديدة جاهزة' : 'A new version is ready') + '</span>' +
       '<span style="display:flex;gap:8px;flex:0 0 auto">' +
       '<button id="verGo" style="background:#111;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12px">' + (ar ? 'حدّث الآن' : 'Update now') + '</button>' +
       '<button id="verX" aria-label="' + (ar ? 'تأجيل' : 'Later') + '" style="background:rgba(0,0,0,.12);color:#111;border:0;border-radius:8px;padding:8px 12px;font-weight:800;font-size:12px">✕</button></span>';
+    /* an update prompt must never cover a sheet, a menu or the chart's own controls: it stays
+       hidden while any of those is on screen and comes back when they are gone */
+    verBarGateAll();
+    if(!window.__VER_GATE){ window.__VER_GATE = setInterval(verBarGateAll, 700); }
     const vx = el.querySelector('#verX');
     if(vx) vx.onclick = () => { try { sessionStorage.setItem('ac-ver-x', String(theirs)); } catch(e){} el.remove(); };
     el.querySelector('#verGo').onclick = async () => {
@@ -9815,7 +9819,7 @@ async function drawStock(tk, keepRange){
     : IND_RAW;   /* analysis cites exactly what the chart draws */
   /* what the chart is actually drawing, so the indicator pill in the top strip can say when the
      count on the chart and the count in the list disagree (a pending change or a preset) */
-  try { IND_DRAWN = Object.keys(IND).filter(k => !!IND[k]).length; } catch(e){}
+  try { IND_DRAWN = Object.keys(IND).filter(k => IND[k] === true).length; } catch(e){}
 
   /* Multi-timeframe S/R + Fibonacci + AI School computation */
   let SR = null, FIB = null, AI_RES = null, srActualTf = AP.srTf || 'D';
@@ -15491,6 +15495,16 @@ try { applyColors(); } catch(e){}
       deploy activates on the next load and its old caches are deleted in activate.
    2. a version check against ../version.json reloads the page once when the deployed build differs
       from the one running; a second mismatch shows a small bar instead of looping. */
+/* an update prompt must never sit over a sheet, a menu or the chart's own controls: while any of
+   them is on screen the bar is hidden and it comes back when they are gone */
+function verBarGateAll(){
+  const el = document.getElementById('verBar');
+  if(!el) return;
+  const busy = !!document.getElementById('sheetModal') || !!document.querySelector('.mn-wrap, #menuSheet')
+    || document.body.classList.contains('chartfs');
+  const want = busy ? 'none' : 'flex';
+  if(el.style.display !== want) el.style.display = want;
+}
 function showUpdateBar(ver){
   try{
     if(document.getElementById('upBar')) return;
@@ -16183,7 +16197,9 @@ function fsTopBuild(tk){
   /* one row carries the whole strip: frames, then the indicators, the chart type and undo/redo,
      in the order he asked for. The separate bar under the chart is gone while this one is open. */
   let indN = 0;
-  try { const ig = indGet(); Object.keys(ig).forEach(k => { if(ig[k]) indN++; }); } catch(e){}
+  /* only the switches count: the same object carries ema1=50, rsiP=14 and the rest of the
+     numeric settings, and counting those as indicators is what made the pill read 10 */
+  try { const ig = indGet(); Object.keys(ig).forEach(k => { if(ig[k] === true) indN++; }); } catch(e){}
   /* the chart type button says which type is on screen, and the types he starred sit next to it:
      picking a type is what puts it on the bar */
   let ctCur = '';
