@@ -1543,7 +1543,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '634';
+window.__PREVIEW_ROUND__ = '635';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3964,7 +3964,11 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
       const p = parts(ms);
       /* the year belongs on the first label and on the last one only when it is another
          year: naming the same year twice on one axis reads as a repeated date */
-      const withYear = (k === 0) || (k === stamps.length - 1 && p.yr !== y0);
+      /* on a phone the year costs the first label the room its neighbours need, and the card
+         already carries the session date: the words keep the month and the axis keeps four
+         labels across the year instead of three */
+      const wide = (plotR - plotL) >= 340;
+      const withYear = ((k === 0) && wide) || (k === stamps.length - 1 && p.yr !== y0);
       return { ms: ms, txt: textAt(ms, withYear), yr: p.yr };
     });
     /* every label is centred on its own date, the same rule for all of them, so the gaps
