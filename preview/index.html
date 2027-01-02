@@ -1549,7 +1549,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '641';
+window.__PREVIEW_ROUND__ = '642';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -3542,9 +3542,11 @@ function isEgyptNews(it){
 function newsItems(tab){
   let arr = ((S.news && S.news[tab]) || []).filter(it => !isPoliticalNews(it));
   if(tab === 'eg') arr = arr.filter(isEgyptNews);
-  /* newest first, keep at most 25 economic stories, and stay in date order */
+  /* newest first, in date order. The view used to cut the foreign list at 25 of the 75 the feed
+     brings, which is most of why the global tab read as incomplete; the list already draws twenty
+     at a time as he scrolls, so the cap was doing nothing but hiding stories */
   const list = (tab === 'global')
-    ? arr.filter(isEconNews).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25)
+    ? arr.filter(isEconNews).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 70)
     : arr.slice();
   if(LANG !== 'ar' || tab === 'eg') return list;
   return list.filter(it => it.title_ar && /[\u0600-\u06FF]/.test(it.title_ar));   /* Arabic tab stays Arabic — never a half-translated mix */
