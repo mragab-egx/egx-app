@@ -8,8 +8,15 @@ EG = [
     ("hapijournal.com", "https://hapijournal.com/category/%D8%B3%D9%88%D9%82-%D9%85%D8%A7%D9%84/feed/"),
     ("alborsaanews.com", "https://alborsaanews.com/feed"),
     ("enterpriseam.com", "https://enterpriseam.com/egypt/feed/"),
-    ("mubasher.info", "https://www.mubasher.info/api/1/news?country=eg&limit=15"),
+    # mubasher's API is closed to us (401 «Session invalid token») and the fetcher skips it; the
+    # Egyptian financial outlets that do answer (almalnews, youm7, masrawy, albawabh, dostor,
+    # alarabiya, cnbcarabia, argaam, asharq) all refuse a plain client with 403/404, so the Arabic
+    # breadth comes from targeted Google News queries - each one returns a full hundred items of
+    # Egyptian market news that the other sources do not carry
     ("Google News", "https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&hl=ar&gl=EG&ceid=EG:ar"),
+    ("Google News · توزيعات", "https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9%20%D8%AA%D9%88%D8%B2%D9%8A%D8%B9%D8%A7%D8%AA&hl=ar&gl=EG&ceid=EG:ar"),
+    ("Google News · إفصاح", "https://news.google.com/rss/search?q=%D8%A5%D9%81%D8%B5%D8%A7%D8%AD%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&hl=ar&gl=EG&ceid=EG:ar"),
+    ("Google News · أرباح", "https://news.google.com/rss/search?q=%D8%A3%D8%B1%D8%A8%D8%A7%D8%AD%20%D8%B4%D8%B1%D9%83%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&hl=ar&gl=EG&ceid=EG:ar"),
 ]
 GL = [
     ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),
@@ -407,7 +414,7 @@ def arabise(items, global_tab):
 
 
 if __name__ == "__main__":
-    eg = build(EG, cap=80)   # the Egypt filter in the app keeps about half of these, so a 40 cap left the tab thin
+    eg = build(EG, cap=160)   # the Egypt filter in the app keeps about half of these, so a 40 cap left the tab thin
     enrich_articles(eg, max_n=36)
     eg = arabise(eg, False)
 
