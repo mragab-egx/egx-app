@@ -4,10 +4,13 @@ on:
   schedule:
     # every 30 min inside the EGX session (10:15-14:45 Cairo = 08:15-12:45 UTC), Sun-Thu
     - cron: '15,45 8-12 * * 0-4'
+    # 13:00 Cairo: the mid-session refresh he asked for - disclosures, news and dividends included
+    - cron: '0 11 * * 0-4'
     # once after the close (15:25 Cairo), keeps the end-of-day bar
     - cron: '25 13 * * 0-4'
-    # the automatic radar: after the 4pm close, scan with the saved rules and log the signals
-    - cron: '20 14 * * 0-4'
+    # 16:00 Cairo: the after-close refresh, and the automatic radar in the same run (the radar used
+    # to fire at 16:20, twenty minutes behind an identical refresh - one run does both now)
+    - cron: '0 14 * * 0-4'
 permissions:
   contents: write
 jobs:
