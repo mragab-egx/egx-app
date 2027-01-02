@@ -1549,7 +1549,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '643';
+window.__PREVIEW_ROUND__ = '644';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2742,8 +2742,10 @@ function hchartCode(){ try { return localStorage.getItem(HCHART_KEY) || 'EGX30';
 function hchartData(code){
   if(code === 'GOLD'){
     const g = (S.global || []).find(x => x.symbol === 'GC=F') || {};
+    /* gold trades round the clock: the number this card shows is the live futures print, never a
+       session close, so the card must not wear the EGX session date */
     return { label: L(['الذهب (أونصة)','Gold (oz)']), path:'../data/global/s/GCF.json',
-             chg: g.change_pct, href:'#/g/' + encodeURIComponent('GC=F') };
+             chg: g.change_pct, live: true, href:'#/g/' + encodeURIComponent('GC=F') };
   }
   const i = S.indices.find(x => x.code === code) || {};
   return { label: code, path:'../data/s/' + code + '.json', chg: i.change_pct, href:'#/i/' + code };
@@ -2789,6 +2791,19 @@ function inflationLine(){
   const m = (LANG === 'en' ? (inf.month_en || inf.month) : (inf.month_ar || inf.month)) || '';
   return '<div class="infline"><a href="#/inflation">' + t('inflation') + ' ' + ltrTxt(fmt(v, 1) + '%') + (m ? ' · ' + m : '') + (LANG === 'ar' ? ' ‹' : ' ›') + '</a></div>';
 }
+/* a live print carries its own clock; only a session close may wear a session date */
+function livePrintLabel(){
+  const t0 = (S && S.gmeta && S.gmeta.updated) ? Date.parse(S.gmeta.updated) : NaN;
+  const ar = (LANG === 'ar');
+  if(!isFinite(t0)) return ar ? 'سعر لحظي' : 'live';
+  let hh = '', mm = '';
+  try {
+    const c = (typeof _cairoObj === 'function') ? _cairoObj(Math.floor(t0 / 1000)) : null;
+    if(c && c.hh != null){ hh = String(c.hh).padStart(2, '0'); mm = String(c.mm).padStart(2, '0'); }
+  } catch(e){}
+  if(!hh){ const d = new Date(t0); hh = String(d.getHours()).padStart(2, '0'); mm = String(d.getMinutes()).padStart(2, '0'); }
+  return (ar ? 'سعر لحظي · ' : 'live · ') + hh + ':' + mm;
+}
 function sessLabel(){
   const m = S.meta || {};
   let d = m.session || '';
@@ -2806,6 +2821,8 @@ function setHomeChart(code){
     ch.className = 'pill num ' + cls(d.chg);
     if(cq && cq.chg_conflict) ch.title = t('chg_conflict');
   }
+  const sess = document.getElementById('hsess');
+  if(sess) sess.textContent = d.live ? livePrintLabel() : sessLabel();
   const more = document.getElementById('hmore'); if(more) more.setAttribute('href', d.href);
   setInflChip();
   document.querySelectorAll('[data-hc]').forEach(b => b.classList.toggle('on', b.getAttribute('data-hc') === code));
@@ -3974,8 +3991,11 @@ function timeAxisLabels(tt, xOf, plotL, plotR, opt){
       /* on a phone the year costs the first label the room its neighbours need, and the card
          already carries the session date: the words keep the month and the axis keeps four
          labels across the year instead of three */
-      const wide = (plotR - plotL) >= 340;
-      const withYear = ((k === 0) && wide) || (k === stamps.length - 1 && p.yr !== y0);
+      /* every label that could be mistaken for another year carries its own: the first one always,
+         and any label whose year differs from the one before it. Two «ديسمبر» on one axis with no
+         year between them is the fault this closes. */
+      const prevYr = (k > 0) ? parts(stamps[k - 1]).yr : null;
+      const withYear = (k === 0) || (prevYr != null && p.yr !== prevYr) || (k === stamps.length - 1 && p.yr !== y0);
       return { ms: ms, txt: textAt(ms, withYear), yr: p.yr };
     });
     /* every label is centred on its own date, the same rule for all of them, so the gaps
@@ -4499,7 +4519,7 @@ function screenHome(){
     '<div class="htop">' + tapeHtml() +
       '<div class="chartcard"><div class="charthead"><b id="hname">' + hchartData(hchartCode()).label + '</b>' +
       '<span class="num" id="hlast">…</span><span class="pill flat" id="hchg"></span>' +
-      '<span class="sess" style="margin-inline-start:auto">' + sessLabel() + '</span>' +
+      '<span class="sess" id="hsess" style="margin-inline-start:auto">' + sessLabel() + '</span>' +
       '<a id="hmore" href="#/i/EGX30" style="font-size:20px;line-height:1;padding-inline-start:8px" title="' + t('all') + '">›</a></div>' +
       '<div id="hchart"></div></div>' +
       '<div class="indices">' + indicesHtml() + '</div>' +
