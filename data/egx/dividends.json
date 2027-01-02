@@ -834,6 +834,20 @@
  "EFIH": [
   {
    "year": 2026,
+   "coupon": 0.1136524318,
+   "currency": "EGP",
+   "coupon_no": "20",
+   "last_cum_date": "2026-12-27",
+   "payout_start": "2026-12-30",
+   "ex_date": "2026-12-28",
+   "type": "cash",
+   "fiscal_year": null,
+   "source_url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=299453",
+   "disclosed_at": "2026-12-15",
+   "title": "Cash dividends per the EGX filing (read from foudalens)"
+  },
+  {
+   "year": 2026,
    "coupon": 0.119,
    "currency": "EGP",
    "coupon_no": "19",
