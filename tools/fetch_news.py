@@ -407,7 +407,7 @@ def arabise(items, global_tab):
 
 
 if __name__ == "__main__":
-    eg = build(EG, cap=40)
+    eg = build(EG, cap=80)   # the Egypt filter in the app keeps about half of these, so a 40 cap left the tab thin
     enrich_articles(eg, max_n=36)
     eg = arabise(eg, False)
 
