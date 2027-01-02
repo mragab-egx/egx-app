@@ -126,7 +126,11 @@
   .tape .tt{font-size:var(--f11);color:var(--dim);font-weight:600;white-space:nowrap;flex:0 0 auto;min-width:0}
   .tape .num{flex:0 0 auto}
   .tape{overflow:hidden}
-  .tape .tapewrap{overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tape .tapewrap{overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    /* a running ticker always has a tile half off the edge: the fade makes that read as the strip
+       continuing off-screen instead of a number chopped in half */
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);
+    mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
   .tape .tapewrap::-webkit-scrollbar{display:none}
   .tape .track{display:flex;gap:24px;width:max-content;align-items:baseline}
   .tape .track.rot{display:flex;gap:12px;width:max-content;animation:tapeRun 40s linear infinite}
@@ -1545,7 +1549,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '639';
+window.__PREVIEW_ROUND__ = '640';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2867,20 +2871,19 @@ function renderTapePage(){
      silver's +5.54%. The row turns over in pages of complete slots instead. */
   const draw = () => {
     const tp = tapePool(); if(!tp.length) return;
-    const page = tapeSlice();
     const t2 = document.getElementById('tapeTrack'); if(!t2) return;
-    const html = page.map(tapeSlotHtml).join('');
-    t2.className = 'track rot';
-    /* the same page twice: the loop lands exactly where it started, so there is no jump */
+    /* the strip carries EVERY instrument in the pool and runs by itself: gold, silver, bitcoin,
+       Dow, Nasdaq, Brent and the dollar all pass through. It used to draw one page of two tiles,
+       which fitted the width exactly, and a page that fits does not drift — so the strip stood
+       still and five of the seven instruments were never seen. */
+    const html = tp.map(tapeSlotHtml).join('');
     t2.innerHTML = html + html;
     const half = (t2.scrollWidth / 2) || 1;
-    /* a page that already fits the strip is laid out, not drifted: drifting cut the last tile at
-       the edge and its percentage read as «-0». Only a page wider than the strip scrolls. */
     const wrapW = (t2.parentElement ? t2.parentElement.clientWidth : 0) || 0;
-    /* what a laid-out page needs: a price and a percentage per tile always, and a name that can
-       shorten rather than push the percentage off the tile */
-    const need = page.length * 145 + (page.length - 1) * 8;
-    if(wrapW > 0 && (half <= wrapW + 2 || wrapW >= need)){
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const need = tp.length * 145 + (tp.length - 1) * 8;
+    if(reduce || wrapW <= 0 || wrapW >= need){
+      /* motionless only when the reader asked for it, or when everything genuinely fits */
       t2.className = 'track fit';
       t2.innerHTML = html;
       t2.style.animationDuration = '';
