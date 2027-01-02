@@ -1549,7 +1549,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '640';
+window.__PREVIEW_ROUND__ = '641';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -9972,8 +9972,16 @@ async function drawStock(tk, keepRange){
     const gs = document.getElementById('gobaRead');
     if(gs){
       try {
-        const cb = ((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily && adjDaily.length) ? adjDaily : bars;
-        gs.innerHTML = gobaReadCard(cb, ANA, ANA.tf, adjDaily || dailyBars, !!((typeof gobaNormTf === 'function' ? gobaNormTf(ANA.tf) : ANA.tf) === 'D' && adjDaily));
+        /* the card judges the frame the reader picked. It used to be handed the daily series on
+           every frame, so «على شهر» was a daily verdict wearing a monthly label: the frames bar
+           read the real monthly bars and the two surfaces disagreed about the same month. */
+        const _tfn = (typeof gobaNormTf === 'function') ? gobaNormTf(ANA.tf) : ANA.tf;
+        const _src = (adjDaily && adjDaily.length) ? adjDaily : bars;
+        const cb = (_tfn === 'D') ? _src
+                 : (_tfn === 'W' && typeof aggNumeric === 'function') ? aggNumeric(_src, 'W')
+                 : (_tfn === 'M' && typeof aggNumeric === 'function') ? aggNumeric(_src, 'M')
+                 : bars;
+        gs.innerHTML = gobaReadCard(cb, ANA, ANA.tf, adjDaily || dailyBars, !!(_tfn === 'D' && adjDaily));
         try { shalCardInto('gobaRead', STK && STK.tk); } catch(e){}
         try { gs.setAttribute('data-ver', anaVerGet()); } catch(e){}
       }
