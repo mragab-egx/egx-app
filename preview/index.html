@@ -1549,7 +1549,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '645';
+window.__PREVIEW_ROUND__ = '646';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -2837,7 +2837,10 @@ function setHomeChart(code){
     try {
       document.querySelectorAll('.card.idx .v').forEach(c => {   /* the price only: the change keeps its two decimals and its % */
         const raw = parseFloat(String(c.textContent || '').replace(/,/g, ''));
-        if(isFinite(raw)) c.textContent = fmt(raw);
+        /* gold keeps its decimals, an index level is a whole number - the same rule the tile is
+           drawn with, so the live refresh cannot reintroduce «16,942.00» beside «16,942» */
+        const isGold = c.closest('.card.idx') && /الذهب|Gold/.test(c.closest('.card.idx').textContent || '');
+        if(isFinite(raw)) c.textContent = fmt(raw, isGold ? undefined : 0);
       });
     } catch(e){}
     if(ch && ix.change_pct != null){ ch.textContent = pct(ix.change_pct); ch.className = 'pill num ' + cls(ix.change_pct); }
