@@ -1549,7 +1549,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '644';
+window.__PREVIEW_ROUND__ = '645';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -4259,7 +4259,14 @@ function areaChartInto(id, path, labelId, chg){
         }
       });
     }
-    if(labelId && d.c.length){ const lab = document.getElementById(labelId); if(lab) lab.textContent = (window.__hlOverride != null ? window.__hlOverride : fmt(d.c[d.c.length - 1])); }
+    if(labelId && d.c.length){
+      const lab = document.getElementById(labelId);
+      /* one rule for an index level: a whole number in the header and on the tile. The header used
+         to print 51,328.80 while the tile beside it printed 51,329.00 for the same close. */
+      const _ic = (String(path).match(/data\/s\/([A-Z0-9]+)\.json$/) || [])[1];
+      const _isIdx = !!(_ic && (S.indices || []).some(x => x.code === _ic));
+      if(lab) lab.textContent = (window.__hlOverride != null ? window.__hlOverride : fmt(d.c[d.c.length - 1], _isIdx ? 0 : undefined));
+    }
   });
 }
 function homeChart(){
