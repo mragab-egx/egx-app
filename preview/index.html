@@ -1549,7 +1549,7 @@ try{var _cc=JSON.parse(localStorage.getItem('ac-colors-v1')||'{}'),_st=document.
   }catch(e){}
 })();
 /* ---- preview build: never part of the live app ---- */
-window.__PREVIEW_ROUND__ = '642';
+window.__PREVIEW_ROUND__ = '643';
 document.title = 'AlfaChart';
 (function(){
   function rewrite(im){
@@ -5988,6 +5988,7 @@ let DIV_FILT = 'all', DIV_Q = '';
 function screenDividends(){
   setActive('egx');
   const ar = (LANG === 'ar');
+  const TODAY_ISO0 = new Date().toISOString().slice(0, 10);
   const flat = [];
   Object.keys(S.divs || {}).forEach(tk => {
     const arr = S.divs[tk];
@@ -6003,8 +6004,20 @@ function screenDividends(){
       flat.push({ tk, nm: symName(tk), h, isCash, curCode, isEgp, yld, sortDt });
     });
   });
+  /* a known payer whose newest coupon we hold is older than a distribution season: the honest
+     reading is «we may be missing one», never «it pays nothing». 6ix republishes only a share of
+     the EGX filings, so this gap is real and silent - EFIH's December coupon is exactly it. */
+  const newestByTk = {};
+  flat.forEach(x => { if(x.sortDt && (!newestByTk[x.tk] || x.sortDt > newestByTk[x.tk])) newestByTk[x.tk] = x.sortDt; });
+  const SEASON_DAYS = 400;
+  const unsure = Object.keys(newestByTk).filter(tk => {
+    const d = newestByTk[tk]; if(!d) return false;
+    const age = (Date.parse(TODAY_ISO0) - Date.parse(d)) / 86400000;
+    return isFinite(age) && age > SEASON_DAYS;
+  }).sort((a, b) => newestByTk[b].localeCompare(newestByTk[a]));
   let list = flat.slice();
-  if(DIV_FILT === 'egp') list = list.filter(x => x.isEgp);
+  if(DIV_FILT === 'unsure') list = list.filter(x => unsure.indexOf(x.tk) >= 0);
+  else if(DIV_FILT === 'egp') list = list.filter(x => x.isEgp);
   else if(DIV_FILT === 'usd') list = list.filter(x => x.isCash && x.curCode === 'USD');
   else if(DIV_FILT === 'stock') list = list.filter(x => !x.isCash);
   else if(DIV_FILT === 'yield') list = list.filter(x => x.yld != null && x.yld > 0);
@@ -6029,6 +6042,7 @@ function screenDividends(){
     ['usd', ar ? 'بالدولار USD' : 'USD'],
     ['stock', ar ? 'أسهم مجانية' : 'Stock Div']
   ];
+  if(unsure.length) chips.push(['unsure', (ar ? 'مش متأكد' : 'Unsure') + ' (' + unsure.length + ')']);
   /* the coupon countdown: the nearest cum-dividend date among the names he follows, how many days
      are left, and a plain warning when it is inside the 48-hour window */
   const wlList = (typeof getList === 'function') ? (getList() || []) : [];
@@ -6121,6 +6135,12 @@ function screenDividends(){
     '<div class="chips" style="flex-wrap:wrap">' + chips.map(c => '<span class="chip ' + (DIV_FILT === c[0] ? 'on' : '') + '" data-df="' + c[0] + '">' + c[1] + '</span>').join('') + '</div>' +
     cdHtml +
     upcomingNote +
+    (unsure.length
+      ? '<div class="dim" style="font-size:12px;line-height:1.55;margin-block:0 8px">' +
+          (ar ? ('فيه ' + unsure.length + ' سهم معروف إنه بيوزّع، وآخر توزيع مسجل عندنا ليه أقدم من سنة. ده معناه إن ممكن يكون فيه توزيع مش متسجل عندنا، مش إن مفيش توزيع — شوف شيب «مش متأكد».')
+              : (unsure.length + ' known payers have no coupon newer than a year in what we hold. That means we may be missing a filing, not that they pay nothing — see the «Unsure» chip.')) +
+        '</div>'
+      : '') +
     (list.length ? '<div class="card">' + rowsHtml + '</div>' : '<div class="empty">' + t('no_results') + '</div>');
   const dq = document.getElementById('divQ');
   if(dq) dq.oninput = (e) => { DIV_Q = e.target.value; const p = e.target.selectionStart; screenDividends(); const n = document.getElementById('divQ'); if(n){ n.focus(); n.setSelectionRange(p, p); } };
