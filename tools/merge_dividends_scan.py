@@ -80,12 +80,14 @@ def scan_files(root):
         if not coupon:
             print('no coupon in', fn)
             continue
+        # the coupon's sequence number sits beside an Arabic label that an English OCR run reads as
+        # noise, so it is left null rather than guessed from whichever integer happens to be near
         out.append({
             'ticker': tk.upper(),
             'filed': filed,
             'news_id': news,
             'coupon': coupon,
-            'coupon_no': coupon_no_from_text(text, coupon),
+            'coupon_no': None,
         })
     return out
 
